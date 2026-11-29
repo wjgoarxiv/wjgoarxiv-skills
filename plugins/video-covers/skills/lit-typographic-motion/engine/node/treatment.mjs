@@ -266,6 +266,8 @@ export function validateTreatment(t, { examples = shippedExamples(), house = nul
   checkPalette(t);
   checkSound(t);
   checkCopy(t);
+  checkMotif(t);
+  checkImply(t);
   checkInventions(t);
   checkText(t, "ambition", { sentences: 2 });
   checkLeafPlaceholders(t);
@@ -640,6 +642,47 @@ function checkCopy(t) {
   });
   const idea = sharesRun(normalizeText(t.idea), quoteFree, limit);
   if (idea) fail("idea", `the idea restates the request ("${idea}"); say what the film does, not what was asked`);
+}
+
+function checkMotif(t) {
+  if (!("motif" in t)) fail("motif", "missing: name the one image that stands for the subject ({image, why})");
+  if (!t.motif || typeof t.motif !== "object" || Array.isArray(t.motif)) fail("motif", "must be {image, why}");
+  for (const k of ["image", "why"]) {
+    if (!isText(t.motif[k])) fail(`motif.${k}`, "must be a non-empty string");
+    if (PLACEHOLDER.test(t.motif[k])) fail(`motif.${k}`, `placeholder value ${JSON.stringify(t.motif[k])}`);
+  }
+}
+
+// Content words for the imply check: particles and stock words never decide a match.
+const STOCK = new Set("영상 비디오 뮤직 비주얼 짧은 대한 관한 위한 하는 되는 화면 장면 천천히 video film clip music visual short about the and with from into over under its their this that then while until frame shot camera beat line lines text type caption screen slowly small large".split(" "));
+const PARTICLES = ["에서", "으로", "까지", "에게", "처럼", "이며", "이", "가", "은", "는", "을", "를", "에", "의", "로", "과", "와", "도", "만", "들", "엔", "며"];
+const stem = (w) => { for (const p of PARTICLES) if (w.endsWith(p) && [...w].length - [...p].length >= 2) return w.slice(0, -p.length); return w; };
+const contentWords = (s) => String(s ?? "").normalize("NFC").toLowerCase().split(/[^\p{L}\p{N}]+/u).map((w) => ({ w, s: stem(w) }))
+  .filter(({ s }) => [...s].length >= (/^[a-z0-9]+$/.test(s) ? 3 : 2) && !STOCK.has(s));
+const echo = (words) => (text) => { for (const a of contentWords(text)) for (const b of words) if (a.s.startsWith(b.s) || b.s.startsWith(a.s)) return b.w; return null; };
+
+/** Imply, don't explain: outside explainer films, invented copy may not caption its own shot or repeat the request, and world labels may not repeat the request. */
+export function checkImply(t) {
+  if (t.genre === "explainer") return;
+  const request = echo(contentWords(stripQuoted(t.request)));
+  const lines = Array.isArray(t.copy?.lines) ? t.copy.lines : [];
+  if (t.copy?.source === "invented") {
+    lines.forEach((line, i) => {
+      const said = request(line);
+      if (said) fail(`copy.lines[${i}]`, `repeats the request word "${said}": let the motif imply the subject`);
+    });
+    (Array.isArray(t.beats) ? t.beats : []).forEach((b) => {
+      const shown = echo(contentWords(b?.onScreen));
+      for (const i of Array.isArray(b?.lines) ? b.lines : []) {
+        const w = typeof lines[i] === "string" ? shown(lines[i]) : null;
+        if (w) fail(`copy.lines[${i}]`, `captions its shot ("${w}" is already on screen): say what the picture cannot`);
+      }
+    });
+  }
+  (Array.isArray(t.world?.labels) ? t.world.labels : []).forEach((l, i) => {
+    const said = request(l);
+    if (said) fail(`world.labels[${i}]`, `repeats the request word "${said}": a label sets a mood or a place, it does not name the subject`);
+  });
 }
 
 function checkInventions(t) {

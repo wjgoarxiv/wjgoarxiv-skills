@@ -22,8 +22,14 @@ It is outside the WCAG 2.3.1 flash limit, and no flash check runs on any film he
   timecode, a figure number, a size, a part name, a fake log or a label that says what the picture already shows. Before
   every render the build reads every text of every frame and stops on one that is not in `words`, `sub`, `acts`, `page`,
   `card`, `lines` or `labels`. Do not add a line there to get past the check: ask whether the film loses anything
-  without it, and take it out. `labels` are the small captions a frame shows (a place, a time of day, a direction):
-  a few words each, never a number that describes the render.
+  without it, and take it out. `labels` are the small captions a frame shows: a mood, a kind of place, an hour, a few
+  words each, never a part name, a count or a number that describes the render.
+- **Imply the subject; never explain it.** A film that draws the request's nouns one block after another, and captions
+  each with what it shows, reads as an illustrated summary. Pick a motif first: one image that stands for the subject
+  without being it (a stylus held above a still record, not two DJs at turntables). Build the film around that image,
+  let at most two of the request's things appear at all, and hold them. Text is graphic or mood, never a caption:
+  with `request` in `film.json`, the check refuses any drawn word that repeats a word of the request (words the user
+  put in quotes stay usable). Leave out `count`, the 4-3-2-1 countdown, unless the film is about counting.
 - **Build outside this folder.** `make.mjs` refuses a film folder inside the skill.
 - **Leave files in place.** `make.mjs` clears and rewrites what it owns (`out/stills/`, the plates, the sheet), so no
   check needs `rm`. Claude Code stops a deleting command to ask first, which halts a film nobody is watching. For frames
@@ -34,11 +40,13 @@ It is outside the WCAG 2.3.1 flash limit, and no flash check runs on any film he
 
 `SKILL_ROOT` is this file's folder. Run every command by absolute path.
 
-1. Read the use and the mood, then pick a look (below), three words and a pack. When the subject or a sequence the user
-   named is in no pack, write one for this film: see "A pack of the film's own". Ask only when none of these can be
-   read from the request.
+1. Read the use and the mood, then pick the motif (see the rule above), a look (below), three words and a pack. The
+   words name the motif's feeling or action, not the request's things. When the motif or a sequence the user named is
+   in no pack, write one for this film: see "A pack of the film's own". Fewer blocks held longer beat many short ones.
+   Ask only when none of these can be read from the request.
 2. `node "$SKILL_ROOT/make.mjs" new <folder> --pack <name>` copies that pack's example `film.json` into a new folder.
-3. Fill in `film.json`: look, words, Hangul lines, seed, act labels, labels, page and card lines. The look sets the
+3. Fill in `film.json`: `request` (the user's request word for word), `motif`, look, words, Hangul lines, seed, act
+   labels, labels, page and card lines. The look sets the
    palette, faces, grid, tempo, strobe, texture and frame; set any of them in `film.json` only to change that one
    thing. Rewrite the copy: the example's lines belong to the example.
 4. `node "$SKILL_ROOT/make.mjs" <folder> --check` prints the beat map, or exits 2 and names what is wrong.
@@ -171,6 +179,8 @@ with `new <folder> --pack train --own` and rewrite every file for that subject; 
 
 | Key | What it sets |
 | --- | --- |
+| `request` | The user's request, word for word. With it, no drawn text may repeat one of its words (quoted words excepted) |
+| `motif` | The one image that stands for the subject; needed with `request` |
 | `look` | One of the five looks; `poster` when left out |
 | `pack` | One of the eight; `keys` when left out; not read when the film has its own `pack/` folder |
 | `type` | Faces by role, over the look's: `display` (helvetica, archivo, archivo-condensed, archivo-expanded, jetbrains, vt323, silkscreen), `mono` (jetbrains, jetbrains-nf, vt323, silkscreen), `hangul` (pretendard) |

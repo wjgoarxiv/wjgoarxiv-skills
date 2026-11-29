@@ -882,6 +882,14 @@ grok plugin install "<path to your wjgoarxiv-skills clone>/variants/litgrok/lit-
 - 플러그인 전체(새로 씀, 영수증 파일 없음, Claude Code 전용): `skills/lit-xlsx/`와 `lib/` 아래의 자체 Python 런타임.
   `skills/lit-xlsx/NOTICE`에 기법을 참고해 새로 쓴 Apache-2.0 스킬들을 밝혀 두었습니다.
 
+`video-covers` 0.1.10:
+- `skills/lit-typographic-motion/engine/node/treatment.mjs`, `references/treatment.md`, `SKILL.md`: 모든 트리트먼트에
+  주제를 대신하는 이미지 하나인 `motif`를 적습니다. 설명형(explainer)이 아닌 영상에서는 요청의 단어를 되풀이하거나 자기 샷에
+  보이는 것을 그대로 말하는 지어낸 자막, 요청의 단어를 되풀이하는 월드 라벨을 검사에서 걸러 냅니다.
+- `skills/lit-strobe-reel/engine/check.mjs`, `engine/copy.mjs`, `SKILL.md`: `film.json`에 `request`와 `motif`를 적고,
+  요청이 있으면 화면에 그리는 글자가 요청의 단어를 되풀이할 수 없습니다(따옴표로 묶은 단어는 예외). 룩 예시 영상 네 편은
+  모티프를 적고 카운트다운 블록을 뺐습니다.
+
 `video-covers` 0.1.9:
 - `skills/lit-strobe-reel/looks/`, `engine/check.mjs`: 룩 다섯 가지(`poster`, `dawn`, `nightglass`, `blueprint`,
   `acidscan`)와 영상 설정 `look`, `type`, `grid`, `bpm`, `strobe`, `post`, `frame`, `labels`, `layout`을 넣었습니다.

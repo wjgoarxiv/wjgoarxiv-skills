@@ -896,6 +896,15 @@ throw away every cache already on disk.
 - the whole plugin (new, written here, no receipt file; Claude Code only): `skills/lit-xlsx/` and its own Python
   runtime under `lib/`. `skills/lit-xlsx/NOTICE` names the Apache-2.0 skills whose techniques it rewrote.
 
+`video-covers` 0.1.10:
+- `skills/lit-typographic-motion/engine/node/treatment.mjs`, `references/treatment.md` and `SKILL.md`: every treatment
+  names a `motif`, the one image that stands for the subject. Outside explainer films the validator refuses an
+  invented copy line that repeats a word of the request or names what its own shot shows, and a world label that
+  repeats a word of the request.
+- `skills/lit-strobe-reel/engine/check.mjs`, `engine/copy.mjs` and `SKILL.md`: `film.json` takes `request` and
+  `motif`; with a request, no drawn text may repeat one of its words (quoted words excepted). The four look example
+  films name a motif and leave out the countdown block.
+
 `video-covers` 0.1.9:
 - `skills/lit-strobe-reel/looks/` and `engine/check.mjs`: five looks (`poster`, `dawn`, `nightglass`, `blueprint`,
   `acidscan`) and the film settings `look`, `type`, `grid`, `bpm`, `strobe`, `post`, `frame`, `labels` and `layout`.

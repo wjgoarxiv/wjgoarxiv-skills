@@ -75,6 +75,7 @@ else and names the rule:
 | `palette[]` | Type path: 3–6 `{color, role}` entries. Stage path: optional, and only the style's colours with the role each plays. A rich film may add the style's accents by role (at most 14 entries). |
 | `sound` | `{mode, plan, genre?, palette?, events?}`. `score` is the default on both paths: a layered score built for this film (`genre` optional, else the style's). `generated` is for minimal films only, and its `palette` is one of the style's beds exactly. A score or generated stage film adds `events[]` (`sound.md`, Events); `supplied` and `authored` add `file`; `none` only when the user asked for silence or the channel plays muted by design. See `sound.md`. |
 | `copy` | `{source: user \| invented, lines[]}`. With `user`, every line must be found in the request. With `invented`, write it from `subject.specifics`; no line may restate the request. |
+| `motif` | `{image, why}`, required. The one image that stands for the subject without drawing the request's nouns one by one (a headphone cable swaying in the first light, not two DJs at turntables), and why it carries the film. Outside `explainer` films the shots grow out of the motif, at most two of the request's things appear at all, and the validator refuses an invented copy line that repeats a request word or names what its own shot shows (compared with that beat's `onScreen`, so write `onScreen` in the copy's language), and a world label that repeats a request word. Copy says what the picture cannot; it never captions it. |
 | `inventions[]` | Every invented part: the subject's name, its specifics, the copy. Required whenever the subject or the copy is invented. |
 | `ambition` | 1–2 sentences, in craft terms, on what would make this film excellent. |
 | `seed` | Optional integer; the renderer seeds `Math.random` from it (default: a hash of the request). |
@@ -115,6 +116,7 @@ treatment whose free text matches this example's for half or more of its values 
   "world": { "layers": ["<far layer>", "<middle layer>", "<near layer>"], "labels": ["<a label read on screen>"], "camera": [{ "beat": "<shot index>", "move": "<camera move>" }] },
   "sound": { "mode": "<mode>", "plan": "<sound plan>", "genre": "<score genre>", "events": [{ "t": "<s>", "on": "<what happens on screen>", "kind": "<event sound>" }] },
   "copy": { "source": "<user or invented>", "lines": ["<one copy line>"] },
+  "motif": { "image": "<the one image that stands for the subject>", "why": "<why it carries the film>" },
   "inventions": ["<every invented part>"],
   "ambition": "<what would make this excellent, in craft terms>",
   "story": { "expect": "<what the viewer expects>", "turn": "<what happens instead>", "beat": "<shot index of the turn>", "payoff": "<what the ending gives>" },

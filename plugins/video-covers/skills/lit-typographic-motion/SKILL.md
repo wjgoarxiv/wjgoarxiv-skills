@@ -135,7 +135,7 @@ Never raise a gate number, never weaken the flash audit, never ship a withheld e
 
 ## #contract.anti_patterns
 
-- Restating the request as the idea or the copy, or a film that only names its subject without showing it.
+- Restating the request as the idea or the copy; drawing the request's nouns one shot after another; copy or labels that caption what the frame already shows. Pick a motif that implies the subject (`treatment.md`, `motif`).
 - A style, format or length neither the user nor the rules chose; colours, faces or sizes off the style.
 - Printing the request, a file name or an internal term (path, preset, gate, beat, treatment) on screen.
 - Shortening the film, dropping a beat or the subject, locking the camera, switching sound to none or stage to type to pass a check.

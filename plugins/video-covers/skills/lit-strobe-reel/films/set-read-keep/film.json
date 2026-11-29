@@ -4,10 +4,11 @@
   "seed": 31,
   "words": ["Set", "Read", "Keep"],
   "sub": ["놓고", "읽고", "남긴다"],
+  "motif": "one stone on an empty grid, its shadow growing",
   "labels": ["Move record", "Margin note", "Kept"],
   "acts": [
     { "label": "Set", "blocks": ["stone", "grid19", "modules", "crop"] },
     { "label": "Read", "blocks": ["board", "ladder", "scan", "dither"] },
-    { "label": "Keep", "blocks": ["capture", "bowl", "count", "bands"] }
+    { "label": "Keep", "blocks": ["capture", "bowl", "bands"] }
   ]
 }

@@ -1,5 +1,5 @@
 // loads film.json with its pack and refuses wrong settings by name
-import { existsSync, readFileSync, readdirSync } from "node:fs"; import path from "node:path"; import { fileURLToPath, pathToFileURL } from "node:url"; import { CORE, LAYOUTS, pickLayout } from "./blocks.mjs"; import { blockCues } from "./audio.mjs"; import { slop } from "./copy.mjs";
+import { existsSync, readFileSync, readdirSync } from "node:fs"; import path from "node:path"; import { fileURLToPath, pathToFileURL } from "node:url"; import { CORE, LAYOUTS, pickLayout } from "./blocks.mjs"; import { blockCues } from "./audio.mjs"; import { slop, echoes } from "./copy.mjs";
 export class Bad extends Error{}
 const PACKS=path.join(path.dirname(fileURLToPath(import.meta.url)),"../packs"),LOOKS=path.join(path.dirname(fileURLToPath(import.meta.url)),"../looks");
 // faces a film may pick; "system" ones must be installed, the rest ship in the plugin (see FONTS in make.mjs)
@@ -33,6 +33,8 @@ export async function loadFilm(dir){
  if(new Set(order).size!==order.length)bad("a block is listed twice");
  for(const k of["lines","labels"])if(cfg[k]!==undefined&&(!Array.isArray(cfg[k])||cfg[k].some(l=>typeof l!=="string"||!l)))bad(`"${k}" must be a list of texts`);
  for(const l of[...cfg.acts.map(a=>a.label),...cfg.page||[],...cfg.card||[],...cfg.lines||[],...cfg.labels||[],...pack.signs||[]])if(slop(l))bad(`production data is not copy: "${l}"`);
+ if(cfg.request!==undefined){if(typeof cfg.request!=="string"||!cfg.request.trim())bad('"request" is the request as the user wrote it');if(typeof cfg.motif!=="string"||!cfg.motif.trim())bad('"motif" names the one image that stands for the subject');
+  const echo=echoes(cfg.request);for(const l of[...cfg.words,...cfg.sub,...cfg.acts.map(a=>a.label),...cfg.page||[],...cfg.card||[],...cfg.lines||[],...cfg.labels||[]]){const w=echo(l);if(w)bad(`"${l}" repeats the request word "${w}": let the motif imply it`)}}
  for(const[k,v]of Object.entries(cfg.layout||{})){if(!order.includes(k))bad(`layout.${k}: the film has no block "${k}"`);if(!Object.hasOwn(CORE,k))bad(`layout.${k}: only core blocks have layouts`);if(!Number.isInteger(v)||v<0||v>=LAYOUTS.length)bad(`layout.${k} must be a whole number from 0 to ${LAYOUTS.length-1} (${LAYOUTS.join(", ")})`)}
  cfg.layouts=Object.fromEntries(order.filter(b=>Object.hasOwn(CORE,b)).map(b=>[b,cfg.layout?.[b]??pickLayout(cfg.seed,b)]));
  if(order.includes("page")&&!cfg.page?.length)bad('"page" needs its lines');

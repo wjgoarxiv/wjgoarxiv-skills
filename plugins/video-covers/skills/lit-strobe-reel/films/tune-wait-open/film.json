@@ -2,12 +2,13 @@
   "look": "nightglass",
   "pack": "stage",
   "seed": 17,
+  "motif": "a stylus held just above a still record",
   "words": ["Tune", "Wait", "Open"],
   "sub": ["조율", "대기", "개방"],
   "labels": ["Empty hall", "Soundcheck", "Back row"],
   "acts": [
     { "label": "Tune", "blocks": ["platter", "crop", "synth", "panels", "score"] },
     { "label": "Wait", "blocks": ["modules", "rig", "field", "bands", "strobe", "dither"] },
-    { "label": "Open", "blocks": ["count", "scan", "slash", "swap", "copies", "rest"] }
+    { "label": "Open", "blocks": ["scan", "slash", "swap", "rest"] }
   ]
 }

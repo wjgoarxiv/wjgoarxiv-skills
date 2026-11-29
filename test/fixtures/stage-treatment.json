@@ -28,6 +28,7 @@
     { "beat": 2, "action": "Swells out on the far side too, into a stretched egg" },
     { "beat": 3, "action": "Holds its two bulges while the Earth spins under it" },
     { "beat": 4, "action": "Sits stretched between Earth and Moon as the camera pulls away" } ] },
+  "motif": { "image": "An ocean shell stretched into an egg between Earth and Moon", "why": "One shape holds both tides at once" },
   "subject": { "name": "Two tides a day", "source": "invented", "specifics": ["The Moon's pull is stronger on the near ocean than on the Earth's centre, and weaker on the far ocean, so the water stretches both ways", "A coast turns through both bulges in one lunar day of about 24 h 50 min", "So high tides come about 12 h 25 min apart"] },
   "visualDevices": [
     { "kind": "depth3d", "role": "subject", "beats": [0, 1, 2, 3, 4] },

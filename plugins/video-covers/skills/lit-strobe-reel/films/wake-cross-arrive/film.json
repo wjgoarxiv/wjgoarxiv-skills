@@ -1,0 +1,13 @@
+{
+  "look": "dawn",
+  "pack": "transit",
+  "seed": 5,
+  "words": ["Wake", "Cross", "Arrive"],
+  "sub": ["깨고", "건너고", "닿는다"],
+  "labels": ["Platform", "Low sun", "Northbound"],
+  "acts": [
+    { "label": "Wake", "blocks": ["impact", "flap", "panels", "flapwall"] },
+    { "label": "Cross", "blocks": ["tunnel", "gate", "linemap", "bands", "field"] },
+    { "label": "Arrive", "blocks": ["doors", "crop", "count", "slash", "pieces"] }
+  ]
+}

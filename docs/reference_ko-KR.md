@@ -84,8 +84,8 @@ LitClaude는 웹 화면 수정을 이 프로브로 확인하기 때문에, front
 - **`skills/lit-pptx/fonts/pretendard/`:** OFL 라이선스가 딸린 Pretendard Regular와 Bold. 영상 엔진의 `fonts/manifest.json`이
   경로로 읽고 sha256으로 확인합니다. 여기에는 `SKILL.md`가 없고, lit-pptx 자체는 `decks`에 있습니다.
 
-- **`skills/lit-strobe-reel/`:** Claude Code만을 위해 여기서 새로 쓴 스킬이라 영수증 줄과 `variants/` 폴더가 없습니다. 엔진, 팩 일곱
-  개, 예시 설정 파일이 모두 스킬 폴더 안에 있습니다.
+- **`skills/lit-strobe-reel/`:** Claude Code만을 위해 여기서 새로 쓴 스킬이라 영수증 줄과 `variants/` 폴더가 없습니다. 엔진, 룩 다섯
+  개, 팩 여덟 개, 예시 설정 파일이 스킬 폴더 안에 있습니다. 시스템 글꼴 밖의 글꼴은 `skills/lit-typographic-motion/fonts/`에서 읽습니다.
 - **`skills/agentvfx/`:** agentvfx-plugin 커밋 `9377e19`에서 바이트 그대로 복사했고, 영수증 줄과 Apache-2.0 `LICENSE`, `NOTICE`가
   함께 있습니다. Claude Code 전용입니다. 엔진은 들어 있지 않고, 스킬이 npm 패키지 `agentvfx`를 불러 씁니다.
 - **`skills/video/`:** Claude Code만을 위해 여기서 새로 쓴 스킬이라 영수증 줄과 `variants/` 폴더가 없습니다. `SKILL.md` 하나로

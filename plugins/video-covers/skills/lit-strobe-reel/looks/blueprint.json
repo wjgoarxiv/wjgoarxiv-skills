@@ -1,0 +1,10 @@
+{
+  "about": "A cyanotype print: one blue, heavy grain and dust, engraved-looking subjects, one short line of typewriter type, long holds.",
+  "palette": { "ink": "#0a1a33", "paper": "#cfe0f0", "flood": "#1d3f73", "accent": "#e9f2ff", "signal": "#ff6a3d", "phosphor": "#9cc4ff" },
+  "type": { "display": "jetbrains", "mono": "jetbrains", "hangul": "pretendard" },
+  "grid": { "cols": 8, "margin": 120 },
+  "bpm": 84,
+  "strobe": "off",
+  "frame": "corners",
+  "post": { "grain": 0.12, "dust": 1.0, "hal": 0.5, "vig": 0.5, "ca": 0.4, "tint": 1.0 }
+}

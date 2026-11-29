@@ -86,7 +86,8 @@ web-interface edits with that probe.
   `decks`.
 
 - **`skills/lit-strobe-reel/`:** written here for Claude Code alone, so it has no receipt rows and no folders under
-  `variants/`. Its engine, seven packs and example settings files are all inside the skill folder.
+  `variants/`. Its engine, five looks, eight packs and example settings files are inside the skill folder; the faces
+  its looks name beyond the system ones are read from `skills/lit-typographic-motion/fonts/`.
 - **`skills/agentvfx/`:** copied unchanged from agentvfx-plugin commit `9377e19`, with receipt rows, its Apache-2.0
   `LICENSE` and its `NOTICE`. Claude Code only. The engine is not bundled: the skill runs the `agentvfx` npm package.
 - **`skills/video/`:** written here for Claude Code alone, so it has no receipt rows and no folders under `variants/`.

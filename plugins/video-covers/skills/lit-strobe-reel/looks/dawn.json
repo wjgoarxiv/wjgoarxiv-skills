@@ -1,0 +1,10 @@
+{
+  "about": "A real place in low sun: long calm holds, slow aerial moves, silhouettes against a warm sky, a soft teal and amber grade, almost no type.",
+  "palette": { "ink": "#0b0d0e", "paper": "#e8e1d4", "flood": "#2f4c5a", "accent": "#e7a35c", "signal": "#e8663a", "phosphor": "#cfe0dc" },
+  "type": { "display": "archivo-expanded", "mono": "jetbrains", "hangul": "pretendard" },
+  "grid": { "cols": 12, "margin": 96 },
+  "bpm": 96,
+  "strobe": "off",
+  "frame": "off",
+  "post": { "grain": 0.045, "dust": 0.2, "hal": 0.9, "vig": 0.38, "ca": 0.6, "tint": 0.0 }
+}

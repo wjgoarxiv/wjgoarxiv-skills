@@ -8,6 +8,8 @@ const KIT = path.join(new URL('..', import.meta.url).pathname, 'plugins/video-co
 const { judge, slop } = await import(path.join(KIT, 'engine/copy.mjs'));
 const { loadFilm } = await import(path.join(KIT, 'engine/check.mjs'));
 const { soundtrack, levels } = await import(path.join(KIT, 'engine/audio.mjs'));
+const { resolvePost } = await import(path.join(KIT, 'engine/post.mjs'));
+const { drawFrame, frameInset } = await import(path.join(KIT, 'engine/frame.mjs'));
 
 const SLOP = ['1400 stars', '24000 points', 'Seed 0511', '1200 f / 60 fps', '150 bpm', '20.0 s', 'Fig. 1', '00:00:04:16', '01/49', 'x 1420  y 508', '590 x 590', 'frame 012', 'copy 1', 'weight 900', 'mark 1', 'boot ldd/150', 'invented planet', 'roll 49.2', 'range 5.25', 'step 3'];
 const cfg = { words: ['Leave', 'Drift', 'Dock'], sub: ['떠나고', '흐르고', '닿는다'], page: ['Nothing moves.'], lines: ['Nobody answers.'], acts: [{ label: 'Between', blocks: [] }] };
@@ -30,7 +32,7 @@ function texts(film) {
   const ctx = () => new Proxy({}, { get: (t, k) => k === 'measureText' ? measure : k === 'fillText' ? (s) => { if (!seen.has(String(s))) seen.set(String(s), at); } : k === 'getImageData' ? (a, b, w, h) => ({ data: new Uint8Array(w * h * 4).fill(255) }) : k in t ? t[k] : () => any(), set: (t, k, v) => { t[k] = v; return true; } });
   const canvas = () => ({ width: 0, height: 0, toDataURL: () => '', getContext: (k) => (k === '2d' ? ctx() : any()) });
   const html = readFileSync(path.join(KIT, 'engine/reel.html'), 'utf8').replace('/*PACK*/', () => film.js);
-  const box = { console, Math, document: { createElement: canvas, getElementById: canvas, fonts: { load: async () => {} } }, Image: class { width = 1920; height = 1080; set src(_) { this.onload(); } }, CanvasRenderingContext2D: class { fillText() {} }, CFG: film.cfg, LEN: film.len, PACK: film.pack, PLATES: film.plates, LEVELS: levels(soundtrack(film)) };
+  const box = { console, Math, document: { createElement: canvas, getElementById: canvas, fonts: { load: async () => {} } }, Image: class { width = 1920; height = 1080; set src(_) { this.onload(); } }, CanvasRenderingContext2D: class { fillText() {} }, resolvePost, drawFrame, frameInset, CFG: film.cfg, LEN: film.len, PACK: film.pack, PLATES: film.plates, LEVELS: levels(soundtrack(film)) };
   box.window = box; vm.createContext(box);
   const js = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1].replace('/*CFG*/', '')).join('\n;');
   vm.runInContext(js + `;window.one=f=>{const b=Math.floor(f/BF);x.setTransform(1,0,0,1,0,0);S(b,f%BF)};`, box);

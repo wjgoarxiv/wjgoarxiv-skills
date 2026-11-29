@@ -1,0 +1,10 @@
+{
+  "about": "Swiss and brutalist type posters cut hard on the beat; the whole frame flips between ink and paper.",
+  "palette": { "ink": "#050506", "paper": "#e9ecec", "flood": "#1a1aff", "accent": "#c6ff00", "signal": "#ff2a12", "phosphor": "#a8ff3c" },
+  "type": { "display": "helvetica", "mono": "jetbrains-nf", "hangul": "pretendard" },
+  "grid": { "cols": 12, "margin": 54 },
+  "bpm": 150,
+  "strobe": "full",
+  "frame": "off",
+  "post": {}
+}

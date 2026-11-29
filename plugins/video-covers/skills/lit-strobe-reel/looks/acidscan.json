@@ -1,0 +1,10 @@
+{
+  "about": "Acid green and ultramarine on black: wireframe and point-cloud subjects, scan lines, HUD rings, small vertical labels, pixel-mosaic wipes.",
+  "palette": { "ink": "#000000", "paper": "#c8ff1e", "flood": "#1b2cff", "accent": "#c8ff1e", "signal": "#ff2238", "phosphor": "#7dff3a" },
+  "type": { "display": "archivo-condensed", "mono": "silkscreen", "hangul": "pretendard" },
+  "grid": { "cols": 16, "margin": 48 },
+  "bpm": 140,
+  "strobe": "bursts",
+  "frame": "hud",
+  "post": { "grain": 0.05, "dust": 0.1, "hal": 1.1, "vig": 0.3, "ca": 1.2, "tint": 0.0 }
+}

@@ -1,6 +1,6 @@
 ---
 name: video
-description: The front door for video requests in video-covers. Reads the request, picks the one skill that makes that kind of film (lit-typographic-motion, lit-strobe-reel, agentvfx or readme-studio), says which in one line and loads it. Use when someone asks for a video, film, clip, reel, loop, visualizer or README cover without naming a skill, or asks which video skill to use. A request that already names a skill goes straight to that skill.
+description: The front door for video requests in video-covers. Reads what the film is for - a README, a film safe for anyone, a live or web effect, a mood or music reel with real scenes, or words as the film - picks the one skill that makes it (readme-studio, lit-typographic-motion, agentvfx or lit-strobe-reel and its five looks), says which in one line and loads it. Use when someone asks for a video, film, clip, reel, loop, visualizer or README cover without naming a skill, or asks which video skill to use. A request that already names a skill goes straight to that skill.
 ---
 
 # video
@@ -10,16 +10,20 @@ word. The chosen skill then runs its own steps, checks and questions.
 
 ## Pick the skill
 
-Go down the table and take the first row that fits.
+Read what the film is for, then go down the table and take the first row that fits.
 
-| The request asks for | Load |
-| --- | --- |
-| A README to write or rewrite, with or without its animated cover | `video-covers:readme-studio` |
-| A cover loop on its own for a README or a hero, or a film with a flash limit: accessible, an ad, broadcast, a public screen | `video-covers:lit-typographic-motion` |
-| A music-reactive clip: a visualizer, a festival or stage loop, a shader background, a live effect for a web page | `video-covers:agentvfx` |
-| A strobe reel: hard flashing type, a brutalist, Swiss or Bauhaus type reel, three words cut to a beat | `video-covers:lit-strobe-reel` |
-| A photoreal scene cut as a strobe reel, where a light, machine or signal in the scene makes the flashing | `video-covers:lit-strobe-reel` (the hybrid: a Blender shot and the reel cut on one schedule) |
-| Any other short film: kinetic type, a lyric or quote video, a title sequence, a product or story film | `video-covers:lit-typographic-motion` |
+| Use | The request asks for | Load |
+| --- | --- | --- |
+| A README | A README to write or rewrite, with or without its animated cover | `video-covers:readme-studio` |
+| Safe for anyone | A cover loop on its own for a README or a hero, or a film with a flash limit: accessible, an ad, broadcast, a public screen | `video-covers:lit-typographic-motion` |
+| Live, in a page or on a stage | A music-reactive shader clip, a visualizer, a festival or stage loop, a live effect for a web page | `video-covers:agentvfx` |
+| Mood or music reel with real scenes | A reel of photographed objects and places cut to a beat: a strobe reel, a night or club visual, a calm music reel, a scanned-blueprint or wireframe look, a photoreal scene whose own light makes the flashing | `video-covers:lit-strobe-reel` |
+| Words as the film | Kinetic type, a lyric or quote video, a title sequence, a product or story film, any other short film | `video-covers:lit-typographic-motion` |
+
+lit-strobe-reel chooses one of five looks for the whole film: `poster` (Swiss type, full strobe), `dawn` (low sun,
+slow camera, no strobe), `nightglass` (one hue in haze, side panels, strobe in bursts), `blueprint` (cyanotype grain,
+long holds) and `acidscan` (acid green and ultramarine, wireframe, HUD). A request that names one of these moods goes
+to it.
 
 These belong elsewhere; say so in one line and load nothing here:
 
@@ -33,20 +37,21 @@ These belong elsewhere; say so in one line and load nothing here:
 
 | | lit-typographic-motion | lit-strobe-reel | agentvfx | readme-studio |
 | --- | --- | --- | --- | --- |
-| Makes | A finished short film or a silent cover loop | A 16:9 strobing type reel with sound | A 3-5 s shader clip, a loop or a web effect | A README and its cover |
+| Makes | A finished short film or a silent cover loop | A 16:9 reel with sound in one of five looks | A 3-5 s shader clip, a loop or a web effect | A README and its cover |
 | Flash check | A flash audit that withholds a failing film | None | A flash audit; it enforces the limit only in `broadcast-safe` mode | A loop seam and reduced-motion check |
 | Harness | Every harness | Claude Code only | Claude Code only | Every harness |
 
 ## When two rows fit
 
-- A flash limit wins: take lit-typographic-motion, or agentvfx with `broadcast-safe` mode, never lit-strobe-reel.
+- A flash limit wins: take lit-typographic-motion, or agentvfx with `broadcast-safe` mode, never lit-strobe-reel, even
+  with its strobe off.
 - A user who is present gets one question naming the two skills and what each would make. Under a bare `lit`, or in a
   non-interactive run, take the higher row and say so in one line.
 
 ## Hand-off
 
 1. Say in one line which skill was picked and why, in the user's language.
-2. For lit-strobe-reel, put this first: **Strobe warning.** The film inverts the whole frame up to 30 times a second and
-   no flash check runs.
+2. For lit-strobe-reel, put this first unless the request asks for a calm film with no strobe: **Strobe warning.** The
+   film inverts the whole frame up to 30 times a second and no flash check runs.
 3. Load the skill with the Skill tool and pass the request unchanged. Follow that skill from then on; this file has
    no further steps.

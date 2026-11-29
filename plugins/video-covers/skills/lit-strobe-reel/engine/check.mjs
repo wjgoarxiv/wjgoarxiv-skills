@@ -1,13 +1,28 @@
 // loads film.json with its pack and refuses wrong settings by name
-import { existsSync, readFileSync, readdirSync } from "node:fs"; import path from "node:path"; import { fileURLToPath, pathToFileURL } from "node:url"; import { CORE } from "./blocks.mjs"; import { blockCues } from "./audio.mjs"; import { slop } from "./copy.mjs";
+import { existsSync, readFileSync, readdirSync } from "node:fs"; import path from "node:path"; import { fileURLToPath, pathToFileURL } from "node:url"; import { CORE, LAYOUTS, pickLayout } from "./blocks.mjs"; import { blockCues } from "./audio.mjs"; import { slop } from "./copy.mjs";
 export class Bad extends Error{}
-const PACKS=path.join(path.dirname(fileURLToPath(import.meta.url)),"../packs");
+const PACKS=path.join(path.dirname(fileURLToPath(import.meta.url)),"../packs"),LOOKS=path.join(path.dirname(fileURLToPath(import.meta.url)),"../looks");
+// faces a film may pick; "system" ones must be installed, the rest ship in the plugin (see FONTS in make.mjs)
+export const FACES={display:["helvetica","archivo","archivo-condensed","archivo-expanded","jetbrains","vt323","silkscreen"],mono:["jetbrains","jetbrains-nf","vt323","silkscreen"],hangul:["pretendard"]};
+export const POST=["grain","dust","hal","vig","ca","crt","ton","tint","scan"];
+/** the look a film names (poster when none), with the film's own settings laid over it */
+export function lookOf(cfg,bad){const name=cfg.look===undefined?"poster":String(cfg.look),f=path.join(LOOKS,name+".json");
+ if(!/^[a-z]+$/.test(name)||!existsSync(f))bad(`no look "${name}" (have ${readdirSync(LOOKS).filter(n=>n.endsWith(".json")).map(n=>n.slice(0,-5)).join(", ")})`);
+ const L=JSON.parse(readFileSync(f,"utf8")),obj=(k,v)=>{if(v!==undefined&&(!v||typeof v!=="object"||Array.isArray(v)))bad(`"${k}" must be an object`);return v||{}};
+ const type={...L.type,...obj("type",cfg.type)};for(const k in type)if(!FACES[k]?.includes(type[k]))bad(`type.${k}: "${type[k]}" is not one of ${(FACES[k]||[]).join(", ")||"display, mono, hangul"}`);
+ const grid={...L.grid,...obj("grid",cfg.grid)};if(!Number.isInteger(grid.cols)||grid.cols<2||grid.cols>24)bad("grid.cols must be a whole number from 2 to 24");if(!Number.isFinite(grid.margin)||grid.margin<0||grid.margin>300)bad("grid.margin must be 0 to 300");
+ const bpm=cfg.bpm??L.bpm;if(!Number.isFinite(bpm)||bpm<60||bpm>150)bad('"bpm" must be 60 to 150 (the picture runs at bpm × 0.4 frames a second)');
+ const strobe=cfg.strobe??L.strobe;if(!["off","bursts","full"].includes(strobe))bad('"strobe" must be off, bursts or full');
+ const post={...L.post,...obj("post",cfg.post)};for(const[k,v]of Object.entries(post)){if(!POST.includes(k))bad(`post.${k}: not one of ${POST.join(", ")}`);if(!Number.isFinite(v)||v<0||v>3)bad(`post.${k} must be 0 to 3`)}
+ const frame=cfg.frame??L.frame;if(!["off","rack","corners","hud"].includes(frame))bad('"frame" must be off, rack, corners or hud');
+ return{look:name,palette:{...L.palette,...cfg.palette},type,grid,bpm,strobe,post,frame}}
 export async function loadFilm(dir){
  const bad=m=>{throw new Bad("film.json: "+m)},file=path.join(dir,"film.json");if(!existsSync(file))throw new Bad("no film.json in "+dir);let cfg;try{cfg=JSON.parse(readFileSync(file,"utf8"))}catch{bad("not valid JSON")}if(!cfg||typeof cfg!=="object")bad("not valid JSON");
  if(!Number.isFinite(cfg.seed))bad('"seed" must be a number');
  for(const k of["words","sub"])if(!Array.isArray(cfg[k])||cfg[k].length!==3||cfg[k].some(w=>typeof w!=="string"||!w))bad(`"${k}" needs exactly three entries`);
  if(!/^[A-Za-z0-9]{1,8}$/.test(cfg.words[0]))bad(`the first word is drawn in pixel type: 1 to 8 letters or digits, got "${cfg.words[0]}"`);
  if(!cfg.acts?.length||cfg.acts.some(a=>!a?.label||!Array.isArray(a.blocks)||!a.blocks.length))bad('"acts" needs at least one { label, blocks }');const order=cfg.acts.flatMap(a=>a.blocks);
+ const look=lookOf(cfg,bad);Object.assign(cfg,look);
  for(const k of["ink","paper","flood","accent","signal","phosphor"])if(!/^#[0-9a-f]{6}$/i.test(cfg.palette?.[k]||""))bad(`palette.${k} must be a #rrggbb colour`);
  const own=existsSync(path.join(dir,"pack")),name=own?"own":String(cfg.pack||"keys"),pdir=own?path.join(dir,"pack"):path.join(PACKS,name);if(!own&&(!/^[a-z0-9-]+$/.test(name)||!existsSync(path.join(pdir,"data.mjs"))))bad(`no pack "${name}" (have ${readdirSync(PACKS).join(", ")}, or put the film's own in pack/)`);
  for(const f of["data.mjs","scenes.js","shots.py","cues.mjs"])if(!existsSync(path.join(pdir,f)))throw new Bad(`pack ${name}: no ${f}`);
@@ -16,8 +31,10 @@ export async function loadFilm(dir){
  if(pack.marks?.filter(Boolean).length!==3)broken("three marks are needed");
  const len={...CORE,...pack.blocks},unknown=order.filter(b=>!Object.hasOwn(len,b)),twice=Object.keys(pack.blocks).find(b=>Object.hasOwn(CORE,b));if(twice)broken(twice+" is a block of every pack");if(unknown.length)bad("unknown block: "+unknown.join(", "));
  if(new Set(order).size!==order.length)bad("a block is listed twice");
- if(cfg.lines!==undefined&&(!Array.isArray(cfg.lines)||cfg.lines.some(l=>typeof l!=="string"||!l)))bad('"lines" must be a list of texts');
- for(const l of[...cfg.acts.map(a=>a.label),...cfg.page||[],...cfg.card||[],...cfg.lines||[],...pack.signs||[]])if(slop(l))bad(`production data is not copy: "${l}"`);
+ for(const k of["lines","labels"])if(cfg[k]!==undefined&&(!Array.isArray(cfg[k])||cfg[k].some(l=>typeof l!=="string"||!l)))bad(`"${k}" must be a list of texts`);
+ for(const l of[...cfg.acts.map(a=>a.label),...cfg.page||[],...cfg.card||[],...cfg.lines||[],...cfg.labels||[],...pack.signs||[]])if(slop(l))bad(`production data is not copy: "${l}"`);
+ for(const[k,v]of Object.entries(cfg.layout||{})){if(!order.includes(k))bad(`layout.${k}: the film has no block "${k}"`);if(!Object.hasOwn(CORE,k))bad(`layout.${k}: only core blocks have layouts`);if(!Number.isInteger(v)||v<0||v>=LAYOUTS.length)bad(`layout.${k} must be a whole number from 0 to ${LAYOUTS.length-1} (${LAYOUTS.join(", ")})`)}
+ cfg.layouts=Object.fromEntries(order.filter(b=>Object.hasOwn(CORE,b)).map(b=>[b,cfg.layout?.[b]??pickLayout(cfg.seed,b)]));
  if(order.includes("page")&&!cfg.page?.length)bad('"page" needs its lines');
  const js=readFileSync(path.join(pdir,"scenes.js"),"utf8");for(const m of pack.marks)if(!js.includes(`MARK.${m}=`))broken("no mark "+m);for(const b of Object.keys(pack.blocks))if(!js.includes(`SCENE.${b}=`))broken("no scene for "+b);
  const py=readFileSync(path.join(pdir,"shots.py"),"utf8");for(const k of Object.keys(pack.shots))if(!py.includes(`def ${k}()`))broken("no shot "+k);
@@ -29,5 +46,5 @@ export async function loadFilm(dir){
   for(const[k,v]of Object.entries(cfg.footage)){if(!Object.hasOwn(pack.shots,k))bad(`footage: pack ${name} has no shot "${k}"`);if(typeof v!=="string"||!v)bad(`footage.${k} must be a folder`);const d=path.resolve(dir,v);if(d===path.resolve(dir,"out","plates"))bad(`footage.${k} is this film's own plates`);
    for(let i=0;i<pack.shots[k];i++){const f=`${k}-${String(i).padStart(2,"0")}.jpg`;if(!existsSync(path.join(d,f)))bad(`footage.${k}: no ${f} in ${v}`)}footage[k]=d}}
  const film={cfg,name,pdir,pack,cues,order,len,plates,js,footage};const has=blockCues(film);for(const b of Object.keys(len))if(!has[b])broken("no sound for "+b);
- film.map=[];cfg.acts.forEach((a,i)=>a.blocks.forEach(b=>{for(let k=0;k<len[b];k++)film.map.push({beat:film.map.length,block:b,act:i,at:k})}));
+ film.map=[];cfg.acts.forEach((a,i)=>a.blocks.forEach(b=>{for(let k=0;k<len[b];k++)film.map.push({beat:film.map.length,block:b,act:i,at:k,...(Object.hasOwn(cfg.layouts,b)?{layout:cfg.layouts[b]}:{})})}));
  return film}

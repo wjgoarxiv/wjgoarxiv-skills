@@ -63,7 +63,7 @@ test('a film that leaves a shot out does not render it, and needs no card withou
 test('a pack that misses a part of its contract is refused by name', () => {
   const kit = mkdtempSync(path.join(tmpdir(), 'strobe-kit-'));
   try {
-    for (const f of ['make.mjs', 'engine', 'packs']) cpSync(path.join(KIT, f), path.join(kit, f), { recursive: true });
+    for (const f of ['make.mjs', 'engine', 'packs', 'looks']) cpSync(path.join(KIT, f), path.join(kit, f), { recursive: true });
     const bad = (file, from, to, re) => {
       const f = path.join(kit, 'packs/keys', file), was = readFileSync(f, 'utf8'); assert.ok(was.includes(from), `${file} has ${from}`);
       writeFileSync(f, was.replaceAll(from, to)); refuses(() => {}, re, kit); writeFileSync(f, was);

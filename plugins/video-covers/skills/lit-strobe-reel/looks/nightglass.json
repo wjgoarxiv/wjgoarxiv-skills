@@ -1,0 +1,10 @@
+{
+  "about": "A dark world in one hue with one warm accent: neon in haze, speed in short bursts, a fixed rack of small panels around the picture.",
+  "palette": { "ink": "#020604", "paper": "#9dffb8", "flood": "#0c3b22", "accent": "#ff8a3d", "signal": "#ff5a24", "phosphor": "#4dff8a" },
+  "type": { "display": "archivo-condensed", "mono": "jetbrains", "hangul": "pretendard" },
+  "grid": { "cols": 12, "margin": 64 },
+  "bpm": 128,
+  "strobe": "bursts",
+  "frame": "rack",
+  "post": { "grain": 0.07, "dust": 0.3, "hal": 1.4, "vig": 0.45, "ca": 1.6, "tint": 0.55 }
+}

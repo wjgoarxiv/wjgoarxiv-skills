@@ -99,7 +99,7 @@ claude plugin install sheets@wjgoarxiv-skills
 | 완성된 화면 점검 | `visual-qa` (`design`) | 스크린샷, 증거 목록, QA 보고서 |
 | 영상인데 어떤 스킬인지 모를 때 | `video` (`video-covers`, Claude Code 전용) | 아래 네 스킬 가운데 맞는 하나를 골라 실행 |
 | 짧은 영상이나 커버 루프 | `lit-typographic-motion` (`video-covers`) | 영상이나 소리 없는 커버 루프 |
-| 점멸하는 타이포 릴 | `lit-strobe-reel` (`video-covers`, Claude Code 전용) | 소리까지 붙은 16:9 점멸 릴 |
+| 분위기, 음악, 점멸 릴 | `lit-strobe-reel` (`video-covers`, Claude Code 전용) | 룩 다섯 가지(poster, dawn, nightglass, blueprint, acidscan) 가운데 하나로 만든, 소리까지 붙은 16:9 릴 |
 | 음악에 반응하는 VFX 클립 | `agentvfx` (`video-covers`, Claude Code 전용) | 3~5초 셰이더 클립, 루프, 웹 실시간 효과 |
 | README | `readme-studio` (`video-covers`) | 커버까지 붙은 사실에 맞는 README |
 
@@ -230,13 +230,14 @@ README 커버 루프입니다. 전체 그림, 스킬 지도, 설치 경로는 `l
 
 `lit-typographic-motion`은 한 줄짜리 요청 하나로 짧은 영상을 끝까지 연출하고, 커버 모드로는 이 페이지 맨 위에 있는 것 같은
 소리 없이 끊김 없이 도는 README 커버 루프를 만듭니다. `readme-studio`는 저장소를 직접 읽고 사실에 맞는 README를 씁니다.
-`lit-strobe-reel`은 단어 세 개와 설정 파일 하나로 글자, 심볼, Blender로 찍은 사물을 이어 붙인 16:9 타이포 릴을 소리까지 붙여
-만듭니다. `agentvfx`는 FX 스코어를 써서 agentvfx npm 엔진으로 렌더합니다. 음악에 반응하는 셰이더 클립, 페스티벌 루프, 웹
+`lit-strobe-reel`은 단어 세 개와 설정 파일 하나로 글자, 심볼, Blender로 찍은 사물을 이어 붙인 16:9 릴을 소리까지 붙여
+만듭니다. 룩 다섯 가지 가운데 하나가 영상 전체의 색, 글꼴, 템포, 점멸, 질감, 프레임을 정합니다. `agentvfx`는 FX 스코어를 써서 agentvfx npm 엔진으로 렌더합니다. 음악에 반응하는 셰이더 클립, 페스티벌 루프, 웹
 페이지용 실시간 효과를 만들고, 렌더마다 점멸 검사를 거칩니다. 두 스킬 모두 Claude Code 전용이며, 다른 하네스용 에디션은 없습니다.
 `video`는 입구 역할을 합니다. 스킬 이름 없이 들어온 영상 요청을 읽고, 네 스킬 가운데 하나를 골라 불러 줍니다. 고르는 대상
 둘이 Claude Code 전용이라 이 스킬도 Claude Code 전용입니다.
 
-> **점멸 경고.** `lit-strobe-reel` 영상은 화면 전체를 초당 최대 30번 반전하며 WCAG 2.3.1 점멸 한계를 넘습니다. 공개할 때는
+> **점멸 경고.** 점멸을 켠 `lit-strobe-reel` 영상은 화면 전체를 초당 최대 30번 반전하며 WCAG 2.3.1 점멸 한계를 넘습니다.
+> 이 스킬은 점멸을 끈 영상도 검사하지 않습니다. 공개할 때는
 > 영상 앞에 경고를 붙이세요. 점멸 검사를 거친 영상이 필요하면 `lit-typographic-motion`을 쓰세요.
 
 <p align="center">
@@ -252,7 +253,7 @@ README 커버 루프입니다. 전체 그림, 스킬 지도, 설치 경로는 `l
 - **영상 단계:** `lit-typographic-motion`은 트리트먼트를 먼저 쓰고, 본 렌더 전에 눈으로 볼 수 있는 스토리보드 단계를
   거칩니다. 그다음 직접 만든 음악과 룩 조정, 그리고 섬광, 가독성, 결정성, 소리를 보는 QA 게이트를 지납니다.
 - **영상 종류:** 키네틱 타이포그래피, 가사나 인용구 영상, 타이틀 시퀀스, 무대형 영상까지 만듭니다.
-- **점멸 릴:** `lit-strobe-reel`은 사물 팩 다섯 가지(keys, transit, tape, stones, pads)나, 실사 같은 긴 Blender 샷 하나를
+- **점멸 릴:** `lit-strobe-reel`은 룩(`poster`, `dawn`, `nightglass`, `blueprint`, `acidscan`)을 고르고, 사물 팩 여섯 가지(keys, transit, tape, stones, pads, stage)나, 실사 같은 긴 Blender 샷 하나를
   릴로 자르는 `glasses`, `train` 팩 가운데 하나의 예시 설정 파일을 복사하고 설정을 검사합니다. 박자마다 한 장씩 모은 시트를 먼저 보여 준 다음 영상을 렌더합니다. `train`은
   지나가는 열차의 창문이 점멸을 만듭니다.
 - **README 덧붙임:** `readme-studio`는 검수한 커버, 윤곽선으로 바꾼 제목 글자, 원하면 움직이는 커버까지 붙여 줍니다.
@@ -880,6 +881,19 @@ grok plugin install "<path to your wjgoarxiv-skills clone>/variants/litgrok/lit-
 `sheets` 0.1.0:
 - 플러그인 전체(새로 씀, 영수증 파일 없음, Claude Code 전용): `skills/lit-xlsx/`와 `lib/` 아래의 자체 Python 런타임.
   `skills/lit-xlsx/NOTICE`에 기법을 참고해 새로 쓴 Apache-2.0 스킬들을 밝혀 두었습니다.
+
+`video-covers` 0.1.9:
+- `skills/lit-strobe-reel/looks/`, `engine/check.mjs`: 룩 다섯 가지(`poster`, `dawn`, `nightglass`, `blueprint`,
+  `acidscan`)와 영상 설정 `look`, `type`, `grid`, `bpm`, `strobe`, `post`, `frame`, `labels`, `layout`을 넣었습니다.
+  템포가 프레임 수를 정하고, 함께 든 글꼴은 `lit-typographic-motion/fonts/`에서 읽습니다. 기존 영상은 `poster`, 150 bpm으로
+  읽혀 길이가 그대로입니다.
+- `skills/lit-strobe-reel/engine/post.mjs`, `frame.mjs`, `blocks.mjs`, `reel.html`: 영상 전체에 걸리는 질감과 한 색 틴트,
+  시드가 고르는 코어 블록 레이아웃 네 가지, 영상의 소리로 움직이는 프레임 층(rack, corners, HUD).
+- `skills/lit-strobe-reel/engine/stage.py`, `engine/hw.py`: Blender 샷용 카메라 경로(orbit, push, crane, fly)와 모션 블러,
+  룩별 하늘과 안개, 발광, 와이어프레임, 점 구름.
+- `skills/lit-strobe-reel/packs/stage/`와 새 룩마다 하나씩 예시 영상 네 편(`tune-wait-open`, `patch-gate-loop`,
+  `wake-cross-arrive`, `set-read-keep`).
+- `skills/video/SKILL.md`: 고르는 표를 영상의 쓰임별로 묶고, 룩 다섯 가지를 적었습니다.
 
 `video-covers` 0.1.8:
 - `skills/lit-strobe-reel/SKILL.md`: "A scene that makes its own strobe" 절을 새로 넣었습니다. 점멸할 이유를 화면 안에서

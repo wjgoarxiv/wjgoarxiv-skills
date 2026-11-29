@@ -64,6 +64,36 @@ def look(loc, tgt, lens, foc, f, roll=0):
 def screw(x, y, z=0):
     lathe([(0,.0),(.085,0),(.09,.02),(.075,.04),(0,.04)], CHR, (x,y,z), seg=48); box((.13,.018,.02), INK, (x,y,z+.036), .002, rot=(0,0,random.uniform(0,3)))
 def ez(t): return 1-2**(-10*max(0,min(1,t)))
+# stage helpers: path() moves and look worlds come from stage.py; camera() remembers its move so the render keyframes it
+exec(compile(open(sys.argv[sys.argv.index("-P")+1].rsplit("/",1)[0]+"/stage.py").read(), "stage.py", "exec"))
+WORLD = world(CFG.get("look")); MOVES = {}
+def camera(f, kind, n, foc=None, fstop=4.0, roll=0, **k):
+    MOVES["cam"] = kind; loc, tgt, lens = path(kind, f, n, **k); look(loc, tgt, lens, foc or tgt, fstop, roll)
+def haze(density, colour="paper", size=None, loc=(0,0,0)):
+    """volume scatter in the whole world, or only inside a box of this size; emission and lights glow through it"""
+    if size:
+        m = bpy.data.materials.new("haze"); m.use_nodes = True; nt = m.node_tree; nt.nodes.remove(nt.nodes["Principled BSDF"])
+        v = nt.nodes.new("ShaderNodeVolumeScatter"); v.inputs["Density"].default_value = density; v.inputs["Color"].default_value = (*PAL[colour], 1)
+        nt.links.new(v.outputs[0], nt.nodes["Material Output"].inputs["Volume"]); o = box(size, m, loc, 0); o.modifiers.clear(); return o
+    nt = S.world.node_tree; v = nt.nodes.new("ShaderNodeVolumeScatter"); v.inputs["Density"].default_value = density; v.inputs["Color"].default_value = (*PAL[colour], 1)
+    nt.links.new(v.outputs[0], nt.nodes["World Output"].inputs["Volume"])
+def sky():
+    """the look's world: its sky colour and strength from the palette, and its haze"""
+    w = bpy.data.worlds.new("w"); S.world = w; w.use_nodes = True; bg = w.node_tree.nodes["Background"]
+    bg.inputs[0].default_value = (*PAL[WORLD["sky"]], 1); bg.inputs[1].default_value = WORLD["strength"]
+    if WORLD["haze"]: haze(WORLD["haze"], WORLD["haze_colour"])
+def glow(n, key, s=4.0): return E(n, PAL[key], s)
+def wire(o, thick=.012, m=None):
+    """draw only the object's edges, as solid struts"""
+    d = o.modifiers.new("w", "WIREFRAME"); d.thickness = thick; d.use_replace = True
+    if m: o.data.materials.clear(); o.data.materials.append(m)
+    return o
+def points(o, r=.012, m=None, every=1):
+    """a cloud of small spheres on the object's vertices (after its modifiers), as a new object"""
+    bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); ev = o.evaluated_get(dg); me = ev.to_mesh(); mw = o.matrix_world.copy(); bm = bmesh.new()
+    for i, v in enumerate(me.vertices):
+        if i % every == 0: bmesh.ops.create_icosphere(bm, subdivisions=1, radius=r, matrix=Matrix.Translation(mw @ v.co))
+    ev.to_mesh_clear(); out = bpy.data.meshes.new("pts"); bm.to_mesh(out); bm.free(); return ob(out, m, smooth=True)
 # ---- shots: one function per shot, returning pose(frame). A pack's shots.py adds its own, parts(G) for the specimens and props() for the print scene
 def cols():
     im = bpy.data.images.load(OUT.rsplit("/",1)[0]+"/mask.png"); iw, ih = im.size; px = im.pixels[:]
@@ -134,11 +164,17 @@ def index():
 # ---- render
 exec(compile(open(PACK).read(), PACK, "exec"))
 pose = globals()["print_" if SHOT == "print" else SHOT]()
-w = bpy.data.worlds.new("w"); S.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (.12,.14,.17,1); w.node_tree.nodes["Background"].inputs[1].default_value = .35
+if S.world is None: w = bpy.data.worlds.new("w"); S.world = w; w.use_nodes = True; w.node_tree.nodes["Background"].inputs[0].default_value = (.12,.14,.17,1); w.node_tree.nodes["Background"].inputs[1].default_value = .35
 S.render.engine = "CYCLES"; pr = bpy.context.preferences.addons["cycles"].preferences; pr.compute_device_type = "METAL"; pr.get_devices()
 for d in pr.devices: d.use = d.type == "METAL"
 S.cycles.device = "GPU"; S.cycles.samples = SPP; S.cycles.use_denoising = True; S.cycles.denoiser = "OPENIMAGEDENOISE"; S.cycles.sample_clamp_indirect = 8
 S.render.resolution_x, S.render.resolution_y, S.render.resolution_percentage = 1280, 720, PCT; S.view_settings.view_transform = "AgX"; S.view_settings.look = "AgX - High Contrast"; S.render.image_settings.file_format = "JPEG"; S.render.image_settings.quality = 95
 S.render.use_persistent_data = True
 for f in ([int(q) for q in FRAMES.split(",")] if FRAMES != "all" else range(NF)):
-    pose(f); S.render.filepath = f"{OUT}-{f:02d}." + ("png" if SHOT == "index" else "jpg"); bpy.ops.render.render(write_still=True)
+    pose(f)
+    if MOVES:  # a camera on a path: keyframe the frames around this one so motion blur sees the move
+        S.render.use_motion_blur = True; S.render.motion_blur_shutter = .5; co.animation_data_clear(); cam.animation_data_clear()
+        for g in (f-1, f+1, f):
+            pose(g); co.keyframe_insert("location", frame=g+10); co.keyframe_insert("rotation_euler", frame=g+10); cam.keyframe_insert("lens", frame=g+10)
+        S.frame_set(f+10)
+    S.render.filepath = f"{OUT}-{f:02d}." + ("png" if SHOT == "index" else "jpg"); bpy.ops.render.render(write_still=True)

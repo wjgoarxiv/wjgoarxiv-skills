@@ -1,7 +1,8 @@
 // the sound: one cue per block, written in Node. A pack's cues.mjs adds the cues of its own blocks.
-export const SR=48000, BPM=150;
+export const SR=48000;
+const bpmOf=CFG=>CFG.bpm||150;
 // every voice and cue over one empty buffer of N samples
-function desk(CFG,N){const beat=60/BPM,o=new Float32Array(N);
+function desk(CFG,N){const beat=60/bpmOf(CFG),o=new Float32Array(N);
 let s=CFG.seed%97+7; const nz=()=>{s=(s*1664525+1013904223)>>>0;return s/2147483648-1};
 const add=(t,d,fn)=>{const a=Math.round(t*SR);for(let i=0;i<d*SR&&a+i<N;i++)if(a+i>=0)o[a+i]+=fn(i/SR)};
 const sat=(v,k)=>Math.tanh(v*k);
@@ -45,10 +46,10 @@ print(){boom(T(0));kick(T(0));click(T(0),.6);add(T(0),3*beat,u=>.05*Math.exp(-u*
 return{o,CUE,move:b=>{O+=b},api:{CFG,SR,beat,T,add,sat,nz,rnd2,kick,snare,hat,stab,boom,slash,tick,click,gate,hum,G,scan,ring,ten}}}
 export function blockCues(film){const d=desk(film.cfg,0);return{...d.CUE,...film.cues.default(d.api)}}
 /** samples of the film; { only } keeps the cues of some blocks, in place, for tests */
-export function soundtrack(film,{only}={}){const{cfg,order,len,cues}=film,N=Math.round(SR*order.reduce((n,k)=>n+len[k],0)*60/BPM),d=desk(cfg,N),CUE={...d.CUE,...cues.default(d.api)},{o}=d;
+export function soundtrack(film,{only}={}){const{cfg,order,len,cues}=film,N=Math.round(SR*order.reduce((n,k)=>n+len[k],0)*60/bpmOf(cfg)),d=desk(cfg,N),CUE={...d.CUE,...cues.default(d.api)},{o}=d;
 for(const k of order){if(!only||only.includes(k))CUE[k]();d.move(len[k])}
 let pk=0;for(let i=0;i<N;i++){o[i]=Math.tanh(o[i]*.8);const r=Math.min(1,(N-i)/(SR*.05));o[i]*=r;pk=Math.max(pk,Math.abs(o[i]))}
 return Int16Array.from(o,v=>Math.round(v/pk*.72*32767))}
 /** per frame: the RMS loudness, and the frame's waveform in 96 points (both 0 to 1 of full scale) */
-export function levels(s){const F=SR/60,n=Math.round(s.length/F),level=[],wave=[];for(let f=0;f<n;f++){let e=0;for(let i=0;i<F;i++)e+=(s[f*F+i]/32768)**2;level.push(+Math.sqrt(e/F).toFixed(4));wave.push(Array.from({length:96},(_,i)=>+(s[f*F+Math.floor(i*F/96)]/32768).toFixed(3)))}return{level,wave}}
+export function levels(s,fps=60){const F=SR/fps,n=Math.round(s.length/F),level=[],wave=[];for(let f=0;f<n;f++){const a=Math.floor(f*F),m=Math.floor((f+1)*F)-a;let e=0;for(let i=0;i<m;i++)e+=((s[a+i]||0)/32768)**2;level.push(+Math.sqrt(e/m).toFixed(4));wave.push(Array.from({length:96},(_,i)=>+((s[a+Math.floor(i*m/96)]||0)/32768).toFixed(3)))}return{level,wave}}
 export function wav(s){const N=s.length,b=Buffer.alloc(44+N*2);b.write("RIFF",0);b.writeUInt32LE(36+N*2,4);b.write("WAVEfmt ",8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(SR,24);b.writeUInt32LE(SR*2,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write("data",36);b.writeUInt32LE(N*2,40);for(let i=0;i<N;i++)b.writeInt16LE(s[i],44+i*2);return b}

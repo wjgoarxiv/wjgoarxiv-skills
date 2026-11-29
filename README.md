@@ -99,7 +99,7 @@ skill's own `SKILL.md` names the handoff; the dashed one is just a pairing that 
 | A check of a built page | `visual-qa` (`design`) | Screenshots, an evidence manifest, a QA report |
 | Any video, when you are not sure which skill | `video` (`video-covers`, Claude Code only) | The right one of the four below, picked and loaded |
 | A short film or cover loop | `lit-typographic-motion` (`video-covers`) | A film or a silent cover loop |
-| A strobing type reel | `lit-strobe-reel` (`video-covers`, Claude Code only) | A flashing 16:9 reel with sound |
+| A mood, music or strobe reel | `lit-strobe-reel` (`video-covers`, Claude Code only) | A 16:9 reel with sound in one of five looks (poster, dawn, nightglass, blueprint, acidscan) |
 | A music-reactive VFX clip | `agentvfx` (`video-covers`, Claude Code only) | A 3-5 s shader clip, a loop or a live web effect |
 | A README | `readme-studio` (`video-covers`) | A factual README with its cover |
 
@@ -232,14 +232,15 @@ apparatus figures and isometric cutaways.
 
 `lit-typographic-motion` directs a finished short film from a one-line request, and its cover mode makes a silent,
 seamless README cover loop like the one at the top of this page. `readme-studio` writes factual READMEs from the
-repository itself. `lit-strobe-reel` turns three words and one settings file into a 16:9 typographic reel with sound, cut
-from type, marks and Blender-photographed objects. `agentvfx` writes an FX score and renders it with the agentvfx npm
+repository itself. `lit-strobe-reel` turns three words and one settings file into a 16:9 reel with sound, cut from
+type, marks and Blender-photographed objects, in one of five looks that set the palette, faces, tempo, strobe, texture
+and frame of the whole film. `agentvfx` writes an FX score and renders it with the agentvfx npm
 engine: music-reactive shader clips, festival loops and live effects for a web page, each with a flash audit. Both are
 Claude Code only: the other harnesses have no edition of them. `video` is the front door: it reads a video request that
 names no skill, picks one of the four and loads it. It is Claude Code only too, since two of the four are.
 
-> **Strobe warning.** `lit-strobe-reel` films invert the whole frame up to 30 times a second and are outside the WCAG
-> 2.3.1 flash limit. Put a warning in front of any you publish; for a film with a flash audit, use
+> **Strobe warning.** `lit-strobe-reel` films with the strobe on invert the whole frame up to 30 times a second and are
+> outside the WCAG 2.3.1 flash limit; no film from it gets a flash check. Put a warning in front of any you publish; for a film with a flash audit, use
 > `lit-typographic-motion`.
 
 <p align="center">
@@ -255,8 +256,9 @@ names no skill, picks one of the four and loads it. It is Claude Code only too, 
 - **Film steps:** `lit-typographic-motion` writes a treatment first, then runs a storyboard round you can see before
   the full render. Then come an original score, look rounds and a QA gate (flash audit, legibility, determinism, sound).
 - **Film kinds:** kinetic type, lyric or quote videos, title sequences and stage films.
-- **Strobe reel:** `lit-strobe-reel` copies an example settings file for one of five object packs (keys, transit, tape,
-  stones, pads) or for `glasses` and `train`, which cut one long photoreal Blender shot as a reel (in `train` a passing train's
+- **Strobe reel:** `lit-strobe-reel` picks a look (`poster`, `dawn`, `nightglass`, `blueprint`, `acidscan`) and copies
+  an example settings file for one of six object packs (keys, transit, tape, stones, pads, stage) or for `glasses` and
+  `train`, which cut one long photoreal Blender shot as a reel (in `train` a passing train's
   windows make the strobe). It checks the file, renders a
   sheet with one frame per beat for you to look at, then the film.
 - **README extras:** `readme-studio` adds an inspected cover, outlined title type and, if you want one, a motion cover.
@@ -893,6 +895,20 @@ throw away every cache already on disk.
 `sheets` 0.1.0:
 - the whole plugin (new, written here, no receipt file; Claude Code only): `skills/lit-xlsx/` and its own Python
   runtime under `lib/`. `skills/lit-xlsx/NOTICE` names the Apache-2.0 skills whose techniques it rewrote.
+
+`video-covers` 0.1.9:
+- `skills/lit-strobe-reel/looks/` and `engine/check.mjs`: five looks (`poster`, `dawn`, `nightglass`, `blueprint`,
+  `acidscan`) and the film settings `look`, `type`, `grid`, `bpm`, `strobe`, `post`, `frame`, `labels` and `layout`.
+  The tempo sets the frame rate; bundled faces load from `lit-typographic-motion/fonts/`. Existing films read as
+  `poster` at 150 bpm and keep their length.
+- `skills/lit-strobe-reel/engine/post.mjs`, `frame.mjs`, `blocks.mjs` and `reel.html`: film-wide texture with a
+  one-colour tint, four layouts per core block picked by the seed, and a frame layer (rack, corners, HUD) fed by the
+  film's sound.
+- `skills/lit-strobe-reel/engine/stage.py` and `engine/hw.py`: camera paths (orbit, push, crane, fly) with motion blur,
+  look worlds with haze, glow, wireframe and point clouds for Blender shots.
+- `skills/lit-strobe-reel/packs/stage/` and four example films (`tune-wait-open`, `patch-gate-loop`,
+  `wake-cross-arrive`, `set-read-keep`), one per new look.
+- `skills/video/SKILL.md`: the pick table is grouped by what the film is for, and names the five looks.
 
 `video-covers` 0.1.8:
 - `skills/lit-strobe-reel/SKILL.md`: a new section, "A scene that makes its own strobe": find a cause for the flashing

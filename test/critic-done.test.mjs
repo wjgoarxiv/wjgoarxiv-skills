@@ -81,3 +81,22 @@ test('a note refused in the last critic round is delivered as an open item', () 
     assert.ok(r.openItems.some((x) => /critic note 1 refused: The squash would break the hold/u.test(x)), r.openItems.join(' | '));
   }, refused);
 });
+
+test('a critic round may carry a verdict and a blind pair, and a round the critic did not prefer is an open item', async () => {
+  const { CRITIC } = await import(join(engine, 'node/look.mjs'));
+  assert.deepEqual(CRITIC.verdicts, ['recapture', 'rebuild', 'fix', 'ship']);
+  withFinishedFilm(3, (out) => {
+    const r = evaluateDone({ out });
+    assert.equal(r.status, 'DONE');
+    assert.ok(!r.openItems.some((x) => /blind critic/u.test(x)), r.openItems.join(' | '));
+  }, { ...critic, verdict: 'fix', pair: { previous: 'a', better: 'b' } });
+  withFinishedFilm(3, (out) => {
+    const r = evaluateDone({ out });
+    assert.equal(r.status, 'DONE');
+    assert.ok(r.openItems.some((x) => /preferred the round before the last one/u.test(x)), r.openItems.join(' | '));
+    assert.ok(r.openItems.some((x) => /last verdict was rebuild/u.test(x)), r.openItems.join(' | '));
+  }, { ...critic, verdict: 'rebuild', pair: { previous: 'a', better: 'a' } });
+  withFinishedFilm(3, (out) => {
+    assert.ok(evaluateDone({ out }).openItems.some((x) => /saw no difference/u.test(x)));
+  }, { ...critic, pair: { previous: 'b', better: 'same' } });
+});

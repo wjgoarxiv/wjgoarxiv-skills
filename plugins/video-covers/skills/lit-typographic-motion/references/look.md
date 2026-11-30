@@ -93,9 +93,19 @@ film, when you can) carries a blind critic's notes:
   "by": "blind",
   "notes": [{ "n": 1, "note": "<the critic's sentence, verbatim>", "frame": "stills/beat-02.png" }],
   "scores": { "subject": 6, "motion": 4, "light": 7, "story": 5 },
-  "responses": [{ "n": 1, "status": "<done or refused>", "how": "<what changed, or why not>" }]
+  "responses": [{ "n": 1, "status": "<done or refused>", "how": "<what changed, or why not>" }],
+  "verdict": "<recapture, rebuild, fix or ship>",
+  "pair": { "previous": "<a or b>", "better": "<a, b or same>" }
 }
 ```
+
+`verdict` and `pair` are optional and belong to any film, cinematic or not. The verdict is the
+critic's one word: `recapture` when the stills are blank, cropped or mid-load, `rebuild` when the
+first beat does not carry the idea, `fix` when the notes are the work, `ship` when a viewer would
+notice nothing more. From round 2, show the critic this round's sheet and the last round's as A and
+B without saying which is new, ask which is the better film before anything else, and record the side
+the old one was on as `previous`. A round the critic did not prefer, and a last verdict of `rebuild`
+or `recapture`, are open items the reply names.
 
 `look` refuses a cinematic round without `critic`, a critic that is not `blind`, and a note with no
 response. A cinematic film is done only after three critic rounds; a refused note in the last one is

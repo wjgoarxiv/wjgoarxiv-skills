@@ -915,6 +915,12 @@ throw away every cache already on disk.
 - the whole plugin (new, written here, no receipt file; Claude Code only): `skills/lit-xlsx/` and its own Python
   runtime under `lib/`. `skills/lit-xlsx/NOTICE` names the Apache-2.0 skills whose techniques it rewrote.
 
+`video-covers` 0.1.12:
+- `skills/lit-typographic-motion/engine/node/look.mjs`, `engine/node/done.mjs` and `references/look.md`: a blind
+  critic round may carry a `verdict` (recapture, rebuild, fix, ship) and, from round 2, a `pair` that records which of
+  two unlabelled renders the critic preferred. Both are optional and apply to any film. A round the critic did not
+  prefer, and a last verdict of rebuild or recapture, are open items in the reply; neither holds a finished film.
+
 `video-covers` 0.1.11:
 - `skills/lit-strobe-reel/engine/frame.mjs`, `engine/reel.html` and `engine/check.mjs`: three full-bleed frames
   (`grain`, `rule`, `plate`) with at most two lines of type and no meters. The looks keep their current frames for

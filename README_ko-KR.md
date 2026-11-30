@@ -899,6 +899,12 @@ grok plugin install "<path to your wjgoarxiv-skills clone>/variants/litgrok/lit-
 - 플러그인 전체(새로 씀, 영수증 파일 없음, Claude Code 전용): `skills/lit-xlsx/`와 `lib/` 아래의 자체 Python 런타임.
   `skills/lit-xlsx/NOTICE`에 기법을 참고해 새로 쓴 Apache-2.0 스킬들을 밝혀 두었습니다.
 
+`video-covers` 0.1.12:
+- `skills/lit-typographic-motion/engine/node/look.mjs`, `engine/node/done.mjs`, `references/look.md`: 맹검 critic
+  라운드에 `verdict`(recapture, rebuild, fix, ship)를 적을 수 있고, 2라운드부터는 이름표 없는 두 렌더 중 critic이 고른
+  쪽을 `pair`로 기록합니다. 둘 다 선택 항목이고 모든 영상에 쓸 수 있습니다. critic이 새 라운드를 고르지 않았거나 마지막
+  판정이 rebuild 또는 recapture이면 답변에 남는 미해결 항목이 되고, 끝난 영상을 붙잡지는 않습니다.
+
 `video-covers` 0.1.11:
 - `skills/lit-strobe-reel/engine/frame.mjs`, `engine/reel.html`, `engine/check.mjs`: 화면 전체를 쓰는 테두리 세 가지
   (`grain`, `rule`, `plate`)를 넣었습니다. 글자는 두 줄까지만 쓰고 미터는 없습니다. 룩은 아직 지금 테두리를 그대로 쓰고,

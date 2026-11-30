@@ -111,6 +111,12 @@ export function evaluateDone({ out, viewedFiles = null }) {
       const lastCritic = critiqued[critiqued.length - 1];
       for (const r of lastCritic?.critic?.responses ?? []) if (r.status === "refused") openItems.push(`critic note ${r.n} refused: ${r.how}`);
     }
+    // Any film may carry a critic. A round that the critic did not prefer over the one before, or a last
+    // verdict of rebuild, is delivered as an open item; it never turns a finished film into NOT_DONE.
+    const judged = rounds.filter((r) => r.critic?.by === "blind");
+    const lastJudged = judged[judged.length - 1]?.critic;
+    if (lastJudged?.pair && lastJudged.pair.better !== (lastJudged.pair.previous === "a" ? "b" : "a")) openItems.push(`the blind critic ${lastJudged.pair.better === "same" ? "saw no difference between the last two rounds" : "preferred the round before the last one"}`);
+    if (lastJudged?.verdict === "rebuild" || lastJudged?.verdict === "recapture") openItems.push(`the blind critic's last verdict was ${lastJudged.verdict}`);
   }
   let first = null;
   try {

@@ -81,7 +81,7 @@ function registerOf(out) {
   }
 }
 
-export const CRITIC = Object.freeze({ maxNotes: 5, axes: ["subject", "motion", "light", "story"] });
+export const CRITIC = Object.freeze({ maxNotes: 5, axes: ["subject", "motion", "light", "story"], verdicts: ["recapture", "rebuild", "fix", "ship"], sides: ["a", "b"] });
 
 /**
  * The blind critic's round (references/look.md, Critic): a fresh subagent that never saw the
@@ -119,7 +119,17 @@ function checkCritic(c, { required, inSet }) {
     if (typeof r.how !== "string" || r.how.trim().length < 12 || PLACEHOLDER.test(r.how)) refuse(`critic note ${n.n}: how must say what was changed, or why it was refused`);
     return { n: n.n, status: r.status, how: r.how.trim() };
   });
-  return { by: "blind", notes, scores, responses: answered };
+  const out = { by: "blind", notes, scores, responses: answered };
+  if (c.verdict !== undefined) {
+    if (!CRITIC.verdicts.includes(c.verdict)) refuse(`critic.verdict must be one of ${CRITIC.verdicts.join(", ")}`);
+    out.verdict = c.verdict;
+  }
+  // From round 2 the critic is shown this render and the last one as A and B, unlabelled, and says which is better.
+  if (c.pair !== undefined) {
+    if (!CRITIC.sides.includes(c.pair?.previous) || ![...CRITIC.sides, "same"].includes(c.pair?.better)) refuse("critic.pair: { previous: a or b, better: a, b or same }; previous is the side the last round's stills were shown on");
+    out.pair = { previous: c.pair.previous, better: c.pair.better };
+  }
+  return out;
 }
 
 /** Validate an answers document against the current stills set; returns the round record. */

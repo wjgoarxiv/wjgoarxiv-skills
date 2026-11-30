@@ -20,7 +20,8 @@ const NATIVE_FILES = { 'video-covers': ['plugins/video-covers/hooks/hooks.json',
   'plugins/video-covers/skills/lit-typographic-motion/engine/stage/depth-kit.js',
   'plugins/video-covers/skills/lit-typographic-motion/engine/stage/depth-math.js'] };
 // Skill folders written here: nothing inside them carries a receipt row.
-const NATIVE_DIRS = ['plugins/video-covers/skills/lit-strobe-reel/', 'plugins/video-covers/skills/video/'];
+const NATIVE_DIRS = ['plugins/video-covers/skills/lit-strobe-reel/', 'plugins/video-covers/skills/video/',
+  'plugins/design/skills/ui-direction/', 'plugins/design/skills/design-critique/'];
 // Plugins written here from the start: no file was copied, so they have no receipt file at all.
 const NATIVE_PLUGINS = ['sheets'];
 

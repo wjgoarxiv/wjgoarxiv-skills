@@ -95,8 +95,10 @@ skill's own `SKILL.md` names the handoff; the dashed one is just a pairing that 
 | A plot of measured data | `lit-scientific-visualization` (`figures`) | A publication plot |
 | A diagram of an idea or system | `lit-diagram-drawer` (`figures`) | HTML/SVG, PNG and Office-safe SVG |
 | A drawing of real equipment | `lit-schematic` (`figures`) | Millimetre-sized SVG and a 600 dpi render |
+| A concept for a page before it is built | `ui-direction` (`design`, Claude Code only) | Three direction contracts to pick from, and the pick as a locked world |
 | An interface | `frontend-ui-ux` (`design`) | A built interface |
 | A check of a built page | `visual-qa` (`design`) | Screenshots, an evidence manifest, a QA report |
+| A verdict on whether a built page is good | `design-critique` (`design`, Claude Code only) | At most five notes with evidence, and a blind comparison with the round before |
 | Any video, when you are not sure which skill | `video` (`video-covers`, Claude Code only) | The right one of the four below, picked and loaded |
 | A short film or cover loop | `lit-typographic-motion` (`video-covers`) | A film or a silent cover loop |
 | A mood, music or strobe reel | `lit-strobe-reel` (`video-covers`, Claude Code only) | A 16:9 reel with sound in one of five looks (poster, dawn, nightglass, blueprint, acidscan) |
@@ -209,7 +211,9 @@ apparatus figures and isometric cutaways.
 
 ### `design`
 
-`frontend-ui-ux` builds and inspects interfaces. Once a page exists, `visual-qa` takes over and verifies it.
+`frontend-ui-ux` builds and inspects interfaces. Once a page exists, `visual-qa` takes over and verifies it. Two
+skills written here sit on either side of the build: `ui-direction` settles the concept first, and `design-critique`
+judges the result.
 
 <p align="center">
   <picture>
@@ -225,6 +229,13 @@ apparatus figures and isometric cutaways.
   contract, a design-intelligence database and an interface probe that runs across the responsive matrix.
 - **`visual-qa`** exercises the page's states at several viewport sizes, captures screenshots and writes an evidence
   manifest. When something blocks a check, it names exactly what.
+- **`ui-direction`** writes three direction contracts for a read-once page (subject, image source, type scale, the
+  default page it avoids), checks that they differ, and turns the one you pick into a world: a full style file with
+  every colour role derived from a short seed and moved until its text clears 4.5 in light and dark.
+  `frontend-ui-ux` locks that file with `design-lock.mjs init --from` and builds in it.
+- **`design-critique`** hands the screenshots and the contract to a reader with no build context. It returns at most
+  five notes, each with where it is visible and the change to make, and from the second round it compares the new
+  render with the previous one without knowing which is which. A round counts only when the new one wins.
 
 </details>
 

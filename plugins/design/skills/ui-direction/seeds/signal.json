@@ -1,0 +1,32 @@
+{
+  "id": "signal",
+  "name": "Signal",
+  "summary": "A dark room with one lit object: near-black field, bone type, a hot signal red and a cold blue. The subject is a rendered or drawn object under a single light; everything else recedes.",
+  "use_when": ["hardware, audio, tools for developers, launches: a subject that works as one object in the dark"],
+  "avoid_when": ["long reading pages, and brands that must feel warm"],
+  "keywords": ["signal"],
+  "signature": [
+    "one lit object on a near-black field with a single light direction",
+    "bone-white display type that the object partly covers",
+    "small mono labels at the frame edges, like a camera overlay"
+  ],
+  "forbid": [
+    "violet-to-blue gradient washes",
+    "more than one glowing element in a view",
+    "floating glass cards in a grid"
+  ],
+  "paper": "#0c0d10",
+  "ink": "#f1ede4",
+  "accent": "#ff4a2b",
+  "accent2": "#4f7dff",
+  "display_max": 168,
+  "moment_max": 300,
+  "display_weight": 640,
+  "display_tracking": -0.05,
+  "radius": "soft",
+  "shape": { "meta_font": "mono", "meta_case": "uppercase" },
+  "mode": "experience",
+  "effects": ["depth"],
+  "imagery": "3D render or drawn object under one light",
+  "axes": { "style": "minimal, 3d, big background image", "colour": "dark, vibrant", "imagery": "render" }
+}

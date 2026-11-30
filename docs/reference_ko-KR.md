@@ -73,6 +73,16 @@ lit-schematic은 Pretendard를 먼저 `lit-diagram-drawer/assets/fonts/`에서 �
 LitClaude는 웹 화면 수정을 이 프로브로 확인하기 때문에, frontend-ui-ux 스텁 안에 인터페이스 프로브 스크립트 사본을 남겨
 두었습니다.
 
+`design`의 두 스킬은 여기서 새로 썼고 receipt 행이 따로 붙지 않습니다.
+- **`skills/ui-direction/`:** `scripts/world.mjs`가 seed에서 `litfamily.frontend-style/v1` 스키마의 스타일 파일을 만들고,
+  `scripts/check-contract.mjs`가 방향 계약서가 다 채워졌는지 확인합니다. `scripts/check-imagery.mjs`는 표시 폭의 두 배보다
+  작은 이미지를 거절합니다. `finish/`에는 world가 선언해야 켜지는 효과 레이어(grain, depth, glass, 포인터 조명)가 있고,
+  `scripts/check-effects.mjs`가 페이지를 그 선언과 대조합니다. 옮겨온 스킬에서 가져다 쓰는 코드는 하나도
+  들어 있지 않습니다. `test/design-direction.test.mjs`가 이 스킬이 만든 world를 `design-lock.mjs`가 받아들이는지 확인합니다.
+- **`skills/design-critique/`:** `scripts/score.mjs`가 비평 라운드의 결과를 판정하고,
+  `scripts/sample-contrast.mjs`가 스크린샷의 픽셀로 글자 대비를 잽니다. 프로젝트의 계약서, world, 라운드
+  파일은 플러그인이 아니라 그 프로젝트의 `.design/` 폴더에 둡니다.
+
 ### `video-covers`
 
 `video-covers`는 lit-typographic-motion과 readme-studio가 자기 폴더 밖에서 읽는 파일을 담고 있습니다.

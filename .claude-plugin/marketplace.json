@@ -21,7 +21,7 @@
     {
       "name": "design",
       "source": "./plugins/design",
-      "description": "frontend-ui-ux and visual-qa: interfaces built from a locked house style and design kit with a responsive interface probe, and verification of a built interface with captured screenshots and evidence."
+      "description": "frontend-ui-ux and visual-qa: interfaces built from a locked house style and design kit with a responsive interface probe, and verification of a built interface with captured screenshots and evidence. Plus ui-direction (a concept and a locked world before the build) and design-critique (a blind verdict on the result)."
     },
     {
       "name": "video-covers",

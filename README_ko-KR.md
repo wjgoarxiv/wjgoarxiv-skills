@@ -95,8 +95,10 @@ claude plugin install sheets@wjgoarxiv-skills
 | 측정 데이터 플롯 | `lit-scientific-visualization` (`figures`) | 논문용 플롯 |
 | 아이디어나 시스템 다이어그램 | `lit-diagram-drawer` (`figures`) | HTML/SVG, PNG, Office 호환 SVG |
 | 실제 장비 도면 | `lit-schematic` (`figures`) | 밀리미터 단위 SVG, 600 dpi 렌더 |
+| 화면을 만들기 전의 컨셉 | `ui-direction` (`design`, Claude Code 전용) | 고를 수 있는 방향 계약서 셋, 고른 방향을 고정한 world |
 | 화면 | `frontend-ui-ux` (`design`) | 완성된 화면 |
 | 완성된 화면 점검 | `visual-qa` (`design`) | 스크린샷, 증거 목록, QA 보고서 |
+| 완성된 화면이 좋은지에 대한 판정 | `design-critique` (`design`, Claude Code 전용) | 근거가 달린 노트 최대 다섯 개, 이전 라운드와의 맹검 비교 |
 | 영상인데 어떤 스킬인지 모를 때 | `video` (`video-covers`, Claude Code 전용) | 아래 네 스킬 가운데 맞는 하나를 골라 실행 |
 | 짧은 영상이나 커버 루프 | `lit-typographic-motion` (`video-covers`) | 영상이나 소리 없는 커버 루프 |
 | 분위기, 음악, 점멸 릴 | `lit-strobe-reel` (`video-covers`, Claude Code 전용) | 룩 다섯 가지(poster, dawn, nightglass, blueprint, acidscan) 가운데 하나로 만든, 소리까지 붙은 16:9 릴 |
@@ -207,7 +209,8 @@ README 커버 루프입니다. 전체 그림, 스킬 지도, 설치 경로는 `l
 
 ### `design`
 
-`frontend-ui-ux`는 화면을 만들고 살펴봅니다. 화면이 다 만들어지면 그다음은 `visual-qa`가 넘겨받아 확인합니다.
+`frontend-ui-ux`는 화면을 만들고 살펴봅니다. 화면이 다 만들어지면 그다음은 `visual-qa`가 넘겨받아 확인합니다. 여기서
+새로 쓴 두 스킬이 그 앞뒤에 섭니다. `ui-direction`이 먼저 컨셉을 정하고, `design-critique`가 결과를 평가합니다.
 
 <p align="center">
   <picture>
@@ -223,6 +226,13 @@ README 커버 루프입니다. 전체 그림, 스킬 지도, 설치 경로는 `l
   디자인 지식 데이터베이스, 반응형 매트릭스 전체를 훑는 인터페이스 프로브가 같이 붙습니다.
 - **`visual-qa`** 는 여러 뷰포트 크기에서 상태를 하나씩 바꿔 보며 스크린샷을 찍고 증거 목록을 남깁니다. 확인을 막는 게
   있으면 정확히 무엇이 막았는지 짚어 줍니다.
+- **`ui-direction`** 은 한 번 읽고 지나가는 페이지를 위해 방향 계약서 셋을 씁니다. 계약서에는 주제, 이미지 소스, 타입
+  크기, 피해야 할 기본 페이지가 들어갑니다. 셋이 서로 다른지 확인한 뒤, 고른 하나를 world로 바꿉니다. world는 짧은
+  seed에서 모든 색 역할을 유도하고 라이트와 다크 양쪽에서 글자 대비가 4.5를 넘도록 조정한 완전한 스타일 파일입니다.
+  `frontend-ui-ux`가 이 파일을 `design-lock.mjs init --from`으로 고정하고 그 안에서 만듭니다.
+- **`design-critique`** 는 스크린샷과 계약서를 빌드 맥락을 모르는 읽는이에게 넘깁니다. 노트는 최대 다섯 개이고, 각
+  노트에는 어디서 보이는지와 무엇을 바꿀지가 붙습니다. 두 번째 라운드부터는 새 결과와 이전 결과를 어느 쪽인지 모른 채
+  비교하고, 새 결과가 이겼을 때만 그 라운드를 인정합니다.
 
 </details>
 

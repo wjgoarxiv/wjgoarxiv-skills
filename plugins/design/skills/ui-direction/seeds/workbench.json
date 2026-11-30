@@ -1,0 +1,31 @@
+{
+  "id": "workbench",
+  "name": "Workbench",
+  "summary": "A maker's bench: unbleached paper, soot ink, old-lacquer green and brass. One photographed object carries each view; captions hang in the margin like repair tags.",
+  "use_when": ["craft, repair, food, instruments, small studios: a subject that can be photographed close"],
+  "avoid_when": ["software dashboards and other screens people work in"],
+  "keywords": ["workbench"],
+  "signature": [
+    "one photographed object filling most of the first viewport, cutting across the wordmark",
+    "display type at a quarter of the viewport height beside 13 px captions",
+    "margin captions set like tags; thin rules, no cards"
+  ],
+  "forbid": [
+    "card grids and icon rows",
+    "glass, glow and gradient fills",
+    "stock photography of people at laptops"
+  ],
+  "paper": "#efe9dc",
+  "ink": "#1d1b16",
+  "accent": "#2f5d46",
+  "accent2": "#9a6a1c",
+  "display_max": 176,
+  "moment_max": 280,
+  "display_weight": 700,
+  "display_tracking": -0.045,
+  "radius": "sharp",
+  "mode": "persuade",
+  "effects": [],
+  "imagery": "macro photograph, sourced and credited",
+  "axes": { "style": "editorial, large type, textured", "colour": "muted, earthy", "imagery": "photograph" }
+}

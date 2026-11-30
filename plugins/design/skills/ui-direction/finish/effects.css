@@ -1,0 +1,32 @@
+/* effects.css: the finish layer of a world. Copy it beside the page and link it after components.css.
+   Nothing here applies until <html data-fx="..."> lists the effect, and the list comes from the
+   world's `effects`. Colours and timings come from the locked tokens. */
+
+/* grain: dither over an image or a gradient, to hide banding. An empty <div class="fx-grain"
+   aria-hidden="true"> inside the positioned element that holds the image, above the image. */
+:root[data-fx~="grain"] .fx-grain {
+  position: absolute; inset: 0; pointer-events: none; opacity: var(--fx-grain, 0.12); mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 0 0.5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* depth: one layer stays sharp and is the subject; a far and a near layer are out of focus. */
+:root[data-fx~="depth"] .fx-far { filter: blur(var(--fx-far, 6px)); }
+:root[data-fx~="depth"] .fx-near { filter: blur(var(--fx-near, 14px)); }
+
+/* glass: a surface over imagery. Solid where the blur is unavailable or unwanted. */
+:root[data-fx~="glass"] .fx-glass { background: var(--c-surface); }
+@supports (backdrop-filter: blur(1px)) {
+  :root[data-fx~="glass"] .fx-glass { background: color-mix(in srgb, var(--c-surface) 62%, transparent); backdrop-filter: blur(var(--fx-glass, 18px)) saturate(1.2); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root[data-fx~="glass"] .fx-glass { background: var(--c-surface); backdrop-filter: none; }
+}
+
+/* pointer: one object on the page is lit from where the pointer is. Mark the positioned element
+   data-fx-pointer and put an empty <div class="fx-light" aria-hidden="true"> inside it, above the
+   image. effects.js writes --fx-x and --fx-y (0 to 1); without the script the light rests. */
+:root[data-fx~="pointer"] [data-fx-pointer] { --fx-x: 0.5; --fx-y: 0.35; }
+:root[data-fx~="pointer"] [data-fx-pointer] > .fx-light {
+  position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light;
+  background: radial-gradient(circle at calc(var(--fx-x) * 100%) calc(var(--fx-y) * 100%), var(--c-accent), transparent 46%);
+}

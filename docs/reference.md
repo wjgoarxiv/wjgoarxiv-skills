@@ -73,6 +73,16 @@ place, `lit-pptx/fonts/`, was not copied.
 LitClaude keeps a copy of the interface probe scripts in its frontend-ui-ux stub, because its lit workflows check
 web-interface edits with that probe.
 
+Two skills in `design` were written here and have no receipt rows:
+- **`skills/ui-direction/`:** `scripts/world.mjs` builds a style file in the `litfamily.frontend-style/v1` schema from
+  a seed and `scripts/check-contract.mjs` checks a direction contract for completeness. `scripts/check-imagery.mjs`
+  refuses an image smaller than twice the width it is shown at, and `finish/` holds the effects layer (grain, depth,
+  glass, pointer light) that stays off until the world declares an effect; `scripts/check-effects.mjs` compares a page
+  with that declaration. It imports nothing from the moved skills; `test/design-direction.test.mjs` checks that `design-lock.mjs` accepts every world it builds.
+- **`skills/design-critique/`:** `scripts/score.mjs` decides what a critique round means and
+  `scripts/sample-contrast.mjs` measures text contrast on the pixels of a screenshot. A project keeps its
+  contract, world and round files in its own `.design/` folder, never in the plugin.
+
 ### `video-covers`
 
 `video-covers` carries what lit-typographic-motion and readme-studio reach outside their own folders:

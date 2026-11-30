@@ -12,6 +12,25 @@ export function drawFrame(g, f) {
   if (!f.kind || f.kind === 'off') return;
   const L = f.labels && f.labels.length ? f.labels : f.words, P = f.paper, A = f.accent, K = f.ink;
   const lv = f.hist.length ? f.hist[f.hist.length - 1] : 0;
+  // the designed frames: the picture stays full-bleed, at most two texts, no meters
+  const m = f.margin ?? 64;
+  if (f.kind === 'grain') {
+    g.rect(1920 - m - 10, 1080 - m - 10, 10, 10, A);
+    return;
+  }
+  if (f.kind === 'rule') {
+    g.text(L[0], m, m + 50, 56, P, 'left', 0, 'display');
+    g.rect(m, m + 76, 1920 - 2 * m, 1, P);
+    g.rect(1920 - m - 10, m + 30, 10, 10, A);
+    return;
+  }
+  if (f.kind === 'plate') {
+    const b = 138;
+    g.rect(0, 0, 1920, b, K); g.rect(0, 1080 - b, 1920, b, K);
+    g.text(L[0].toUpperCase(), m, 1080 - b / 2 + 7, 18, P, 'left', 0);
+    if (L.length > 1) g.text(L[1].toUpperCase(), 1920 - m, 1080 - b / 2 + 7, 18, P, 'right', 0);
+    return;
+  }
   if (f.kind === 'rack') {
     const [ix, iy, iw, ih] = frameInset('rack');
     g.rect(0, 0, 1920, iy, K); g.rect(0, iy + ih, 1920, 1080 - iy - ih, K); g.rect(0, iy, ix, ih, K); g.rect(ix + iw, iy, 1920 - ix - iw, ih, K);

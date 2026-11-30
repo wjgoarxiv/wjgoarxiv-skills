@@ -21,13 +21,13 @@ def platter():
     arm = bpy.data.objects.new("arm", None); C.objects.link(arm); arm.location = (1.85,1.3,.7)
     lathe([(.22,0),(.22,.18),(0,.2)], ALU, (0,0,-.2), arm, 48); box((.05,2.4,.05), CHR, (0,-1.2,.06), .01, arm); box((.12,.22,.06), BLK, (0,-2.4,.02), .01, arm)
     for i in range(6): box((.09,.09,.02), glow("led%d" % i, "signal" if i == 0 else "phosphor", 3+i), (2.1, -1.6+i*.2, .51), .01)
-    wire(box((5.6,4.4,.02), None, (0,0,1.9), .0), .006, glow("grid", "phosphor", 1.5))
-    light((-5,-3,6), (1,.96,.9), 500, 3); _spot((0,0,7), (0,0,0), PAL["accent"], 1800, .6)
+    worn(BLK, .6); worn(ALU, .4)
+    lights("night-practical", (-.5,0,.6), 3.0, .12); _spot((-.5,0,7), (-.5,0,.6), PAL["accent"], 600, .35)
     def pose(f):
         a = f*.09 if f > 3 else 0
         for o in (plat, rec, lab): o.rotation_euler.z = a
         arm.rotation_euler.z = .1+.22*min(1, f/10)
-        camera(f, "crane", 24, centre=(-.4,0,.6), radius=6.2, height=3.0, lens=40, start=-.5, fstop=3.2)
+        camera(f, "push", 24, centre=(-.4,0,.6), radius=10.5, height=3.4, lens=50, start=-.35, fstop=2.4)
     return pose
 def synth():
     sky(); _floor(); box((7.2,2.6,.3), BLK, (0,0,.15), .05); box((7.2,.6,.5), BLK, (0,1.25,.4), .05)

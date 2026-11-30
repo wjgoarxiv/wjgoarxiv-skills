@@ -83,6 +83,34 @@ def sky():
     bg.inputs[0].default_value = (*PAL[WORLD["sky"]], 1); bg.inputs[1].default_value = WORLD["strength"]
     if WORLD["haze"]: haze(WORLD["haze"], WORLD["haze_colour"])
 def glow(n, key, s=4.0): return E(n, PAL[key], s)
+def lights(name, centre=(0,0,0), scale=1.0, power=1.0):
+    """light the subject with a named rig from stage.py: night-practical, low-sun, overcast or neon-haze"""
+    out = []
+    for l in rig_lights(name, centre, scale):
+        col = PAL[l["colour"]] if isinstance(l["colour"], str) else tuple(l["colour"])
+        if l["kind"] == "sun":
+            s = bpy.data.lights.new("sun", "SUN"); s.energy = l["power"]*power; s.angle = l["size"]; s.color = col
+            o = bpy.data.objects.new("sun", s); C.objects.link(o); o.rotation_euler = (Vector(l["target"])-Vector(l["loc"])).to_track_quat("-Z", "Y").to_euler()
+        else:
+            o = light(l["loc"], col, l["power"]*power, l["size"], l["target"])
+        out.append(o)
+    return out
+def worn(m, amount=.5, scale=6.0):
+    """use on a material: darker crevices, uneven roughness and a little colour drift, so a surface looks handled"""
+    nt = m.node_tree; N = nt.nodes.new; L = nt.links.new; b = nt.nodes["Principled BSDF"]
+    ao = N("ShaderNodeAmbientOcclusion"); ao.only_local = True; ao.inputs["Distance"].default_value = .08
+    base = tuple(b.inputs["Base Color"].default_value); rgb = N("ShaderNodeRGB"); rgb.outputs[0].default_value = base
+    n = N("ShaderNodeTexNoise"); n.inputs["Scale"].default_value = scale; n.inputs["Detail"].default_value = 10
+    dark = N("ShaderNodeMixRGB"); dark.blend_type = "MULTIPLY"; L(rgb.outputs[0], dark.inputs[1]); L(ao.outputs["AO"], dark.inputs[2])
+    f = N("ShaderNodeMath"); f.operation = "SUBTRACT"; f.inputs[0].default_value = 1.0; L(ao.outputs["AO"], f.inputs[1])
+    f2 = N("ShaderNodeMath"); f2.operation = "MULTIPLY"; f2.inputs[1].default_value = 2.5*amount; L(f.outputs[0], f2.inputs[0]); f2.use_clamp = True
+    L(f2.outputs[0], dark.inputs[0])
+    drift = N("ShaderNodeMixRGB"); drift.blend_type = "OVERLAY"; drift.inputs[0].default_value = .25*amount; L(dark.outputs[0], drift.inputs[1]); L(n.outputs["Color"], drift.inputs[2])
+    L(drift.outputs[0], b.inputs["Base Color"])
+    if not b.inputs["Roughness"].is_linked:
+        r0 = b.inputs["Roughness"].default_value; mr = N("ShaderNodeMapRange"); mr.inputs["To Min"].default_value = max(0, r0-.18*amount); mr.inputs["To Max"].default_value = min(1, r0+.22*amount)
+        L(n.outputs["Fac"], mr.inputs["Value"]); L(mr.outputs[0], b.inputs["Roughness"])
+    return m
 def wire(o, thick=.012, m=None):
     """draw only the object's edges, as solid struts"""
     d = o.modifiers.new("w", "WIREFRAME"); d.thickness = thick; d.use_replace = True

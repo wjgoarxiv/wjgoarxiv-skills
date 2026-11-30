@@ -50,13 +50,17 @@ It is outside the WCAG 2.3.1 flash limit, and no flash check runs on any film he
    palette, faces, grid, tempo, strobe, texture and frame; set any of them in `film.json` only to change that one
    thing. Rewrite the copy: the example's lines belong to the example.
 4. `node "$SKILL_ROOT/make.mjs" <folder> --check` prints the beat map, or exits 2 and names what is wrong.
-5. `node "$SKILL_ROOT/make.mjs" <folder> --sheet` renders the Blender plates (several minutes the first time, so use a
+5. Hero still. Before any sheet, render one frame of the film's main Blender shot at full quality
+   (`--stills <frame>` on a beat of that shot, without `--draft`) and open it with Read. Check it against "Shot craft"
+   below: one subject, light from a source the scene could have, a 40 to 85 mm lens, nothing floating or clipped, a
+   surface that looks handled. Fix the shot and render the still again until it holds up on its own as a photograph.
+6. `node "$SKILL_ROOT/make.mjs" <folder> --sheet` renders the Blender plates (several minutes the first time, so use a
    timeout of 600000 ms or a background run) and writes `out/sheet.png`, one frame per beat.
-6. Open `out/sheet.png` with Read. Check that copy is inside the frame, no text covers other text, every Hangul line is
+7. Open `out/sheet.png` with Read. Check that copy is inside the frame, no text covers other text, every Hangul line is
    legible, and no frame is empty apart from `rest`, the end line and `solo`'s silent steps. Fix `film.json` and go back
    to 4. Show the user the sheet.
-7. `node "$SKILL_ROOT/make.mjs" <folder>` writes `out/film.mp4`.
-8. Reply: the strobe warning when `strobe` is not `off`, the film, its length, the look, the pack, and which words or
+8. `node "$SKILL_ROOT/make.mjs" <folder>` writes `out/film.mp4`.
+9. Reply: the strobe warning when `strobe` is not `off`, the film, its length, the look, the pack, and which words or
    lines you invented.
 
 | Command | Does |
@@ -111,13 +115,38 @@ with a `pack/` folder uses it and ignores `"pack"` in `film.json`. Nothing insid
 | File | Rewrite it to |
 | --- | --- |
 | `data.mjs` | Name the blocks with their beats, the photographed shots with their frames (12 a beat), three marks, and any numbers both the render and the page read (`shot` passes them to Blender). `signs` lists text that is printed on an object, such as a meter's scale |
-| `shots.py` | One `def <shot>()` per shot that builds it and returns `pose(f)`; helpers start with `_`; `parts(G)` and `props()` for `index` and `print`. A dark sky is set inside `pose`. The stage helpers: `sky()` (the look's world and haze), `camera(f, kind, frames, ...)` on an `orbit`, `push`, `crane` or `fly` path (the render then keyframes it, so moving shots get motion blur), `haze(density, colour, size, loc)`, `glow(name, palette key, strength)`, `wire(obj)` and `points(obj)`; `stage` uses them all |
+| `shots.py` | One `def <shot>()` per shot that builds it and returns `pose(f)`; helpers start with `_`; `parts(G)` and `props()` for `index` and `print`. A dark sky is set inside `pose`. The stage helpers: `sky()` (the look's world and haze), `camera(f, kind, frames, ...)` on an `orbit`, `push`, `crane` or `fly` path (the render then keyframes it, so moving shots get motion blur), `haze(density, colour, size, loc)`, `glow(name, palette key, strength)`, `wire(obj)` and `points(obj)`, `lights(name, centre, size)` and `worn(material, amount)` (see "Shot craft"); `stage` uses them all |
 | `scenes.js` | One `SCENE.<block>` per block, one `MARK.<mark>` per mark, and `DRAW.page`, `DRAW.strobe`, `DRAW.flash`. Particles and type need no Blender shot |
 | `cues.mjs` | One sound per block |
 
 List the sequence the user asked for, give each step its own block, and put core blocks between them where they add
 to it. A film may use no core block at all, hold a shot for ten seconds, and never strobe. Work with `--sheet --draft` until the sheet is
 right.
+
+## Shot craft
+
+A Blender shot is the photograph the reel is cut from; it has to hold up as a photograph on its own. A shot that
+looks like a 3D preview (flat even light, a wide lens, objects floating on a plain floor, a camera that swings) is
+what makes a reel look cheap, and no frame or type around it saves it.
+
+- **One subject.** Each shot is about one object or one event. Frame it so it fills a third to half of the picture;
+  let the rest fall into dark, haze or soft focus. Show the place by a single edge (a wall, a floor seam, a window),
+  not by building all of it.
+- **Light from a source.** Start from `lights(name, centre, size)`: `night-practical` (one warm lamp low at the side, a
+  cold window fill, an accent rim), `low-sun` (a raking sun, a sky fill, a warm rim), `overcast` (one large soft top
+  light), `neon-haze` (two coloured edges in haze). Then add the practicals the scene has (a lamp, a screen, an LED),
+  as emitters or small lights. Keep the fill well under the key, and keep part of the frame black.
+- **A film lens.** `camera()` keeps the lens between 40 and 85 mm (50 by default) and focus on the subject; open the
+  aperture (an `fstop` of 1.8 to 2.8) so the background goes soft.
+- **Slow, held moves.** `camera()` holds the first and last eighth of a move still and cuts a long move to what fits
+  about a third of its radius a beat; prefer `push` and `crane` to `orbit` and `fly`. A strobe reads harder over a
+  calm picture.
+- **Handled surfaces.** Pass every main material through `worn(material, amount)` (darker crevices, uneven
+  roughness, a slight colour drift); bevel every box edge; put the object on something (a table, a floor with a seam)
+  with a contact shadow.
+- **Haze for depth.** A little `haze()` in a dark look separates the planes and gives the light a shape.
+
+Look at one full-quality still (workflow step 5) before rendering the shot through.
 
 ## A photoreal scene cut as a reel
 

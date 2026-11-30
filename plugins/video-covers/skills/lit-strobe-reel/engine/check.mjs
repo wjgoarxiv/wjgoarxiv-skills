@@ -14,7 +14,7 @@ export function lookOf(cfg,bad){const name=cfg.look===undefined?"poster":String(
  const bpm=cfg.bpm??L.bpm;if(!Number.isFinite(bpm)||bpm<60||bpm>150)bad('"bpm" must be 60 to 150 (the picture runs at bpm × 0.4 frames a second)');
  const strobe=cfg.strobe??L.strobe;if(!["off","bursts","full"].includes(strobe))bad('"strobe" must be off, bursts or full');
  const post={...L.post,...obj("post",cfg.post)};for(const[k,v]of Object.entries(post)){if(!POST.includes(k))bad(`post.${k}: not one of ${POST.join(", ")}`);if(!Number.isFinite(v)||v<0||v>3)bad(`post.${k} must be 0 to 3`)}
- const frame=cfg.frame??L.frame;if(!["off","rack","corners","hud"].includes(frame))bad('"frame" must be off, rack, corners or hud');
+ const frame=cfg.frame??L.frame;if(!["off","grain","rule","plate","rack","corners","hud"].includes(frame))bad('"frame" must be off, grain, rule, plate, rack, corners or hud');
  return{look:name,palette:{...L.palette,...cfg.palette},type,grid,bpm,strobe,post,frame}}
 export async function loadFilm(dir){
  const bad=m=>{throw new Bad("film.json: "+m)},file=path.join(dir,"film.json");if(!existsSync(file))throw new Bad("no film.json in "+dir);let cfg;try{cfg=JSON.parse(readFileSync(file,"utf8"))}catch{bad("not valid JSON")}if(!cfg||typeof cfg!=="object")bad("not valid JSON");

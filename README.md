@@ -915,6 +915,15 @@ throw away every cache already on disk.
 - the whole plugin (new, written here, no receipt file; Claude Code only): `skills/lit-xlsx/` and its own Python
   runtime under `lib/`. `skills/lit-xlsx/NOTICE` names the Apache-2.0 skills whose techniques it rewrote.
 
+`video-covers` 0.1.11:
+- `skills/lit-strobe-reel/engine/frame.mjs`, `engine/reel.html` and `engine/check.mjs`: three full-bleed frames
+  (`grain`, `rule`, `plate`) with at most two lines of type and no meters. The looks keep their current frames for
+  now; a film takes a new one through `frame`.
+- `skills/lit-strobe-reel/engine/stage.py` and `engine/hw.py`: camera paths default to a 50 mm lens kept within
+  40-85 mm, hold their first and last moments and move slower; four light rigs (`lights`) and a worn-surface
+  material (`worn`). The stage pack's platter shot uses them.
+- `skills/lit-strobe-reel/SKILL.md`: a hero-still step before the full render and a "Shot craft" section.
+
 `video-covers` 0.1.10:
 - `skills/lit-typographic-motion/engine/node/treatment.mjs`, `references/treatment.md` and `SKILL.md`: every treatment
   names a `motif`, the one image that stands for the subject. Outside explainer films the validator refuses an

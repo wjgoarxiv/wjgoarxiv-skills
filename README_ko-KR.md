@@ -899,6 +899,15 @@ grok plugin install "<path to your wjgoarxiv-skills clone>/variants/litgrok/lit-
 - 플러그인 전체(새로 씀, 영수증 파일 없음, Claude Code 전용): `skills/lit-xlsx/`와 `lib/` 아래의 자체 Python 런타임.
   `skills/lit-xlsx/NOTICE`에 기법을 참고해 새로 쓴 Apache-2.0 스킬들을 밝혀 두었습니다.
 
+`video-covers` 0.1.11:
+- `skills/lit-strobe-reel/engine/frame.mjs`, `engine/reel.html`, `engine/check.mjs`: 화면 전체를 쓰는 테두리 세 가지
+  (`grain`, `rule`, `plate`)를 넣었습니다. 글자는 두 줄까지만 쓰고 미터는 없습니다. 룩은 아직 지금 테두리를 그대로 쓰고,
+  새 테두리는 영상의 `frame` 설정으로 고릅니다.
+- `skills/lit-strobe-reel/engine/stage.py`, `engine/hw.py`: 카메라 경로는 기본 50mm 렌즈를 40-85mm 안에서 쓰고, 처음과
+  끝을 잠깐 멈추며 더 천천히 움직입니다. 조명 리그 네 가지(`lights`)와 낡은 표면 재질(`worn`)을 넣었고, stage 팩의
+  플래터 샷이 이를 씁니다.
+- `skills/lit-strobe-reel/SKILL.md`: 전체 렌더 전에 대표 장면 한 장을 확인하는 단계와 "Shot craft" 절을 넣었습니다.
+
 `video-covers` 0.1.10:
 - `skills/lit-typographic-motion/engine/node/treatment.mjs`, `references/treatment.md`, `SKILL.md`: 모든 트리트먼트에
   주제를 대신하는 이미지 하나인 `motif`를 적습니다. 설명형(explainer)이 아닌 영상에서는 요청의 단어를 되풀이하거나 자기 샷에

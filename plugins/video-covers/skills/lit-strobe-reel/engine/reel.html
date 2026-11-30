@@ -93,10 +93,10 @@ function comp(n,draw){const L=LAY[n]||0,h=lh(n),sd=h%2;if(!L)return draw();x.sav
  else{const bh=Math.round(DH*.56),y=sd?66:DH-66-bh;bg(K);rect(X0,sd?y+bh+18:y-20,CW,2,N);ticks(sd?y+bh+32:y-56);x.beginPath();x.rect(0,y,DW,bh);x.clip();x.translate(0,y+bh/2-DH/2)}
  draw();x.restore()}
 // the look's frame (engine/frame.mjs): scenes draw inside its inset, the frame on top, every frame of the film
-const FR=CFG.frame||'off',INS=frameInset(FR),FG={rect,ring:(a,b,r,lw,c,a0,a1)=>{x.strokeStyle=c;x.lineWidth=lw;x.beginPath();x.arc(a,b,r,a0,a1);x.stroke()},text:(s,a,b,z,c,al,rot)=>{x.save();x.translate(a,b);x.rotate(rot);x.font=MONO(z,500);x.fillStyle=c;x.textAlign=al;x.fillText(s,0,0);x.restore()}};
+const FR=CFG.frame||'off',INS=frameInset(FR),FG={rect,ring:(a,b,r,lw,c,a0,a1)=>{x.strokeStyle=c;x.lineWidth=lw;x.beginPath();x.arc(a,b,r,a0,a1);x.stroke()},text:(s,a,b,z,c,al,rot,face)=>{x.save();x.translate(a,b);x.rotate(rot);x.font=face==='display'?(/[ㄱ-힣]/.test(s)?KOR(z,800):HEL(z,700)):MONO(z,500);x.fillStyle=c;x.textAlign=al;x.fillText(s,0,0);x.restore()}};
 const S=(fb,p)=>{FB=fb;const m=MAP[fb],o={},f=fb*BF+p,go=()=>comp(m.block,()=>SCENE[m.block](o,m.at,p,f));
  if(INS){x.save();x.beginPath();x.rect(INS[0],INS[1],INS[2],INS[3]);x.clip();x.translate(INS[0],INS[1]);x.scale(INS[2]/DW,INS[3]/DH);go();x.restore()}else go();
- if(FR!=='off'){x.save();x.textAlign='left';drawFrame(FG,{kind:FR,ink:K,paper:N,accent:L,words:CFG.words,labels:CFG.labels,hist:(LEVELS.level||[]).slice(Math.max(0,f-23),f+1),t:f});x.restore()}const r=resolvePost(LENS,CFG.post||{},o);if(STROBE==='off'||(STROBE==='bursts'&&p>=8))r.inv=0;return r};
+ if(FR!=='off'){x.save();x.textAlign='left';drawFrame(FG,{kind:FR,ink:K,paper:N,accent:L,margin:GM,words:CFG.words,labels:CFG.labels,hist:(LEVELS.level||[]).slice(Math.max(0,f-23),f+1),t:f});x.restore()}const r=resolvePost(LENS,CFG.post||{},o);if(STROBE==='off'||(STROBE==='bursts'&&p>=8))r.inv=0;return r};
 // ---- lens: shallow focus + bokeh, zoom blur, halation, aberration, tube, grain ----
 const gl=document.getElementById('g').getContext('webgl2',{preserveDrawingBuffer:true,antialias:false});gl.getExtension('EXT_color_buffer_float');
 const VS=`#version 300 es

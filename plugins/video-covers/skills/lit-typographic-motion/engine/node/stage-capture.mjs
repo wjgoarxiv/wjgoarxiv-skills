@@ -145,7 +145,7 @@ export class FramePool {
         const done = this.waiting.get(msg.id);
         this.waiting.delete(msg.id);
         if (msg.error) done.reject(new Error(msg.error));
-        else done.resolve({ ...msg, rgba: Buffer.from(msg.rgba) });
+        else done.resolve({ ...msg, rgba: Buffer.from(msg.rgba), film: msg.film ? Buffer.from(msg.film) : null });
       });
       w.on("error", (error) => {
         for (const p of this.waiting.values()) p.reject(error);
@@ -154,8 +154,8 @@ export class FramePool {
     }
   }
 
-  /** Analyse one capture, or average several sub-frame captures (an array) and analyse the result. */
-  analyze(png, width, height) {
+  /** Analyse one capture, or average several sub-frame captures (an array) and analyse the result; `post` adds the film kit's frame. */
+  analyze(png, width, height, post = null) {
     const id = ++this.id;
     const worker = this.workers[this.next++ % this.workers.length];
     const own = (b) => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength);
@@ -163,7 +163,7 @@ export class FramePool {
     const copies = many ? png.map(own) : [own(png)];
     return new Promise((resolve, reject) => {
       this.waiting.set(id, { resolve, reject });
-      worker.postMessage(many ? { id, pngs: copies, width, height } : { id, png: copies[0], width, height }, copies);
+      worker.postMessage(many ? { id, pngs: copies, post, width, height } : { id, png: copies[0], post, width, height }, copies);
     });
   }
 
@@ -173,9 +173,9 @@ export class FramePool {
 }
 
 /** Analyse one capture; a decoded size that is not the format's is exit 17. */
-export async function analyzeChecked(pool, png, width, height) {
+export async function analyzeChecked(pool, png, width, height, post = null) {
   try {
-    return await pool.analyze(png, width, height);
+    return await pool.analyze(png, width, height, post);
   } catch (error) {
     if (/^captured \d+x\d+/u.test(error.message)) throw new BlockedError(EXIT.STAGE_CONTRACT_ERROR, `STAGE_CONTRACT_ERROR: ${error.message}`);
     throw error;

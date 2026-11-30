@@ -1,6 +1,6 @@
 ---
 name: lit-strobe-reel
-description: Makes a 16:9 reel with sound (1280x720) from three words and one settings file, cutting between type, marks and Blender-photographed objects on the beat. Five looks set the whole film - poster (Swiss and brutalist type that strobes on the beat), dawn (low sun, slow camera, warm grade, no strobe), nightglass (one hue in haze, a side rack of panels, strobe in bursts), blueprint (cyanotype grain, long holds) and acidscan (acid green and ultramarine, wireframe, HUD rings) - with their palette, faces, grid, tempo, strobe, texture and frame. Eight object packs (keys, transit, tape, stones, pads, stage, and glasses and train, which cut one long photoreal shot), or a pack written for the film's own subject. Use for a strobe reel, a mood or music reel with real scenes, a night or club visual, a brutalist, Swiss or scanned-blueprint type reel. It runs no flash check, so an accessible, ad or broadcast film, a film with a flash limit, a README cover loop, and any other short film belong to lit-typographic-motion.
+description: Makes a 16:9 reel with sound (1280x720 by default, up to 4K) from three words and one settings file, cutting between type, marks and Blender-photographed objects on the beat. Five looks set the whole film - poster (Swiss and brutalist type that strobes on the beat), dawn (low sun, slow camera, warm grade, no strobe), nightglass (one hue in haze, a side rack of panels, strobe in bursts), blueprint (cyanotype grain, long holds) and acidscan (acid green and ultramarine, wireframe, HUD rings) - with their palette, faces, grid, tempo, strobe, texture and frame. Eight object packs (keys, transit, tape, stones, pads, stage, and glasses and train, which cut one long photoreal shot), or a pack written for the film's own subject. Use for a strobe reel, a mood or music reel with real scenes, a night or club visual, a brutalist, Swiss or scanned-blueprint type reel. It runs no flash check, so an accessible, ad or broadcast film, a film with a flash limit, a README cover loop, and any other short film belong to lit-typographic-motion.
 ---
 
 # lit-strobe-reel
@@ -204,6 +204,36 @@ each lit window is a cut. A bogie crossing the joint by the bench is a clack. Th
 platform, and the film ends on a can dropping in a vending machine. Its film is `wait-pass-gone`. Start a new subject
 with `new <folder> --pack train --own` and rewrite every file for that subject; never keep the platform.
 
+## Measure the motion
+
+`engine/motion.mjs` turns a finished film into numbers, so a critic and the maintainer read how it moves instead of
+judging by impression. It takes any mp4, a strobe reel or a `lit-typographic-motion` film, and needs only ffmpeg and
+ffprobe.
+
+```
+node "$SKILL_ROOT/engine/motion.mjs" <film.mp4> [--film <film folder>] [--out <folder>] [--hold N] [--cut N] [--jump N] [--json]
+```
+
+It prints a short report and writes `<name>-motion.png` (the plot) and `<name>-motion.json` (every number) to `--out`,
+or to the mp4's own folder when `--out` is left out. Open the PNG with Read: the top panel is the change from each frame
+to the one before (hold line amber, cuts as red ticks), the lower panel the mean brightness with a yellow tick at each step.
+
+| Part | What it says |
+| --- | --- |
+| hold | The share of frames that change less than 0.006 from the frame before (`--hold`), and the share that change a tenth of that: dead still |
+| cuts | Where the whole picture changes by 0.1 or more (`--cut`), once each |
+| rhythm | The gaps between cuts: smallest, median, mean, largest, and the spread over the mean (0 is a metronome); in beats with `--film` |
+| shots | Each stretch between cuts with its start, length, hold share and peak change; the report lists the twelve longest |
+| flash | Whole-frame brightness steps of 0.15 or more (`--jump`): how many, how many a second, the most in any one second |
+| causal strobe | With `--film <folder>` (the film's own folder, with its `film.json`): the steps sorted by the film's beat map, by block and against the beat grid, and the blocks and beats that carry none |
+
+Causal strobe is information and gates nothing: a strobe reel flashes by design and has no flash audit. For a film whose
+strobe has a cause in the picture (see "A scene that makes its own strobe"), read the per-block counts: quiet blocks
+should show no step and the blocks that hold the cause should. A strobe block flips between beats, so the share of steps
+on the beat grid is only a little above the chance level printed beside it. `references/motion-baseline.md` holds the
+numbers of the films made so far, by kind. The measure reads a 160x90 grey copy: a slow drift under the hold threshold
+counts as a hold, and a dissolve is not a cut.
+
 ## film.json
 
 | Key | What it sets |
@@ -216,6 +246,7 @@ with `new <folder> --pack train --own` and rewrite every file for that subject; 
 | `grid` | `cols` (2 to 24) and `margin` (0 to 300 px at 1920 wide): the type area and the columns the layouts and frames sit on |
 | `bpm` | 60 to 150. A beat is always 24 frames, so the frame rate follows the tempo (bpm × 0.4) |
 | `strobe` | `full`, `bursts` or `off` |
+| `size` | `[width, height]`, whole pixels, exactly 16:9, 640 to 3840 wide; 1280x720 when left out. It sets the Chrome capture, the Blender plates and the encode together. The frame rate and the 24 frames a beat do not change with it, so a larger frame renders slower and never changes the tempo or the cut. `footage` plates are drawn scaled to fit |
 | `post` | Film-wide texture, each 0 to 3: grain, dust, hal (halation), vig (vignette), ca (colour fringe), crt, ton, tint (one-colour print from ink to paper), scan (scan lines) |
 | `frame` | `off`, `rack`, `corners` or `hud`: a layer drawn over every frame, fed by the film's sound |
 | `labels` | Small captions the frame shows; text like any other copy |
@@ -251,6 +282,6 @@ ending.
 `engine/` holds the shared scenes and lens (`reel.html`), the Blender stage (`hw.py`, with camera paths and look worlds
 in `stage.py`), the sound (`audio.mjs`), the settings and look check (`check.mjs`), the text rule (`copy.mjs`), the
 block lengths and layouts (`blocks.mjs`), the film-wide texture (`post.mjs`), the frame layer (`frame.mjs`) and the
-capture (`render.mjs`). `looks/` holds one file per look. A pack is `packs/<name>/` with `data.mjs`, `scenes.js`,
+capture (`render.mjs`), and the motion measure (`motion.mjs`, its numbers in `references/motion-baseline.md`). `looks/` holds one file per look. A pack is `packs/<name>/` with `data.mjs`, `scenes.js`,
 `shots.py` and `cues.mjs`. `films/` holds one settings file per example. The bundled faces are read from
 `../lit-typographic-motion/fonts/`.

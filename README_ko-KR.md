@@ -161,7 +161,9 @@ README 커버 루프입니다. 전체 그림, 스킬 지도, 설치 경로는 `l
 
 1. 먼저 청중과 내용에 맞는 디자인 방향을 정합니다.
 2. 슬라이드를 Markdown으로 쓴 다음, 편집 가능한 네이티브 차트와 Pretendard 글꼴을 넣어 컴파일합니다.
-3. QA 게이트가 넘치는 글, 약한 대비, 비었거나 허전한 슬라이드를 잡아냅니다.
+3. QA 게이트가 넘치는 글, 약한 대비, 비었거나 허전한 슬라이드를 잡아냅니다. `poster-field`나 `poster-image`로 선언한
+   슬라이드(색면이나 전면 사진 위에 포스터 크기 문장 하나)는 전용 검사 네 가지를 받고, 덱 안에서 연속 두 장, 전체의
+   4분의 1까지만 쓸 수 있습니다.
 4. 렌더링한 페이지까지 직접 확인해야 완성으로 칩니다.
 
 </details>
@@ -229,7 +231,8 @@ README 커버 루프입니다. 전체 그림, 스킬 지도, 설치 경로는 `l
 - **`ui-direction`** 은 한 번 읽고 지나가는 페이지를 위해 방향 계약서 셋을 씁니다. 계약서에는 주제, 이미지 소스, 타입
   크기, 피해야 할 기본 페이지가 들어갑니다. 셋이 서로 다른지 확인한 뒤, 고른 하나를 world로 바꿉니다. world는 짧은
   seed에서 모든 색 역할을 유도하고 라이트와 다크 양쪽에서 글자 대비가 4.5를 넘도록 조정한 완전한 스타일 파일입니다.
-  `frontend-ui-ux`가 이 파일을 `design-lock.mjs init --from`으로 고정하고 그 안에서 만듭니다.
+  `frontend-ui-ux`가 이 파일을 `design-lock.mjs init --from`으로 고정하고 그 안에서 만듭니다. `shader`를 선언한
+  `experience` world는 함께 실린 WebGL2 hero를 쓸 수 있고, 쓸 수 없는 환경에서는 포스터 이미지가 보입니다.
 - **`design-critique`** 는 스크린샷과 계약서를 빌드 맥락을 모르는 읽는이에게 넘깁니다. 노트는 최대 다섯 개이고, 각
   노트에는 어디서 보이는지와 무엇을 바꿀지가 붙습니다. 두 번째 라운드부터는 새 결과와 이전 결과를 어느 쪽인지 모른 채
   비교하고, 새 결과가 이겼을 때만 그 라운드를 인정합니다.
@@ -267,6 +270,10 @@ README 커버 루프입니다. 전체 그림, 스킬 지도, 설치 경로는 `l
   릴로 자르는 `glasses`, `train` 팩 가운데 하나의 예시 설정 파일을 복사하고 설정을 검사합니다. 박자마다 한 장씩 모은 시트를 먼저 보여 준 다음 영상을 렌더합니다. `train`은
   지나가는 열차의 창문이 점멸을 만듭니다.
 - **README 덧붙임:** `readme-studio`는 검수한 커버, 윤곽선으로 바꾼 제목 글자, 원하면 움직이는 커버까지 붙여 줍니다.
+  `compositions/` 폴더는 world 파일의 팔레트로 커버 다섯 가지를 그리고, 그중 하나는 약 39 KB짜리 움직이는 SVG입니다.
+- **라이브 효과:** `agentvfx/web-bindings/`는 내보낸 효과를 포인터, 섹션의 스크롤 진행도, 보이는 섹션으로 움직입니다.
+- **post kit:** `lit-typographic-motion`의 stage 영상은 `post` 항목으로 grain, halation, chromatic aberration을 켤 수
+  있습니다. 적지 않으면 꺼져 있고, grain은 파일 크기를 크게 늘립니다.
 
 </details>
 
@@ -905,6 +912,24 @@ grok plugin install "<path to your wjgoarxiv-skills clone>/variants/litgrok/lit-
   쪽을 `pair`로 기록합니다. 둘 다 선택 항목이고 모든 영상에 쓸 수 있습니다. critic이 새 라운드를 고르지 않았거나 마지막
   판정이 rebuild 또는 recapture이면 답변에 남는 미해결 항목이 되고, 끝난 영상을 붙잡지는 않습니다.
 
+`video-covers` 0.1.13:
+- `skills/lit-typographic-motion/engine/node/treatment.mjs`, `skills/lit-typographic-motion/engine/node/stage.mjs`,
+  `skills/lit-typographic-motion/engine/node/stage-capture.mjs`,
+  `skills/lit-typographic-motion/engine/node/frame-worker.mjs`: stage 영상에 선택 항목 `post`(halation, ca, grain)를
+  적을 수 있습니다. 적지 않으면 꺼져 있습니다. kit은 `engine/node/film-post.mjs`(여기서 씀, 영수증 줄 없음)에서 sub-frame을
+  합친 뒤에 돌아가므로 grain의 양이 그대로 남고, 프레임 번호로 seed를 정합니다. `film.mp4`에만 들어갑니다.
+  `engine/node/film-qa.mjs`에는 경고만 내는 `FILM-GRAIN` 줄이 생겼습니다.
+- `skills/lit-typographic-motion/references/treatment.md`, `skills/lit-typographic-motion/references/stage.md`,
+  `skills/lit-typographic-motion/references/engine-contract.md`,
+  `skills/lit-typographic-motion/references/craft-loop.md`: `post` 항목, 돌아가는 위치, 파일 크기에 드는 비용.
+- `skills/lit-strobe-reel/`(여기서 씀, 영수증 줄 없음): 영상에 `size`를 적을 수 있습니다(16:9, 너비 640부터 3840, 적지
+  않으면 1280x720). `engine/motion.mjs`는 어떤 mp4든 정지 구간, 컷, 컷 리듬, 밝기 변화를 재고 영상의 beat map과
+  대조합니다. `references/motion-baseline.md`에 지금까지 만든 영상의 수치가 있습니다.
+- `skills/agentvfx/web-bindings/`(여기서 씀, 영수증 줄 없음. 복사해 온 agentvfx 파일은 그대로): `export-web`으로 내보낸
+  효과에 포인터, 스크롤, 섹션 입력을 연결합니다.
+- `skills/readme-studio/compositions/`(여기서 씀, 영수증 줄 없음. 옮겨 온 readme-studio 파일은 그대로): world 파일에서
+  팔레트를 읽는 커버 컴포지션 다섯 가지이고, 그중 하나는 움직이는 SVG입니다.
+
 `video-covers` 0.1.11:
 - `skills/lit-strobe-reel/engine/frame.mjs`, `engine/reel.html`, `engine/check.mjs`: 화면 전체를 쓰는 테두리 세 가지
   (`grain`, `rule`, `plate`)를 넣었습니다. 글자는 두 줄까지만 쓰고 미터는 없습니다. 룩은 아직 지금 테두리를 그대로 쓰고,
@@ -983,7 +1008,18 @@ grok plugin install "<path to your wjgoarxiv-skills clone>/variants/litgrok/lit-
   `data-ui-moment`로 표시한 요소 안에서는 CF-102가 제목 행간을 그 기록값까지 받아들입니다. 그 밖에서는 기준이 그대로이고,
   0.2.1 이전에 쓴 lock은 전과 똑같이 동작합니다.
 
-`decks`와 `documents`는 고칠 게 없습니다. 오피스 런타임은 `lib/office-runtime.mjs`가 처음 쓸 때 스스로 설치하고, 그
+`decks` 0.2.0 (여기서 고친 내용. 포스터 레이아웃 `poster-field`와 `poster-image`, 그리고 전용 게이트 검사):
+- `skills/lit-pptx/scripts/compile-deck.js`, `skills/lit-pptx/scripts/lib/layout-resolver.js`,
+  `skills/lit-pptx/scripts/lib/grid-resolver.js`, `skills/lit-pptx/scripts/lib/render-pack.js`: 두 레이아웃, 슬라이드
+  높이의 20-35%에 맞춘 문장 크기, `scripts/lib/poster-scrim.js`(여기서 씀, 영수증 줄 없음)가 사진 위에서 잰 scrim.
+- `skills/lit-pptx/scripts/qa_deck.py`, `skills/lit-pptx/scripts/deck_craft.py`,
+  `skills/lit-pptx/scripts/craft_extras.py`: 포스터 슬라이드는 sparse 규칙 대신 `scripts/poster_checks.py`(여기서 씀,
+  영수증 줄 없음. OF-121부터 OF-124)가 검사합니다. 다른 슬라이드는 모든 규칙이 그대로입니다.
+- `skills/lit-pptx/SKILL.md`, `skills/lit-pptx/references/layout-families.md`,
+  `skills/lit-pptx/references/authoring-guide.md`, `skills/lit-pptx/references/anti-slop-checklist.md`: 레이아웃,
+  소스 문법, 네 가지 검사.
+
+`documents`는 고칠 게 없고, `decks`도 런타임 때문에 고친 것은 없습니다. 오피스 런타임은 `lib/office-runtime.mjs`가 처음 쓸 때 스스로 설치하고, 그
 `status`도 플러그인에서 돌아갑니다. `variants/`의 에디션들은 이미 혼자 돌아가도록 손봤고(각 `CHANGES.md` 참고), 제품이 없앤
 명령을 가리키는 에디션은 없습니다.
 

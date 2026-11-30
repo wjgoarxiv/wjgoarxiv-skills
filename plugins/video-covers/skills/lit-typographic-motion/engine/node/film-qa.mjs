@@ -14,6 +14,9 @@ export const FILM_QA = Object.freeze({
   truePeakDbtp: -1,
   shortTermOverLu: 8,
   dcOffset: 0.01,
+  grainMinBitsPerPixel: 0.1, // film grain: video bits per pixel per frame under this, the encoder is smoothing it away
+  grainMaxKbps: 40000, // film grain: video bitrate over this, the file is heavy (over 300 MB a minute) and a platform re-encode will smooth the grain
+  grainMinCodeValues: 1, // film grain: its sd in 8-bit code values (about 44 x the grain amount) under this, rounding eats it
 });
 
 const num = (re, text) => [...text.matchAll(re)].map((m) => Number(m[1]));
@@ -32,11 +35,34 @@ export function parseFilmLog(log, { durationSec }) {
   const shortTerm = [...log.matchAll(/t: ([\d.]+)\s+TARGET:.*?S:\s*(-?[\d.]+)/gu)].map((m) => ({ t: Number(m[1]), s: Number(m[2]) }));
   const dc = num(/DC offset: (-?[\d.e+-]+)/gu, log).at(-1);
   const nan = num(/Number of NaNs: ([\d.]+)/gu, log).at(-1);
-  return { cuts, freezes, blacks, integrated, truePeak, shortTerm, dc, nan };
+  const stream = log.match(/Video: [^\n]*?, (yuv\S+?)[,(][^\n]*?, (\d+)x(\d+)[^\n]*?, (\d+) kb\/s/u);
+  const video = stream ? { pixFmt: stream[1], width: Number(stream[2]), height: Number(stream[3]), kbps: Number(stream[4]) } : null;
+  return { cuts, freezes, blacks, integrated, truePeak, shortTerm, dc, nan, video };
+}
+
+/**
+ * The film post kit's grain against the encode: the master is 8-bit 4:2:0, so grain finer than about one code
+ * value rounds away, and a video stream with too few bits per pixel is smoothed by the encoder (banding in the
+ * gradients, a plastic look). The grain's sd in code values is about 44 x its amount in the mid tones. Grain is
+ * also the costliest thing an encoder holds: past FILM_QA.grainMaxKbps the file is heavy.
+ */
+function grainRule(video, grain, fps) {
+  const sd = grain * 44;
+  if (!video) return { id: "FILM-GRAIN", status: "WARN", detail: "the encoded film's bitrate was not readable, so the grain's survival is unchecked" };
+  const bpp = (video.kbps * 1000) / (video.width * video.height * fps);
+  const thin = bpp < FILM_QA.grainMinBitsPerPixel;
+  const fine = sd < FILM_QA.grainMinCodeValues;
+  const facts = `grain ${grain} is about ${sd.toFixed(1)} code values; ${video.pixFmt}, ${(video.kbps / 1000).toFixed(1)} Mb/s is ${bpp.toFixed(3)} bits per pixel per frame`;
+  const heavy = video.kbps > FILM_QA.grainMaxKbps;
+  const status = thin || fine || heavy ? "WARN" : "PASS";
+  const fix = thin ? "; the encoder is spending too few bits to hold grain (look for banding in the gradients)"
+    : fine ? "; that is under one 8-bit code value, so the grain rounds away (raise it to 0.03 or more)"
+      : heavy ? `; that is about ${Math.round((video.kbps * 60) / 8000)} MB a minute (a lower grain keeps the file small)` : "";
+  return { id: "FILM-GRAIN", status, detail: `${facts}${fix}` };
 }
 
 /** Turn measurements into gate rules. `boundaries` are the planned cut times (beat starts, end card start). */
-export function filmQaRules(m, { fps, boundaries = [], cardStartSec = null, hasAudio }) {
+export function filmQaRules(m, { fps, boundaries = [], cardStartSec = null, hasAudio, grain = 0 }) {
   const rules = [];
   const near = (t) => boundaries.some((b) => Math.abs(b - t) <= 2 / fps + 0.05);
   const unplanned = m.cuts.filter((t) => !near(t) && !(cardStartSec !== null && t >= cardStartSec - 0.05));
@@ -45,6 +71,7 @@ export function filmQaRules(m, { fps, boundaries = [], cardStartSec = null, hasA
   const frozen = m.freezes.filter((f) => f.start < body - 0.05 && Math.min(f.end, body) - f.start >= FILM_QA.freezeSec);
   rules.push({ id: "FILM-FREEZE", status: frozen.length ? "WARN" : "PASS", detail: frozen.length ? `the picture stops for ${FILM_QA.freezeSec} s or more at ${secs(frozen.map((f) => f.start))} (before the end card); a held shot should still move` : `no still run of ${FILM_QA.freezeSec} s or more before the end card` });
   rules.push({ id: "FILM-BLACK", status: m.blacks.length ? "WARN" : "PASS", detail: m.blacks.length ? `black run(s) of ${FILM_QA.blackSec} s or more in the encoded film at ${secs(m.blacks.map((b) => b.start))}` : "no black run in the encoded film" });
+  if (grain > 0) rules.push(grainRule(m.video, grain, fps));
   if (!hasAudio) return rules;
   const tp = m.truePeak;
   rules.push({ id: "SOUND-TRUEPEAK", status: Number.isFinite(tp) && tp > FILM_QA.truePeakDbtp ? "WARN" : "PASS", detail: Number.isFinite(tp) ? `true peak ${tp.toFixed(1)} dBTP (limit ${FILM_QA.truePeakDbtp} dBTP; a sample peak under it can still clip after decoding)` : "true peak not measured" });
@@ -59,11 +86,11 @@ export function filmQaRules(m, { fps, boundaries = [], cardStartSec = null, hasA
 }
 
 /** Decode the encoded film once and return its rules. A decode that fails is one WARN, never a FAIL. */
-export function filmQa({ ffmpeg, film, fps, durationSec, boundaries = [], cardStartSec = null, hasAudio }) {
+export function filmQa({ ffmpeg, film, fps, durationSec, boundaries = [], cardStartSec = null, hasAudio, grain = 0 }) {
   const v = `[0:v]scdet=threshold=${FILM_QA.cutScore},freezedetect=n=${FILM_QA.freezeNoiseDb}dB:d=${Math.min(FILM_QA.freezeSec, 1)},blackdetect=d=${FILM_QA.blackSec}:pix_th=${FILM_QA.blackPixel}[v]`;
   const a = "[0:a:0]ebur128=peak=true:framelog=info,astats=measure_overall=DC_offset+Number_of_NaNs:measure_perchannel=none[a]";
   const args = ["-hide_banner", "-nostats", "-i", film, "-filter_complex", hasAudio ? `${v};${a}` : v, "-map", "[v]", ...(hasAudio ? ["-map", "[a]"] : []), "-f", "null", "-"];
   const r = spawnSync(ffmpeg, args, { encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
   if (!ffmpeg || r.status !== 0) return [{ id: "FILM-QA", status: "WARN", detail: `the encoded film could not be decoded for its checks (${r.error?.message ?? `ffmpeg exit ${r.status}`})` }];
-  return filmQaRules(parseFilmLog(r.stderr, { durationSec }), { fps, boundaries, cardStartSec, hasAudio });
+  return filmQaRules(parseFilmLog(r.stderr, { durationSec }), { fps, boundaries, cardStartSec, hasAudio, grain });
 }

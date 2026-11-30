@@ -41,7 +41,7 @@ export function blurFor(treatment) {
   return { samples: mb.samples ?? STAGE_BLUR.samples, shutter: mb.shutter ?? STAGE_BLUR.shutter };
 }
 
-const TO_LINEAR = new Float32Array(256);
+export const TO_LINEAR = new Float32Array(256);
 for (let i = 0; i < 256; i++) {
   const c = i / 255;
   TO_LINEAR[i] = c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;

@@ -162,7 +162,9 @@ embedded Pretendard fonts. Charts can come in from `lit-scientific-visualization
 
 1. It picks a design direction for the audience and the content first.
 2. It writes the slides in Markdown and compiles them with native, editable charts and embedded Pretendard fonts.
-3. A QA gate looks for overflow, weak contrast and sparse or blank slides.
+3. A QA gate looks for overflow, weak contrast and sparse or blank slides. A slide declared `poster-field` or
+   `poster-image` (one statement at poster size on a colour field or a full-bleed picture) has its own four checks,
+   and a deck may hold at most two in a row and one in four.
 4. The rendered pages get a review before the deck counts as done.
 
 </details>
@@ -232,7 +234,8 @@ judges the result.
 - **`ui-direction`** writes three direction contracts for a read-once page (subject, image source, type scale, the
   default page it avoids), checks that they differ, and turns the one you pick into a world: a full style file with
   every colour role derived from a short seed and moved until its text clears 4.5 in light and dark.
-  `frontend-ui-ux` locks that file with `design-lock.mjs init --from` and builds in it.
+  `frontend-ui-ux` locks that file with `design-lock.mjs init --from` and builds in it. An `experience` world that
+  declares `shader` may use the bundled WebGL2 hero, which falls back to a poster image.
 - **`design-critique`** hands the screenshots and the contract to a reader with no build context. It returns at most
   five notes, each with where it is visible and the change to make, and from the second round it compares the new
   render with the previous one without knowing which is which. A round counts only when the new one wins.
@@ -273,6 +276,11 @@ names no skill, picks one of the four and loads it. It is Claude Code only too, 
   windows make the strobe). It checks the file, renders a
   sheet with one frame per beat for you to look at, then the film.
 - **README extras:** `readme-studio` adds an inspected cover, outlined title type and, if you want one, a motion cover.
+  Its `compositions/` folder draws five covers from a world file's palette, one of them an animated SVG of about 39 KB.
+- **Live effects:** `agentvfx/web-bindings/` lets a page drive an exported effect from the pointer, a section's scroll
+  progress and the section in view.
+- **Post kit:** a stage film in `lit-typographic-motion` may ask for grain, halation and chromatic aberration with a
+  `post` field. It is off unless asked for, and grain raises the file size sharply.
 
 </details>
 
@@ -921,6 +929,25 @@ throw away every cache already on disk.
   two unlabelled renders the critic preferred. Both are optional and apply to any film. A round the critic did not
   prefer, and a last verdict of rebuild or recapture, are open items in the reply; neither holds a finished film.
 
+`video-covers` 0.1.13:
+- `skills/lit-typographic-motion/engine/node/treatment.mjs`, `skills/lit-typographic-motion/engine/node/stage.mjs`,
+  `skills/lit-typographic-motion/engine/node/stage-capture.mjs` and
+  `skills/lit-typographic-motion/engine/node/frame-worker.mjs`: a stage film may carry an optional `post` field
+  (halation, ca, grain; off when absent). The kit runs in `engine/node/film-post.mjs` (written here, no receipt row)
+  after the sub-frames are blended, so grain keeps its amount, and it is seeded from the frame index. Only `film.mp4`
+  carries it. `engine/node/film-qa.mjs` gains the WARN-only `FILM-GRAIN` line.
+- `skills/lit-typographic-motion/references/treatment.md`, `skills/lit-typographic-motion/references/stage.md`,
+  `skills/lit-typographic-motion/references/engine-contract.md` and
+  `skills/lit-typographic-motion/references/craft-loop.md`: the `post` field, where it runs and what it costs in
+  file size.
+- `skills/lit-strobe-reel/` (written here, no receipt rows): a film may set `size` (16:9, 640 to 3840 wide, 1280x720
+  when left out), and `engine/motion.mjs` measures any mp4: holds, cuts, cut rhythm and brightness steps against the
+  film's beat map. `references/motion-baseline.md` holds the numbers of the films made so far.
+- `skills/agentvfx/web-bindings/` (written here, no receipt rows; the copied agentvfx files are unchanged): pointer,
+  scroll and section inputs for an effect exported with `export-web`.
+- `skills/readme-studio/compositions/` (written here, no receipt rows; the moved readme-studio files are unchanged):
+  five cover compositions that take their palette from a world file, one of them an animated SVG.
+
 `video-covers` 0.1.11:
 - `skills/lit-strobe-reel/engine/frame.mjs`, `engine/reel.html` and `engine/check.mjs`: three full-bleed frames
   (`grain`, `rule`, `plate`) with at most two lines of type and no meters. The looks keep their current frames for
@@ -1004,7 +1031,19 @@ throw away every cache already on disk.
   inside the element marked `data-ui-moment`, CF-102 accepts a heading line height down to that recorded value.
   Everywhere else the band is unchanged, and a lock written before 0.2.1 behaves as before.
 
-`decks` and `documents` need no edit: the office runtime installs itself on first use from `lib/office-runtime.mjs`,
+`decks` 0.2.0 (changes made here: two poster layouts, `poster-field` and `poster-image`, with their own gate checks):
+- `skills/lit-pptx/scripts/compile-deck.js`, `skills/lit-pptx/scripts/lib/layout-resolver.js`,
+  `skills/lit-pptx/scripts/lib/grid-resolver.js` and `skills/lit-pptx/scripts/lib/render-pack.js`: the two layouts,
+  the statement sized to 20-35% of the slide height, and a scrim measured on the picture by
+  `scripts/lib/poster-scrim.js` (written here, no receipt row).
+- `skills/lit-pptx/scripts/qa_deck.py`, `skills/lit-pptx/scripts/deck_craft.py` and
+  `skills/lit-pptx/scripts/craft_extras.py`: a poster slide is checked by `scripts/poster_checks.py` (written here,
+  no receipt row; OF-121 to OF-124) in place of the sparse-slide rules. Every other slide keeps every rule.
+- `skills/lit-pptx/SKILL.md`, `skills/lit-pptx/references/layout-families.md`,
+  `skills/lit-pptx/references/authoring-guide.md` and `skills/lit-pptx/references/anti-slop-checklist.md`: the
+  layouts, their source syntax and the four checks.
+
+`documents` needs no edit, and `decks` needed none for its runtime: the office runtime installs itself on first use from `lib/office-runtime.mjs`,
 and its `status` runs from the plugin. The editions under `variants/` were already made to run on their own (see each
 `CHANGES.md`); none of them names a command its product removed.
 

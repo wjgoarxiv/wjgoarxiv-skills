@@ -17,11 +17,14 @@ const SUPPORT_FOLDERS = { figures: ['lit-humanizer'], design: ['browser-drive', 
 const NATIVE_FILES = { 'video-covers': ['plugins/video-covers/hooks/hooks.json', 'plugins/video-covers/hooks/motion-hook.mjs',
   'plugins/video-covers/skills/lit-typographic-motion/engine/node/film-qa.mjs',
   'plugins/video-covers/skills/lit-typographic-motion/engine/node/blend.mjs',
+  'plugins/video-covers/skills/lit-typographic-motion/engine/node/film-post.mjs',
   'plugins/video-covers/skills/lit-typographic-motion/engine/stage/depth-kit.js',
-  'plugins/video-covers/skills/lit-typographic-motion/engine/stage/depth-math.js'] };
+  'plugins/video-covers/skills/lit-typographic-motion/engine/stage/depth-math.js'],
+  decks: ['plugins/decks/skills/lit-pptx/scripts/poster_checks.py', 'plugins/decks/skills/lit-pptx/scripts/lib/poster-scrim.js'] };
 // Skill folders written here: nothing inside them carries a receipt row.
 const NATIVE_DIRS = ['plugins/video-covers/skills/lit-strobe-reel/', 'plugins/video-covers/skills/video/',
-  'plugins/design/skills/ui-direction/', 'plugins/design/skills/design-critique/'];
+  'plugins/design/skills/ui-direction/', 'plugins/design/skills/design-critique/',
+  'plugins/video-covers/skills/agentvfx/web-bindings/', 'plugins/video-covers/skills/readme-studio/compositions/'];
 // Plugins written here from the start: no file was copied, so they have no receipt file at all.
 const NATIVE_PLUGINS = ['sheets'];
 

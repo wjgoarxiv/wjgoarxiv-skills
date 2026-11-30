@@ -37,6 +37,8 @@ at the same relative places. Folders listed here without a `SKILL.md` are suppor
 `decks` carries 16 files of LitClaude's office runtime under `lib/`: the first-use installer (`office-runtime.mjs` and
 its lockfiles), the Python bootstrap, the data, integrity, render and mark helpers, and the modules they import.
 `documents` carries the same 16 files for lit-docx. LitClaude itself no longer ships the office runtime.
+lit-pptx changes here from `decks` 0.2.0: `scripts/poster_checks.py` and `scripts/lib/poster-scrim.js` were written
+here and have no receipt rows.
 
 | Fact | Detail |
 | --- | --- |
@@ -78,7 +80,9 @@ Two skills in `design` were written here and have no receipt rows:
   a seed and `scripts/check-contract.mjs` checks a direction contract for completeness. `scripts/check-imagery.mjs`
   refuses an image smaller than twice the width it is shown at, and `finish/` holds the effects layer (grain, depth,
   glass, pointer light) that stays off until the world declares an effect; `scripts/check-effects.mjs` compares a page
-  with that declaration. It imports nothing from the moved skills; `test/design-direction.test.mjs` checks that `design-lock.mjs` accepts every world it builds.
+  with that declaration. `finish/hero.js` is a WebGL2 hero with three fields, a poster fallback and one still frame
+  under reduced motion; it runs only for an `experience` world that declares `shader`
+  (`references/shader-hero.md`). It imports nothing from the moved skills; `test/design-direction.test.mjs` checks that `design-lock.mjs` accepts every world it builds.
 - **`skills/design-critique/`:** `scripts/score.mjs` decides what a critique round means and
   `scripts/sample-contrast.mjs` measures text contrast on the pixels of a screenshot. A project keeps its
   contract, world and round files in its own `.design/` folder, never in the plugin.
@@ -100,6 +104,11 @@ Two skills in `design` were written here and have no receipt rows:
   its looks name beyond the system ones are read from `skills/lit-typographic-motion/fonts/`.
 - **`skills/agentvfx/`:** copied unchanged from agentvfx-plugin commit `9377e19`, with receipt rows, its Apache-2.0
   `LICENSE` and its `NOTICE`. Claude Code only. The engine is not bundled: the skill runs the `agentvfx` npm package.
+  `web-bindings/` beside them was written here and has no receipt rows: it feeds an exported effect the pointer
+  position, a section's scroll progress and the section in view.
+- **`skills/readme-studio/compositions/`:** written here, no receipt rows. Five cover compositions (poster, object,
+  spec, procedural, animated) that read their palette from a world file and outline their type from the bundled
+  Archivo and Pretendard files.
 - **`skills/video/`:** written here for Claude Code alone, so it has no receipt rows and no folders under `variants/`.
   One `SKILL.md` that sends a video request to one of the four skills beside it.
 

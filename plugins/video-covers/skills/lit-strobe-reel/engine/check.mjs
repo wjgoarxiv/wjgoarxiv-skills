@@ -4,6 +4,8 @@ export class Bad extends Error{}
 const PACKS=path.join(path.dirname(fileURLToPath(import.meta.url)),"../packs"),LOOKS=path.join(path.dirname(fileURLToPath(import.meta.url)),"../looks");
 // faces a film may pick; "system" ones must be installed, the rest ship in the plugin (see FONTS in make.mjs)
 export const FACES={display:["helvetica","archivo","archivo-condensed","archivo-expanded","jetbrains","vt323","silkscreen"],mono:["jetbrains","jetbrains-nf","vt323","silkscreen"],hangul:["pretendard"]};
+/** the frame size a film may ask for: [width, height], 16:9, 640 to 3840 wide; 1280 x 720 when left out */
+export function sizeOf(v,bad){if(v===undefined)return[1280,720];if(!Array.isArray(v)||v.length!==2||!v.every(Number.isInteger))bad('"size" must be [width, height] in whole pixels');const[w,h]=v;if(w<640||w>3840)bad('size: the width must be 640 to 3840 pixels');if(w*9!==h*16)bad(`size: ${w} x ${h} is not 16:9 (try ${w-w%16} x ${(w-w%16)*9/16})`);return[w,h]}
 export const POST=["grain","dust","hal","vig","ca","crt","ton","tint","scan"];
 /** the look a film names (poster when none), with the film's own settings laid over it */
 export function lookOf(cfg,bad){const name=cfg.look===undefined?"poster":String(cfg.look),f=path.join(LOOKS,name+".json");
@@ -22,7 +24,7 @@ export async function loadFilm(dir){
  for(const k of["words","sub"])if(!Array.isArray(cfg[k])||cfg[k].length!==3||cfg[k].some(w=>typeof w!=="string"||!w))bad(`"${k}" needs exactly three entries`);
  if(!/^[A-Za-z0-9]{1,8}$/.test(cfg.words[0]))bad(`the first word is drawn in pixel type: 1 to 8 letters or digits, got "${cfg.words[0]}"`);
  if(!cfg.acts?.length||cfg.acts.some(a=>!a?.label||!Array.isArray(a.blocks)||!a.blocks.length))bad('"acts" needs at least one { label, blocks }');const order=cfg.acts.flatMap(a=>a.blocks);
- const look=lookOf(cfg,bad);Object.assign(cfg,look);
+ const look=lookOf(cfg,bad);Object.assign(cfg,look);cfg.size=sizeOf(cfg.size,bad);
  for(const k of["ink","paper","flood","accent","signal","phosphor"])if(!/^#[0-9a-f]{6}$/i.test(cfg.palette?.[k]||""))bad(`palette.${k} must be a #rrggbb colour`);
  const own=existsSync(path.join(dir,"pack")),name=own?"own":String(cfg.pack||"keys"),pdir=own?path.join(dir,"pack"):path.join(PACKS,name);if(!own&&(!/^[a-z0-9-]+$/.test(name)||!existsSync(path.join(pdir,"data.mjs"))))bad(`no pack "${name}" (have ${readdirSync(PACKS).join(", ")}, or put the film's own in pack/)`);
  for(const f of["data.mjs","scenes.js","shots.py","cues.mjs"])if(!existsSync(path.join(pdir,f)))throw new Bad(`pack ${name}: no ${f}`);

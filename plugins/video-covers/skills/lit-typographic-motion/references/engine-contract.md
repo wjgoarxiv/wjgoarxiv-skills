@@ -49,7 +49,8 @@ After a seek the engine resets a stateful shot and replays `advance` over the fr
 
 bloom + halation → chromatic aberration → tone shoulder → grain → vignette → fade → flash →
 shake/zoom → invert. All maths in linear light; the sRGB transfer happens once, in the last pass.
-Scenes may override any field for their frame, never the order.
+Scenes may override any field for their frame, never the order. On the stage path, `halation`, `ca` and
+`grain` have the same names and meaning as an optional treatment `post` (`treatment.md`).
 
 | Field | Range | Neutral |
 | --- | --- | --- |

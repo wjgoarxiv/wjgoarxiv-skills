@@ -237,7 +237,10 @@ The first is the board round: every beat midpoint, a −6 / 0 / +6 frame transit
 12-frame contact sheet, the storyboard `stills/board.png`, and the board check (the text QA replay with
 the style rules) in `stills/check.json`; exit 13 `BOARD_CHECK_FAIL` names each failed rule. Nothing is
 encoded. The second is the full render: the master, the preview, the poster, the reduced-motion still,
-the determinism re-check, the text QA replay, the sound mux, the gate and the board again. Give the full render call a timeout of at least 600 s, and
+the determinism re-check, the text QA replay, the sound mux, the gate and the board again. A treatment's
+`post` kit (halation, ca, grain; `treatment.md`) runs on each master frame after its sub-frames are blended and before the
+encoder takes it, so grain keeps its full amount; the flash audit reads the frames that ship, and the text, fill and
+determinism checks read the page's own frames. Give the full render call a timeout of at least 600 s, and
 never shorten the film to save render time.
 
 | Exit | Meaning |

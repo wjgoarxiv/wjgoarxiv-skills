@@ -5,6 +5,8 @@
 import { parentPort } from "node:worker_threads";
 import { analyzeFrame, busyShare } from "./analysis.mjs";
 import { blendFrames } from "./blend.mjs";
+import { applyPost } from "./film-post.mjs";
+import { cellsFromRgba } from "../core/flash.mjs";
 import { decodePng } from "./png.mjs";
 
 const decodeChecked = (png, width, height) => {
@@ -14,14 +16,20 @@ const decodeChecked = (png, width, height) => {
 };
 
 // `pngs` (the sub-frame captures of one motion-blurred frame) are averaged first, then analysed as one.
-parentPort.on("message", ({ id, png, pngs, width, height }) => {
+// `post` (the film post kit and the frame index) runs after the blend and after the analysis, which keeps
+// reading the picture the page drew; the flash audit alone reads the kit's frame, the one that ships.
+parentPort.on("message", ({ id, png, pngs, post, width, height }) => {
   try {
     const rgba = pngs ? blendFrames(pngs.map((p) => decodeChecked(p, width, height))) : decodeChecked(png, width, height);
     // A stage frame is opaque: analyzeFrame's alpha-as-ink count is meaningless here and is dropped.
     const { cells, luminanceP995, luminanceP005, rgbaSha256 } = analyzeFrame(rgba, width, height);
     const busy = busyShare(rgba, width, height);
     const buffer = rgba.buffer.slice(rgba.byteOffset, rgba.byteOffset + rgba.byteLength);
-    parentPort.postMessage({ id, rgba: buffer, cells, luminanceP995, luminanceP005, rgbaSha256, busy }, [buffer, cells.R.buffer, cells.G.buffer, cells.B.buffer]);
+    const film = post ? applyPost(rgba, width, height, post.frame, post) : null;
+    const filmCells = film ? cellsFromRgba(film, width, height) : null;
+    const filmBuffer = film ? film.buffer.slice(film.byteOffset, film.byteOffset + film.byteLength) : null;
+    parentPort.postMessage({ id, rgba: buffer, cells, luminanceP995, luminanceP005, rgbaSha256, busy, film: filmBuffer, filmCells }, [buffer, cells.R.buffer, cells.G.buffer, cells.B.buffer,
+      ...(film ? [filmBuffer, filmCells.R.buffer, filmCells.G.buffer, filmCells.B.buffer] : [])]);
   } catch (error) {
     parentPort.postMessage({ id, error: error.message });
   }

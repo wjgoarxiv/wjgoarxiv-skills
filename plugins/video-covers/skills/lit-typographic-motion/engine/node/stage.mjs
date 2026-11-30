@@ -21,6 +21,7 @@ import { resolveViewed, asBlocked } from "./pipeline.mjs";
 import { encodePng, rgbaToRgb } from "./png.mjs";
 import { auditMuxed } from "./sound.mjs";
 import { filmQa } from "./film-qa.mjs";
+import { postFor } from "./film-post.mjs";
 import { soundTrackFor } from "./sound-cli.mjs";
 import { StageBrowser, FramePool, analyzeChecked } from "./stage-capture.mjs";
 import { evaluateStageGate, formatStageReport } from "./stage-gate.mjs";
@@ -411,6 +412,7 @@ export async function renderStage({ out, round = 1, stillsOnly = false, env = pr
     // The replays start with the master: each is its own Chrome stepping its own clock from 0.
     const blur = blurFor(treatment);
     const offsets = subframeOffsets(blur.samples, blur.shutter);
+    const kit = postFor(treatment); // film grain, halation, chromatic aberration: on film.mp4 only, after the blend
     const detFrames = determinismFrames({ beats, fps, frameCount });
     const detPromise = (async () => {
       const browser = await openChecked({ label: "d", ctx });
@@ -440,9 +442,9 @@ export async function renderStage({ out, round = 1, stillsOnly = false, env = pr
     let lastRgba = null;
     const consume = async (entry) => {
       const a = await entry.analysis;
-      await encoder.write(a.rgba);
+      await encoder.write(a.film ?? a.rgba);
       if (card && entry.f === frameCount - 1) lastRgba = Buffer.from(a.rgba);
-      const flash = detector.push(a.cells);
+      const flash = detector.push(a.filmCells ?? a.cells);
       lines.push({ frame: entry.f, artifact: "master", rgbaSha256: a.rgbaSha256, luminanceP995: a.luminanceP995, luminanceP005: a.luminanceP005, busy: a.busy, flash, ...(entry.endCard ? { endCard: true } : {}) });
       if (plan.all.has(entry.f)) kept.set(entry.f, a.rgba);
       if (detFrames.includes(entry.f)) detMaster.set(entry.f, a);
@@ -463,7 +465,7 @@ export async function renderStage({ out, round = 1, stillsOnly = false, env = pr
         png = await master.capture();
       }
       frameMs.push(performance.now() - ts);
-      inflight.push({ f, analysis: analyzeChecked(pool, png, width, height) });
+      inflight.push({ f, analysis: analyzeChecked(pool, png, width, height, kit && { ...kit, frame: f }) });
       if (inflight.length >= maxInflight) await consume(inflight.shift());
       if (f % 30 === 0) progress(out, { phase: "master", frame: f, frameCount, round });
     }
@@ -500,7 +502,7 @@ export async function renderStage({ out, round = 1, stillsOnly = false, env = pr
     tagStaged(stageOut, env);
     const probe = probeVideo(filmPath, env);
     const soundAudit = auditMuxed({ ffmpeg, ffprobe: findFfprobe(env), film: filmPath, videoDurationSec: (frameCount + cardFrames) / fps, mode: sound.mode });
-    const filmRules = existsSync(filmPath) ? filmQa({ ffmpeg, film: filmPath, fps, durationSec: (frameCount + cardFrames) / fps, boundaries: treatment.beats.map((b) => b.t0).filter((t) => t > 0), cardStartSec: cardFrames ? frameCount / fps : null, hasAudio: sound.mode !== "none" }) : [];
+    const filmRules = existsSync(filmPath) ? filmQa({ ffmpeg, film: filmPath, fps, durationSec: (frameCount + cardFrames) / fps, boundaries: treatment.beats.map((b) => b.t0).filter((t) => t > 0), cardStartSec: cardFrames ? frameCount / fps : null, hasAudio: sound.mode !== "none", grain: kit?.grain ?? 0 }) : [];
     // The film's content rules judge its own frames; the flash audit reads every frame, end card included.
     const filmLines = lines.filter((l) => !l.endCard);
     const cardRule = card ? endCardRule({ lines: lines.filter((l) => l.endCard), plan: card, fps }) : null;
@@ -528,6 +530,7 @@ export async function renderStage({ out, round = 1, stillsOnly = false, env = pr
       endCard: card ? { frames: card.frames, fade: card.fade, sec: +card.sec.toFixed(6) } : null,
       frameCount, seed: treatment.seed, renderer: finalState.webglRenderer ?? "no WebGL", rung: ctx.rung, chromeFlags: master.flags, usesWebGL: finalState.usesWebGL,
       motionBlur: { samples: offsets.length, shutter: offsets.length > 1 ? blur.shutter : 0 },
+      ...(kit ? { post: kit } : {}),
       cuts, stills: { sha256: stills.sha256, poster: plan.poster, reduced: plan.reduced }, posterEncoding: poster,
       geometry: geometryFor(width, height),
       clips: scan.clips.map((c) => ({ id: c.id, frames: c.count, fps: c.fps, width: c.width, height: c.height, bytes: c.bytes })),

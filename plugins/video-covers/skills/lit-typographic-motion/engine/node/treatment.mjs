@@ -18,6 +18,7 @@ import { BlockedError } from "./chrome.mjs";
 import { readHouse } from "./house.mjs";
 import { LAYOUT_IDS, STYLE_IDS, styleBeds, styleColors, styleFamilies, pickStyle, readStyle } from "./styles.mjs";
 import { SCORE_GENRES } from "./score.mjs";
+import { postProblem } from "./film-post.mjs";
 import { EVENT_SOUNDS, normalizePalette, SoundError } from "./sound.mjs";
 
 export const GENRES = Object.freeze(["announcement", "brand-mood", "event", "explainer", "motion-graphics", "type-led", "other"]);
@@ -218,6 +219,14 @@ function checkMotionBlur(t) {
   if ("shutter" in mb && !(typeof mb.shutter === "number" && mb.shutter >= 0 && mb.shutter <= 1)) fail("motionBlur.shutter", "must be a number 0-1 (the share of a frame the shutter stays open)");
 }
 
+/** Stage-path film post kit: `{halation 0-1, ca >= 0, grain 0-1}`, each optional and off when left out. */
+function checkPost(t) {
+  if (!("post" in t)) return;
+  if (t.path !== "stage") fail("post", "only the stage path takes a film post kit; the type path sets post in its brief");
+  const problem = postProblem(t.post);
+  if (problem) fail(problem.field, problem.why);
+}
+
 /**
  * Validate a treatment. Returns it with `seed` filled in. Throws TreatmentError(field) on the first
  * problem, in field order, so the model fixes one named thing at a time.
@@ -250,6 +259,7 @@ export function validateTreatment(t, { examples = shippedExamples(), house = nul
   if ("fps" in t && t.fps !== 60 && t.fps !== 30) fail("fps", "60 (the default) or 30");
   if (t.fps === 30 && !asks30fps(t.request)) fail("fps", "60; 30 only when the request asks for 30 fps");
   checkMotionBlur(t);
+  checkPost(t);
   if ("preview" in t && typeof t.preview !== "boolean") fail("preview", "true or false");
   if (t.preview === true && !asksPreview(t.request)) fail("preview", "true only when the request asks for a preview or storyboard first");
   checkBeats(t);

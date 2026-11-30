@@ -37,7 +37,8 @@ LitClaude판 스킬은 자기 폴더 밖의 파일을 읽는 경우가 많아서
 `decks`에는 LitClaude 오피스 런타임 파일 16개가 `lib/`에 들어 있습니다. 처음 쓸 때 도는 설치
 프로그램(`office-runtime.mjs`와 잠금 파일), Python 부트스트랩, 데이터, 무결성, 렌더, 마크 도우미와 이들이 불러오는
 모듈입니다. `documents`에도 lit-docx용으로 같은 16개 파일이 들어 있습니다. LitClaude는 이제 오피스 런타임을 직접
-배포하지 않습니다.
+배포하지 않습니다. lit-pptx는 `decks` 0.2.0부터 여기서 바뀝니다. `scripts/poster_checks.py`와
+`scripts/lib/poster-scrim.js`는 여기서 새로 썼고 영수증 줄이 없습니다.
 
 | 항목 | 내용 |
 | --- | --- |
@@ -77,7 +78,7 @@ LitClaude는 웹 화면 수정을 이 프로브로 확인하기 때문에, front
 - **`skills/ui-direction/`:** `scripts/world.mjs`가 seed에서 `litfamily.frontend-style/v1` 스키마의 스타일 파일을 만들고,
   `scripts/check-contract.mjs`가 방향 계약서가 다 채워졌는지 확인합니다. `scripts/check-imagery.mjs`는 표시 폭의 두 배보다
   작은 이미지를 거절합니다. `finish/`에는 world가 선언해야 켜지는 효과 레이어(grain, depth, glass, 포인터 조명)가 있고,
-  `scripts/check-effects.mjs`가 페이지를 그 선언과 대조합니다. 옮겨온 스킬에서 가져다 쓰는 코드는 하나도
+  `scripts/check-effects.mjs`가 페이지를 그 선언과 대조합니다. `finish/hero.js`는 필드 세 가지와 포스터 폴백을 가진 WebGL2 hero이고, 동작 줄이기 설정에서는 정지 프레임 하나만 그립니다. `shader`를 선언한 `experience` world에서만 돌아갑니다(`references/shader-hero.md`). 옮겨온 스킬에서 가져다 쓰는 코드는 하나도
   들어 있지 않습니다. `test/design-direction.test.mjs`가 이 스킬이 만든 world를 `design-lock.mjs`가 받아들이는지 확인합니다.
 - **`skills/design-critique/`:** `scripts/score.mjs`가 비평 라운드의 결과를 판정하고,
   `scripts/sample-contrast.mjs`가 스크린샷의 픽셀로 글자 대비를 잽니다. 프로젝트의 계약서, world, 라운드
@@ -98,6 +99,10 @@ LitClaude는 웹 화면 수정을 이 프로브로 확인하기 때문에, front
   개, 팩 여덟 개, 예시 설정 파일이 스킬 폴더 안에 있습니다. 시스템 글꼴 밖의 글꼴은 `skills/lit-typographic-motion/fonts/`에서 읽습니다.
 - **`skills/agentvfx/`:** agentvfx-plugin 커밋 `9377e19`에서 바이트 그대로 복사했고, 영수증 줄과 Apache-2.0 `LICENSE`, `NOTICE`가
   함께 있습니다. Claude Code 전용입니다. 엔진은 들어 있지 않고, 스킬이 npm 패키지 `agentvfx`를 불러 씁니다.
+  그 옆의 `web-bindings/`는 여기서 새로 썼고 영수증 줄이 없습니다. 내보낸 효과에 포인터 위치, 섹션의 스크롤 진행도, 보이는
+  섹션을 넘겨줍니다.
+- **`skills/readme-studio/compositions/`:** 여기서 새로 썼고 영수증 줄이 없습니다. world 파일에서 팔레트를 읽고, 함께 실린
+  Archivo와 Pretendard로 글자를 윤곽선으로 바꾸는 커버 컴포지션 다섯 가지(poster, object, spec, procedural, animated)입니다.
 - **`skills/video/`:** Claude Code만을 위해 여기서 새로 쓴 스킬이라 영수증 줄과 `variants/` 폴더가 없습니다. `SKILL.md` 하나로
   영상 요청을 옆의 네 스킬 가운데 하나로 보냅니다.
 

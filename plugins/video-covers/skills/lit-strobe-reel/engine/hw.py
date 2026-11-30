@@ -196,7 +196,7 @@ if S.world is None: w = bpy.data.worlds.new("w"); S.world = w; w.use_nodes = Tru
 S.render.engine = "CYCLES"; pr = bpy.context.preferences.addons["cycles"].preferences; pr.compute_device_type = "METAL"; pr.get_devices()
 for d in pr.devices: d.use = d.type == "METAL"
 S.cycles.device = "GPU"; S.cycles.samples = SPP; S.cycles.use_denoising = True; S.cycles.denoiser = "OPENIMAGEDENOISE"; S.cycles.sample_clamp_indirect = 8
-S.render.resolution_x, S.render.resolution_y, S.render.resolution_percentage = 1280, 720, PCT; S.view_settings.view_transform = "AgX"; S.view_settings.look = "AgX - High Contrast"; S.render.image_settings.file_format = "JPEG"; S.render.image_settings.quality = 95
+S.render.resolution_x, S.render.resolution_y, S.render.resolution_percentage = *CFG.get("size", (1280, 720)), PCT; S.view_settings.view_transform = "AgX"; S.view_settings.look = "AgX - High Contrast"; S.render.image_settings.file_format = "JPEG"; S.render.image_settings.quality = 95
 S.render.use_persistent_data = True
 for f in ([int(q) for q in FRAMES.split(",")] if FRAMES != "all" else range(NF)):
     pose(f)

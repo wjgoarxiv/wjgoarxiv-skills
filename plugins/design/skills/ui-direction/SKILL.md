@@ -73,7 +73,13 @@ node "$UI_DIRECTION_ROOT/scripts/check-effects.mjs" <project>/.design/world.json
 ```
 
 It reports an effect the page uses and the world did not declare, a declared effect the page never
-uses, and a second pointer-lit element.
+uses, a second pointer-lit element and a second hero canvas.
+
+The `shader` effect, allowed only in `experience` mode, is the hero field: one
+`<canvas data-fx-hero="sweep">` drawn by `finish/hero.js` from the page's own palette tokens, with a
+poster image behind it that shows when WebGL2 is missing and under reduced motion. Its contract, the
+three fields, how to make the poster and how to verify frames at t = 0, 1, 3 and 6 s with a contrast
+check on the worst one are in `references/shader-hero.md`.
 
 Project state (`direction.md`, `world.json`, earlier picks) lives in `<project>/.design/`. Nothing is
 written into the plugin folder.

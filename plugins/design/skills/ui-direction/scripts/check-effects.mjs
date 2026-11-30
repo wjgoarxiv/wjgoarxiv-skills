@@ -24,7 +24,7 @@ const HOOKS = {
   pointer: /data-fx-pointer/u,
   glass: /\bfx-glass\b|backdrop-filter:\s*blur\(/u,
   scene: /animation-timeline:\s*(scroll|view)\(/u,
-  shader: /getContext\(\s*["']webgl2?["']\s*\)/u,
+  shader: /getContext\(\s*["']webgl2?["']\s*\)|data-fx-hero/u,
 };
 
 export function declaredIssues(mode, effects) {
@@ -50,6 +50,8 @@ export function effectIssues(world, html, css = "") {
   }
   const pointers = html.match(/data-fx-pointer/gu)?.length ?? 0;
   if (pointers > 1) issues.push(`${pointers} pointer-lit elements; a page has one`);
+  const heroes = html.match(/<canvas\b[^>]*\bdata-fx-hero\b/gu)?.length ?? 0;
+  if (heroes > 1) issues.push(`${heroes} hero canvases; a page has one`);
   return issues;
 }
 

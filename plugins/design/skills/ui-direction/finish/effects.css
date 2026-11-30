@@ -30,3 +30,15 @@
   position: absolute; inset: 0; pointer-events: none; mix-blend-mode: soft-light;
   background: radial-gradient(circle at calc(var(--fx-x) * 100%) calc(var(--fx-y) * 100%), var(--c-accent), transparent 46%);
 }
+
+/* shader: the one hero field. Put <canvas data-fx-hero="sweep" aria-hidden="true"> in the positioned
+   element that holds the poster image, above the poster. The canvas is invisible until hero.js has
+   drawn its first frame, and again after a lost context or without WebGL2, so the poster shows. */
+:root[data-fx~="shader"] canvas[data-fx-hero] {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none;
+  opacity: 0; transition: opacity 0.6s ease;
+}
+:root[data-fx~="shader"] canvas[data-fx-hero][data-fx-ready] { opacity: 1; }
+@media (prefers-reduced-motion: reduce) {
+  :root[data-fx~="shader"] canvas[data-fx-hero] { transition: none; }
+}

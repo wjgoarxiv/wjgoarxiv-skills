@@ -83,7 +83,7 @@ claude plugin install sheets@wjgoarxiv-skills
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/diagrams/skill-map.ko.dark.png">
-    <img src="docs/assets/diagrams/skill-map.ko.light.png" width="900" alt="여섯 패밀리로 묶은 열 스킬과 각자 만드는 결과물. lit-scientific-visualization의 차트 PNG는 lit-docx와 lit-pptx로, lit-diagram-drawer의 다이어그램 PNG는 lit-pptx로 가고, frontend-ui-ux가 만든 화면은 visual-qa가 점검하며, lit-typographic-motion의 커버 루프는 readme-studio와 짝을 이룬다. sheets 패밀리의 lit-xlsx(Claude Code 전용)는 수식이 살아 있는 엑셀 파일을 만든다.">
+    <img src="docs/assets/diagrams/skill-map.ko.light.png" width="900" alt="여섯 패밀리로 묶은 열세 스킬과 각자 만드는 결과물. lit-scientific-visualization의 차트 PNG는 lit-docx와 lit-pptx로, lit-diagram-drawer의 다이어그램 PNG는 lit-pptx로 가고, frontend-ui-ux가 만든 화면은 visual-qa가 점검하며, lit-typographic-motion의 커버 루프는 readme-studio와 짝을 이룬다. video-covers에는 Claude Code 전용 스킬 세 개가 더 있다. video는 맞는 영상 스킬을 골라 주고, lit-strobe-reel은 소리까지 붙은 점멸 릴을, agentvfx는 음악에 반응하는 셰이더 클립을 만든다. sheets 패밀리의 lit-xlsx(역시 Claude Code 전용)는 수식이 살아 있는 엑셀 파일을 만든다.">
   </picture>
 </p>
 
@@ -292,6 +292,13 @@ README 커버 루프입니다. 전체 그림, 스킬 지도, 설치 경로는 `l
 부탁하면 같은 틀에 진한 KPI 상자와 차트가 붙습니다. 한글은 맑은 고딕으로 씁니다. 여기서 Claude Code 전용으로 쓴 스킬이라 다른 하네스용 에디션은 아직
 없습니다.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/families/sheets.ko.dark.png">
+    <img src="docs/assets/families/sheets.ko.light.png" width="340" alt="스킬 지도의 일부: Claude Code 전용인 sheets 패밀리의 lit-xlsx가 수식이 살아 있는 엑셀 파일(.xlsx)을 만든다.">
+  </picture>
+</p>
+
 <details>
 <summary>sheets 플러그인에 들어 있는 것과 필요한 것</summary>
 
@@ -303,12 +310,6 @@ README 커버 루프입니다. 전체 그림, 스킬 지도, 설치 경로는 `l
   `${XDG_CACHE_HOME:-~/.cache}/litfamily/sheets-runtime`에 설치되며, documents·decks 캐시와는 따로 둡니다. 재계산과
   렌더에는 LibreOffice와 Poppler(`pdftoppm`)가 필요하고, 없으면 스킬이 검사를 못 했다고 말합니다.
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/families/sheets.ko.dark.png">
-    <img src="docs/assets/families/sheets.ko.light.png" width="340" alt="스킬 지도의 일부: Claude Code 전용인 sheets 패밀리의 lit-xlsx가 수식이 살아 있는 엑셀 파일(.xlsx)을 만든다.">
-  </picture>
-</p>
 </details>
 
 ## 하네스별로 스킬 하나 설치하기

@@ -83,7 +83,7 @@ skill's own `SKILL.md` names the handoff; the dashed one is just a pairing that 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/diagrams/skill-map.en.dark.png">
-    <img src="docs/assets/diagrams/skill-map.en.light.png" width="900" alt="Map of ten skills in six families and what each produces. lit-scientific-visualization hands chart PNGs to lit-docx and lit-pptx, lit-diagram-drawer hands diagram PNGs to lit-pptx, frontend-ui-ux hands a built interface to visual-qa, a lit-typographic-motion cover loop pairs with readme-studio, and lit-xlsx in the sheets family (Claude Code only) builds workbooks with live formulas.">
+    <img src="docs/assets/diagrams/skill-map.en.light.png" width="900" alt="Map of thirteen skills in six families and what each produces. lit-scientific-visualization hands chart PNGs to lit-docx and lit-pptx, lit-diagram-drawer hands diagram PNGs to lit-pptx, frontend-ui-ux hands a built interface to visual-qa, and a lit-typographic-motion cover loop pairs with readme-studio. Three Claude Code only skills join video-covers: video picks the right video skill, lit-strobe-reel makes strobe reels with sound, and agentvfx makes music-reactive shader clips. lit-xlsx in the sheets family (also Claude Code only) builds workbooks with live formulas.">
   </picture>
 </p>
 
@@ -298,6 +298,13 @@ header rows, light grey section bands, a left gutter, plain body rows); ask for 
 boxes and charts. Korean labels use Malgun Gothic.
 It is written here for Claude Code only, so the other harnesses have no edition of it yet.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/families/sheets.en.dark.png">
+    <img src="docs/assets/families/sheets.en.light.png" width="340" alt="Slice of the skill map: the sheets family, for Claude Code only, with lit-xlsx, which makes a workbook with live formulas as an .xlsx file.">
+  </picture>
+</p>
+
 <details>
 <summary>What the sheets plugin carries and needs</summary>
 
@@ -309,12 +316,6 @@ It is written here for Claude Code only, so the other harnesses have no edition 
   `${XDG_CACHE_HOME:-~/.cache}/litfamily/sheets-runtime`, separate from the documents and decks cache. LibreOffice and
   Poppler (`pdftoppm`) are needed for the recalculation and the render; without them the skill says the check did not run.
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/families/sheets.en.dark.png">
-    <img src="docs/assets/families/sheets.en.light.png" width="340" alt="Slice of the skill map: the sheets family, for Claude Code only, with lit-xlsx, which makes a workbook with live formulas as an .xlsx file.">
-  </picture>
-</p>
 </details>
 
 ## Pick one skill for one harness

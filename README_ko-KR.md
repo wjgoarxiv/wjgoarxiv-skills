@@ -83,7 +83,7 @@ claude plugin install sheets@wjgoarxiv-skills
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/diagrams/skill-map.ko.dark.png">
-    <img src="docs/assets/diagrams/skill-map.ko.light.png" width="900" alt="다섯 패밀리로 묶은 아홉 스킬과 각자 만드는 결과물. lit-scientific-visualization의 차트 PNG는 lit-docx와 lit-pptx로, lit-diagram-drawer의 다이어그램 PNG는 lit-pptx로 가고, frontend-ui-ux가 만든 화면은 visual-qa가 점검하며, lit-typographic-motion의 커버 루프는 readme-studio와 짝을 이룬다.">
+    <img src="docs/assets/diagrams/skill-map.ko.light.png" width="900" alt="여섯 패밀리로 묶은 열 스킬과 각자 만드는 결과물. lit-scientific-visualization의 차트 PNG는 lit-docx와 lit-pptx로, lit-diagram-drawer의 다이어그램 PNG는 lit-pptx로 가고, frontend-ui-ux가 만든 화면은 visual-qa가 점검하며, lit-typographic-motion의 커버 루프는 readme-studio와 짝을 이룬다. sheets 패밀리의 lit-xlsx(Claude Code 전용)는 수식이 살아 있는 엑셀 파일을 만든다.">
   </picture>
 </p>
 
@@ -125,7 +125,7 @@ README 커버 루프입니다. 전체 그림, 스킬 지도, 설치 경로는 `l
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/schematic/skill-plant.ko.dark.png">
     <source media="(prefers-color-scheme: light)" srcset="docs/assets/schematic/skill-plant.ko.png">
-    <img src="docs/assets/schematic/skill-plant.ko.png" width="900" alt="wjgoarxiv-skills를 공정 플랜트로 그린 PFD: 요청이 다섯 패밀리 유닛으로 나뉘고, 초안은 QA 분석계를 지나 분기 밸브에서 산출물로 가거나 재작업으로 돌아간다. 아래 스트림 표에 패밀리별 스킬과 산출물이 정리되어 있다.">
+    <img src="docs/assets/schematic/skill-plant.ko.png" width="900" alt="wjgoarxiv-skills를 공정 플랜트로 그린 PFD: 요청이 여섯 패밀리 유닛으로 나뉘고, 초안은 QA 분석계를 지나 분기 밸브에서 산출물로 가거나 재작업으로 돌아간다. 아래 스트림 표에 패밀리별 스킬과 산출물이 정리되어 있다.">
   </picture>
 </p>
 
@@ -303,6 +303,12 @@ README 커버 루프입니다. 전체 그림, 스킬 지도, 설치 경로는 `l
   `${XDG_CACHE_HOME:-~/.cache}/litfamily/sheets-runtime`에 설치되며, documents·decks 캐시와는 따로 둡니다. 재계산과
   렌더에는 LibreOffice와 Poppler(`pdftoppm`)가 필요하고, 없으면 스킬이 검사를 못 했다고 말합니다.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/families/sheets.ko.dark.png">
+    <img src="docs/assets/families/sheets.ko.light.png" width="340" alt="스킬 지도의 일부: Claude Code 전용인 sheets 패밀리의 lit-xlsx가 수식이 살아 있는 엑셀 파일(.xlsx)을 만든다.">
+  </picture>
+</p>
 </details>
 
 ## 하네스별로 스킬 하나 설치하기
@@ -648,13 +654,13 @@ printf '{"id":"%s","source":"%s","variant":"lithermes","installed_at":"%s"}\n' "
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/diagrams/big-picture.ko.dark.png">
-    <img src="docs/assets/diagrams/big-picture.ko.light.png" width="900" alt="일곱 LitFamily 제품이 핵심 스킬과 스텁 아홉 개를 지닌 채 wjgoarxiv-skills 저장소를 가리킨다. LitClaude는 패밀리 플러그인 다섯 개를, 나머지 여섯 제품은 variants 아래 자기 에디션 폴더를 가리킨다.">
+    <img src="docs/assets/diagrams/big-picture.ko.light.png" width="900" alt="일곱 LitFamily 제품이 핵심 스킬과 스텁(LitClaude는 열 개, 나머지는 아홉 개)을 지닌 채 wjgoarxiv-skills 저장소를 가리킨다. LitClaude는 패밀리 플러그인 여섯 개를, 나머지 여섯 제품은 variants 아래 자기 에디션 폴더를 가리킨다.">
   </picture>
 </p>
 
 LitFamily 제품들은 핵심 스킬은 그대로 두고, 옮겨 간 스킬마다 스텁을 하나씩 남겼으며, 스텁은 모두 이 저장소의 한 곳을
-가리킵니다. LitClaude 스텁은 패밀리 플러그인 다섯 개를, 나머지 여섯 제품은 `variants/<product>/<id>/` 아래 스킬마다 혼자
-돌아가는 자기 에디션 폴더를 가리킵니다.
+가리킵니다. LitClaude 스텁은 패밀리 플러그인 여섯 개를 가리키고, 여기서 새로 쓴 `sheets`를 가리키는 `lit-xlsx` 스텁도
+하나 더 있습니다. 나머지 여섯 제품은 `variants/<product>/<id>/` 아래 스킬마다 혼자 돌아가는 자기 에디션 폴더를 가리킵니다.
 
 ### 스킬을 이쪽으로 옮긴 이유
 
@@ -679,7 +685,7 @@ LitFamily 제품마다 제일 무거운 덩어리였습니다. 대부분은 설�
 | `figures` | `2381bfe` (파일은 1.0.49와 같음) |
 | `design` | `aaea364` (파일은 1.0.49와 같음) |
 | `video-covers` | `4d03ca8` (파일은 1.0.49와 같음) |
-| `sheets` | 없음: 여기서 새로 써서 영수증이 없음. LitClaude 다음 릴리스에 이쪽을 가리키는 같은 이름의 `lit-xlsx` 스텁이 들어감 |
+| `sheets` | 없음: 여기서 새로 써서 영수증이 없음. LitClaude에 이쪽을 가리키는 같은 이름의 `lit-xlsx` 스텁이 있음 |
 
 </details>
 
@@ -695,7 +701,7 @@ LitFamily 제품마다 제일 무거운 덩어리였습니다. 대부분은 설�
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/schematic/editions-manifold.ko.png">
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/schematic/editions-manifold-loop.ko.dark.webp">
     <source media="(prefers-color-scheme: light)" srcset="docs/assets/schematic/editions-manifold-loop.ko.webp">
-    <img src="docs/assets/schematic/editions-manifold-loop.ko.webp" width="900" alt="매니폴드 아이소메트릭 단면도: 다섯 패밀리가 담긴 wjgoarxiv-skills 저장소 탱크가 수직 헤더로 이어지고, 헤더에서 밸브 달린 가지 일곱 개가 나간다. 맨 위의 굵은 빨간 가지는 Claude Code(패밀리 플러그인 통째로)이고, 아래 여섯 가지는 Codex CLI, OpenCode, Grok Build, Muse Code, Antigravity CLI, Hermes Agent로 각자 variants 폴더 하나를 받는다.">
+    <img src="docs/assets/schematic/editions-manifold-loop.ko.webp" width="900" alt="매니폴드 아이소메트릭 단면도: 여섯 패밀리가 담긴 wjgoarxiv-skills 저장소 탱크가 수직 헤더로 이어지고, 헤더에서 밸브 달린 가지 일곱 개가 나간다. 맨 위의 굵은 빨간 가지는 Claude Code(패밀리 플러그인 통째로)이고, 아래 여섯 가지는 Codex CLI, OpenCode, Grok Build, Muse Code, Antigravity CLI, Hermes Agent로 각자 variants 폴더 하나를 받는다.">
   </picture>
 </p>
 

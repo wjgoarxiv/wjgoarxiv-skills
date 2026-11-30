@@ -83,7 +83,7 @@ skill's own `SKILL.md` names the handoff; the dashed one is just a pairing that 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/diagrams/skill-map.en.dark.png">
-    <img src="docs/assets/diagrams/skill-map.en.light.png" width="900" alt="Map of nine skills in five families and what each produces. lit-scientific-visualization hands chart PNGs to lit-docx and lit-pptx, lit-diagram-drawer hands diagram PNGs to lit-pptx, frontend-ui-ux hands a built interface to visual-qa, and a lit-typographic-motion cover loop pairs with readme-studio.">
+    <img src="docs/assets/diagrams/skill-map.en.light.png" width="900" alt="Map of ten skills in six families and what each produces. lit-scientific-visualization hands chart PNGs to lit-docx and lit-pptx, lit-diagram-drawer hands diagram PNGs to lit-pptx, frontend-ui-ux hands a built interface to visual-qa, a lit-typographic-motion cover loop pairs with readme-studio, and lit-xlsx in the sheets family (Claude Code only) builds workbooks with live formulas.">
   </picture>
 </p>
 
@@ -126,7 +126,7 @@ goes back for another pass.
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/schematic/skill-plant.en.dark.png">
     <source media="(prefers-color-scheme: light)" srcset="docs/assets/schematic/skill-plant.en.png">
-    <img src="docs/assets/schematic/skill-plant.en.png" width="900" alt="Process flow diagram of wjgoarxiv-skills as a plant: a request is split to five family units. Each draft passes a QA analyser whose diverter valve sends it to the deliverable or back for rework. A stream table below lists each family's skills and outputs.">
+    <img src="docs/assets/schematic/skill-plant.en.png" width="900" alt="Process flow diagram of wjgoarxiv-skills as a plant: a request is split to six family units. Each draft passes a QA analyser whose diverter valve sends it to the deliverable or back for rework. A stream table below lists each family's skills and outputs.">
   </picture>
 </p>
 
@@ -309,6 +309,12 @@ It is written here for Claude Code only, so the other harnesses have no edition 
   `${XDG_CACHE_HOME:-~/.cache}/litfamily/sheets-runtime`, separate from the documents and decks cache. LibreOffice and
   Poppler (`pdftoppm`) are needed for the recalculation and the render; without them the skill says the check did not run.
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/families/sheets.en.dark.png">
+    <img src="docs/assets/families/sheets.en.light.png" width="340" alt="Slice of the skill map: the sheets family, for Claude Code only, with lit-xlsx, which makes a workbook with live formulas as an .xlsx file.">
+  </picture>
+</p>
 </details>
 
 ## Pick one skill for one harness
@@ -656,13 +662,14 @@ printf '{"id":"%s","source":"%s","variant":"lithermes","installed_at":"%s"}\n' "
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/diagrams/big-picture.en.dark.png">
-    <img src="docs/assets/diagrams/big-picture.en.light.png" width="900" alt="Seven LitFamily products, each keeping its core and nine stubs, point into the wjgoarxiv-skills repository: LitClaude to five family plugins, the six others to their own edition folder under variants.">
+    <img src="docs/assets/diagrams/big-picture.en.light.png" width="900" alt="Seven LitFamily products, each keeping its core and its stubs (ten in LitClaude, nine in the others), point into the wjgoarxiv-skills repository: LitClaude to six family plugins, the six others to their own edition folder under variants.">
   </picture>
 </p>
 
 Every LitFamily product kept its core, plus one stub for each skill that moved out, and every stub points to one place
-in this repository. LitClaude's stubs point to the five family plugins; the six other products point to their own
-edition under `variants/<product>/<id>/`, one self-contained folder per skill.
+in this repository. LitClaude's stubs point to the six family plugins, and it also has a `lit-xlsx` stub for the
+`sheets` skill written here; the six other products point to their own edition under `variants/<product>/<id>/`,
+one self-contained folder per skill.
 
 ### Why the skills moved here
 
@@ -688,7 +695,7 @@ The family plugins hold LitClaude's copies, which were written for Claude Code a
 | `figures` | `2381bfe` (files identical to 1.0.49) |
 | `design` | `aaea364` (files identical to 1.0.49) |
 | `video-covers` | `4d03ca8` (files identical to 1.0.49) |
-| `sheets` | Nothing: written here, so it has no receipts; LitClaude's next release adds a same-name `lit-xlsx` stub that points here |
+| `sheets` | Nothing: written here, so it has no receipts; LitClaude's same-name `lit-xlsx` stub points here |
 
 </details>
 
@@ -704,7 +711,7 @@ draws the whole family, and every other branch draws one folder from its own edi
     <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/schematic/editions-manifold.en.png">
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/schematic/editions-manifold-loop.en.dark.webp">
     <source media="(prefers-color-scheme: light)" srcset="docs/assets/schematic/editions-manifold-loop.en.webp">
-    <img src="docs/assets/schematic/editions-manifold-loop.en.webp" width="900" alt="Isometric cutaway of a manifold: a tank labelled wjgoarxiv-skills repo, holding five family layers, feeds a vertical header with seven valved branches. The large red top branch is Claude Code (whole family plugin). The six smaller branches are Codex CLI, OpenCode, Grok Build, Muse Code, Antigravity CLI and Hermes Agent, each fed from its variants folder.">
+    <img src="docs/assets/schematic/editions-manifold-loop.en.webp" width="900" alt="Isometric cutaway of a manifold: a tank labelled wjgoarxiv-skills repo, holding six family layers, feeds a vertical header with seven valved branches. The large red top branch is Claude Code (whole family plugin). The six smaller branches are Codex CLI, OpenCode, Grok Build, Muse Code, Antigravity CLI and Hermes Agent, each fed from its variants folder.">
   </picture>
 </p>
 

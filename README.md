@@ -991,6 +991,13 @@ throw away every cache already on disk.
   agent-browser is found through `PATH` and `PATHEXT`, an npm `.cmd` shim is followed to the native executable, and
   output goes through temporary files so a call that starts the daemon no longer waits for its timeout.
 
+`design` 0.2.1 (changes made here, so a world from `ui-direction` can set poster type):
+- `skills/frontend-ui-ux/scripts/design-lock.mjs`: the lock records the style's display leading as
+  `type.moment_leading`.
+- `skills/frontend-ui-ux/scripts/interface-probe.mjs` and `skills/frontend-ui-ux/scripts/interface-probe-page.mjs`:
+  inside the element marked `data-ui-moment`, CF-102 accepts a heading line height down to that recorded value.
+  Everywhere else the band is unchanged, and a lock written before 0.2.1 behaves as before.
+
 `decks` and `documents` need no edit: the office runtime installs itself on first use from `lib/office-runtime.mjs`,
 and its `status` runs from the plugin. The editions under `variants/` were already made to run on their own (see each
 `CHANGES.md`); none of them names a command its product removed.

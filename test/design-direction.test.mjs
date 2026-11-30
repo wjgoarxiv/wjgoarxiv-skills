@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { validateStyle, tokensCss, kitStyles } from '../plugins/design/skills/frontend-ui-ux/scripts/design-lock.mjs';
+import { validateStyle, tokensCss, kitStyles, lockRecord } from '../plugins/design/skills/frontend-ui-ux/scripts/design-lock.mjs';
 import { buildWorld, contrastTable, contrast } from '../plugins/design/skills/ui-direction/scripts/world.mjs';
 import { contractIssues, tooSimilar, DISPLAY_VH_FLOOR } from '../plugins/design/skills/ui-direction/scripts/check-contract.mjs';
 import { imageSize, imageryIssues } from '../plugins/design/skills/ui-direction/scripts/check-imagery.mjs';
@@ -189,4 +189,13 @@ test('an effect is on only when the world declares it and the mode allows it', (
   const css = readFileSync(join(root, 'plugins/design/skills/ui-direction/finish/effects.css'), 'utf8');
   const rules = css.replace(/\/\*[\s\S]*?\*\//gu, '').replace(/@[^{]+\{/gu, '').match(/[^{}]+\{/gu).map((r) => r.trim());
   assert.ok(rules.every((rule) => rule.includes(':root[data-fx~=')), 'every rule in the finish layer waits for its effect to be listed');
+});
+
+test('the lock records the display leading so the probe can accept poster type in the moment', () => {
+  const style = buildWorld({ ...seeds[0], id: 'leading-test', display_leading: 0.88 });
+  assert.equal(lockRecord(style, 'landing').type.moment_leading, 0.88);
+  const probe = readFileSync(join(root, 'plugins/design/skills/frontend-ui-ux/scripts/interface-probe.mjs'), 'utf8');
+  const page = readFileSync(join(root, 'plugins/design/skills/frontend-ui-ux/scripts/interface-probe-page.mjs'), 'utf8');
+  assert.match(probe, /momentLeading: lock\?\.type\?\.moment_leading \?\? null/u);
+  assert.match(page, /options\.momentLeading && el\.closest\("\[data-ui-moment\]"\)/u);
 });

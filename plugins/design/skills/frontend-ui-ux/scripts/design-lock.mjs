@@ -263,7 +263,7 @@ export function lockRecord(style, family, moment = {}, density = "rich") {
     family,
     density: checkDensity(density),
     fonts: [...new Set([style.fonts.text, style.fonts.display, style.fonts.mono])],
-    type: { scale_px: Object.values(style.type.scale_px), display_px: style.type.display_px, moment_px: style.type.moment_px },
+    type: { scale_px: Object.values(style.type.scale_px), display_px: style.type.display_px, moment_px: style.type.moment_px, moment_leading: style.type.leading.display_latin },
     radius_px: [...new Set([0, ...RADIUS_KEYS.map((key) => style.radius_px[key])])],
     space_px: style.space_px,
     colors: { light: style.color.light, dark: style.color.dark },

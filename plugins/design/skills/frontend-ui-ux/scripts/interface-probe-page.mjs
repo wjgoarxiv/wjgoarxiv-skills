@@ -529,7 +529,9 @@ export function measureInterface(options) {
       if (lineCount(el) < 2) continue;
       const style = styleOf(el);
       const value = lineHeightRatio(el, style);
-      const min = px(style.fontSize) >= t("CF-102").displayFontPx ? t("CF-102").displayMin : t("CF-102").min;
+      const band = px(style.fontSize) >= t("CF-102").displayFontPx ? t("CF-102").displayMin : t("CF-102").min;
+      // Inside the declared signature moment, poster type may run as tight as the lock's own display leading.
+      const min = options.momentLeading && el.closest("[data-ui-moment]") ? Math.min(band, options.momentLeading) : band;
       if (value < min - 0.01 || value > t("CF-102").max + 0.01) add("CF-102", { selector: selectorOf(el), value: `line-height ${round(value)}`, threshold: `${min}-${t("CF-102").max}` });
     }
   }

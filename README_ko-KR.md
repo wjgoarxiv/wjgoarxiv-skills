@@ -971,6 +971,12 @@ grok plugin install "<path to your wjgoarxiv-skills clone>/variants/litgrok/lit-
   `PATH`와 `PATHEXT`로 agent-browser를 찾고, npm `.cmd` 심을 따라가 실제 실행 파일을 쓰고, 출력을 임시 파일로 받아서
   데몬을 띄우는 호출이 시간 초과까지 기다리지 않습니다.
 
+`design` 0.2.1 (여기서 고친 내용. `ui-direction`의 world가 포스터 크기 글자를 쓸 수 있게 합니다):
+- `skills/frontend-ui-ux/scripts/design-lock.mjs`: lock이 스타일의 디스플레이 행간을 `type.moment_leading`으로 기록합니다.
+- `skills/frontend-ui-ux/scripts/interface-probe.mjs`와 `skills/frontend-ui-ux/scripts/interface-probe-page.mjs`:
+  `data-ui-moment`로 표시한 요소 안에서는 CF-102가 제목 행간을 그 기록값까지 받아들입니다. 그 밖에서는 기준이 그대로이고,
+  0.2.1 이전에 쓴 lock은 전과 똑같이 동작합니다.
+
 `decks`와 `documents`는 고칠 게 없습니다. 오피스 런타임은 `lib/office-runtime.mjs`가 처음 쓸 때 스스로 설치하고, 그
 `status`도 플러그인에서 돌아갑니다. `variants/`의 에디션들은 이미 혼자 돌아가도록 손봤고(각 `CHANGES.md` 참고), 제품이 없앤
 명령을 가리키는 에디션은 없습니다.

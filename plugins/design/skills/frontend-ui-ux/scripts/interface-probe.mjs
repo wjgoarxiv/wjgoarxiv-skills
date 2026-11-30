@@ -133,7 +133,7 @@ function probeViewport(command, url, viewport, outDir, lock) {
     }
     const hover = RULES["CF-506"]?.threshold;
     // A lock with offset elevation is the recorded neo-brutalist register CF-403 accepts.
-    const options = { rules: RULES, limits: LIMITS, touch: viewport.touch, pass: viewport.pass, hoverSample: hover && viewport.id === hover.viewport ? hover.sample : 0, register: lock?.elevation === "offset" ? "neo-brutalist" : null, density: lock?.density ?? null };
+    const options = { rules: RULES, limits: LIMITS, touch: viewport.touch, pass: viewport.pass, hoverSample: hover && viewport.id === hover.viewport ? hover.sample : 0, register: lock?.elevation === "offset" ? "neo-brutalist" : null, density: lock?.density ?? null, momentLeading: lock?.type?.moment_leading ?? null };
     let measured = evaluate(command, session, measureInterface, options);
     // A page still loading after the settle wait gets exactly one more wait, then counts as unsettled.
     if (measured.value?.ready === "loading") {

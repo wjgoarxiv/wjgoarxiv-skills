@@ -43,6 +43,18 @@ the picture. To get the second:
 3. Take the matte from the render (an object or cryptomatte pass) or cut it from the photograph. It
    has the same pixel size as the image, so it follows the image at every viewport.
 
+```css
+.hero__plate, .hero__front { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 50%; }
+.hero__words { position: relative; z-index: 2; }
+.hero__front { z-index: 3; pointer-events: none; mask-image: url("img/subject-matte.png"); mask-mode: luminance;
+  mask-size: cover; mask-position: 60% 50%; mask-repeat: no-repeat; }
+```
+
+`mask-size` and `mask-position` repeat the image's `object-fit` and `object-position`, so the matte
+stays on the subject at every viewport, phone included. In Blender the matte is a second render of
+the same frame: the crossing objects get a white emission material, every other mesh a holdout, the
+world goes black, and depth of field stays on so the edge is as soft as the picture's.
+
 A hand-drawn `clip-path` polygon holds for one aspect ratio and breaks at the next. Use it for a
 first look only.
 

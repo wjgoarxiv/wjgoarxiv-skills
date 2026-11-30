@@ -88,6 +88,18 @@ const VARIANTS = {
 const LEGACY_LAYOUTS = { content: "text-column", main: "text-column", summary: "comparison", cover: "cover", section: "section", closing: "closing-statement", free: "free" };
 const RENAMED = { "cover-split": "cover-split-field" };
 
+// Poster layouts: one statement at poster scale on a colour field (poster-field) or over a full-bleed
+// picture (poster-image). They stand outside the title treatments and are held to their own checks
+// (poster_checks.py) instead of the content slide's fill rules. The statement is the slide's `##` text;
+// a poster slide's width, margin and size window below are the numbers that gate reads back.
+const POSTER = ["poster-field", "poster-image"];
+const POSTER_RULES = {
+  margin: 0.05,               // safe margin on every side, as a share of the canvas width
+  share: [0.20, 0.35],        // the statement's block takes this share of the slide height
+  tolerance: [0.15, 0.40],    // the window the gate accepts
+  maxLines: 4, maxSize: 144, minSize: 48, step: 4, lineSpacing: 1.1,
+};
+
 function clampDial(value, fallback) {
   const n = Math.round(Number(value));
   return Number.isFinite(n) ? Math.max(1, Math.min(10, n)) : fallback;
@@ -304,7 +316,7 @@ function textHeight(text, widthPt, sizePt, lineSpacing) {
 // ── Families and treatments ─────────────────────────────────────────────────
 
 function familyIds() {
-  return [...Object.keys(FAMILIES), ...VARIANTS.cover, ...VARIANTS.section, ...VARIANTS.closing];
+  return [...Object.keys(FAMILIES), ...POSTER, ...VARIANTS.cover, ...VARIANTS.section, ...VARIANTS.closing];
 }
 
 /**
@@ -318,6 +330,7 @@ function resolveFamily(layout, slideNumber) {
   if (legacy === "section") return { family: null, kind: "section", legacyLayout: name };
   if (legacy === "free") return { family: "free", kind: "free", legacyLayout: name };
   const family = legacy || name;
+  if (POSTER.includes(family)) return { family, kind: "poster" };
   if (FAMILIES[family]) return { family, kind: "content", role: FAMILIES[family].role, ...(legacy ? { legacyLayout: name } : {}) };
   if (VARIANTS.cover.includes(family)) return { family, kind: "cover" };
   if (VARIANTS.section.includes(family)) return { family, kind: "section" };
@@ -491,6 +504,45 @@ function treatmentGeometry(id, ctx) {
   throw new Error(`unknown title treatment "${id}"`);
 }
 
+
+/**
+ * The frame of a poster slide: the statement at the largest size whose block takes 20-35 % of the
+ * slide height (at most four lines, 144 pt down to 48 pt), centred above the caption line, inside a
+ * safe margin on every side. `fits` is false when no size lands the block inside the gate's window.
+ * ctx: { grid, title, wide }. The frame's width is the text's own extent, so a measure over the
+ * picture under it covers the words and not the empty page beside them.
+ */
+function posterGeometry(ctx) {
+  const R = POSTER_RULES;
+  const { grid } = ctx;
+  const text = ctx.title || "";
+  const m = Math.round(grid.W * R.margin);
+  const w = grid.W - 2 * m;
+  const k = ctx.wide && ctx.wide.display;
+  const lines = (size) => lineCount(text, w / ((typeof k === "function" ? k(text) : k) || 1), size);
+  const [lo, hi] = R.share.map((v) => v * grid.H);
+  let best = null;
+  for (let size = R.maxSize; size >= R.minSize; size -= R.step) {
+    const n = lines(size);
+    if (n > R.maxLines) continue;
+    const h = Math.ceil(n * size * R.lineSpacing);
+    const off = h < lo ? lo - h : h > hi ? h - hi : 0;
+    if (!best || off < best.off - 1e-9) best = { size, lines: n, h, off };
+  }
+  const [floor, ceil] = R.tolerance.map((v) => v * grid.H);
+  const fits = Boolean(best) && best.h >= floor && best.h <= ceil;
+  if (!best) return { fits: false, margin: m, w, why: `the statement needs more than ${R.maxLines} lines even at ${R.minSize} pt` };
+  // The caption line closes the page above the footer; the statement is centred in what lies over it.
+  const support = { x: m, w, bottom: grid.H - m };
+  const room = { y: m, h: support.bottom - 72 - m };
+  const y = Math.round(room.y + (room.h - best.h) / 2);
+  return {
+    fits, margin: m, w, why: fits ? null : `the statement's block takes ${Math.round((100 * best.h) / grid.H)} % of the slide height at ${best.size} pt (the gate accepts ${R.tolerance.map((v) => v * 100).join("-")} %)`,
+    title: { x: m, y, w, h: best.h, size: best.size, face: "display", colour: "on-field", lines: best.lines, lineSpacing: R.lineSpacing, valign: "top", textH: best.h },
+    support,
+  };
+}
+
 const BUDGET = "the title does not fit its budget";
 
 /** Can this treatment be drawn on a slide with these facts? true, or the reason it cannot. */
@@ -505,8 +557,8 @@ function treatmentApplies(id, facts, ctx) {
 }
 
 module.exports = {
-  CANVAS, RAMPS, SCALE, ZONE, TREATMENTS, FAMILIES, VARIANTS, LEGACY_LAYOUTS,
+  CANVAS, RAMPS, SCALE, ZONE, TREATMENTS, FAMILIES, VARIANTS, LEGACY_LAYOUTS, POSTER, POSTER_RULES,
   densityTokens, varianceMax, makeGrid, stepGap, stepRole, clampDial,
   textEms, lineCount, leading, textHeight, isKorean, faceWidth, balanceLines, keepLines,
-  familyIds, resolveFamily, familyAllows, pickTreatment, treatmentGeometry, treatmentApplies,
+  familyIds, resolveFamily, familyAllows, pickTreatment, treatmentGeometry, treatmentApplies, posterGeometry,
 };

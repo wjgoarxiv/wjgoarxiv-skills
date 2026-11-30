@@ -160,6 +160,33 @@ with nothing after it is a group heading and takes no colon. The gate fails a ru
 separator (OF-118). An agenda numbers its own rows, so its title stands without a numeral beside it
 (OF-119).
 
+## Poster slides
+
+A poster slide holds one sentence at poster scale. The statement is the `##` text, written as the
+sentence it is; one plain text line under it becomes the caption, and `poster-image` takes one picture:
+
+```markdown
+---
+layout: poster-field
+
+## 세탁은 주말의 반나절을 가져간다
+
+주 4.2시간, 맞벌이 가구 기준 (예시)
+---
+
+---
+layout: poster-image
+
+## 저녁에 맡기면 다음 날 저녁에 돌아온다
+
+![저녁 수거 장면 | 출처: 예시 이미지](assets/dusk.png)
+---
+```
+
+Keep the statement short enough to set in four lines, put nothing else on the slide, and leave at
+least one ordinary slide between two poster slides; a deck holds at most one poster slide in four
+(`references/layout-families.md`, Poster layouts).
+
 ## Placement (spec v2)
 
 Reach for the least freedom that says the thing. Each tier gives up a guardrail, and

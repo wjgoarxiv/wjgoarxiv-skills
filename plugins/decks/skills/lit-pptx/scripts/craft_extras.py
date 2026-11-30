@@ -651,6 +651,8 @@ def read_deck(prs) -> dict:
     for number, slide in enumerate(prs.slides, start=1):
         els = _elements(slide, W, H)
         family = next((s.name.split("@", 1)[1] for s in slide.shapes if s.name.startswith("family@")), "")
+        if family.startswith("poster-"):
+            continue  # a poster slide is held to poster_checks.py, not to the content slide's rules
         title = next((e for e in els if e["name"].startswith("title@")), None)
         written = title["name"].split("@", 1)[1] if title else None
         treatment = classify_title(title, els, W, H) if title and title["sizes"] else None
@@ -1030,7 +1032,8 @@ def check_labels(prs) -> list:
     """OF-114 over every engine-drawn title and the cover subtitle."""
     found = []
     named = [(number, shape) for number, slide in enumerate(prs.slides, start=1) for shape in slide.shapes
-             if shape.name.startswith(("title@", "subtitle@")) and getattr(shape, "has_text_frame", False) and shape.has_text_frame]
+             if shape.name.startswith(("title@", "subtitle@")) and shape.name != "title@poster"
+             and getattr(shape, "has_text_frame", False) and shape.has_text_frame]
     legacy = any(shape.name == "title@legacy" for _, shape in named)
     for number, shape in named:
         text = re.sub(r"\s+", " ", shape.text_frame.text).strip()

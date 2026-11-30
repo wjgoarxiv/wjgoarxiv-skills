@@ -19,6 +19,9 @@ exits non-zero if ANY real defect is found:
                       OF-115 no empty region; OF-117 no light figure card on a
                       dark ground; OF-116 with --sibling: another tonality of
                       the same source sets titles and body in the same places)
+  7. Poster slides  — poster_checks.py (OF-121..OF-124: one focal statement,
+                      contrast over the field or the measured picture, safe
+                      margins, a cap on how many and how often)
 
 No LibreOffice / rendering engine required: everything is read from the OOXML
 via python-pptx. (A renderer is only ever needed for the *visual* pass, which
@@ -154,6 +157,8 @@ def check_contrast(path: Path) -> dict[str, Any]:
     checked = 0
     for s_idx, slide in enumerate(prs.slides, start=1):
         shapes = list(slide.shapes)
+        if any(sh.name.startswith("family@poster-") for sh in shapes):
+            continue  # poster slides are measured over their picture or field by poster_checks.py (OF-122)
         filled = [(i, rgb, _bbox(sh)) for i, sh in enumerate(shapes) if (rgb := _shape_fill_rgb(sh)) is not None]
         ground = _slide_ground(slide)
         for idx, shape in enumerate(shapes):
@@ -692,10 +697,13 @@ def qa(pptx: Path, sibling: Path | None = None) -> dict[str, Any]:
     from ooxml_integrity import check_package
     from deck_craft import analyse as analyse_craft
     from craft_extras import analyse as analyse_extras, compare_placement
+    from poster_checks import analyse as analyse_posters
 
     integrity = check_package(pptx)
     craft = analyse_craft(pptx)
     extras = analyse_extras(pptx)
+    # Poster slides (poster-field, poster-image) are exempt from the content rules and held to OF-121..OF-124.
+    extras["findings"] += analyse_posters(pptx)["findings"]
     # Another tonality of the same source, when given: the two must place titles and body alike (OF-116).
     if sibling is not None:
         extras["findings"] += compare_placement(pptx, sibling)

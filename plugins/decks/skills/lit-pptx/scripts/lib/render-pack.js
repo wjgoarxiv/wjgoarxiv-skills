@@ -17,6 +17,7 @@ const G = require("./grid-resolver");
 const SG = require("./slide-grid");
 const { runtimeRequire } = require("./runtime-require");
 const { looksLikeKpi } = require("./layout-resolver");
+const { measureScrim, luminance, rgb } = require("./poster-scrim");
 
 // Helpers shared with the legacy renderer (hex, cleanMd, tables, charts, images, placements).
 let A = null;
@@ -2869,6 +2870,59 @@ function statementDevice(slide, S, f, supportH) {
   return t.colour;
 }
 
+
+// ── Poster slides ───────────────────────────────────────────────────────────
+
+/**
+ * Everything a poster slide needs before it is drawn: the statement set in balanced lines in a frame as wide as
+ * its text (a measure over a picture then covers the words and not the page beside them), the caption line
+ * above the foot, and, over a picture, the text colour and the scrim as strong as 4.5:1 needs.
+ */
+async function preparePoster(spec, S, sourceDir, log) {
+  const f = G.posterGeometry(spec.ctx);
+  const t = f.title;
+  const text = balanced(S, plainText(spec.title), t.w, t.size, "display", t.lines);
+  const widest = Math.max(...text.split("\n").map((line) => S.ems(line, "display") * t.size));
+  const title = { ...t, text, w: Math.min(t.w, Math.ceil(widest * 1.12) + 4) };
+  const words = [spec.caption, spec.image && spec.image.caption && spec.image.caption.replace(/\s*\|\s*/gu, "  ·  ")].filter(Boolean).map(plainText).join("  ·  ");
+  let caption = null;
+  if (words) {
+    const size = S.sizes.label;
+    const w = Math.min(f.w, Math.ceil(G.textEms(words) * size * 1.12) + 4);
+    const h = Math.ceil(G.textHeight(words, w, size, 1.3));
+    caption = { text: words, x: f.margin, y: f.support.bottom - h, w, h, size };
+  }
+  const out = { title, caption, ink: "on-field", scrim: null };
+  if (spec.image) {
+    const file = shared().resolveImagePath(spec.image.src, sourceDir);
+    // The two pack colours that carry text and scrim over a picture: its ground and its ink, the darker one as the scrim.
+    const [lightRole, darkRole] = luminance(rgb(S.P.ink)) >= luminance(rgb(S.P.ground)) ? ["ink", "ground"] : ["ground", "ink"];
+    const regions = [title, caption].filter(Boolean).map(({ x, y, w, h }) => ({ x, y, w, h }));
+    const got = await measureScrim({ image: file, canvas: { W: S.grid.W, H: S.grid.H }, regions, light: S.P[lightRole], dark: S.P[darkRole] });
+    if (!got) throw new Error(`Slide ${spec.index + 1}: no scrim up to 90 % brings the picture under the statement to 4.5:1; choose a calmer picture or shorten the statement`);
+    out.scrim = { alpha: got.alpha, role: got.text === "light" ? darkRole : lightRole };
+    out.ink = got.text === "light" ? lightRole : darkRole;
+    log.push(`poster: slide ${spec.index + 1} ${got.text} text over the picture, scrim ${got.alpha ? `${Math.round(got.alpha * 100)} % ${out.scrim.role}` : "none (the picture gives the contrast)"}`);
+  }
+  return out;
+}
+
+/** A poster slide: the pack's field or the slide's own picture, the statement, and one caption line. */
+function renderPoster(slide, spec, S, ctx) {
+  const { W, H } = S.grid;
+  const P = spec.poster;
+  if (spec.image) {
+    const file = shared().resolveImagePath(spec.image.src, ctx.sourceDir);
+    slide.addImage({ path: file, ...croppedTo(file, { x: 0, y: 0, w: W, h: H }), altText: spec.image.caption || path.basename(file) });
+    if (P.scrim.alpha > 0) packRect(slide, S, { x: 0, y: 0, w: W, h: H }, { fill: P.scrim.role, alpha: 100 - Math.round(P.scrim.alpha * 100), name: "scrim@poster" });
+  } else {
+    packRect(slide, S, { x: 0, y: 0, w: W, h: H }, { fill: "field" });
+  }
+  const t = P.title;
+  packText(slide, S, t.text, t, { face: t.face, size: t.size, colour: S.colour(P.ink), lineSpacing: t.lineSpacing, title: true, name: "title@poster" });
+  if (P.caption) packText(slide, S, P.caption.text, P.caption, { size: P.caption.size, colour: S.colour(P.ink), lineSpacing: 1.3, name: "caption@poster" });
+}
+
 function metaLine(meta) {
   return [meta.date, meta.department, meta.presenter].filter(Boolean).join("  ·  ");
 }
@@ -3303,7 +3357,7 @@ async function renderPack(resolved, templateObj, outputPath) {
     }
   }
   for (const spec of resolved.slides || []) {
-    if (spec.kind === "cover" || spec.kind === "section") continue;
+    if (spec.kind === "cover" || spec.kind === "section" || spec.kind === "poster") continue;
     const chosen = chooseTreatment(spec, S, deck);
     deck.used.add(chosen.t);
     deck.count[chosen.t] = (deck.count[chosen.t] || 0) + 1;
@@ -3311,6 +3365,9 @@ async function renderPack(resolved, templateObj, outputPath) {
     choices.set(spec, chosen);
   }
   for (const line of spreadTreatments(choices, S, pack, (resolved.slides || []).length)) log.push(line);
+  for (const spec of resolved.slides || []) {
+    if (spec.kind === "poster") spec.poster = await preparePoster(spec, S, resolved.sourceDir, log);
+  }
 
   for (const spec of resolved.slides || []) {
     const slide = pptx.addSlide();
@@ -3320,6 +3377,7 @@ async function renderPack(resolved, templateObj, outputPath) {
     const withDir = { ...spec, sourceDir: resolved.sourceDir };
     if (spec.kind === "cover") COVERS[spec.variant](slide, withDir, S, meta);
     else if (spec.kind === "section") SECTIONS[spec.variant](slide, withDir, S);
+    else if (spec.kind === "poster") renderPoster(slide, withDir, S, ctx);
     else {
       const chosen = choices.get(spec);
       chosenBy[spec.index] = chosen.t;

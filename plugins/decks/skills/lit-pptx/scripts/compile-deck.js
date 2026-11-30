@@ -313,6 +313,7 @@ if (require.main === module) {
       console.log(`covers: ${p.covers.join(", ")}`);
       console.log(`sections: ${p.sections.join(", ")}`);
       console.log(`closings: ${p.closings.join(", ")}`);
+      console.log(`poster layouts (every tonality, held to OF-121..OF-124): ${G.POSTER.join(", ")}`);
       process.exit(0);
     }
     if (!reg.listTemplates().includes(args[1])) {

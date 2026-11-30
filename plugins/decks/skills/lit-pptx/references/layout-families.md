@@ -4,7 +4,8 @@ A layout family is a slide's job turned into a fixed shape on the 12-column grid
 it on the `layout:` line, and the tonality decides how it is drawn: which title treatments it may
 take, the table and chart style, the rules and fields around it. Twenty-eight families exist; each
 pack implements the ones that suit its character, and the compile stops or notes a substitution when
-a source asks a pack for a family it does not have.
+a source asks a pack for a family it does not have. Two poster layouts stand beside them
+(see Poster layouts) and work under every tonality.
 
 Pick the family from what the slide has to do, never from what the previous slide used. A deck
 reads as varied when its slides do different jobs and each job gets its own shape; the gate checks
@@ -145,6 +146,40 @@ What the engine reads from the deck, never from the device:
   keeps its own ground colour and the device reads as something placed on it.
 - `closing-decision-box` with a table keeps its decision box on top and runs the items to decide
   as the same action rows under it, down to the floor.
+
+## Poster layouts
+
+A poster slide is one statement at poster scale, on a colour field or over a full-bleed picture. It
+is for the moment a deck turns on one sentence: a claim to sit with, a turn between parts, the line
+the room should remember. Two layouts carry it, and both work under every tonality, because they
+draw only the pack's own palette and display face.
+
+| Layout | What it draws | Source |
+|---|---|---|
+| `poster-field` | the pack's field over the whole page, the statement in its on-field colour | the `##` text is the statement; one optional text line is the caption |
+| `poster-image` | the slide's one picture full-bleed, the statement over it, and a scrim only as strong as the contrast needs | the `##` text is the statement; `![credit](path)` is the picture; one optional text line is the caption |
+
+How the engine sets them:
+
+- The statement takes the largest size, from 144 pt down to 48 pt, at which its block takes 20 to 35 %
+  of the slide height in at most four lines. A statement that cannot reach 15 to 40 % at four lines
+  is too long for the layout: the compile stops and says so, and the sentence goes onto an ordinary
+  slide with its evidence.
+- Text keeps a safe margin of 5 % of the slide width on all four sides. The statement stands centred
+  above the caption line; the caption (or the picture's credit, or both joined by a middle dot) is a
+  single small line at the foot.
+- Over a picture, the engine reads the pixels under the statement and the caption, tries light text on
+  a dark scrim and dark text on a light one (the pack's ground and ink), and sets the scrim at the lowest
+  alpha at which 98 % of those pixels reach 4.5:1. Light text wins unless dark text needs a scrim at
+  least 0.15 lighter. A picture that already gives the contrast gets no scrim. The compile log says
+  what it chose (`poster: slide 8 light text over the picture, scrim 18 % ink`).
+- The statement is a sentence here, so the label rule for titles (OF-114) does not apply to it.
+
+The gate treats a poster slide as a class of its own. The fill, empty-band, title-label and
+composition rules of content slides skip it, and OF-121 to OF-124 hold it instead: one focal block,
+contrast over the field or the measured picture, the safe margin, and a cap of two in a row and one
+slide in four of the deck. The cap is what keeps the exemption honest: a deck that leans on poster
+slides to avoid writing evidence fails, and the fix is more ordinary slides, never a looser cap.
 
 ## How a deck keeps its variety
 

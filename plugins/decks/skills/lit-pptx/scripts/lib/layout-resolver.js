@@ -803,6 +803,7 @@ function familyOf(layout, mapping, index) {
 const PACK_BLOCKS = {
   cover: new Set(["title", "notes"]),
   section: new Set(["title", "notes", "image", "figure-caption"]),
+  poster: new Set(["title", "notes", "body", "image", "figure-caption"]),
   content: new Set(["title", "key-message", "body", "main-box", "kpi-table", "image", "notes", "figure-caption", "table-caption", "summary-group"]),
 };
 
@@ -1037,6 +1038,24 @@ function resolvePack(ast, templateObj) {
       const contents = kind === "section" ? sectionContents(ast, slide.index) : [];
       const digest = kind === "section" ? sectionDigest(ast, slide.index) : [];
       return { ...base, family: variant, variant, part, parts, cover, contents, digest, regions: { title: { content: title } } };
+    }
+
+    if (kind === "poster") {
+      // One statement at poster scale, on the pack's field or over the slide's own picture, with at most one small caption line.
+      const image = slide.blocks.find((b) => b.type === "image");
+      if (fam.family === "poster-image" && !(image && image.src)) throw new Error(`Slide ${n}: poster-image needs one image (![credit](path))`);
+      if (fam.family === "poster-field" && image) throw new Error(`Slide ${n}: poster-field is a colour field; use poster-image for a picture`);
+      if (!plain(title)) throw new Error(`Slide ${n}: a poster slide takes its statement as the \`##\` title`);
+      const lines = slide.blocks.filter((b) => b.type === "body").flatMap((b) => b.items || []);
+      const captions = lines.filter((i) => plain(i.text)).map((i) => plain(i.text));
+      if (captions.length > 1 || lines.some((i) => !["text", "bullet"].includes(i.type))) {
+        throw new Error(`Slide ${n}: a poster slide takes one statement and at most one caption line`);
+      }
+      const ctx = { grid: pack.grid, title: plain(title), wide };
+      const frame = grid.posterGeometry(ctx);
+      if (!frame.fits) throw new Error(`Slide ${n}: the statement cannot be set at poster scale: ${frame.why}. Shorten it, or use a content layout`);
+      const named = plain(image && image.caption);
+      return { ...base, family: fam.family, ctx, caption: captions[0] || null, image: image ? { src: image.src, caption: named || null } : null };
     }
 
     let family = fam.family === "free" ? "text-column" : fam.family;

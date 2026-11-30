@@ -105,6 +105,11 @@ the tonality pack sets the value and the law says where to look.
 - [ ] OF-118: a bold run-in label is followed by its separator ("**요약:** …"); the engine adds the colon when the source leaves it out, so a finding means the label was set by hand.
 - [ ] OF-119: an agenda title stands without a numeral beside it; the agenda's rows carry the numbers.
 - [ ] OF-120: a hard offset shadow (an outer shadow with no blur) appears only in a pack whose `qa:` block sets `offset-shadow: true`, and such a pack never mixes a soft shadow in.
+- [ ] OF-121 to OF-124 hold the two poster layouts (`poster-field`, `poster-image`) and only them; the rules above that read a content slide's fill do not apply to a poster slide, and these four apply in their place:
+  - OF-121: one focal text block, the statement at 36 pt or more taking 15 to 40 % of the slide height (the engine aims for 20 to 35 %); at most two small frames of 18 pt or less and 140 characters in all; the page holds nothing else but its field or its one full-bleed picture.
+  - OF-122: text contrast of 4.5:1 or more against the field; over a picture, at least 95 % of the pixels under each text frame (padded 8 pt) reach 4.5:1 after the scrim. A scrim more than 0.10 stronger than that needs is an advisory.
+  - OF-123: every text frame stands inside a safe margin of 5 % of the slide width on all four sides.
+  - OF-124: at most two poster slides in a row, and at most one slide in four of the deck (never fewer than one).
 
 ### Pack allowances (`qa:` in pack.yaml)
 

@@ -1,5 +1,5 @@
 3b8ee9072906635575aded1e2d2eed51dec1284af9f6ccd47151de376f541153  plugins/litclaude/skills/lit-pptx/NOTICE  plugins/decks/skills/lit-pptx/NOTICE
-23e0c84c668130137f9e491705be0f3872baf15cef1be1a56443c2abf9b2830d  plugins/litclaude/skills/lit-pptx/SKILL.md  plugins/decks/skills/lit-pptx/SKILL.md
+8d876acb5097accdf7bbea014c26904fc7c745d17ae46fe73857efa23f13c501  plugins/litclaude/skills/lit-pptx/SKILL.md  plugins/decks/skills/lit-pptx/SKILL.md  edited-from:23e0c84c668130137f9e491705be0f3872baf15cef1be1a56443c2abf9b2830d
 20c10807b0bda06766bb82ab257d2a10f815337c828ee9c6d74852569779fee0  plugins/litclaude/skills/lit-pptx/assets/azure/circle-lg.png  plugins/decks/skills/lit-pptx/assets/azure/circle-lg.png
 4e155989472a4c5b786f8f2cec717f54c5931af3386025e808bb930f03e53bae  plugins/litclaude/skills/lit-pptx/assets/azure/circle-md.png  plugins/decks/skills/lit-pptx/assets/azure/circle-md.png
 27e355441a8c2b8747a1ba065d0b0ca900e3b5e66bac4d5d72b05e7d383d8689  plugins/litclaude/skills/lit-pptx/assets/azure/circle-sm.png  plugins/decks/skills/lit-pptx/assets/azure/circle-sm.png
@@ -23,8 +23,8 @@ af10facda12bd5e931397e1e7243b8cacf682fd35d30295304e36fec43bee14e  plugins/litcla
 a9340e0f51d679ad0d9284b4f3cc43394e7bf3008c34d70dcb77cfcf604239f6  plugins/litclaude/skills/lit-pptx/references/agents/critic.md  plugins/decks/skills/lit-pptx/references/agents/critic.md
 a497001d0622c1df6b6772748969c69dfe14fee6b18ec174d0b4ec74968161af  plugins/litclaude/skills/lit-pptx/references/agents/synthesizer.md  plugins/decks/skills/lit-pptx/references/agents/synthesizer.md
 b4bd2c6056f167beebf345996767e6a54011f14dc339aebcebaaf6fbaf4e828e  plugins/litclaude/skills/lit-pptx/references/agents/thesis.md  plugins/decks/skills/lit-pptx/references/agents/thesis.md
-75a621508c2e1b588c43ee6dcfad0f4b31a0a13bd8126ccd44166a4dab1ef68a  plugins/litclaude/skills/lit-pptx/references/anti-slop-checklist.md  plugins/decks/skills/lit-pptx/references/anti-slop-checklist.md
-65f3a63e04140af53ee5c0a8f32c07f13eeef5b2dfec819ab9d0246a1d0958d6  plugins/litclaude/skills/lit-pptx/references/authoring-guide.md  plugins/decks/skills/lit-pptx/references/authoring-guide.md
+63fc5314be0d13afe68ad6892c4e3ebdda01b8ea22bf959e360ea2cd65f4ff24  plugins/litclaude/skills/lit-pptx/references/anti-slop-checklist.md  plugins/decks/skills/lit-pptx/references/anti-slop-checklist.md  edited-from:75a621508c2e1b588c43ee6dcfad0f4b31a0a13bd8126ccd44166a4dab1ef68a
+8989f70845c6c5909bccf38759f683593fb2538ec9495e65eb52f015781a926f  plugins/litclaude/skills/lit-pptx/references/authoring-guide.md  plugins/decks/skills/lit-pptx/references/authoring-guide.md  edited-from:65f3a63e04140af53ee5c0a8f32c07f13eeef5b2dfec819ab9d0246a1d0958d6
 5f4b31841edca43c0d88f84a06a7ef3ca21d1fa23d94acd337c137da1a068bdd  plugins/litclaude/skills/lit-pptx/references/consensus-protocol.md  plugins/decks/skills/lit-pptx/references/consensus-protocol.md
 15daf60ade5d78eb16e56ceb5adc7171f36f918b3c20725db0848ecb98bedb5a  plugins/litclaude/skills/lit-pptx/references/data-display-cookbook.md  plugins/decks/skills/lit-pptx/references/data-display-cookbook.md
 a6549bab827b0884cc569f6efded94cb2117ce2847af1aa09d31903f27a8c3fe  plugins/litclaude/skills/lit-pptx/references/density-and-fill.md  plugins/decks/skills/lit-pptx/references/density-and-fill.md
@@ -48,7 +48,7 @@ bb2747d249ab9318ea15faf4664bbcd9148511e16f14e5e13b956c96436f832f  plugins/litcla
 4ea6ae97564db4c4f3128939a5ec3c90a3bbce58ed0e24436879263f7ec67758  plugins/litclaude/skills/lit-pptx/references/examples/16-community-programme-riso-ko.md  plugins/decks/skills/lit-pptx/references/examples/16-community-programme-riso-ko.md
 b43f1b33e22f7e49aa6a9f99f7efe14524db574c89b55ea9d9e06f86eeab8e4b  plugins/litclaude/skills/lit-pptx/references/examples/17-public-data-briefing-newsroom-ko.md  plugins/decks/skills/lit-pptx/references/examples/17-public-data-briefing-newsroom-ko.md
 4194b549b0b8a293c7ad59ea4ca49b27053af9c7f2c68798053655901f17ad3a  plugins/litclaude/skills/lit-pptx/references/interview-protocol.md  plugins/decks/skills/lit-pptx/references/interview-protocol.md
-e7611ef6b7f66a2a71153cc27c7ffa206eeeab85a3e0643ed7cfd5e5375779e0  plugins/litclaude/skills/lit-pptx/references/layout-families.md  plugins/decks/skills/lit-pptx/references/layout-families.md
+57378ee536b9bd83be8a82245be66866b79652bfe8fe368868ce97beea73c27a  plugins/litclaude/skills/lit-pptx/references/layout-families.md  plugins/decks/skills/lit-pptx/references/layout-families.md  edited-from:e7611ef6b7f66a2a71153cc27c7ffa206eeeab85a3e0643ed7cfd5e5375779e0
 efa2e60b1a2e8df734ff7237af643430b0fa451ca72d266e5ac26547e600c53d  plugins/litclaude/skills/lit-pptx/references/stages/autopilot.md  plugins/decks/skills/lit-pptx/references/stages/autopilot.md
 1d57f85cf1914019784c0f0eb827a0fd6f2d707ce11a87a93ed09c16832e8651  plugins/litclaude/skills/lit-pptx/references/stages/interview.md  plugins/decks/skills/lit-pptx/references/stages/interview.md
 401e2f176020ee15de84e43a625605f7294ff2e351e86e3325a5657a85082023  plugins/litclaude/skills/lit-pptx/references/stages/plan.md  plugins/decks/skills/lit-pptx/references/stages/plan.md
@@ -66,9 +66,9 @@ ee5da75082b122015aba5051d9330ad6b2c89d85c15eee8d6286475a8aa71908  plugins/litcla
 dff9ee21624956f897db2bf7eefec509ff3fea70701bbd235d80e6d73ff02690  plugins/litclaude/skills/lit-pptx/references/tonalities/riso.md  plugins/decks/skills/lit-pptx/references/tonalities/riso.md
 fa14e938477823341864f1d71123c54d1137e577d1437b80c2c1179bcce7141f  plugins/litclaude/skills/lit-pptx/references/tonalities/signal.md  plugins/decks/skills/lit-pptx/references/tonalities/signal.md
 8ca2700036817c2fc7b261c9dc0784a012a4f129293faf2acff449dff18c9b6b  plugins/litclaude/skills/lit-pptx/references/tonalities/studio.md  plugins/decks/skills/lit-pptx/references/tonalities/studio.md
-059f96878f09488f9f4af248dd50cadb33675fd49cb7bb3fcbac8b2a043e2bc3  plugins/litclaude/skills/lit-pptx/scripts/compile-deck.js  plugins/decks/skills/lit-pptx/scripts/compile-deck.js
-af239d33b156c1b28c9bab812df1a0165209d50d55347884ce427c8da8b834c9  plugins/litclaude/skills/lit-pptx/scripts/craft_extras.py  plugins/decks/skills/lit-pptx/scripts/craft_extras.py
-7963d1b4df1ecf77b48584d7c5464e8b4dad3c2816c26db17af4839ef638a0e4  plugins/litclaude/skills/lit-pptx/scripts/deck_craft.py  plugins/decks/skills/lit-pptx/scripts/deck_craft.py
+e23d4b2b8b266344091c8812a312811818fc6ea8083273784808889882c7bc10  plugins/litclaude/skills/lit-pptx/scripts/compile-deck.js  plugins/decks/skills/lit-pptx/scripts/compile-deck.js  edited-from:059f96878f09488f9f4af248dd50cadb33675fd49cb7bb3fcbac8b2a043e2bc3
+cb01f18f376509d11bbc228c59589d020c8615791d24129c517fd00a6bc6ffab  plugins/litclaude/skills/lit-pptx/scripts/craft_extras.py  plugins/decks/skills/lit-pptx/scripts/craft_extras.py  edited-from:af239d33b156c1b28c9bab812df1a0165209d50d55347884ce427c8da8b834c9
+bb273ca913badb87ed3b19bc93c39761d65a8be12baf16f77033f482299c3170  plugins/litclaude/skills/lit-pptx/scripts/deck_craft.py  plugins/decks/skills/lit-pptx/scripts/deck_craft.py  edited-from:7963d1b4df1ecf77b48584d7c5464e8b4dad3c2816c26db17af4839ef638a0e4
 10718a95250b30ae1b789f5eedbe990a8e8f71acabcb24551cc38b5c85f93dc1  plugins/litclaude/skills/lit-pptx/scripts/embed_fonts.py  plugins/decks/skills/lit-pptx/scripts/embed_fonts.py
 8ef78f42a519c513c9291d8145dedd6180d4130e31553d1036821f1afd61cc81  plugins/litclaude/skills/lit-pptx/scripts/forbidden-terms.json  plugins/decks/skills/lit-pptx/scripts/forbidden-terms.json
 e453d9763c19f65ac04fc32bf9bf216193302fff79df0952b330f3d1913af3c5  plugins/litclaude/skills/lit-pptx/scripts/layout_inventory.py  plugins/decks/skills/lit-pptx/scripts/layout_inventory.py
@@ -78,19 +78,19 @@ cedebc49f2162875adad535e557c76ad57609137697c15e44783aa4637107e9d  plugins/litcla
 874c87d3c35fcc488e1a23dececed4024886339600100582bcfa2664db34e2a9  plugins/litclaude/skills/lit-pptx/scripts/lib/font-map.js  plugins/decks/skills/lit-pptx/scripts/lib/font-map.js
 6015b96c0e7113afd29531f8749da798587bd4e0319a8ce044ac49ae535cc52c  plugins/litclaude/skills/lit-pptx/scripts/lib/gen-bg.js  plugins/decks/skills/lit-pptx/scripts/lib/gen-bg.js
 c822419b17fc735a05573f00ea781d53225e5ab54a78004b35686faef1a17ef1  plugins/litclaude/skills/lit-pptx/scripts/lib/gen-gradient-assets.js  plugins/decks/skills/lit-pptx/scripts/lib/gen-gradient-assets.js
-094d1a8069103bae652c8bd04128a2b7d782e0b5c8464e5b7c04ed862f6a7ae7  plugins/litclaude/skills/lit-pptx/scripts/lib/grid-resolver.js  plugins/decks/skills/lit-pptx/scripts/lib/grid-resolver.js
-9424d5069b4786427d520297204f6cce59fa54d8a2ce58dd6767a1a2d918dfa1  plugins/litclaude/skills/lit-pptx/scripts/lib/layout-resolver.js  plugins/decks/skills/lit-pptx/scripts/lib/layout-resolver.js
+56119a7e1a4596f64be3f75db25e12f6793b8be0cf16d0c958ca7905c905540a  plugins/litclaude/skills/lit-pptx/scripts/lib/grid-resolver.js  plugins/decks/skills/lit-pptx/scripts/lib/grid-resolver.js  edited-from:094d1a8069103bae652c8bd04128a2b7d782e0b5c8464e5b7c04ed862f6a7ae7
+63ad871d69a68028f07e7c4607835a8d46a5b8260e4fd5f37066bb0a8f7c98c6  plugins/litclaude/skills/lit-pptx/scripts/lib/layout-resolver.js  plugins/decks/skills/lit-pptx/scripts/lib/layout-resolver.js  edited-from:9424d5069b4786427d520297204f6cce59fa54d8a2ce58dd6767a1a2d918dfa1
 6142f2197c00cd25dff32ec29c17e9433a602f4232269cc6fdd5604ecc202661  plugins/litclaude/skills/lit-pptx/scripts/lib/markdown-loader.js  plugins/decks/skills/lit-pptx/scripts/lib/markdown-loader.js
 df060b4044b0e520bf7977e8b97a45e2c25ad010a66ce5f1597e14f2515581c0  plugins/litclaude/skills/lit-pptx/scripts/lib/render-adapter-html.js  plugins/decks/skills/lit-pptx/scripts/lib/render-adapter-html.js
 e9e201b2f4eb23d2fc86e15ef83be3d91d81f27ce08eb8d979bae6bc6bd4351b  plugins/litclaude/skills/lit-pptx/scripts/lib/render-adapter-pptx.js  plugins/decks/skills/lit-pptx/scripts/lib/render-adapter-pptx.js
-811334401dfd64864fa630a1728e914acd641c8bff0dbda2407fcbb953b82c96  plugins/litclaude/skills/lit-pptx/scripts/lib/render-pack.js  plugins/decks/skills/lit-pptx/scripts/lib/render-pack.js
+1391f97f599ecde7cea8d2a2d7bc1b9c822833f87615f0177dae3bac736c3700  plugins/litclaude/skills/lit-pptx/scripts/lib/render-pack.js  plugins/decks/skills/lit-pptx/scripts/lib/render-pack.js  edited-from:811334401dfd64864fa630a1728e914acd641c8bff0dbda2407fcbb953b82c96
 0dd3480d6aa9192928f9fc750779b96f4192c0dec67ba040c9b3a6fa7d7ecb78  plugins/litclaude/skills/lit-pptx/scripts/lib/runtime-require.js  plugins/decks/skills/lit-pptx/scripts/lib/runtime-require.js
 a4fca91df696b43e5dcffa1b4f6116c8dfe7f8fc13de8c804dda8fbddf1ede9c  plugins/litclaude/skills/lit-pptx/scripts/lib/slide-ast.js  plugins/decks/skills/lit-pptx/scripts/lib/slide-ast.js
 c2cbd26b6c944a96b17fa9b71ef201ea79b5a6db96d5118d6ab853020ba7892a  plugins/litclaude/skills/lit-pptx/scripts/lib/slide-grid.js  plugins/decks/skills/lit-pptx/scripts/lib/slide-grid.js
 0869ff328654de5c8c6eb36a22e9865683ba667b11eba6a85bd3e5428a3fccf3  plugins/litclaude/skills/lit-pptx/scripts/lib/spec-validator.js  plugins/decks/skills/lit-pptx/scripts/lib/spec-validator.js
 3cd34b282c70a836f6121882247a4d371524288f71c74064a3147b8a0ff7a5d7  plugins/litclaude/skills/lit-pptx/scripts/lib/template-registry.js  plugins/decks/skills/lit-pptx/scripts/lib/template-registry.js
 a51bff776fdd53226e2e67d8f654d17dadfe3decc8bf8bf869cba3aff9813826  plugins/litclaude/skills/lit-pptx/scripts/package.json  plugins/decks/skills/lit-pptx/scripts/package.json
-3885c4b39c9c4e5f15885af96cb6b9602757e38d55f0454c61b1f92403d8810f  plugins/litclaude/skills/lit-pptx/scripts/qa_deck.py  plugins/decks/skills/lit-pptx/scripts/qa_deck.py
+320b6b31d64d0580addf19510ca461f21426e879a7f91d713149580e6f491b8f  plugins/litclaude/skills/lit-pptx/scripts/qa_deck.py  plugins/decks/skills/lit-pptx/scripts/qa_deck.py  edited-from:3885c4b39c9c4e5f15885af96cb6b9602757e38d55f0454c61b1f92403d8810f
 152b4ec92054dd49a71cd112d336a02b92299efa2d5d74eafb44ba68ff64d7b8  plugins/litclaude/skills/lit-pptx/scripts/validate_pptx.py  plugins/decks/skills/lit-pptx/scripts/validate_pptx.py
 e784855c6933e86dc7a6f24645480b7f02bab331d1b900362c00fa11e1e2abf6  plugins/litclaude/skills/lit-pptx/specs/markdown-slide-spec-v1.md  plugins/decks/skills/lit-pptx/specs/markdown-slide-spec-v1.md
 c2f417ef458f4960eaee50befd12565636ace50d3aa07666be8fa14b6041c91b  plugins/litclaude/skills/lit-pptx/specs/markdown-slide-spec-v2.md  plugins/decks/skills/lit-pptx/specs/markdown-slide-spec-v2.md

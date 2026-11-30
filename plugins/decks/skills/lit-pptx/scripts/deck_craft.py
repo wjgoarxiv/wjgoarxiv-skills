@@ -172,11 +172,11 @@ def slide_layout(shapes, W, H, page_area):
     large = [s for s, t in texts if t and _max_pt(s) >= 18]
     display = (any(_max_pt(s) >= DISPLAY_PT for s, t in texts if t) and not has_visual and len(large) <= 2)
     # A slide the tonality engine names with a content family (`family@<id>`) is a content slide,
-    # however little it holds; covers, sections, statements, quotes and full-bleed pictures are the
-    # display slides.
+    # however little it holds; covers, sections, statements, quotes, full-bleed pictures and poster
+    # slides (held to poster_checks.py instead) are the display slides.
     family = next((s.name.split("@", 1)[1] for s in shapes if s.name.startswith("family@")), "")
     if family:
-        display = bool(re.match(r"(cover|section)(-|$)|(statement|quote|closing-statement|image-full)$", family))
+        display = bool(re.match(r"(cover|section)(-|$)|(statement|quote|closing-statement|image-full)$|poster-(field|image)$", family))
 
     # Title: the frame the engine names `title@…`, else the largest text near the top.
     tops = [(s, _max_pt(s)) for s, t in texts if t and _box(s) and _box(s)[1] < H * 0.25]

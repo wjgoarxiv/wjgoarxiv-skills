@@ -15,7 +15,11 @@ No scores: a score of 3 says nothing a builder can act on. The answers feed the 
 - How tall is the largest type against the viewport, and how small is the smallest? A narrow range
   reads as a document, whatever the contract said.
 - Does anything overlap anything? Flat stacking of boxes is a choice only when the contract made it.
-- Read the page at 390: is it the same idea, or the desktop page folded?
+- Large type is a means. Say what the size buys: if the words cover the subject, or sit on it as a
+  label would, the scale has cost the picture and that is the note.
+- Read the page at 390 as its own composition, with the same weight as the desktop view. Is the
+  subject whole and recognisable, and does the idea survive? A phone view that fails sends the round
+  to `rebuild` however good the desktop view is.
 
 ## 3. Image
 
@@ -23,6 +27,13 @@ No scores: a score of 3 says nothing a builder can act on. The answers feed the 
   named, or a gradient standing in for it?
 - Does the image carry the subject, or decorate beside the text?
 - Is there one light direction across the view?
+- With the type in place, is the subject still sharp, lit and readable as what it is? Estimate how
+  much of it the type covers; past about half, the page has hidden its own picture.
+- How much of the frame is neither subject nor type, and is that area doing anything? A wide, dim,
+  empty region reads as murk.
+- Put the first viewport beside the best still the same project has (a film frame, a diagram, a
+  cover). Would it hold its place as an image? If the still wins easily, say what it has that the
+  page lacks: usually a crisp subject, a clear light and a frame with no dead area.
 
 ## 4. Finish
 
@@ -41,3 +52,16 @@ Mention one only when it is visible in the screenshot and the page would be emba
 - Describe, then judge: "the wordmark is 64 px in a 900 px viewport" before "too small".
 - One change per note. "Rework the hero" is a verdict (`rebuild`), not a note.
 - Prefer removing to adding. A note that adds an element names what it replaces.
+
+## Calibration
+
+The maintainer ranked eight outputs of this skill pack pairwise on 2026-12-01 (28 pairs). Wins:
+diagram 6, strobe-reel sheet 5, strobe-reel scene frame 5, story film still 5, README cover 3,
+world page at 1440: 2, stock-style page at 1440: 1, world page at 390: 1.
+
+What the rubric takes from it:
+
+- Every still image beat every page. A page is judged against stills, since that is the bar.
+- The world page beat the stock page and nothing else. Poster type over a full-bleed render was a
+  step, and the words covering a dim subject held it back.
+- The world page at 390 lost to the stock desktop page. The phone view is judged alone.

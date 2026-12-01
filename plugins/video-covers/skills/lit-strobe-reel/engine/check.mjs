@@ -33,6 +33,7 @@ export async function loadFilm(dir){
  if(pack.marks?.filter(Boolean).length!==3)broken("three marks are needed");
  const len={...CORE,...pack.blocks},unknown=order.filter(b=>!Object.hasOwn(len,b)),twice=Object.keys(pack.blocks).find(b=>Object.hasOwn(CORE,b));if(twice)broken(twice+" is a block of every pack");if(unknown.length)bad("unknown block: "+unknown.join(", "));
  if(new Set(order).size!==order.length)bad("a block is listed twice");
+ if(cfg.captions!==undefined&&typeof cfg.captions!=="boolean")bad('"captions" must be true or false');
  for(const k of["lines","labels"])if(cfg[k]!==undefined&&(!Array.isArray(cfg[k])||cfg[k].some(l=>typeof l!=="string"||!l)))bad(`"${k}" must be a list of texts`);
  for(const l of[...cfg.acts.map(a=>a.label),...cfg.page||[],...cfg.card||[],...cfg.lines||[],...cfg.labels||[],...pack.signs||[]])if(slop(l))bad(`production data is not copy: "${l}"`);
  if(cfg.request!==undefined){if(typeof cfg.request!=="string"||!cfg.request.trim())bad('"request" is the request as the user wrote it');if(typeof cfg.motif!=="string"||!cfg.motif.trim())bad('"motif" names the one image that stands for the subject');

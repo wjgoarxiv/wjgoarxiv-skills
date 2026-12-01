@@ -5,6 +5,6 @@
   "grid": { "cols": 8, "margin": 120 },
   "bpm": 84,
   "strobe": "off",
-  "frame": "corners",
+  "frame": "grain",
   "post": { "grain": 0.12, "dust": 1.0, "hal": 0.5, "vig": 0.5, "ca": 0.4, "tint": 1.0 }
 }

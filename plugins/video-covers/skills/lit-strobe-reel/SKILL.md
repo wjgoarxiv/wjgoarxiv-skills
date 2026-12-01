@@ -1,6 +1,6 @@
 ---
 name: lit-strobe-reel
-description: Makes a 16:9 reel with sound (1280x720 by default, up to 4K) from three words and one settings file, cutting between type, marks and Blender-photographed objects on the beat. Five looks set the whole film - poster (Swiss and brutalist type that strobes on the beat), dawn (low sun, slow camera, warm grade, no strobe), nightglass (one hue in haze, a side rack of panels, strobe in bursts), blueprint (cyanotype grain, long holds) and acidscan (acid green and ultramarine, wireframe, HUD rings) - with their palette, faces, grid, tempo, strobe, texture and frame. Eight object packs (keys, transit, tape, stones, pads, stage, and glasses and train, which cut one long photoreal shot), or a pack written for the film's own subject. Use for a strobe reel, a mood or music reel with real scenes, a night or club visual, a brutalist, Swiss or scanned-blueprint type reel. It runs no flash check, so an accessible, ad or broadcast film, a film with a flash limit, a README cover loop, and any other short film belong to lit-typographic-motion.
+description: Makes a 16:9 reel with sound (1280x720 by default, up to 4K) from three words and one settings file, cutting between type, marks and Blender-photographed objects on the beat. Five looks set the whole film - poster (Swiss and brutalist type that strobes on the beat), dawn (low sun, slow camera, warm grade, no strobe), nightglass (one hue in haze, one warm accent, strobe in bursts), blueprint (cyanotype grain, long holds) and acidscan (acid green and ultramarine, wireframe, scan lines) - with their palette, faces, grid, tempo, strobe, texture and frame. Eight object packs (keys, transit, tape, stones, pads, stage, and glasses and train, which cut one long photoreal shot), or a pack written for the film's own subject. Use for a strobe reel, a mood or music reel with real scenes, a night or club visual, a brutalist, Swiss or scanned-blueprint type reel. It runs no flash check, so an accessible, ad or broadcast film, a film with a flash limit, a README cover loop, and any other short film belong to lit-typographic-motion.
 ---
 
 # lit-strobe-reel
@@ -84,11 +84,11 @@ only what it names, and a block can push a texture up or down but never remove t
 
 | Look | Feels like | Tempo, strobe | Frame | Suits |
 | --- | --- | --- | --- | --- |
-| `poster` | Swiss and brutalist type posters, the whole frame flipping ink and paper | 150 bpm, full | none | Words as the subject, launches, manifestos. The default |
-| `dawn` | A real place in low sun, slow camera, teal and amber grade, almost no type | 96 bpm, off | none | Calm music, travel, mornings, a mood reel |
-| `nightglass` | One hue in haze with one warm accent, a rack of small panels and meters at the sides | 128 bpm, bursts | rack | Night, clubs, cities, machines at work |
-| `blueprint` | A cyanotype print: one blue, heavy grain and dust, typewriter labels, long holds | 84 bpm, off | corners | Records, plans, archives, quiet obsession |
-| `acidscan` | Acid green and ultramarine on black, wireframe and point clouds, HUD rings | 140 bpm, bursts | hud | Tech, scans, anatomy of a machine, games |
+| `poster` | Swiss and brutalist type posters, the whole frame flipping ink and paper | 150 bpm, full | grain | Words as the subject, launches, manifestos. The default |
+| `dawn` | A real place in low sun, slow camera, teal and amber grade, almost no type | 96 bpm, off | grain | Calm music, travel, mornings, a mood reel |
+| `nightglass` | One hue in haze with one warm accent, the picture full-bleed | 128 bpm, bursts | grain | Night, clubs, cities, machines at work |
+| `blueprint` | A cyanotype print: one blue, heavy grain and dust, typewriter labels, long holds | 84 bpm, off | grain | Records, plans, archives, quiet obsession |
+| `acidscan` | Acid green and ultramarine on black, wireframe and point clouds, scan lines | 140 bpm, bursts | grain | Tech, scans, anatomy of a machine, games |
 
 `bursts` strobes only in the first third of a beat; `off` never inverts the frame. Each core block also has four
 layouts (as drawn, inset on the grid, blown up past an edge, cropped to a band); the film's seed picks one per block,
@@ -257,7 +257,8 @@ counts as a hold, and a dissolve is not a cut.
 | `strobe` | `full`, `bursts` or `off` |
 | `size` | `[width, height]`, whole pixels, exactly 16:9, 640 to 3840 wide; 1280x720 when left out. It sets the Chrome capture, the Blender plates and the encode together. The frame rate and the 24 frames a beat do not change with it, so a larger frame renders slower and never changes the tempo or the cut. `footage` plates are drawn scaled to fit |
 | `post` | Film-wide texture, each 0 to 3: grain, dust, hal (halation), vig (vignette), ca (colour fringe), crt, ton, tint (one-colour print from ink to paper), scan (scan lines) |
-| `frame` | `off`, `rack`, `corners` or `hud`: a layer drawn over every frame, fed by the film's sound |
+| `frame` | `grain` (every look's default: the picture fills the frame, with one small mark), `rule` (one hairline and one large word), `plate` (letterbox bars with one mono line) or `off`. `rack`, `corners` and `hud` add label rows, meters and rings fed by the film's sound; they read as data, so set one only when the film is about an instrument |
+| `captions` | `true` puts a pack's small word tag and level bar back under its photographed shots; left out, the shot stands alone |
 | `labels` | Small captions the frame shows; text like any other copy |
 | `layout` | `{ "<core block>": 0-3 }` fixes a block's layout instead of the seed's pick |
 | `seed` | The number every random choice comes from; it is never shown |

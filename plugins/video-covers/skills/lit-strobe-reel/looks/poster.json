@@ -5,6 +5,6 @@
   "grid": { "cols": 12, "margin": 54 },
   "bpm": 150,
   "strobe": "full",
-  "frame": "off",
+  "frame": "grain",
   "post": {}
 }

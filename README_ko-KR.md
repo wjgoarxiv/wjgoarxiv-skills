@@ -912,6 +912,11 @@ grok plugin install "<path to your wjgoarxiv-skills clone>/variants/litgrok/lit-
   쪽을 `pair`로 기록합니다. 둘 다 선택 항목이고 모든 영상에 쓸 수 있습니다. critic이 새 라운드를 고르지 않았거나 마지막
   판정이 rebuild 또는 recapture이면 답변에 남는 미해결 항목이 되고, 끝난 영상을 붙잡지는 않습니다.
 
+`video-covers` 0.1.16:
+- `skills/lit-strobe-reel/`(여기서 씀, 영수증 줄 없음): 모든 룩의 기본 테두리가 `grain`입니다(장면이 화면을 채우고 작은
+  표시 하나만 남습니다). `rack`, `corners`, `hud`는 영상이 직접 지정할 때 쓰입니다. stage 팩이 촬영 샷 아래에 그리던 단어
+  태그와 레벨 막대는 `film.json`에 `captions`를 true로 적을 때만 나옵니다.
+
 `video-covers` 0.1.15:
 - `skills/lit-strobe-reel/`(여기서 씀, 영수증 줄 없음): `engine/hw.py`의 `env(name, strength, turn)`이 Blender에 들어
   있는 HDRI 하나로 샷을 비춥니다. 금속과 유리에 비칠 장소가 생기고, 카메라에는 여전히 룩의 하늘이 보입니다.

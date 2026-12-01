@@ -22,7 +22,7 @@ Read what the film is for, then go down the table and take the first row that fi
 
 lit-strobe-reel chooses one of five looks for the whole film: `poster` (Swiss type, full strobe), `dawn` (low sun,
 slow camera, no strobe), `nightglass` (one hue in haze, side panels, strobe in bursts), `blueprint` (cyanotype grain,
-long holds) and `acidscan` (acid green and ultramarine, wireframe, HUD). A request that names one of these moods goes
+long holds) and `acidscan` (acid green and ultramarine, wireframe, scan lines). A request that names one of these moods goes
 to it.
 
 These belong elsewhere; say so in one line and load nothing here:

@@ -81,3 +81,11 @@ test('a film may name a designed frame', () => {
     }
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('every look frames the film with grain, and a pack caption shows only when the film asks for it', async () => {
+  const { readdirSync, readFileSync } = await import('node:fs');
+  const kit = new URL('../plugins/video-covers/skills/lit-strobe-reel/', import.meta.url);
+  for (const f of readdirSync(new URL('looks/', kit))) assert.equal(JSON.parse(readFileSync(new URL('looks/' + f, kit), 'utf8')).frame, 'grain', f);
+  assert.match(readFileSync(new URL('packs/stage/scenes.js', kit), 'utf8'), /const stageCap=\(n,t\)=>\{if\(!CFG\.captions\)return;/);
+  assert.match(readFileSync(new URL('engine/check.mjs', kit), 'utf8'), /"captions" must be true or false/);
+});

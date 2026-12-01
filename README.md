@@ -929,6 +929,11 @@ throw away every cache already on disk.
   two unlabelled renders the critic preferred. Both are optional and apply to any film. A round the critic did not
   prefer, and a last verdict of rebuild or recapture, are open items in the reply; neither holds a finished film.
 
+`video-covers` 0.1.16:
+- `skills/lit-strobe-reel/` (written here, no receipt rows): every look now frames its film with `grain` (the
+  picture fills the frame, with one small mark). `rack`, `corners` and `hud` stay for a film that names one. The stage
+  pack's word tag and level bar under a photographed shot show only when `film.json` sets `captions` to true.
+
 `video-covers` 0.1.15:
 - `skills/lit-strobe-reel/` (written here, no receipt rows): `env(name, strength, turn)` in `engine/hw.py` lights a
   shot with one of the HDRIs Blender ships, so metal and glass have a place to reflect while the camera still sees the

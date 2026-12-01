@@ -75,3 +75,12 @@ test('the command reads a rendered plate file and reports the same numbers', { s
     assert.equal(none.status, 2);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('hw.py offers env(), which lights a shot with a Blender HDRI and keeps the look sky for the camera', async () => {
+  const { readFileSync } = await import('node:fs');
+  const hw = readFileSync(new URL('../plugins/video-covers/skills/lit-strobe-reel/engine/hw.py', import.meta.url), 'utf8');
+  const body = hw.slice(hw.indexOf('def env('), hw.indexOf('exec(compile(open(PACK)'));
+  assert.match(body, /def env\(name="studio", strength=1\.0, turn=0\.0, seen=False\)/);
+  assert.match(body, /studiolights.+world/);
+  assert.match(body, /Is Camera Ray/);
+});

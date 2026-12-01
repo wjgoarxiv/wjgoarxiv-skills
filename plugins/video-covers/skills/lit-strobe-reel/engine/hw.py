@@ -83,6 +83,18 @@ def sky():
     bg.inputs[0].default_value = (*PAL[WORLD["sky"]], 1); bg.inputs[1].default_value = WORLD["strength"]
     if WORLD["haze"]: haze(WORLD["haze"], WORLD["haze_colour"])
 def glow(n, key, s=4.0): return E(n, PAL[key], s)
+def env(name="studio", strength=1.0, turn=0.0, seen=False):
+    """light the scene with one of Blender's own HDRIs (city, courtyard, forest, interior, night, studio, sunrise, sunset): reflections and soft fill come from a real place, while the camera still sees the look's sky unless seen"""
+    import os
+    if S.world is None: sky()
+    nt = S.world.node_tree; out = nt.nodes["World Output"]; flat = nt.nodes["Background"]
+    tex = nt.nodes.new("ShaderNodeTexEnvironment"); tex.image = bpy.data.images.load(os.path.join(bpy.utils.system_resource("DATAFILES"), "studiolights", "world", name + ".exr"))
+    co_, mp = nt.nodes.new("ShaderNodeTexCoord"), nt.nodes.new("ShaderNodeMapping"); mp.inputs["Rotation"].default_value = (0, 0, turn)
+    nt.links.new(co_.outputs["Generated"], mp.inputs["Vector"]); nt.links.new(mp.outputs["Vector"], tex.inputs["Vector"])
+    lit = nt.nodes.new("ShaderNodeBackground"); lit.inputs[1].default_value = strength; nt.links.new(tex.outputs["Color"], lit.inputs[0])
+    if seen: nt.links.new(lit.outputs[0], out.inputs["Surface"]); return
+    lp, mix = nt.nodes.new("ShaderNodeLightPath"), nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(lp.outputs["Is Camera Ray"], mix.inputs[0]); nt.links.new(lit.outputs[0], mix.inputs[1]); nt.links.new(flat.outputs[0], mix.inputs[2]); nt.links.new(mix.outputs[0], out.inputs["Surface"])
 def lights(name, centre=(0,0,0), scale=1.0, power=1.0):
     """light the subject with a named rig from stage.py: night-practical, low-sun, overcast or neon-haze"""
     out = []

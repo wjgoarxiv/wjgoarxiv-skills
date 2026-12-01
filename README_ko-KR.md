@@ -912,6 +912,10 @@ grok plugin install "<path to your wjgoarxiv-skills clone>/variants/litgrok/lit-
   쪽을 `pair`로 기록합니다. 둘 다 선택 항목이고 모든 영상에 쓸 수 있습니다. critic이 새 라운드를 고르지 않았거나 마지막
   판정이 rebuild 또는 recapture이면 답변에 남는 미해결 항목이 되고, 끝난 영상을 붙잡지는 않습니다.
 
+`video-covers` 0.1.15:
+- `skills/lit-strobe-reel/`(여기서 씀, 영수증 줄 없음): `engine/hw.py`의 `env(name, strength, turn)`이 Blender에 들어
+  있는 HDRI 하나로 샷을 비춥니다. 금속과 유리에 비칠 장소가 생기고, 카메라에는 여전히 룩의 하늘이 보입니다.
+
 `video-covers` 0.1.14:
 - `skills/lit-typographic-motion/engine/node/treatment.mjs`, `skills/lit-typographic-motion/engine/node/stage-qa.mjs`,
   `skills/lit-typographic-motion/engine/stage/qa.js`: stage 영상이 `typeLane: "expressive"`를 선언할 수 있습니다. 그러면

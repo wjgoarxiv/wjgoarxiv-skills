@@ -136,6 +136,10 @@ what makes a reel look cheap, and no frame or type around it saves it.
   cold window fill, an accent rim), `low-sun` (a raking sun, a sky fill, a warm rim), `overcast` (one large soft top
   light), `neon-haze` (two coloured edges in haze). Then add the practicals the scene has (a lamp, a screen, an LED),
   as emitters or small lights. Keep the fill well under the key, and keep part of the frame black.
+- **A place to reflect.** Metal, glass and lacquer need something to mirror. `env(name, strength, turn)` lights the
+  scene with one of the HDRIs Blender ships (`city`, `courtyard`, `forest`, `interior`, `night`, `studio`, `sunrise`,
+  `sunset`), while the camera still sees the look's own sky. It is a fill, so start near 0.5 and lower it when the
+  contact shadow under the subject goes grey; `seen=True` shows the place itself.
 - **A film lens.** `camera()` keeps the lens between 40 and 85 mm (50 by default) and focus on the subject; open the
   aperture (an `fstop` of 1.8 to 2.8) so the background goes soft.
 - **Slow, held moves.** `camera()` holds the first and last eighth of a move still and cuts a long move to what fits

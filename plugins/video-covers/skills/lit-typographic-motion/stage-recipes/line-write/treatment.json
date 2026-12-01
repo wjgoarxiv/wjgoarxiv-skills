@@ -1,0 +1,40 @@
+{
+  "request": "A quiet, simple film in paper style, 9 seconds: ink lines draw a street at dusk until the windows light up.",
+  "genre": "other",
+  "path": "stage",
+  "pathReason": "The film shows a drawn street, which needs shapes rather than type alone.",
+  "style": "paper",
+  "idea": "Pen strokes arrive one after another at uneven speeds until a row of houses stands on the page, then a few windows turn warm.",
+  "audience": "People who like hand-drawn, quiet motion",
+  "channel": "A project page, watched on a laptop with sound",
+  "format": "16:9",
+  "formatReason": "A project page plays wide.",
+  "durationSec": 9,
+  "fps": 60,
+  "register": "minimal",
+  "beats": [
+    { "t0": 0, "t1": 3, "purpose": "Set up: the ground line and the houses write on", "onScreen": "A ground line crosses the page and seven house outlines are drawn upward from it, one at a time", "motion": "Strokes write on with different starts and speeds, the tall houses slowest", "sound": "A soft pad opens; a tap as the third house closes", "layout": "stage", "hero": "The houses write themselves onto the ground line", "transition": "cut", "lines": [0] },
+    { "t0": 3, "t1": 6, "purpose": "Turn: windows and a sun draw in", "onScreen": "Window frames draw in on each house and a sun circle is drawn above the roofs", "motion": "Window strokes arrive in small bursts; the sun is one slow circle", "sound": "A chime as the sun closes", "layout": "hero", "hero": "The sun circle closes above the roofs", "transition": "cut", "lines": [1] },
+    { "t0": 6, "t1": 9, "purpose": "Payoff: a few windows light up", "onScreen": "Four windows fill with warm colour and the sun fills in while the drawing drifts a little", "motion": "Fills come on one by one, the whole street pushes in slowly", "sound": "The pad settles on its last chord", "layout": "stage", "hero": "Four windows turn warm", "transition": "end", "lines": [2] }
+  ],
+  "story": { "expect": "The viewer expects a plain line drawing that finishes when the last stroke closes.", "turn": "The empty windows fill with warm colour, so the drawing starts to live in.", "beat": 2, "payoff": "A street that was only lines now has evening in it." },
+  "protagonist": { "name": "The street", "kind": "object", "look": "Seven thin ink outlines of different heights on a warm paper ground, with a round terracotta sun above them", "acts": [
+    { "beat": 0, "action": "Writes on from the ground line up" },
+    { "beat": 1, "action": "Gets windows and a sun" },
+    { "beat": 2, "action": "Lights four windows and fills the sun" } ] },
+  "motif": { "image": "A pen line that arrives at its own pace", "why": "Uneven arrival makes a drawing feel written rather than printed" },
+  "subject": { "name": "A street at dusk", "source": "invented", "specifics": ["Seven houses between 120 and 420 px tall", "Taller houses take longer to draw", "Four of the windows end up lit"] },
+  "visualDevices": [
+    { "kind": "path", "role": "subject", "beats": [0, 1, 2] },
+    { "kind": "shape", "role": "support", "beats": [1, 2] }
+  ],
+  "typePlan": { "faces": ["Pretendard"], "hierarchy": "Pretendard headline, one short line per shot", "maxWordsOnScreen": 6 },
+  "sound": { "mode": "generated", "plan": "A soft-keys bed that stays under the drawing, a tap on the third house, a chime when the sun closes.", "palette": { "timbre": "soft-keys", "key": "F", "mode": "major", "tempo": 96 }, "events": [
+    { "t": 1.9, "on": "the third house closes", "kind": "tap" },
+    { "t": 5.1, "on": "the sun circle closes", "kind": "chime" },
+    { "t": 7.4, "on": "the first window turns warm", "kind": "tap" } ] },
+  "copy": { "source": "invented", "lines": ["Nothing here arrives together.", "Then somebody adds the warmth.", "Evening, by hand."] },
+  "inventions": ["A street at dusk, with its seven houses", "The three copy lines"],
+  "ambition": "Strokes that arrive at uneven, eased times so the drawing reads as written by a hand, never as a uniform reveal.",
+  "seed": 7
+}

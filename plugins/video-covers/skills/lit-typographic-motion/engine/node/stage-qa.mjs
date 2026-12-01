@@ -5,7 +5,10 @@
 // mask A != B inside each run's rects. From those it judges copy found, contrast, title-safe, the
 // reading floor, decor limits, meta labels, fonts, unmeasured canvas text and non-text presence, and
 // against the film's house style: text over text, copy off the style's colours, faces or type scale,
-// and copy outside its shot's type zone (references/studio.md).
+// and copy outside its shot's type zone (references/studio.md). A film that declares the expressive
+// type lane (treatment `typeLane`) has the fixed copy-geometry rules replaced by one measured check,
+// TEXT-LEGIBLE: each must-read line has a stretch long enough to read where it is whole, large enough
+// and 4.5:1 against the pixels around it (references/treatment.md, Type lane).
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { EXIT, GATE } from "../core/constants.mjs";
@@ -25,6 +28,12 @@ export const TEXT_QA = Object.freeze({
   overlapShare: 0.08, colourDistance: 12, cutWindowSec: 0.4, cutStep: 2,
   fileName: /\b[\w-]+\.(?:html?|m?js|css|png|jpe?g|webp|gif|svg|json|wav|mp4)\b/iu,
 });
+
+// The expressive type lane. A must-read line (every copy line) needs one stretch of the film, as long as
+// the engine's own reading floor, where it is whole, at least this tall and at the body contrast against
+// the pixels around it. minHeightShare is the smallest step of the house type scales (the label, 26 px
+// on a 1080 short side).
+export const TYPE_LANE = Object.freeze({ id: "expressive", minHeightShare: 0.024, contrast: GATE.contrastBody });
 
 // The family names Chrome reports for the product's own faces (CSS.getPlatformFontsForNode).
 const PLATFORM_FAMILIES = new Set([...STAGE_FAMILIES, "Pretendard Regular", "Pretendard Bold", "Archivo SemiCondensed", "Archivo Condensed", "Archivo Expanded", "Archivo SemiExpanded", "Archivo Black", "MesloLGS NF Regular", "Silkscreen Bold"]);
@@ -126,11 +135,76 @@ export function parseCssColour(value) {
 const area = (b) => Math.max(0, b[2] - b[0]) * Math.max(0, b[3] - b[1]);
 const overlapArea = (a, b) => area([Math.max(a[0], b[0]), Math.max(a[1], b[1]), Math.min(a[2], b[2]), Math.min(a[3], b[3])]);
 
+/** True when a run shows a lane line's geometry: opaque, whole (not cropped by the frame or a clip) and tall enough. */
+export function laneSeen(run, { width, height }) {
+  if (!run.rects.length || run.opacity < TEXT_QA.settledOpacity || run.whole === false) return false;
+  return run.fontSizePx >= TYPE_LANE.minHeightShare * Math.min(width, height);
+}
+
+/**
+ * TEXT-LEGIBLE: for each copy line, a stretch of 10 fps rows where its run is seen (laneSeen) and no QA
+ * sample inside the stretch measures it under 4.5:1 against the pixels around it. The stretch must reach
+ * the reading floor (the same function TEXT-READING uses, with its tolerance) and hold one passing
+ * contrast measurement. `sample.own[runId]` is the ink mask of that run alone (the QA replay captures it
+ * only for the lane); a sample without it measures nothing. Pure, so the tests can drive it.
+ */
+export function laneLegible({ treatment, width, height, timeline, samples }) {
+  const copy = treatment.copy.lines;
+  const copyNorm = copy.map(normalizeText);
+  const step = timeline.length > 1 ? timeline[1].frame - timeline[0].frame : 6;
+  const usable = samples.filter((s) => !s.discarded);
+  const minPx = Math.round(TYPE_LANE.minHeightShare * Math.min(width, height));
+  const sec = (rows) => (rows / TEXT_QA.sampleFps).toFixed(1);
+  const lines = copy.map((line, i) => {
+    const floor = readingFloor(line, "line");
+    const need = Math.max(1, Math.ceil((floor - TEXT_QA.readingToleranceSec) * TEXT_QA.sampleFps - 1e-9));
+    const matches = (run) => copyNorm[i] && normalizeText(run.text).includes(copyNorm[i]);
+    const rows = timeline.map((row) => ({
+      t: row.t,
+      shown: row.runs.some((x) => matches(x) && x.opacity >= TEXT_QA.visibleOpacity && x.rects.length),
+      seen: row.runs.some((x) => matches(x) && laneSeen(x, { width, height })),
+      ratio: null,
+    }));
+    for (const s of usable) {
+      const row = rows[Math.round(s.frame / step)];
+      const run = s.runs.find((x) => matches(x) && laneSeen(x, { width, height }));
+      if (!row || !run || !s.own?.[run.id]) continue;
+      const c = measureContrast({ rgba: s.rgbaA, mask: s.own[run.id], width, height, bbox: union(run.rects), capHeightPx: run.capHeightPx, gradient: run.gradient, scale: 1 });
+      if (c) row.ratio = row.ratio === null ? c.ratio : Math.min(row.ratio, c.ratio);
+    }
+    const clear = (row) => row.seen && !(row.ratio !== null && row.ratio < TYPE_LANE.contrast);
+    const stretches = [];
+    let cur = [];
+    for (const row of rows) {
+      if (clear(row)) cur.push(row);
+      else if (cur.length) { stretches.push(cur); cur = []; }
+    }
+    if (cur.length) stretches.push(cur);
+    const long = stretches.filter((x) => x.length >= need);
+    const good = long.filter((x) => x.some((row) => row.ratio !== null)).sort((a, b) => b.length - a.length)[0];
+    const longest = Math.max(0, ...stretches.map((x) => x.length));
+    const lowest = Math.min(...rows.filter((row) => row.seen && row.ratio !== null).map((row) => row.ratio));
+    const shown = rows.filter((row) => row.shown).length;
+    const geometry = rows.filter((row) => row.seen).length;
+    const why = good ? null
+      : !shown ? "never on screen"
+        : !geometry ? `on screen ${sec(shown)} s but never whole, opaque and at least ${minPx} px tall`
+          : lowest < TYPE_LANE.contrast ? `${lowest.toFixed(2)}:1 against its surround where it is whole (limit ${TYPE_LANE.contrast}:1); it is clear for at most ${sec(longest)} s of the ${floor.toFixed(2)} s it needs`
+            : long.length ? `whole for ${sec(long[0].length)} s but no QA sample inside it measured its contrast (hold it through a beat midpoint or a 75 % or 90 % mark of a beat; canvas text cannot be measured)`
+              : `whole for at most ${sec(longest)} s, under the ${floor.toFixed(2)} s it needs`;
+    return { line, floor, good, why, ratio: good ? Math.min(...good.filter((row) => row.ratio !== null).map((row) => row.ratio)) : null };
+  });
+  const bad = lines.filter((x) => x.why);
+  if (bad.length) return r("TEXT-LEGIBLE", "FAIL", `type lane: ${bad.slice(0, 4).map((x) => `"${x.line.slice(0, 40)}" ${x.why}`).join("; ")}`);
+  const tight = [...lines].sort((a, b) => a.good.length / TEXT_QA.sampleFps - a.floor - (b.good.length / TEXT_QA.sampleFps - b.floor))[0];
+  return r("TEXT-LEGIBLE", "PASS", tight ? `type lane: all ${lines.length} must-read lines legible; tightest "${tight.line.slice(0, 40)}" whole for ${sec(tight.good.length)} s of the ${tight.floor.toFixed(2)} s it needs, ${tight.ratio.toFixed(1)}:1 against its surround (from ${tight.good[0].t.toFixed(1)} s)` : "type lane: no copy");
+}
+
 /**
  * The style rules on the collected samples: text over text (any visible runs), and for copy at its
  * settled samples, the style's colours, faces and type scale and the shot's type zone.
  */
-export function judgeStyle({ treatment, width, height, samples, settled, copyNorm }) {
+export function judgeStyle({ treatment, width, height, samples, settled, copyNorm, lane = false }) {
   const style = readStyle(treatment.style);
   const format = width >= height ? "16:9" : "9:16";
   const colours = styleTextColors(style).map(parseCssColour);
@@ -180,6 +254,19 @@ export function judgeStyle({ treatment, width, height, samples, settled, copyNor
   }
   const steps = Object.entries(style.scale[format]).map(([k, v]) => `${k} ${v}`).join(", ");
   const rules = [];
+  if (lane) {
+    // The expressive type lane: copy may overlap, leave its zone and run at poster scale; the style's colours and faces stand.
+    const kept = [
+      offColour.length ? `colour off the ${style.id} text roles (${style.textRoles.join(", ")}): ${offColour.slice(0, 3).join(", ")}` : null,
+      offFace.length ? `face outside the style (${[...families].join(", ")}): ${offFace.slice(0, 3).join(", ")}` : null,
+    ].filter(Boolean);
+    const laneNote = "type lane declared: judged by TEXT-LEGIBLE";
+    return [
+      r("TEXT-OVERLAP", "N/A", laneNote),
+      kept.length ? r("TEXT-ON-STYLE", "FAIL", kept.join("; ")) : r("TEXT-ON-STYLE", "PASS", `copy uses the ${style.id} colours and faces (type lane declared: its size is not held to the type scale)`),
+      r("TEXT-ZONE", "N/A", laneNote),
+    ];
+  }
   rules.push(overlaps.length ? r("TEXT-OVERLAP", "FAIL", `text over text: ${overlaps.slice(0, 4).join(", ")}`) : r("TEXT-OVERLAP", "PASS", `no two visible text runs overlap at the QA samples${samples.some((s) => s.cut) ? " or across the cuts" : ""}`));
   const styleFails = [
     offColour.length ? `colour off the ${style.id} text roles (${style.textRoles.join(", ")}): ${offColour.slice(0, 3).join(", ")}` : null,
@@ -204,6 +291,8 @@ export function judgeText({ treatment, width, height, timeline, samples, canvasU
   const shortSide = Math.min(width, height);
   const safe = [width * TEXT_QA.titleSafeInset, height * TEXT_QA.titleSafeInset, width * (1 - TEXT_QA.titleSafeInset), height * (1 - TEXT_QA.titleSafeInset)];
   const allRuns = [...timeline.flatMap((s) => s.runs), ...samples.flatMap((s) => s.runs)];
+  const lane = treatment.typeLane === TYPE_LANE.id;
+  const laneNote = "type lane declared: judged by TEXT-LEGIBLE";
 
   // Copy found: every line appears, normalized, in some run or registered canvas text.
   const shown = (run) => run.opacity >= TEXT_QA.visibleOpacity && run.rects.length > 0;
@@ -251,8 +340,8 @@ export function judgeText({ treatment, width, height, timeline, samples, canvasU
       const area = (box[2] - box[0]) * (box[3] - box[1]);
       textArea += area;
       if (run.decor) decorArea += area;
-      if (cls === "copy" && (box[0] < safe[0] - 0.5 || box[1] < safe[1] - 0.5 || box[2] > safe[2] + 0.5 || box[3] > safe[3] + 0.5)) safeFails.push(`"${run.text.slice(0, 40)}"@${s.frame}`);
-      if (run.kind === "canvas" || !settled(s.frame, run)) continue;
+      if (!lane && cls === "copy" && (box[0] < safe[0] - 0.5 || box[1] < safe[1] - 0.5 || box[2] > safe[2] + 0.5 || box[3] > safe[3] + 0.5)) safeFails.push(`"${run.text.slice(0, 40)}"@${s.frame}`);
+      if (lane || run.kind === "canvas" || !settled(s.frame, run)) continue;
       const c = measureContrast({ rgba: s.rgbaA, mask: s.mask, width, height, bbox: box, capHeightPx: run.capHeightPx, gradient: run.gradient, scale: 1 });
       if (!c) continue;
       measured++;
@@ -263,11 +352,12 @@ export function judgeText({ treatment, width, height, timeline, samples, canvasU
     if (textArea > 0) decorShare.push({ frame: s.frame, share: decorArea / textArea });
   }
   for (const run of allRuns) if (run.decor && shown(run) && copyNorm.some((line) => normalizeText(run.text).includes(line))) decorCopy.add(run.text);
-  if (!usable.length) rules.push(r("TEXT-CONTRAST", "WARN", "no usable QA sample: contrast was not measured; the look must answer it"));
+  if (lane) rules.push(r("TEXT-CONTRAST", "N/A", laneNote));
+  else if (!usable.length) rules.push(r("TEXT-CONTRAST", "WARN", "no usable QA sample: contrast was not measured; the look must answer it"));
   else rules.push(contrastFails.length ? r("TEXT-CONTRAST", "FAIL", contrastFails.slice(0, 4).join(", "))
     : measured === 0 ? r("TEXT-CONTRAST", "WARN", "no settled text sample could be measured; the look must answer legibility")
       : r("TEXT-CONTRAST", contrastWarns.length ? "WARN" : "PASS", contrastWarns.length ? `copy passes; non-copy text: ${contrastWarns.slice(0, 3).join(", ")}` : `${measured} settled text measurements at or above 4.5:1 (3:1 at >= 3 % of the short side)`));
-  rules.push(safeFails.length ? r("TEXT-TITLE-SAFE", "FAIL", `copy outside the central 90 %: ${safeFails.slice(0, 4).join(", ")}`) : r("TEXT-TITLE-SAFE", "PASS", "every copy run inside the central 90 % of the frame at the QA samples"));
+  rules.push(lane ? r("TEXT-TITLE-SAFE", "N/A", laneNote) : safeFails.length ? r("TEXT-TITLE-SAFE", "FAIL", `copy outside the central 90 %: ${safeFails.slice(0, 4).join(", ")}`) : r("TEXT-TITLE-SAFE", "PASS", "every copy run inside the central 90 % of the frame at the QA samples"));
   // A rich film may fill its world with decor text (readouts, part numbers); a minimal one keeps it rare.
   const rich = treatment.register !== "minimal";
   const decorCap = rich ? TEXT_QA.decorAreaShareRich : TEXT_QA.decorAreaShare;
@@ -313,7 +403,7 @@ export function judgeText({ treatment, width, height, timeline, samples, canvasU
     reading.push({ line, shown, floor, ok: shown >= floor - TEXT_QA.readingToleranceSec });
   }
   const short = reading.filter((x) => !x.ok);
-  rules.push(short.length ? r("TEXT-READING", "FAIL", short.map((x) => `"${x.line.slice(0, 40)}" readable ${x.shown.toFixed(1)} s < ${x.floor.toFixed(2)} s`).join(", "))
+  rules.push(lane ? r("TEXT-READING", "N/A", laneNote) : short.length ? r("TEXT-READING", "FAIL", short.map((x) => `"${x.line.slice(0, 40)}" readable ${x.shown.toFixed(1)} s < ${x.floor.toFixed(2)} s`).join(", "))
     : r("TEXT-READING", "PASS", reading.length ? `tightest: "${[...reading].sort((a, b) => a.shown - a.floor - (b.shown - b.floor))[0].line.slice(0, 40)}"` : "no copy"));
 
   // Meta labels: request text, the idea, a file name or an internal term on screen (the look answers it).
@@ -344,7 +434,8 @@ export function judgeText({ treatment, width, height, timeline, samples, canvasU
 
   rules.push(canvasUnmeasured.length ? r("TEXT-CANVAS", "WARN", `canvas text not measured at frames ${canvasUnmeasured.slice(0, 6).join(", ")}: register it with LitStage.text({content, x, y, w, h}); the look must answer it`) : r("TEXT-CANVAS", "PASS", "no unregistered canvas text"));
 
-  if (treatment.style) rules.push(...judgeStyle({ treatment, width, height, samples: [...usable, ...crossing], settled, copyNorm }));
+  if (treatment.style) rules.push(...judgeStyle({ treatment, width, height, samples: [...usable, ...crossing], settled, copyNorm, lane }));
+  if (lane) rules.push(laneLegible({ treatment, width, height, timeline, samples: [...usable, ...crossing] }));
 
   const mids = usable.filter((s) => s.mid);
   const present = mids.filter((s) => s.groundStd > TEXT_QA.presenceStd).length;
@@ -377,6 +468,8 @@ export function textQaReplay({ pool, stageFiles = [] }) {
     const browser = await openBrowser("q");
     const every = Math.max(1, Math.round(fps / TEXT_QA.sampleFps));
     const samples = qaSamples({ beats: treatment.beats, fps, frameCount });
+    const lane = treatment.typeLane === TYPE_LANE.id;
+    const copyNorm = treatment.copy.lines.map(normalizeText);
     const byFrame = new Map(samples.map((s) => [s.frame, s]));
     const timeline = [];
     const collected = [];
@@ -402,13 +495,30 @@ export function textQaReplay({ pool, stageFiles = [] }) {
         const stray = strayInk(mask, width, height, rects);
         let fonts = {};
         if (sample.mid) fonts = await platformFonts(browser, runs);
-        collected.push({ ...sample, runs, mask, rgbaA: a.rgba, discarded: stray > 0, stray, fonts, groundStd: groundStd(b.rgba, width, height, rects), ...(sample.mid ? { regions: regionFill(a.rgba, width, height) } : {}) });
+        const own = lane ? await ownInk({ browser, pool, runs, a, width, height, copyNorm }) : undefined;
+        collected.push({ ...sample, runs, mask, rgbaA: a.rgba, ...(own ? { own } : {}), discarded: stray > 0, stray, fonts, groundStd: groundStd(b.rgba, width, height, rects), ...(sample.mid ? { regions: regionFill(a.rgba, width, height) } : {}) });
       }
     } finally {
       await browser.close();
     }
     return judgeText({ treatment, width, height, timeline, samples: collected, canvasUnmeasured, stageFiles });
   };
+}
+
+// The type lane: for each copy line that shows whole, capture the frame with that line's text alone hidden,
+// so its ink is told from the other type around it (the A/B mask holds all of it). A line that moved
+// between the captures, or canvas text, gets no mask and measures nothing.
+async function ownInk({ browser, pool, runs, a, width, height, copyNorm }) {
+  const own = {};
+  for (const run of runs) {
+    if (run.kind !== "dom" || !laneSeen(run, { width, height }) || !copyNorm.some((line) => line && normalizeText(run.text).includes(line))) continue;
+    await browser.evaluate(`window.__litQa.ink(true, ${run.id})`);
+    const c = await pool.analyze(await browser.capture(), width, height);
+    await browser.evaluate("window.__litQa.ink(false)");
+    const mask = inkMask(a.rgba, c.rgba, width, height);
+    if (strayInk(mask, width, height, run.rects) === 0) own[run.id] = mask;
+  }
+  return own;
 }
 
 async function platformFonts(browser, runs) {

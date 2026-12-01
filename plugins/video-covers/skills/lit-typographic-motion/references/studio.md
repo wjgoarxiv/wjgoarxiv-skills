@@ -228,6 +228,9 @@ All FAIL, on the stage path, on the board round and the full render alike:
 | `DEAD-AIR` (full render) | More than 0.5 s in a row (0.4 s more allowed at the opening, 0.6 s more at the close) where under 2.5 % of the frame carries anything: a 48 px cell counts when its pixels vary (sd over 6) or differ from the ground by more than 16 levels | Keep the protagonist or the next shot's subject on screen through the hand-off; enter the next thing before the last one has gone |
 | `ASSET-USED` (named product) | `product.assets` lists real files and the page loads none of them | Show the real logo, screenshot or README image from `stage/assets/` |
 
+A film that declares `typeLane: "expressive"` (`treatment.md`, Type lane) has `TEXT-OVERLAP`, `TEXT-ZONE` and the type-scale size part of
+`TEXT-ON-STYLE` reported as N/A (type lane declared); `TEXT-LEGIBLE` judges its copy in their place.
+
 Non-copy text off the scale is a WARN; decor text (`text(el, { decor: true })`) is exempt. The cut
 samples check overlap only: copy in mid-transition is off its zone and scale by design.
 

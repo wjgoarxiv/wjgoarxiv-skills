@@ -69,6 +69,7 @@ else and names the rule:
 | `shots` | Cinematic register only, one row per beat: `{lensMm (14-200), fstop (1-22), focus? (scene units, 10 cm each), key: {kelvin (1800-10000), azimuth (-180-180), elevation (0-90)}, fill: {kelvin, ratio (0-1)}, heroSpring: {damping (0.2-1.2), freq (0.5-8 Hz)}}`. Numbers only. A cinematic shot lists at most 2 copy `lines`. See `studio.md`, Cinematic. |
 | `motionBlur` | Optional, stage path: `{samples (1-32, default 16), shutter (0-1, default 0.45)}`. Left out, only a cinematic film blurs; `{}` turns it on for any film, at 16 captures a frame. Each master frame is the average of `samples` captures spread over the open shutter; `samples: 1` turns it off. Board and still renders take one sample. |
 | `post` | Optional, stage path: a film look, `{halation (0-1), ca (>= 0, px of colour fringe at 1080p), grain (0-1)}`, each off at 0 and every one optional. Same names, ranges and order as the type path's post chain (`engine-contract.md`). It is applied to `film.mp4` after the sub-frames are blended and just before the encode, from the frame's own index, so the same film renders to the same frames. Grain around 0.02-0.05 reads as film (about 44 x the amount in 8-bit code values on a mid tone); each step up makes a much larger file, so keep it low. The poster, the preview and the stills show the picture without it; `FILM-GRAIN` in the gate report checks the encode. |
+| `typeLane` | Optional, stage path only: `"expressive"`. The film's type is its picture: letters cropped by the frame, type at poster scale, words crossing one another. Left out, the fixed text rules apply; declared, a measured legibility check judges the copy in their place. See Type lane. |
 | `world` | Stage path, rich register: `{layers[] (3+, back to front), labels[] (6+, at most 4 words each), camera[] ({beat, move}, at least half the shots)}`. See `studio.md`, Register. |
 | `subject` | `{name, source: user \| invented, specifics[]}`. An invented subject has a name and at least 2 concrete specifics: what it is or does, for whom, one distinctive detail. |
 | `visualDevices[]` | `{kind, role: subject \| support \| texture, beats[]}` (beat indices). Kinds: `illustration`, `diagram`, `chart`, `icon`, `shape`, `path`, `mask`, `depth3d`, `screen` (adds `asset`: a screenshot, UI or README image listed in `product.assets`), `particles`, `grid`, `gradient`, `photo-texture`. Stage path: at least one `subject` device on screen for half the film or more, and at least 2 distinct kinds that are not `grid`, `gradient`, `particles` or `photo-texture` (those are always `texture`). |
@@ -152,6 +153,37 @@ with intent) or a hero object (the product, a device, a token). `protagonist`:
 Its acts cover at least half of the film's running time, and it has an act in the turn shot. It is
 the same drawn thing from shot to shot: change its pose, scale and situation, never redraw it as a
 different object. A `hero` layout shot lets it fill the frame (`studio.md`).
+
+## Type lane
+
+A film whose type is the picture declares `"typeLane": "expressive"`: letters larger than the frame and
+cropped by it, words at poster scale, lines crossing or sitting on other type. The lane belongs to the
+stage path, where the page places every word; the type path's scenes set their own type inside the
+title-safe area, so the validator takes the field there as an error. Left out, the field changes nothing:
+the same film gets the same gate result as before.
+
+With the lane declared, the stage gate reports these as `N/A (type lane declared)` and runs `TEXT-LEGIBLE`
+in their place: `TEXT-TITLE-SAFE`, `TEXT-OVERLAP`, `TEXT-ZONE`, `TEXT-CONTRAST`, `TEXT-READING`, and the
+type-scale size part of `TEXT-ON-STYLE` (its colours and faces still apply). The flash audit and every other
+gate number stay as they are. Decorative type is any text that is not a copy line, and the lane leaves it
+free: write it as its own text, keep copy-line words out of it.
+
+`TEXT-LEGIBLE` treats every `copy.lines` entry as a line that must be read. Each needs one stretch of the
+film where it is:
+
+- **long enough**: at least the line's reading floor, the one `TEXT-READING` uses (0.2 s per Hangul syllable,
+  or words at 3.3 a second, never under 0.9 s for Latin and 1.0 s for Hangul; 0.1 s of slack at 10 fps);
+- **whole**: no part cropped by the frame or by a clipping ancestor, and opaque (0.95 or more);
+- **large enough**: at least 2.4 % of the frame's short side tall (26 px at 1080, the style's smallest step);
+- **clear**: 4.5:1 or more against the pixels around it, measured at the QA samples (each beat's midpoint,
+  its 75 % and 90 % marks, and the frames around each cut) with that line's own ink told apart from the other
+  type near it.
+
+A stretch counts when at least one QA sample inside it passes, and a sample inside it that falls under 4.5:1
+ends it. A line that is never legible fails the board check and the gate, naming the line and what is
+missing; hold a line through a beat midpoint or a 75 % or 90 % mark so the check can measure it. Set a
+must-read line as DOM text: canvas text cannot be measured. The check does not see a drawn shape laid over a
+line (only the contrast around it), so look at the stills.
 
 ## Named products
 

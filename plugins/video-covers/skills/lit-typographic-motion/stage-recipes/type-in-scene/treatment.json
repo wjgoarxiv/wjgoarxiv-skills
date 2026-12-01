@@ -1,0 +1,39 @@
+{
+  "request": "A quiet, simple film in tidal style, 9 seconds: one word standing in a sunset landscape, lit by the sun and half hidden by the hills.",
+  "genre": "other",
+  "path": "stage",
+  "pathReason": "The film shows a landscape the words stand in, which needs drawn objects rather than type alone.",
+  "style": "tidal",
+  "idea": "Each line of copy stands on the ground of a dusk scene, tucked behind a ridge, with its edges and its shadow set by whichever light is in the sky.",
+  "audience": "People who like atmospheric, typographic motion",
+  "channel": "A project page, watched on a laptop with sound",
+  "format": "16:9",
+  "formatReason": "A project page plays wide.",
+  "durationSec": 9,
+  "fps": 60,
+  "register": "minimal",
+  "beats": [
+    { "t0": 0, "t1": 3, "purpose": "Set up: a low coral sun lights the first line", "onScreen": "A low coral disc at the left sets behind a violet ridge; the first line stands on the horizon with a warm edge and a long shadow to the right, its feet hidden by a near ridge", "motion": "The sun starts to sink, so the line's shadow shortens and the warm edge fades", "sound": "A felt-strings pad opens", "layout": "title", "hero": "The first line's long shadow shortens as the sun sinks", "transition": "match", "lines": [0] },
+    { "t0": 3, "t1": 6, "purpose": "Turn: the sun goes down and a moon climbs out", "onScreen": "The coral disc slips behind the far ridge, the sky cools, and a pale moon rises on the right", "motion": "The sun sets and the moon rises on opposite sides while the sky darkens", "sound": "A chime as the moon clears the far ridge", "layout": "full", "hero": "The moon climbs out as the sun goes down", "transition": "match", "lines": [] },
+    { "t0": 6, "t1": 9, "purpose": "Payoff: the second line stands in moonlight", "onScreen": "The second line stands in the same place with a cool edge on its right and a short shadow to the left while a dark cloud passes in front of part of it", "motion": "A cloud slides across the line's upper edge and leaves it again", "sound": "The pad settles on its last chord", "layout": "title", "hero": "A cloud slides across the second line", "transition": "end", "lines": [1] }
+  ],
+  "story": { "expect": "The viewer expects the line to stay lit by the sun until the film ends.", "turn": "The sun goes down and the moon takes over, so the same place is lit from the other side.", "beat": 1, "payoff": "The second line shows its light has changed: the edge is on the right and the shadow falls left." },
+  "protagonist": { "name": "The standing words", "kind": "object", "look": "Large off-white letters standing on a dusk horizon, edged by the light and partly behind a near ridge", "acts": [
+    { "beat": 0, "action": "Stands in warm light with a long shadow" },
+    { "beat": 1, "action": "Gives way to the changing sky" },
+    { "beat": 2, "action": "Stands in cool light under a passing cloud" } ] },
+  "motif": { "image": "A shadow that swings from one side of the letters to the other", "why": "The swing shows the light changed without a word about it" },
+  "subject": { "name": "Words standing in dusk", "source": "invented", "specifics": ["Two lights: a coral sun at the left and a pale moon at the right", "Shadow length follows how low the light is", "A near ridge hides the foot of every letter"] },
+  "visualDevices": [
+    { "kind": "illustration", "role": "subject", "beats": [0, 1, 2] },
+    { "kind": "shape", "role": "support", "beats": [0, 1, 2] }
+  ],
+  "typePlan": { "faces": ["Archivo"], "hierarchy": "Archivo display, one short line per lit shot", "maxWordsOnScreen": 3 },
+  "sound": { "mode": "generated", "plan": "A felt-strings bed that thins as the sun goes, a chime when the moon clears the ridge.", "palette": { "timbre": "felt-strings", "key": "D", "mode": "major", "tempo": 84 }, "events": [
+    { "t": 5.2, "on": "the moon clears the far ridge", "kind": "chime" },
+    { "t": 7.6, "on": "the cloud reaches the middle of the line", "kind": "tap" } ] },
+  "copy": { "source": "invented", "lines": ["Almost gone.", "Still here."] },
+  "inventions": ["Words standing in dusk", "The two copy lines"],
+  "ambition": "The letters share the scene's light and its depth: the same light object sets the sun, the edge and the shadow, and the ridges in front hide part of each word.",
+  "seed": 3
+}

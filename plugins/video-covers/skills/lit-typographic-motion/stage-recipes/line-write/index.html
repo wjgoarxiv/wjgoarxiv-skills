@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Stage recipe: a drawn line that writes on. Every stroke has its own start and its own speed, so the
+     drawing reads as written by a hand. Read it with recipe.md; the treatment.json beside it is its film. -->
+<link rel="stylesheet" href="/lit/fonts.css">
+<link rel="stylesheet" href="/lit/style.css">
+<script src="/lit/style.js"></script>
+<script src="/lit/stage-kit.js"></script>
+<style>
+  html, body { width: 1920px; height: 1080px; }
+  #scene { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+  #street { transform-origin: 960px 720px; }
+  #scene path { fill: none; stroke: var(--lit-ink); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+  #scene path.sun { stroke: var(--lit-signal); }
+  .shot { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; visibility: hidden; }
+  .type { display: flex; flex-direction: column; justify-content: center; }
+</style>
+</head>
+<body>
+<svg id="scene" viewBox="0 0 1920 1080"><g id="street"></g></svg>
+<section class="shot" data-shot="0"><div class="type" data-zone="type"><p class="lit-headline lit-ink" data-copy="0"></p></div></section>
+<section class="shot" data-shot="1"><div class="type" data-zone="type"><p class="lit-headline lit-ink" data-copy="1"></p></div></section>
+<section class="shot" data-shot="2"><div class="type" data-zone="type"><p class="lit-headline lit-ink" data-copy="2"></p></div></section>
+<script>
+  const COPY = ["Nothing here arrives together.", "Then somebody adds the warmth.", "Evening, by hand."];
+  const { define, shot, place, text, ease, at, drawPath, rand, mix, clamp } = LitStage;
+  const BEATS = LitTimeline.beats;
+  const SHOTS = [...document.querySelectorAll(".shot")];
+  SHOTS.forEach((el, i) => place(el.querySelector(".type"), BEATS[i].layout, "type"));
+  for (const el of document.querySelectorAll("[data-copy]")) { el.textContent = COPY[Number(el.dataset.copy)]; text(el); }
+
+  // The street. One start and one speed per house: the tallest start first and take longest. STARTS is an
+  // inOutSine spread over 1.43 s (small steps at both ends, large in the middle) with a hand-set jitter.
+  const BASE = 720, W = 170, GAP = 40, X0 = 245;
+  const H = [220, 340, 180, 420, 270, 360, 150];
+  const STARTS = [1.02, 0.33, 1.29, 0.00, 0.72, 0.11, 1.43];
+  const DURS = H.map((h) => 0.55 + h * 0.0026);
+
+  const street = document.getElementById("street");
+  const add = (cls, d) => { street.insertAdjacentHTML("beforeend", `<path class="${cls}" d="${d}"/>`); return street.lastElementChild; };
+  const ground = add("ground", `M60,${BASE}H1860`);
+  const houses = H.map((h, i) => {
+    const x = X0 + i * (W + GAP), top = BASE - h, roof = i % 2 ? 0 : 56;
+    return add("house", roof ? `M${x},${BASE}V${top}L${x + W / 2},${top - roof}L${x + W},${top}V${BASE}` : `M${x},${BASE}V${top}H${x + W}V${BASE}`);
+  });
+
+  // Windows arrive in small bursts, house by house, on an eased spread with a seeded jitter.
+  const r = rand(7);
+  const windows = [];
+  H.forEach((h, i) => {
+    const rows = Math.max(1, Math.floor((h - 90) / 78));
+    for (let row = 0; row < rows; row++) for (const dx of [36, W - 70]) {
+      const x = X0 + i * (W + GAP) + dx, y = BASE - 108 - row * 78;
+      windows.push(add("window", `M${x},${y}h34v46h-34z`));
+    }
+  });
+  windows.forEach((el, n) => { el.start = 3.3 + 1.6 * ease.inOutSine(n / (windows.length - 1)) + r() * 0.12; });
+  const LIT = [3, 11, 18, 26]; // the windows that turn warm
+
+  const cx = 1568, cy = 196, rad = 62;
+  street.insertAdjacentHTML("beforeend", `<circle cx="${cx}" cy="${cy}" r="${rad}" fill="var(--lit-signal)" opacity="0"/>`);
+  const fill = street.lastElementChild;
+  const sun = add("sun", `M${cx - rad},${cy}a${rad},${rad} 0 1 1 ${2 * rad},0a${rad},${rad} 0 1 1 ${-2 * rad},0`);
+
+  define({ width: 1920, height: 1080, fps: 60, duration: 9, render(t) {
+    const s = shot(t);
+    SHOTS.forEach((el, i) => { el.style.visibility = i === s.index ? "visible" : "hidden"; });
+    const type = SHOTS[s.index].querySelector(".type");
+    const e = s.enter(0.15);
+    type.style.opacity = String(s.index === SHOTS.length - 1 ? e : e * (1 - s.exit(0.3)));
+    type.style.transform = `translateY(${(1 - e) * 24}px)`;
+
+    drawPath(ground, at(t, 0, 1.4, ease.inOutSine));
+    houses.forEach((el, i) => drawPath(el, at(t, STARTS[i], DURS[i], ease.inOutSine)));
+    windows.forEach((el) => drawPath(el, at(t, el.start, 0.45, ease.outCubic)));
+    drawPath(sun, at(t, 3.5, 1.5, ease.inOutSine));
+
+    fill.setAttribute("opacity", String(at(t, 6.4, 0.9, ease.inOutSine) * 0.9));
+    LIT.forEach((n, k) => {
+      const warm = at(t, 6.7 + k * 0.45, 0.5, ease.outCubic);
+      windows[n].style.fill = mix("#F3EEE5", "#B0452A", 0.35 + 0.4 * warm);
+      windows[n].style.fillOpacity = String(warm);
+    });
+    street.style.transform = `scale(${1 + 0.03 * clamp(t / 9)})`;
+  } });
+</script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Stage recipe: type as an object in a scene. The words are DOM text standing between two drawn layers: a ridge in
+     front hides their feet, and the same light objects that paint the sky set each word's edge and its shadow.
+     Read it with recipe.md; the treatment.json beside it is its film. -->
+<link rel="stylesheet" href="/lit/fonts.css">
+<link rel="stylesheet" href="/lit/style.css">
+<script src="/lit/style.js"></script>
+<script src="/lit/stage-kit.js"></script>
+<style>
+  html, body { width: 1920px; height: 1080px; }
+  svg.layer { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+  .shot { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; visibility: hidden; }
+  .type { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: 70px; }
+</style>
+</head>
+<body>
+<svg id="back" class="layer" viewBox="0 0 1920 1080">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#124559"/><stop offset="1" stop-color="#4C3B6E"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#E07856" stop-opacity="0.6"/><stop offset="1" stop-color="#E07856" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#sky)"/>
+  <circle id="glowDisc" r="560" fill="url(#glow)"/>
+  <circle id="sun" cx="330" r="120" fill="#E07856"/>
+  <rect id="dusk" width="1920" height="1080" fill="#0E1420" opacity="0"/>
+  <circle id="moon" cx="1560" r="64" fill="#E8ECEF"/>
+  <path id="far" fill="#2A2547"/>
+</svg>
+<section class="shot" data-shot="0"><div class="type" data-zone="type"><p class="lit-display lit-ink" data-copy="0"></p></div></section>
+<section class="shot" data-shot="1"></section>
+<section class="shot" data-shot="2"><div class="type" data-zone="type"><p class="lit-display lit-ink" data-copy="1"></p></div></section>
+<svg id="front" class="layer" viewBox="0 0 1920 1080">
+  <path id="near" fill="#080C14"/>
+  <g id="cloud" fill="#3A4660"><circle r="50"/><circle cx="70" cy="-26" r="70"/><circle cx="150" r="56"/><circle cx="215" cy="10" r="44"/><rect x="-30" width="280" height="50" rx="25"/></g>
+</svg>
+<script>
+  const COPY = ["Almost gone.", "Still here."];
+  const { define, shot, place, text, ease, at, mix, rgba, clamp } = LitStage;
+  const BEATS = LitTimeline.beats;
+  const SHOTS = [...document.querySelectorAll(".shot")];
+  SHOTS.forEach((el, i) => { const type = el.querySelector(".type"); if (type) place(type, BEATS[i].layout, "type"); });
+  for (const el of document.querySelectorAll("[data-copy]")) { el.textContent = COPY[Number(el.dataset.copy)]; text(el); }
+  const $ = (id) => document.getElementById(id);
+
+  const ridge = (y0, a, w, k) => { let d = ""; for (let x = -20; x <= 1940; x += 20) d += `${d ? "L" : "M"}${x},${y0 + a * Math.sin(x / w + k) + 0.4 * a * Math.sin(x / (w * 0.37))}`; return `${d}L1940,1100L-20,1100Z`; };
+  $("far").setAttribute("d", ridge(680, 46, 300, 1));
+  $("near").setAttribute("d", ridge(780, 24, 260, 0.6)); // the word's feet stand behind this one
+
+  // The words stand at the foot of the title zone. Each light is { x, y, colour, k }: it paints the sky, and it sets
+  // the word's lit edge (toward the light), its shadow (away from it, longer the lower the light) and its strength k.
+  const CX = 960, CY = 730, SINK = 170;
+  function lit(lights) {
+    const edge = [], shade = [];
+    for (const L of lights) {
+      if (L.k < 0.02) continue;
+      const d = Math.hypot(CX - L.x, CY - L.y), ux = (CX - L.x) / d, uy = (CY - L.y) / d;
+      const len = (24 + 90 * clamp((L.y - 370) / 450)) * L.k;
+      edge.push(`${(-ux * 3).toFixed(1)}px ${(-uy * 3).toFixed(1)}px 0 ${rgba(L.color, L.k)}`);
+      for (let i = 1; i <= 32; i++) shade.push(`${((ux * len * i) / 32).toFixed(1)}px ${((uy * len * i) / 32).toFixed(1)}px 0 rgba(8,12,22,${(0.03 * L.k).toFixed(3)})`);
+    }
+    return [...edge, ...shade].join(",") || "none";
+  }
+
+  define({ width: 1920, height: 1080, fps: 60, duration: 9, render(t) {
+    const s = shot(t);
+    SHOTS.forEach((el, i) => { el.style.visibility = i === s.index ? "visible" : "hidden"; });
+
+    const sun = { x: 330, y: 600 + 300 * ease.inOutSine(at(t, 2.2, 3)), color: "#E8C07A", k: 1 - at(t, 2.6, 2.6, ease.inOutSine) };
+    const moon = { x: 1560, y: 980 - 600 * ease.outCubic(at(t, 4.6, 3.6)), color: "#B9A3E3", k: at(t, 5, 2.4, ease.inOutSine) };
+    $("sun").setAttribute("cy", String(sun.y));
+    $("moon").setAttribute("cy", String(moon.y));
+    $("glowDisc").setAttribute("cx", "330");
+    $("glowDisc").setAttribute("cy", String(sun.y));
+    $("glowDisc").setAttribute("opacity", String(sun.k));
+    $("dusk").setAttribute("opacity", String(0.5 * at(t, 3, 3, ease.inOutSine)));
+    $("cloud").setAttribute("transform", `translate(${960 - 130 + 330 * (t - 7.6)},645) scale(1.2)`);
+
+    const type = SHOTS[s.index].querySelector(".type");
+    if (type) {
+      const word = type.firstElementChild;
+      const rise = s.enter(0.2, 1.2) * (s.index === SHOTS.length - 1 ? 1 : 1 - s.exit(0.5)); // up from behind the near ridge, and back down behind it
+      type.style.transform = `translateY(${(1 - rise) * SINK}px)`;
+      word.style.textShadow = lit([sun, moon]);
+    }
+  } });
+</script>
+</body>
+</html>

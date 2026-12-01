@@ -912,6 +912,21 @@ grok plugin install "<path to your wjgoarxiv-skills clone>/variants/litgrok/lit-
   쪽을 `pair`로 기록합니다. 둘 다 선택 항목이고 모든 영상에 쓸 수 있습니다. critic이 새 라운드를 고르지 않았거나 마지막
   판정이 rebuild 또는 recapture이면 답변에 남는 미해결 항목이 되고, 끝난 영상을 붙잡지는 않습니다.
 
+`video-covers` 0.1.14:
+- `skills/lit-typographic-motion/engine/node/treatment.mjs`, `skills/lit-typographic-motion/engine/node/stage-qa.mjs`,
+  `skills/lit-typographic-motion/engine/stage/qa.js`: stage 영상이 `typeLane: "expressive"`를 선언할 수 있습니다. 그러면
+  고정 텍스트 규칙(title-safe, 겹침, 영역, 대비, 읽는 시간, 글자 크기 단계)은 N/A가 되고 `TEXT-LEGIBLE`이 대신 돕니다.
+  `copy.lines`의 줄마다 온전히 보이고, 짧은 변의 2.4% 이상 크기에 대비 4.5:1 이상인 구간이 엔진의 읽는 시간만큼 있어야
+  합니다. flash audit, 다른 게이트 숫자, 선언하지 않은 영상은 그대로입니다.
+- `skills/lit-typographic-motion/references/treatment.md`, `skills/lit-typographic-motion/references/studio.md`,
+  `skills/lit-typographic-motion/references/stage.md`: type lane 설명과 stage 예시 안내.
+- `skills/lit-typographic-motion/stage-recipes/`와 `engine/node/stage-lint.mjs`(여기서 씀, 영수증 줄 없음): 완성된 stage
+  페이지 네 개(써지는 선, 합이 1인 교차 디졸브를 쓰는 종이 오리기, 거리에 따라 blur가 커지는 깊이 장면, 장면 안의 글자)와,
+  균일한 stagger, 합이 1을 넘는 교차 페이드, 모든 층에 같은 blur를 알려 주는 점검 도구입니다. 게이트는 아닙니다.
+- `skills/lit-strobe-reel/`(여기서 씀, 영수증 줄 없음): `references/film-grammar.md`는 영상 종류별로 잰 범위,
+  `references/plate-composition.md`는 plate 19장에서 읽은 구도 규칙, `engine/plate-check.mjs`는 plate의 피사체 비율,
+  닿은 변, 검은 영역 비율을 알려 줍니다.
+
 `video-covers` 0.1.13:
 - `skills/lit-typographic-motion/engine/node/treatment.mjs`, `skills/lit-typographic-motion/engine/node/stage.mjs`,
   `skills/lit-typographic-motion/engine/node/stage-capture.mjs`,

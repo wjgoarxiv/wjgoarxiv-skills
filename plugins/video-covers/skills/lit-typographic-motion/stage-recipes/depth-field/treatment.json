@@ -1,0 +1,41 @@
+{
+  "request": "A quiet, simple film in swiss-signal style, 9 seconds: a shadow box of cut paper layers where the focus travels from the front layer to the back one.",
+  "genre": "other",
+  "path": "stage",
+  "pathReason": "The film shows flat layers placed at different distances from a camera, which needs a drawn scene rather than type alone.",
+  "style": "swiss-signal",
+  "idea": "A camera drifts sideways past five ridges of dark paper while its focus is pulled from the nearest ridge to the farthest, so each layer sharpens and softens in turn.",
+  "audience": "People who like calm, photographic motion",
+  "channel": "A project page, watched on a laptop with sound",
+  "format": "16:9",
+  "formatReason": "A project page plays wide.",
+  "durationSec": 9,
+  "fps": 60,
+  "register": "minimal",
+  "depth": "3d",
+  "render3d": "three",
+  "beats": [
+    { "t0": 0, "t1": 3, "purpose": "Set up: the nearest ridge is sharp", "onScreen": "Five dark teal ridges in a row of distances with small amber lights along them; the nearest ridge is crisp and the far ones are soft", "motion": "The camera slides slowly sideways so the near ridge moves faster than the far ones", "sound": "A glass pad opens", "layout": "stage", "hero": "The camera slides past the nearest ridge", "transition": "cut", "lines": [0] },
+    { "t0": 3, "t1": 6, "purpose": "Turn: the focus is pulled to the middle", "onScreen": "The middle ridge sharpens while the near ridge and the far ridges both soften, the lights on each ridge changing size", "motion": "Focus travels from 7 to 12.5 scene units over 1.2 s", "sound": "A chime as the middle ridge locks into focus", "layout": "hero", "hero": "The middle ridge snaps into focus", "transition": "cut", "lines": [1] },
+    { "t0": 6, "t1": 9, "purpose": "Payoff: the far ridge is sharp", "onScreen": "The farthest ridge is crisp with its lights as small points and the nearest ridge is a soft dark shape at the bottom", "motion": "Focus travels on to 20 scene units while the camera keeps sliding", "sound": "The pad settles on its last chord", "layout": "stage", "hero": "The far ridge sharpens as the near ones dissolve into blur", "transition": "end", "lines": [2] }
+  ],
+  "story": { "expect": "The viewer expects the sharp thing to stay the nearest thing.", "turn": "The focus leaves the near layer and travels back through the scene, so sharpness moves with it.", "beat": 1, "payoff": "Every layer has had its moment, and the last one is the farthest." },
+  "protagonist": { "name": "The paper layers", "kind": "object", "look": "Five dark teal paper ridges from near to far with small amber lights on their edges, filling the frame", "acts": [
+    { "beat": 0, "action": "Slide past the camera, the nearest sharp" },
+    { "beat": 1, "action": "Soften or sharpen as the focus reaches the middle layer" },
+    { "beat": 2, "action": "Sharpen at the back while the front ones blur out" } ] },
+  "motif": { "image": "An amber light that swells into a soft disc as it leaves the focus", "why": "Each light shows at a glance how far its layer is from the sharp one" },
+  "subject": { "name": "A shadow box of ridges", "source": "invented", "specifics": ["Layers 7, 9.5, 12.5, 16 and 20 scene units from the camera", "Lights of one size whose blur radius grows to about 23 px when far from the focus", "A 50 mm lens at f/5.6"] },
+  "visualDevices": [
+    { "kind": "depth3d", "role": "subject", "beats": [0, 1, 2] },
+    { "kind": "shape", "role": "support", "beats": [0, 1, 2] }
+  ],
+  "typePlan": { "faces": ["Archivo"], "hierarchy": "Archivo headline in the caption band, one short line per shot", "maxWordsOnScreen": 6 },
+  "sound": { "mode": "generated", "plan": "A glass bed under the drift, a chime when the middle ridge locks in.", "palette": { "timbre": "glass", "key": "A", "mode": "minor", "tempo": 104 }, "events": [
+    { "t": 4.4, "on": "the middle ridge locks into focus", "kind": "chime" },
+    { "t": 7.6, "on": "the far ridge locks into focus", "kind": "tap" } ] },
+  "copy": { "source": "invented", "lines": ["Look closer.", "Now look further.", "Everything has a distance."] },
+  "inventions": ["A shadow box of ridges", "The three copy lines"],
+  "ambition": "Blur that grows with each layer's distance from the focal plane, read straight from the lights along the ridges.",
+  "seed": 5
+}

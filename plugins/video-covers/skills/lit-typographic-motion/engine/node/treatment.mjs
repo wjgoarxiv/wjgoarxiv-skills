@@ -227,6 +227,13 @@ function checkPost(t) {
   if (problem) fail(problem.field, problem.why);
 }
 
+/** Stage-path type lane: absent (the fixed text rules) or "expressive" (type is the image; TEXT-LEGIBLE judges the copy). */
+function checkTypeLane(t) {
+  if (!("typeLane" in t)) return;
+  if (t.typeLane !== "expressive") fail("typeLane", 'must be "expressive", or left out for the fixed text rules');
+  if (t.path !== "stage") fail("typeLane", "only the stage path takes the expressive type lane; the type path's scenes place their own type inside the title-safe area");
+}
+
 /**
  * Validate a treatment. Returns it with `seed` filled in. Throws TreatmentError(field) on the first
  * problem, in field order, so the model fixes one named thing at a time.
@@ -260,6 +267,7 @@ export function validateTreatment(t, { examples = shippedExamples(), house = nul
   if (t.fps === 30 && !asks30fps(t.request)) fail("fps", "60; 30 only when the request asks for 30 fps");
   checkMotionBlur(t);
   checkPost(t);
+  checkTypeLane(t);
   if ("preview" in t && typeof t.preview !== "boolean") fail("preview", "true or false");
   if (t.preview === true && !asksPreview(t.request)) fail("preview", "true only when the request asks for a preview or storyboard first");
   checkBeats(t);

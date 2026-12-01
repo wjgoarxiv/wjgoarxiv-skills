@@ -1,0 +1,40 @@
+{
+  "request": "A quiet, simple film in paper style, 9 seconds: layered paper landscapes where the day slowly gives way to evening.",
+  "genre": "other",
+  "path": "stage",
+  "pathReason": "The film shows cut-out shapes sliding over one another, which needs drawn objects rather than type alone.",
+  "style": "paper",
+  "idea": "Five ridges of coloured paper drift at five speeds while a sun sinks behind them and a moon climbs out of the same horizon.",
+  "audience": "People who like handmade, tactile motion",
+  "channel": "A project page, watched on a laptop with sound",
+  "format": "16:9",
+  "formatReason": "A project page plays wide.",
+  "durationSec": 9,
+  "fps": 60,
+  "register": "minimal",
+  "beats": [
+    { "t0": 0, "t1": 3, "purpose": "Set up: the sun sits above five drifting ridges", "onScreen": "A terracotta disc hangs over five overlapping paper ridges that drift left at different speeds while a pale cloud crosses the disc", "motion": "Each ridge moves at its own speed; the cloud passes in front of the sun and behind the ridges", "sound": "A soft pad opens", "layout": "stage", "hero": "A pale cloud slides across the sun", "transition": "cut", "lines": [0] },
+    { "t0": 3, "t1": 6, "purpose": "Turn: the sky dissolves and the moon climbs out", "onScreen": "The warm sky and the deep blue sky dissolve into each other while the sun sinks behind the far ridge and the moon rises from it", "motion": "One eased dissolve where the two skies' opacities add to one; the sun goes down as the moon comes up", "sound": "A chime as the moon clears the ridge", "layout": "hero", "hero": "The moon climbs out from behind the far ridge", "transition": "cut", "lines": [1] },
+    { "t0": 6, "t1": 9, "purpose": "Payoff: the same ridges under a night sky", "onScreen": "The five ridges in darker tones under a deep blue sky with the moon high and stars out, a dark cloud sliding over the moon", "motion": "The ridges keep drifting at their own speeds; the cloud covers part of the moon", "sound": "The pad settles on its last chord", "layout": "stage", "hero": "A dark cloud covers part of the moon", "transition": "end", "lines": [2] }
+  ],
+  "story": { "expect": "The viewer expects the picture to cut from a warm scene to a dark one.", "turn": "The two skies dissolve into one another without a cut, and the moon rises from the ridge where the sun goes down.", "beat": 1, "payoff": "The same ridges now sit under a night sky." },
+  "protagonist": { "name": "The ridges", "kind": "object", "look": "Five layers of flat coloured paper with a hard offset shadow each, filling the lower two thirds of the frame", "acts": [
+    { "beat": 0, "action": "Drift left at five different speeds in day colours" },
+    { "beat": 1, "action": "Darken as the sky changes while the sun sets and the moon rises behind them" },
+    { "beat": 2, "action": "Keep drifting in night colours under a moon and stars" } ] },
+  "motif": { "image": "A hard paper shadow under each ridge", "why": "The shadow shows which layer is in front of which, so every overlap reads as occlusion" },
+  "subject": { "name": "Five paper ridges", "source": "invented", "specifics": ["Drift speeds from 7 to 68 px per second, slowest at the back", "A pale cloud crosses the sun and a dark one crosses the moon", "The two skies are one dissolve of 2.4 s"] },
+  "visualDevices": [
+    { "kind": "shape", "role": "subject", "beats": [0, 1, 2] },
+    { "kind": "illustration", "role": "support", "beats": [0, 1, 2] }
+  ],
+  "typePlan": { "faces": ["Pretendard"], "hierarchy": "Pretendard headline on a paper strip, one short line per shot", "maxWordsOnScreen": 6 },
+  "sound": { "mode": "generated", "plan": "A soft-keys bed under the drift, a chime when the moon clears the ridge.", "palette": { "timbre": "soft-keys", "key": "F", "mode": "major", "tempo": 96 }, "events": [
+    { "t": 2.0, "on": "the cloud covers the sun", "kind": "whoosh" },
+    { "t": 5.3, "on": "the moon clears the far ridge", "kind": "chime" },
+    { "t": 7.2, "on": "the dark cloud reaches the moon", "kind": "tap" } ] },
+  "copy": { "source": "invented", "lines": ["Nobody hurries the sun.", "The dark arrives through it.", "Same hills, another hour."] },
+  "inventions": ["Five paper ridges", "The three copy lines"],
+  "ambition": "Overlap and occlusion carry the depth, and the two skies share one eased value so the dissolve never brightens in the middle.",
+  "seed": 11
+}

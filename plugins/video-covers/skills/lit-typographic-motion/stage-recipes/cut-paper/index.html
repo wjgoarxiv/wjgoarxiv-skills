@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Stage recipe: cut paper. Flat shapes that overlap and hide one another, and one cross-dissolve whose two
+     opacities are 1 - e and e. Read it with recipe.md; the treatment.json beside it is its film. -->
+<link rel="stylesheet" href="/lit/fonts.css">
+<link rel="stylesheet" href="/lit/style.css">
+<script src="/lit/style.js"></script>
+<script src="/lit/stage-kit.js"></script>
+<style>
+  html, body { width: 1920px; height: 1080px; }
+  #stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; background: #000; isolation: isolate; overflow: hidden; }
+  #stage svg { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; mix-blend-mode: plus-lighter; }
+  .strip { position: absolute; left: 0; top: 800px; width: 1920px; height: 280px; background: var(--lit-ground); box-shadow: 0 -10px 0 rgba(29, 27, 24, 0.22); }
+  .shot { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; visibility: hidden; }
+  .type { display: flex; flex-direction: column; justify-content: center; }
+</style>
+</head>
+<body>
+<div id="stage"><svg id="day" viewBox="0 0 1920 1080"></svg><svg id="night" viewBox="0 0 1920 1080"></svg></div>
+<div class="strip"></div>
+<section class="shot" data-shot="0"><div class="type" data-zone="type"><p class="lit-headline lit-ink" data-copy="0"></p></div></section>
+<section class="shot" data-shot="1"><div class="type" data-zone="type"><p class="lit-headline lit-ink" data-copy="1"></p></div></section>
+<section class="shot" data-shot="2"><div class="type" data-zone="type"><p class="lit-headline lit-ink" data-copy="2"></p></div></section>
+<script>
+  const COPY = ["Nobody hurries the sun.", "The dark arrives through it.", "Same hills, another hour."];
+  const { define, shot, place, text, ease, at, rand, mix, clamp } = LitStage;
+  const BEATS = LitTimeline.beats;
+  const SHOTS = [...document.querySelectorAll(".shot")];
+  SHOTS.forEach((el, i) => place(el.querySelector(".type"), BEATS[i].layout, "type"));
+  for (const el of document.querySelectorAll("[data-copy]")) { el.textContent = COPY[Number(el.dataset.copy)]; text(el); }
+
+  // Five ridges, back to front: baseline, height, wavelength, drift in px/s (slowest at the back), day colour.
+  const RIDGES = [
+    { y: 500, a: 46, w: 1100, v: 7, c: "#C9BFAE" }, { y: 570, a: 56, w: 820, v: 14, c: "#2B5D8E" },
+    { y: 640, a: 64, w: 700, v: 26, c: "#1F6F6B" }, { y: 710, a: 60, w: 560, v: 42, c: "#3F7D3A" },
+    { y: 770, a: 54, w: 460, v: 68, c: "#8A6418" },
+  ];
+  const ridge = (R, k) => { // a closed shape: the ridge line across 3720 px, then down off the frame
+    let d = "";
+    for (let x = -900; x <= 2820; x += 24) d += `${d ? "L" : "M"}${x},${R.y + R.a * Math.sin((x / R.w) * 6.283 + k) + 0.4 * R.a * Math.sin((x / R.w) * 15.7 + 2 * k)}`;
+    return `${d}L2820,1100L-900,1100Z`;
+  };
+  const dark = (c, k) => mix(c, "#1D1B18", k);
+  const r = rand(11);
+  const stars = Array.from({ length: 14 }, () => [r() * 1900, 40 + r() * 330]);
+  // Each scene is a sky, an orb behind the ridges, a cloud in front of the orb and the ridges themselves.
+  const SCENES = {
+    day: { sky: "#E6DED0", shade: 0, orb: "#B0452A", rad: 96, x: 520, y: (t) => 300 + 340 * ease.inOutSine(clamp(t / 5)), cloud: "#F3EEE5", cy: 380, from: 150, v: 150 },
+    night: { sky: dark("#2B5D8E", 0.55), shade: 0.62, orb: "#F3EEE5", rad: 70, x: 1240, y: (t) => 720 - 440 * ease.outCubic(at(t, 4.6, 4.4)), cloud: dark("#2B5D8E", 0.3), cy: 320, from: 95, v: 150 },
+  };
+  function build(svg, S, withStars) {
+    const part = (html) => { svg.insertAdjacentHTML("beforeend", html); return svg.lastElementChild; };
+    part(`<rect width="1920" height="1080" fill="${S.sky}"/>`);
+    if (withStars) stars.forEach(([x, y]) => part(`<circle cx="${x}" cy="${y}" r="2.5" fill="#F3EEE5"/>`));
+    const orb = part(`<circle r="${S.rad}" cx="${S.x}" fill="${S.orb}"/>`);
+    const cloud = part(`<g fill="${S.cloud}"><circle cx="0" cy="0" r="46"/><circle cx="58" cy="-22" r="62"/><circle cx="130" cy="0" r="50"/><rect x="-30" y="0" width="190" height="48" rx="24"/></g>`);
+    const layers = RIDGES.map((R, i) => { // a hard shadow, then the paper; the shadow falls on the layer behind
+      const d = ridge(R, i * 1.7);
+      return part(`<g><path d="${d}" transform="translate(0,-10)" fill="rgba(29,27,24,0.22)"/><path d="${d}" fill="${S.shade ? dark(R.c, S.shade) : R.c}"/></g>`);
+    });
+    return (t) => {
+      orb.setAttribute("cy", String(S.y(t)));
+      cloud.setAttribute("transform", `translate(${S.from + S.v * t},${S.cy})`);
+      layers.forEach((g, i) => g.setAttribute("transform", `translate(${-RIDGES[i].v * t},0)`));
+    };
+  }
+  const drawDay = build(document.getElementById("day"), SCENES.day, false);
+  const drawNight = build(document.getElementById("night"), SCENES.night, true);
+  const day = document.getElementById("day"), night = document.getElementById("night");
+
+  define({ width: 1920, height: 1080, fps: 60, duration: 9, render(t) {
+    const s = shot(t);
+    SHOTS.forEach((el, i) => { el.style.visibility = i === s.index ? "visible" : "hidden"; });
+    const type = SHOTS[s.index].querySelector(".type");
+    const e = s.enter(0.15);
+    type.style.opacity = String(s.index === SHOTS.length - 1 ? e : e * (1 - s.exit(0.3)));
+    type.style.transform = `translateY(${(1 - e) * 24}px)`;
+
+    drawDay(t);
+    drawNight(t);
+    const p = at(t, 3.4, 2.4, ease.inOutSine); // eased once; both skies read the same value
+    day.style.opacity = String(1 - p);
+    night.style.opacity = String(p);
+  } });
+</script>
+</body>
+</html>

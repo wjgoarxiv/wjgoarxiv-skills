@@ -204,6 +204,11 @@ The QA replay reads DOM text in a separate browser and never touches the master 
 - Copy stays on the style and in its shot's type zone, and no two text runs overlap: `TEXT-ON-STYLE`,
   `TEXT-ZONE` and `TEXT-OVERLAP` (`studio.md`, Style rules in the gate). An empty frame of any colour
   for more than 1 s fails `FLAT-FRAME`.
+- A film whose type is the picture (letters cropped by the frame, poster scale, words crossing) declares
+  `typeLane: "expressive"` in its treatment. Its copy is then judged by `TEXT-LEGIBLE` (one stretch of the
+  film where each copy line is whole, tall enough and 4.5:1 clear of its surround, for at least its reading
+  floor) in place of the central-90 % rule, contrast, reading floor, overlap and zone rules (`treatment.md`,
+  Type lane). Set each must-read line as DOM text, and write decorative type as text that is not a copy line.
 - Never put the request, the idea, a file name or an internal term on screen as a label.
 
 ## Unsupported
@@ -223,6 +228,10 @@ The QA replay reads DOM text in a separate browser and never touches the master 
 - That is the software rung. A `depth: 3d` treatment renders on the GPU rung instead (ANGLE on Metal
   on macOS) and is held to the same determinism replay; when the GPU rung cannot start or has no
   WebGL, the render falls back to the software rung and the report and manifest say so (`depth.md`).
+
+## Recipes and the lint
+
+Before drawing a first film, read the one worked page that matches its language in `stage-recipes/`: `line-write` (a drawn line that writes on, with eased and varied stagger), `cut-paper` (flat shapes that overlap and hide one another, and a cross-dissolve whose two opacities add to 1), `depth-field` (a 2.5D scene on the depth kit, blur growing with distance from the focal plane) and `type-in-scene` (words occluded by and lit with the scene). Each folder holds `index.html`, the `treatment.json` it is a film of and a `recipe.md` with the numbers that make it work. `node "$SKILL_ROOT/engine/node/stage-lint.mjs" <dir>/stage` reads a page and reports, as information only, equal stagger steps across four or more elements, a cross-fade whose opacities add to more than 1.05 at the midpoint, and one blur value over every layer; it says "not readable" for a page written another way and gates nothing.
 
 ## Commands
 

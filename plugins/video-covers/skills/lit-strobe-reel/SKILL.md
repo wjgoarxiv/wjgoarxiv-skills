@@ -148,6 +148,10 @@ what makes a reel look cheap, and no frame or type around it saves it.
 
 Look at one full-quality still (workflow step 5) before rendering the shot through.
 
+`references/plate-composition.md` says what makes a plate read as a photograph and not as an object on a slab (what the
+frame cuts, where the ground ends, three planes, one light) and gives the checklist to run on that still;
+`node "$SKILL_ROOT/engine/plate-check.mjs" <plate>` prints the numbers it names and gates nothing.
+
 ## A photoreal scene cut as a reel
 
 When the user wants a real-looking scene and the strobe, type and motion of a reel in one film, render the scene once as
@@ -231,7 +235,8 @@ Causal strobe is information and gates nothing: a strobe reel flashes by design 
 strobe has a cause in the picture (see "A scene that makes its own strobe"), read the per-block counts: quiet blocks
 should show no step and the blocks that hold the cause should. A strobe block flips between beats, so the share of steps
 on the beat grid is only a little above the chance level printed beside it. `references/motion-baseline.md` holds the
-numbers of the films made so far, by kind. The measure reads a 160x90 grey copy: a slow drift under the hold threshold
+numbers of the films made so far, by kind, and `references/film-grammar.md` turns them into the range each kind of film
+falls in. The measure reads a 160x90 grey copy: a slow drift under the hold threshold
 counts as a hold, and a dissolve is not a cut.
 
 ## film.json
@@ -282,6 +287,7 @@ ending.
 `engine/` holds the shared scenes and lens (`reel.html`), the Blender stage (`hw.py`, with camera paths and look worlds
 in `stage.py`), the sound (`audio.mjs`), the settings and look check (`check.mjs`), the text rule (`copy.mjs`), the
 block lengths and layouts (`blocks.mjs`), the film-wide texture (`post.mjs`), the frame layer (`frame.mjs`) and the
-capture (`render.mjs`), and the motion measure (`motion.mjs`, its numbers in `references/motion-baseline.md`). `looks/` holds one file per look. A pack is `packs/<name>/` with `data.mjs`, `scenes.js`,
+capture (`render.mjs`), the motion measure (`motion.mjs`, its numbers in `references/motion-baseline.md`) and the plate composition check
+(`plate-check.mjs`, read with `references/plate-composition.md`). `looks/` holds one file per look. A pack is `packs/<name>/` with `data.mjs`, `scenes.js`,
 `shots.py` and `cues.mjs`. `films/` holds one settings file per example. The bundled faces are read from
 `../lit-typographic-motion/fonts/`.

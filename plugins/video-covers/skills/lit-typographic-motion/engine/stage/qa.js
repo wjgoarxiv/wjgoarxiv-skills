@@ -10,6 +10,7 @@
   const H = () => document.documentElement.clientHeight || window.innerHeight;
   let nextRun = 1;
   const runIds = new WeakMap();
+  const runEls = new Map();
 
   const containerOf = (node) => {
     const marked = node.parentElement?.closest("[data-lit-text]");
@@ -74,8 +75,11 @@
       if (!runIds.has(el)) runIds.set(el, nextRun++);
       const id = runIds.get(el);
       el.setAttribute("data-lit-run", String(id));
+      runEls.set(id, el);
       const clip = clipFor(el);
       const rects = rawRects.map((r) => intersect(r, clip)).filter(Boolean);
+      // Whole: no part of the text lies outside the frame or an ancestor's clip (the rects above are the visible parts only).
+      const whole = rawRects.every((r) => r[0] >= clip[0] - 1 && r[1] >= clip[1] - 1 && r[2] <= clip[2] + 1 && r[3] <= clip[3] + 1);
       const cs = getComputedStyle(el);
       const fontSizePx = Number.parseFloat(cs.fontSize) || 0;
       const scale = scaleOf(el);
@@ -85,7 +89,7 @@
       const color = el instanceof SVGElement ? ink.fill : ink.color;
       const family = String(ink.fontFamily || "").split(",")[0].trim().replace(/^["']|["']$/gu, "");
       out.push({
-        id, kind, text: text.replace(/\s+/gu, " ").trim(), decor: Boolean(el.closest("[data-lit-decor]")),
+        id, kind, text: text.replace(/\s+/gu, " ").trim(), decor: Boolean(el.closest("[data-lit-decor]")), whole,
         // A run is as visible as its most visible text: per-word opacity lives on the children.
         rects, opacity: +(nodes.length ? Math.max(...nodes.map((n) => opacityChain(n.parentElement))) : opacityChain(el)).toFixed(3), fontSizePx: +(fontSizePx * scale).toFixed(2), capHeightPx: +(fontSizePx * scale).toFixed(2),
         gradient: /text/u.test(cs.backgroundClip + (cs.webkitBackgroundClip ?? "")), color, family,
@@ -127,14 +131,17 @@
   ].join("\n");
   let style = null;
   let before = new Set();
-  function ink(on) {
+  // `only` is a run id: hide that run's text alone (the type lane measures one line against everything around it).
+  function ink(on, only) {
     if (on) {
       before = new Set(document.getAnimations());
+      const target = only === undefined ? null : runEls.get(only);
       const walker = document.createTreeWalker(document.body || document.documentElement, NodeFilter.SHOW_TEXT);
       for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-        if (node.data.trim() && node.parentElement && !SKIP.has(node.parentElement.tagName)) node.parentElement.setAttribute("data-lit-ink", "");
+        if (node.data.trim() && node.parentElement && !SKIP.has(node.parentElement.tagName) && (!target || containerOf(node) === target)) node.parentElement.setAttribute("data-lit-ink", "");
       }
       for (const el of document.querySelectorAll("body *")) {
+        if (only !== undefined && !(target && target.contains(el))) continue;
         const cs = getComputedStyle(el);
         if (/text/u.test(cs.backgroundClip + (cs.webkitBackgroundClip ?? ""))) el.setAttribute("data-lit-bgclip", "");
         for (const pseudo of ["::before", "::after"]) {

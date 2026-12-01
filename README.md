@@ -929,6 +929,23 @@ throw away every cache already on disk.
   two unlabelled renders the critic preferred. Both are optional and apply to any film. A round the critic did not
   prefer, and a last verdict of rebuild or recapture, are open items in the reply; neither holds a finished film.
 
+`video-covers` 0.1.14:
+- `skills/lit-typographic-motion/engine/node/treatment.mjs`, `skills/lit-typographic-motion/engine/node/stage-qa.mjs`
+  and `skills/lit-typographic-motion/engine/stage/qa.js`: a stage film may declare `typeLane: "expressive"`. The fixed
+  text rules (title-safe, overlap, zone, contrast, reading time and the type-scale size) then read N/A, and
+  `TEXT-LEGIBLE` runs in their place: every line in `copy.lines` needs one stretch where it is whole, at least 2.4% of
+  the short side tall, at 4.5:1 or more, for the engine's own reading time. The flash audit, every other gate number
+  and a film without the field are unchanged.
+- `skills/lit-typographic-motion/references/treatment.md`, `skills/lit-typographic-motion/references/studio.md` and
+  `skills/lit-typographic-motion/references/stage.md`: the type lane, and a pointer to the stage recipes.
+- `skills/lit-typographic-motion/stage-recipes/` and `engine/node/stage-lint.mjs` (written here, no receipt rows):
+  four worked stage pages (line that writes on, cut paper with a true cross-dissolve, a depth scene whose blur grows
+  with distance, type inside a scene) and a lint that reports uniform stagger, a cross-fade that sums above 1 and one
+  blur on every layer. It gates nothing.
+- `skills/lit-strobe-reel/` (written here, no receipt rows): `references/film-grammar.md` gives the measured ranges
+  per film kind, `references/plate-composition.md` the composition rules read off 19 plates, and
+  `engine/plate-check.mjs` reports a plate's subject fill, edges touched and near-black share.
+
 `video-covers` 0.1.13:
 - `skills/lit-typographic-motion/engine/node/treatment.mjs`, `skills/lit-typographic-motion/engine/node/stage.mjs`,
   `skills/lit-typographic-motion/engine/node/stage-capture.mjs` and

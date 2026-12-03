@@ -30,10 +30,12 @@ Answer all ten every round. Each answer names the frame it is about and what you
    contact sheet and the beat stills, never the request or the treatment, and record its sentence
    verbatim with `by: blind`. If no subagent can run, answer it yourself with `by: self`.
 2. Does every beat show its `onScreen` plan?
-3. Is it rich enough? Put the contact sheet beside the user's reference frames (none given: a studio
-   launch film of a product). Does each shot carry as much labelled detail, layered depth, camera
-   movement and accent colour as they do, with one hero move leading it and the style's hand-offs?
-   A minimal film answers for its restraint instead.
+3. Is it rich enough? When the user gave reference frames, open them with Read and put the contact
+   sheet beside them: the comparison is against those frames, never against a film you imagine. With
+   none given, compare against a studio launch film of a product and say so in `observed`. Does each
+   shot carry as much labelled detail, layered depth, camera movement and accent colour as they do,
+   with one hero move leading it and the style's hand-offs? A minimal film answers for its restraint
+   instead.
 4. Is any request text, meta label, placeholder, file name or internal term on screen?
 5. Does the ending land?
 6. Does the sound follow the cuts and the events? Answer it from `sound-cues.json` and the stills:
@@ -43,6 +45,10 @@ Answer all ten every round. Each answer names the frame it is about and what you
 8. Is any element on screen without a job in its beat?
 9. Could every copy line be pasted unchanged into a film about a different subject? If yes, rewrite
    the copy from `subject.specifics`.
+
+Read the stills against the tells in `../../lit-strobe-reel/references/banned.md` (white-noise
+shake, effects with no cause, one curve for every move, one frame per beat, no outside reference)
+while answering 3, 7 and 8, and name any you see in `observed`.
 10. Does the turn land? Answer it on the turn shot's still, `stills/beat-NN.png` for `story.beat`
    (`look` refuses any other frame): is `story.turn` visibly happening there, to the protagonist, as
    the film's largest change? A turn that only a caption announces is a `no`.

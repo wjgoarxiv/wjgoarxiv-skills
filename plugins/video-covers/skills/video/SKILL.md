@@ -21,7 +21,7 @@ Read what the film is for, then go down the table and take the first row that fi
 | Words as the film | Kinetic type, a lyric or quote video, a title sequence, a product or story film, any other short film | `video-covers:lit-typographic-motion` |
 
 lit-strobe-reel chooses one of five looks for the whole film: `poster` (Swiss type, full strobe), `dawn` (low sun,
-slow camera, no strobe), `nightglass` (one hue in haze, side panels, strobe in bursts), `blueprint` (cyanotype grain,
+slow camera, no strobe), `nightglass` (a sodium-lit night, cold green and one amber light, strobe in bursts), `blueprint` (cyanotype grain,
 long holds) and `acidscan` (acid green and ultramarine, wireframe, scan lines). A request that names one of these moods goes
 to it.
 
@@ -53,5 +53,7 @@ These belong elsewhere; say so in one line and load nothing here:
 1. Say in one line which skill was picked and why, in the user's language.
 2. For lit-strobe-reel, put this first unless the request asks for a calm film with no strobe: **Strobe warning.** The
    film inverts the whole frame up to 30 times a second and no flash check runs.
-3. Load the skill with the Skill tool and pass the request unchanged. Follow that skill from then on; this file has
+3. When the user gave frames or stills they want the film to feel like, pass their paths along: lit-strobe-reel takes
+   one to four in its `refs` slot, and lit-typographic-motion compares its contact sheet against them.
+4. Load the skill with the Skill tool and pass the request unchanged. Follow that skill from then on; this file has
    no further steps.

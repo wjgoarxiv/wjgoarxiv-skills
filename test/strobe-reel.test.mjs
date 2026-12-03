@@ -126,7 +126,7 @@ test('new copies the example of a pack, and refuses an existing folder, an unkno
   const tmp = mkdtempSync(path.join(tmpdir(), 'strobe-new-'));
   try {
     for (const p of readdirSync(path.join(KIT, 'packs'))) {
-      const dir = path.join(tmp, p), r = make(['new', dir, '--pack', p]); assert.equal(r.status, 0, r.stderr);
+      const dir = path.join(tmp, p), r = make(['new', dir, '--pack', p, '--motif', 'one lamp left on', '--rule', 'the lamp is in every shot']); assert.equal(r.status, 0, r.stderr);
       assert.deepEqual(readdirSync(dir), ['film.json']); assert.equal(JSON.parse(run(dir).stdout).pack, p);
     }
     let r = make(['new', path.join(tmp, 'keys'), '--pack', 'keys']); assert.equal(r.status, 2); assert.match(r.stderr, /already exists/);
@@ -149,7 +149,7 @@ test('the block lengths written in SKILL.md are the ones in the code', async () 
 test('a film can carry its own pack beside film.json, and a broken one is refused by name', () => {
   const tmp = mkdtempSync(path.join(tmpdir(), 'strobe-own-'));
   try {
-    const dir = path.join(tmp, 'a'); let r = make(['new', dir, '--pack', 'keys', '--own']); assert.equal(r.status, 0, r.stderr);
+    const dir = path.join(tmp, 'a'); let r = make(['new', dir, '--pack', 'keys', '--own', '--motif', 'one key on a table', '--rule', 'every cut lands on the key']); assert.equal(r.status, 0, r.stderr);
     assert.deepEqual(readdirSync(dir).sort(), ['film.json', 'pack']); assert.deepEqual(readdirSync(path.join(dir, 'pack')).sort(), ['cues.mjs', 'data.mjs', 'scenes.js', 'shots.py']);
     const edit = (f, a, b) => { const p = path.join(dir, 'pack', f), s = readFileSync(p, 'utf8'); assert.ok(s.includes(a)); writeFileSync(p, s.replaceAll(a, b)); };
     edit('data.mjs', 'key:2,', 'key:3,');

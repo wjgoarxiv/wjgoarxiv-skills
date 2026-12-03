@@ -52,7 +52,19 @@ RIGS = {
     "neon-haze":       [("key", "area", 70, 20, 1.5, "accent", 380, .5),
                         ("fill", "area", -80, 0, 2.5, "flood", 70, 3),
                         ("rim", "area", 175, 35, 1.4, "phosphor", 420, .6)],
+    "sodium-practical":[("key", "area", -50, 25, 1.3, (1, .58, .28), 480, .25),
+                        ("fill", "area", 80, 5, 2.4, (.35, .50, .75), 25, 3),
+                        ("rim", "area", 170, 35, 1.6, "phosphor", 180, .6)],
 }
+
+# what a look changes in the Blender plates: rigs swapped by name, a factor on worn(), the AgX grade
+PLATE_LOOKS = {
+    "nightglass": {"rig": {"night-practical": "sodium-practical", "neon-haze": "sodium-practical"}, "wear": 1.6, "view": "AgX - Medium High Contrast"},
+}
+
+def plate_look(look):
+    p = PLATE_LOOKS.get(look or "poster", {})
+    return {"rig": dict(p.get("rig", {})), "wear": p.get("wear", 1.0), "view": p.get("view", "AgX - High Contrast")}
 
 def rig_lights(name, centre=(0, 0, 0), scale=1.0):
     """the lights of a rig around a subject of this size: dicts with role, kind, loc, target, colour, power, size"""
@@ -73,7 +85,7 @@ def path_keys(kind, n, **k):
 WORLDS = {
     "poster":     {"sky": "ink",   "strength": .35, "haze": 0.0,  "haze_colour": "paper"},
     "dawn":       {"sky": "accent","strength": 1.2, "haze": .012, "haze_colour": "accent"},
-    "nightglass": {"sky": "ink",   "strength": .05, "haze": .035, "haze_colour": "phosphor"},
+    "nightglass": {"sky": "ink",   "strength": .04, "haze": .018, "haze_colour": "flood"},
     "blueprint":  {"sky": "flood", "strength": .5,  "haze": .008, "haze_colour": "paper"},
     "acidscan":   {"sky": "ink",   "strength": .02, "haze": .02,  "haze_colour": "flood"},
 }

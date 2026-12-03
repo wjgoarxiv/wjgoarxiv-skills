@@ -929,6 +929,18 @@ throw away every cache already on disk.
   two unlabelled renders the critic preferred. Both are optional and apply to any film. A round the critic did not
   prefer, and a last verdict of rebuild or recapture, are open items in the reply; neither holds a finished film.
 
+`video-covers` 0.1.17:
+- `skills/lit-typographic-motion/references/look.md`: question 3 compares the contact sheet against the user's
+  reference frames when there are any, opened with Read, and says so when it falls back to an imagined launch film.
+  The questions link the banned list of generated-film tells that lit-strobe-reel keeps.
+- `skills/lit-strobe-reel/` (written here, no receipt rows): the camera shake now drifts like a hand-held camera
+  by default (it won a blind test 6 of 6; `shake: "white"` brings back the old shake). `nightglass` is now lit by
+  sodium-vapour practicals: a blue-black ink, a pale cold green, one amber light, thinner haze and worn surfaces (it
+  won a blind test 6 of 6 against the old nightglass). Quiet films: `soften()` keeps the picture soft under sharp
+  type, `phase()` draws a scope figure from the film's sound, and `track` in `film.json` plays your own record in
+  place of the engine's sound. Also optional `finish: "cause"`, version-2 films with `motif` and `rule`, a `refs`
+  slot with `--refs`, a sheet that shows three moments of every block, and `references/banned.md`.
+
 `video-covers` 0.1.16:
 - `skills/lit-strobe-reel/` (written here, no receipt rows): every look now frames its film with `grain` (the
   picture fills the frame, with one small mark). `rack`, `corners` and `hud` stay for a film that names one. The stage
@@ -1057,6 +1069,10 @@ throw away every cache already on disk.
 - `skills/frontend-ui-ux/scripts/interface-probe.mjs` and `skills/frontend-ui-ux/scripts/interface-probe-page.mjs`:
   inside the element marked `data-ui-moment`, CF-102 accepts a heading line height down to that recorded value.
   Everywhere else the band is unchanged, and a lock written before 0.2.1 behaves as before.
+
+`design` 0.3.2 (changes made here: compare a page against real references):
+- `skills/frontend-ui-ux/SKILL.md`: step 4 runs `scripts/ref-compare.mjs` (written here, no receipt row) when the user
+  has collected reference screens, and points to `references/reference-compare.md` (written here).
 
 `decks` 0.2.0 (changes made here: two poster layouts, `poster-field` and `poster-image`, with their own gate checks):
 - `skills/lit-pptx/scripts/compile-deck.js`, `skills/lit-pptx/scripts/lib/layout-resolver.js`,

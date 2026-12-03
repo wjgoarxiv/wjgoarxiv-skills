@@ -1,0 +1,18 @@
+{
+  "look": "dawn",
+  "pack": "transit",
+  "seed": 31,
+  "motif": "the last gate before the doors close on the way home",
+  "words": ["Late", "Run", "Home"],
+  "sub": ["늦게", "뛰고", "집으로"],
+  "acts": [
+    { "label": "Late", "blocks": ["impact", "panels", "tunnel", "linemap"] },
+    { "label": "Run", "blocks": ["gate", "bands", "count", "flow", "crop"] },
+    { "label": "Home", "blocks": ["doors", "scan", "pieces", "rest"] }
+  ],
+  "cuts": {
+    "linemap": { "kind": "push", "beats": 1 },
+    "flow": { "kind": "luma", "beats": 1 },
+    "doors": { "kind": "zoom", "beats": 1.5 }
+  }
+}

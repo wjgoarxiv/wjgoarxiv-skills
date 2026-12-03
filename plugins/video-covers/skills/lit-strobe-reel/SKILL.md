@@ -1,6 +1,6 @@
 ---
 name: lit-strobe-reel
-description: Makes a 16:9 reel with sound (1280x720 by default, up to 4K) from three words and one settings file, cutting between type, marks and Blender-photographed objects on the beat. Five looks set the whole film - poster (Swiss and brutalist type that strobes on the beat), dawn (low sun, slow camera, warm grade, no strobe), nightglass (one hue in haze, one warm accent, strobe in bursts), blueprint (cyanotype grain, long holds) and acidscan (acid green and ultramarine, wireframe, scan lines) - with their palette, faces, grid, tempo, strobe, texture and frame. Eight object packs (keys, transit, tape, stones, pads, stage, and glasses and train, which cut one long photoreal shot), or a pack written for the film's own subject. Use for a strobe reel, a mood or music reel with real scenes, a night or club visual, a brutalist, Swiss or scanned-blueprint type reel. It runs no flash check, so an accessible, ad or broadcast film, a film with a flash limit, a README cover loop, and any other short film belong to lit-typographic-motion.
+description: Makes a 16:9 reel with sound (1280x720 by default, up to 4K) from three words and one settings file, cutting between type, marks and Blender-photographed objects on the beat. Five looks set the whole film - poster (Swiss and brutalist type that strobes on the beat), dawn (low sun, slow camera, warm grade, no strobe), nightglass (a sodium-lit night, cold green wash and one amber light, strobe in bursts), blueprint (cyanotype grain, long holds) and acidscan (acid green and ultramarine, wireframe, scan lines) - with their palette, faces, grid, tempo, strobe, texture and frame. Eight object packs (keys, transit, tape, stones, pads, stage, and glasses and train, which cut one long photoreal shot), or a pack written for the film's own subject. Use for a strobe reel, a mood or music reel with real scenes, a night or club visual, a brutalist, Swiss or scanned-blueprint type reel. It runs no flash check, so an accessible, ad or broadcast film, a film with a flash limit, a README cover loop, and any other short film belong to lit-typographic-motion.
 ---
 
 # lit-strobe-reel
@@ -44,21 +44,27 @@ It is outside the WCAG 2.3.1 flash limit, and no flash check runs on any film he
    words name the motif's feeling or action, not the request's things. When the motif or a sequence the user named is
    in no pack, write one for this film: see "A pack of the film's own". Fewer blocks held longer beat many short ones.
    Ask only when none of these can be read from the request.
-2. `node "$SKILL_ROOT/make.mjs" new <folder> --pack <name>` copies that pack's example `film.json` into a new folder.
-3. Fill in `film.json`: `request` (the user's request word for word), `motif`, look, words, Hangul lines, seed, act
+2. `node "$SKILL_ROOT/make.mjs" new <folder> --pack <name> --motif "<sentence>" --rule "<sentence>"` copies that
+   pack's example `film.json` into a new folder as a version-2 film with the film's motif and its one rule (for
+   example "every cut lands on the key"). Without them the two stay empty and the check refuses the film until they
+   are written. When the user gave frames they like, copy one to four into the folder and list them in `refs`.
+3. Fill in `film.json`: `request` (the user's request word for word), `motif`, `rule`, look, words, Hangul lines, seed, act
    labels, labels, page and card lines. The look sets the
    palette, faces, grid, tempo, strobe, texture and frame; set any of them in `film.json` only to change that one
    thing. Rewrite the copy: the example's lines belong to the example.
-4. `node "$SKILL_ROOT/make.mjs" <folder> --check` prints the beat map, or exits 2 and names what is wrong.
+4. `node "$SKILL_ROOT/make.mjs" <folder> --check` prints the beat map, or exits 2 and names what is wrong. A
+   version-2 film is warned when three blocks of one kind (type, or photographed object) run in a row; break the run.
 5. Hero still. Before any sheet, render one frame of the film's main Blender shot at full quality
    (`--stills <frame>` on a beat of that shot, without `--draft`) and open it with Read. Check it against "Shot craft"
    below: one subject, light from a source the scene could have, a 40 to 85 mm lens, nothing floating or clipped, a
    surface that looks handled. Fix the shot and render the still again until it holds up on its own as a photograph.
 6. `node "$SKILL_ROOT/make.mjs" <folder> --sheet` renders the Blender plates (several minutes the first time, so use a
-   timeout of 600000 ms or a background run) and writes `out/sheet.png`, one frame per beat.
+   timeout of 600000 ms or a background run) and writes `out/sheet.png`: one row per block, its first beat early,
+   middle and late (frames 2, 12 and 22), so motion that goes wrong between beats shows.
 7. Open `out/sheet.png` with Read. Check that copy is inside the frame, no text covers other text, every Hangul line is
-   legible, and no frame is empty apart from `rest`, the end line and `solo`'s silent steps. Fix `film.json` and go back
-   to 4. Show the user the sheet.
+   legible, and no frame is empty apart from `rest`, the end line and `solo`'s silent steps. Read it against
+   `references/banned.md` and name any tell you see. With `refs`, run `--refs` and compare the two lines. Fix
+   `film.json` and go back to 4. Show the user the sheet.
 8. `node "$SKILL_ROOT/make.mjs" <folder>` writes `out/film.mp4`.
 9. Reply: the strobe warning when `strobe` is not `off`, the film, its length, the look, the pack, and which words or
    lines you invented.
@@ -67,6 +73,7 @@ It is outside the WCAG 2.3.1 flash limit, and no flash check runs on any film he
 | --- | --- |
 | `node "$SKILL_ROOT/make.mjs" <folder> --stills 20,200,640` | A few film frames into `out/stills/` |
 | `node "$SKILL_ROOT/make.mjs" <folder> --fresh` | Renders every plate again |
+| `node "$SKILL_ROOT/make.mjs" <folder> --refs` | Renders the sheet's frames and prints the main colours and contrast of the `refs` beside the film's, measured the same way |
 | `node "$SKILL_ROOT/make.mjs" <folder> [--sheet] --draft` | Plates at half size and 8 samples, for a first look; the same command without it renders them again in full |
 
 Plates are kept in `out/plates/` and rendered again only when their shot, words, palette or pack change. Run one build
@@ -86,7 +93,7 @@ only what it names, and a block can push a texture up or down but never remove t
 | --- | --- | --- | --- | --- |
 | `poster` | Swiss and brutalist type posters, the whole frame flipping ink and paper | 150 bpm, full | grain | Words as the subject, launches, manifestos. The default |
 | `dawn` | A real place in low sun, slow camera, teal and amber grade, almost no type | 96 bpm, off | grain | Calm music, travel, mornings, a mood reel |
-| `nightglass` | One hue in haze with one warm accent, the picture full-bleed | 128 bpm, bursts | grain | Night, clubs, cities, machines at work |
+| `nightglass` | A night under sodium-vapour practicals: blue-black ink, a pale cold green wash, one amber light with hard shadows, thin haze, worn surfaces, the picture full-bleed | 128 bpm, bursts | grain | Night, clubs, cities, machines at work |
 | `blueprint` | A cyanotype print: one blue, heavy grain and dust, typewriter labels, long holds | 84 bpm, off | grain | Records, plans, archives, quiet obsession |
 | `acidscan` | Acid green and ultramarine on black, wireframe and point clouds, scan lines | 140 bpm, bursts | grain | Tech, scans, anatomy of a machine, games |
 
@@ -212,6 +219,32 @@ each lit window is a cut. A bogie crossing the joint by the bench is a clack. Th
 platform, and the film ends on a can dropping in a vending machine. Its film is `wait-pass-gone`. Start a new subject
 with `new <folder> --pack train --own` and rewrite every file for that subject; never keep the platform.
 
+## A quiet film: soft picture, sharp type
+
+A mood or music film with no strobe (a still room, a slow camera, a record that grooves) reads as made by hand when
+the picture is soft and everything printed over it is sharp and dense, and when every pulse has a cause: the room's
+light breathing on the kick, an instrument drawing the actual sound.
+
+1. One long shot in a pack of the film's own, under `dawn` or a calm look, with `"finish": "cause"` and a low
+   `post.grain` (about 0.1). Light it from one source the subject explains (a skylight, a pool lamp) and let one
+   object answer the kick (a lamp, a wash of light along the floor), driven from the same beat list as the cues.
+2. In each block of `scenes.js`, draw the plate, then call `soften(o, {focus, band, blur, glow, vig})` before any
+   type. It keeps a sharp band across `focus` (0 top, 1 bottom), blurs above and below it and screens a wide blurred
+   copy over it as glow. It switches the engine's blur off for that block, because that pass would blur the type
+   too. Push `blur` up by a few pixels on a hit for a breath of the lens; keep it steady in quiet blocks.
+3. Print a dense layer over it, small and exact: a running strip along the top, an index of the film's sections with
+   the current one filled in the accent, a column of text revealed line by line on the beat, one large word per
+   section (filled, plus a huge outline copy cropped by the bottom edge), a footer naming the sections, corner and
+   register marks. Every string comes from `words`, `lines` or `labels`; a section number such as `01` is a label
+   too. Production data (timecodes, beats a minute, counts with units) never appears; ticks, bars and rings carry
+   that role.
+4. Draw an instrument from the film's own sound: `LEVELS.wave[f]` is the frame's waveform in 96 points and
+   `phase(wave, lag)` turns it into an XY figure. A scope panel with a graticule, the trace drawn twice (blurred under,
+   sharp over) and a border that takes the accent on the kick reads as a real instrument.
+5. A film set to the user's own record names it as `track` (a 16-bit, 48 kHz wav inside the film folder). The film
+   then plays that record, cut or padded to the film's length, and `LEVELS` and the scope follow it. Set `bpm` to the
+   record's tempo so the blocks land on its bars. Never use a record the user has no right to.
+
 ## Measure the motion
 
 `engine/motion.mjs` turns a finished film into numbers, so a critic and the maintainer read how it moves instead of
@@ -248,7 +281,11 @@ counts as a hold, and a dissolve is not a cut.
 | Key | What it sets |
 | --- | --- |
 | `request` | The user's request, word for word. With it, no drawn text may repeat one of its words (quoted words excepted) |
-| `motif` | The one image that stands for the subject; needed with `request` |
+| `motif` | The one image that stands for the subject, in one sentence; needed with `request` and in a version-2 film |
+| `version` | `2` for a film made with `make.mjs new` today: it must state `motif` and `rule`. Left out, 1, and neither is needed |
+| `rule` | The one rule the film keeps, in one sentence (for example "nothing moves until the key is turned"); needed in a version-2 film |
+| `refs` | One to four of your own frames (jpg, png or webp) inside the film folder, for `--refs`. Never a frame you have no right to use |
+| `track` | Your own record, a 16-bit 48 kHz wav inside the film folder. It replaces the engine's sound, cut or padded to the film's length, and drives `LEVELS` (see "A quiet film") |
 | `look` | One of the five looks; `poster` when left out |
 | `pack` | One of the eight; `keys` when left out; not read when the film has its own `pack/` folder |
 | `type` | Faces by role, over the look's: `display` (helvetica, archivo, archivo-condensed, archivo-expanded, jetbrains, vt323, silkscreen), `mono` (jetbrains, jetbrains-nf, vt323, silkscreen), `hangul` (pretendard) |
@@ -256,11 +293,14 @@ counts as a hold, and a dissolve is not a cut.
 | `bpm` | 60 to 150. A beat is always 24 frames, so the frame rate follows the tempo (bpm × 0.4) |
 | `strobe` | `full`, `bursts` or `off` |
 | `size` | `[width, height]`, whole pixels, exactly 16:9, 640 to 3840 wide; 1280x720 when left out. It sets the Chrome capture, the Blender plates and the encode together. The frame rate and the 24 frames a beat do not change with it, so a larger frame renders slower and never changes the tempo or the cut. `footage` plates are drawn scaled to fit |
-| `post` | Film-wide texture, each 0 to 3: grain, dust, hal (halation), vig (vignette), ca (colour fringe), crt, ton, tint (one-colour print from ink to paper), scan (scan lines) |
+| `post` | Film-wide texture, each 0 to 3: grain, dust, hal (halation), vig (vignette), ca (colour fringe), crt, ton, tint (one-colour print from ink to paper), scan (scan lines). `halTint` (three numbers 0 to 1) is the halation colour under `finish` |
+| `finish` | `"cause"` (in the film or its look) keeps lens effects to what the frame causes: colour fringe only where a block pushes it past the default (a hit, not a rest), no dust, grain held within a quarter of the film's own, and halation only on bright highlights, warm (`post.halTint`, red-orange when left out). Left out, the film renders exactly as before |
+| `shake` | `"drift"`, the default, moves the camera like a hand: slow sway, a quicker wobble and a little jitter, scaled by the same shake a block already asks for and never fully still on a hold. `"white"` brings back the old shake that jumps to a new random place every frame |
 | `frame` | `grain` (every look's default: the picture fills the frame, with one small mark), `rule` (one hairline and one large word), `plate` (letterbox bars with one mono line) or `off`. `rack`, `corners` and `hud` add label rows, meters and rings fed by the film's sound; they read as data, so set one only when the film is about an instrument |
 | `captions` | `true` puts a pack's small word tag and level bar back under its photographed shots; left out, the shot stands alone |
 | `labels` | Small captions the frame shows; text like any other copy |
 | `layout` | `{ "<core block>": 0-3 }` fixes a block's layout instead of the seed's pick |
+| `cuts` | `{ "<block>": { "kind": "push", "beats": 0.5 } }` eases a block in from the one before, held at its last frame, instead of cutting: `push`, `whip`, `wipe`, `zoom` (through a letter of the first word), `leak` (a warm light leak) or `luma` (bright parts first). `beats` is 0.25 to 2, at most the block's length, 0.5 when left out; never on the first block. When to use each: `references/transitions.md` |
 | `seed` | The number every random choice comes from; it is never shown |
 | `words` | Three words. The first is also pixel type, so 1 to 8 letters or digits; short words read best |
 | `sub` | Three Hangul lines, one to four syllables each, written for this film: the words read aloud, sounds, a count, names, or one phrase cut in three. A chain of verbs (~고, ~고, ~다) is one form among many; pick the form from the subject. Hangul is scaled, never condensed |
@@ -274,7 +314,8 @@ counts as a hold, and a dissolve is not a cut.
 
 Blocks every pack has, with their beats (a beat is 60/bpm seconds, 0.4 s at 150): `impact` 1, `crop` 1, `panels` 2, `crt` 1, `score` 1,
 `count` 1, `page` 2, `field` 2, `scan` 1, `strobe` 2, `index` 2, `modules` 2, `dither` 1, `rest` 1, `slash` 1,
-`pieces` 1, `copies` 2, `bands` 1, `swap` 1, `lock` 4, `print` 4. Aim for 30 to 45 beats, or the length the request
+`pieces` 1, `copies` 2, `bands` 1, `swap` 1, `lock` 4, `print` 4, `flow` 2 (a field of light streams in the look's
+colours, drawn on the GPU; it slows to a hold over its second beat, and needs no Blender). Aim for 30 to 45 beats, or the length the request
 names. Each block plays once, so a longer film (a song section, a music video) gets blocks of its own that long, such as
 a held shot or a long take. Sound is written per block and follows the order. A film that starts with `impact` loops on
 one dot. In `keys`, `crop` leads into `key` on the signal mark, and `slash`, `pieces`, `blade` read in that order.
@@ -291,7 +332,7 @@ ending.
 
 `engine/` holds the shared scenes and lens (`reel.html`), the Blender stage (`hw.py`, with camera paths and look worlds
 in `stage.py`), the sound (`audio.mjs`), the settings and look check (`check.mjs`), the text rule (`copy.mjs`), the
-block lengths and layouts (`blocks.mjs`), the film-wide texture (`post.mjs`), the frame layer (`frame.mjs`) and the
+block lengths and layouts (`blocks.mjs`), the film-wide texture (`post.mjs`), the soft lens and scope figure of quiet films (`quiet.mjs`), the frame layer (`frame.mjs`) and the
 capture (`render.mjs`), the motion measure (`motion.mjs`, its numbers in `references/motion-baseline.md`) and the plate composition check
 (`plate-check.mjs`, read with `references/plate-composition.md`). `looks/` holds one file per look. A pack is `packs/<name>/` with `data.mjs`, `scenes.js`,
 `shots.py` and `cues.mjs`. `films/` holds one settings file per example. The bundled faces are read from

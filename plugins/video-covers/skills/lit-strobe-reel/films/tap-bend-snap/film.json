@@ -1,0 +1,17 @@
+{
+  "seed": 88,
+  "words": ["Tap", "Bend", "Snap"],
+  "sub": ["톡", "휘고", "끊는다"],
+  "acts": [
+    { "label": "Tap", "blocks": ["impact", "key", "crop", "panels", "score"] },
+    { "label": "Bend", "blocks": ["dial", "count", "flow", "copies", "strobe"] },
+    { "label": "Snap", "blocks": ["slash", "blade", "pieces", "bands", "swap", "rest"] }
+  ],
+  "card": ["Press once.", "Then let go."],
+  "cuts": {
+    "key": { "kind": "zoom", "beats": 1 },
+    "dial": { "kind": "whip", "beats": 0.5 },
+    "flow": { "kind": "wipe", "beats": 0.75 },
+    "blade": { "kind": "push", "beats": 0.5 }
+  }
+}

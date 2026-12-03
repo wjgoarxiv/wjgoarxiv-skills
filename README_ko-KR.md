@@ -912,6 +912,18 @@ grok plugin install "<path to your wjgoarxiv-skills clone>/variants/litgrok/lit-
   쪽을 `pair`로 기록합니다. 둘 다 선택 항목이고 모든 영상에 쓸 수 있습니다. critic이 새 라운드를 고르지 않았거나 마지막
   판정이 rebuild 또는 recapture이면 답변에 남는 미해결 항목이 되고, 끝난 영상을 붙잡지는 않습니다.
 
+`video-covers` 0.1.17:
+- `skills/lit-typographic-motion/references/look.md`: 사용자가 준 레퍼런스 프레임이 있으면 3번 질문에서 그 프레임을 Read로 열어
+  콘택트 시트와 나란히 비교합니다. 레퍼런스가 없어 상상한 런치 영상과 비교할 때는 그렇다고 적습니다. 질문 목록은
+  lit-strobe-reel이 관리하는 생성 영상 티 목록(banned list)으로 연결됩니다.
+- `skills/lit-strobe-reel/`(여기서 씀, 영수증 줄 없음): 카메라 흔들림이 기본으로 손에 든 카메라처럼 부드럽게
+  움직입니다(블라인드 테스트 6 대 0 승리, 예전 흔들림은 `shake: "white"`). `nightglass`는 이제 나트륨등 조명 아래의 밤입니다.
+  푸른 기가 도는 검정, 옅고 차가운 초록, 호박색 불빛 하나, 더 옅은 안개와 손때 묻은 표면으로 바뀌었습니다(예전 nightglass와의
+  블라인드 테스트 6 대 0 승리). 조용한 영상을 위해 글자는 선명하게 두고 그림만 흐리는 `soften()`, 영상의 소리로 스코프 그림을
+  그리는 `phase()`, 엔진 사운드 대신 내 음원을 쓰는 `film.json`의 `track`이 생겼습니다. 그 밖에 선택 항목 `finish: "cause"`,
+  `motif`와 `rule`을 적는 버전 2 영상, `refs` 슬롯과 `--refs`, 블록마다 세 순간을 보여 주는 시트, `references/banned.md`가
+  생겼습니다.
+
 `video-covers` 0.1.16:
 - `skills/lit-strobe-reel/`(여기서 씀, 영수증 줄 없음): 모든 룩의 기본 테두리가 `grain`입니다(장면이 화면을 채우고 작은
   표시 하나만 남습니다). `rack`, `corners`, `hud`는 영상이 직접 지정할 때 쓰입니다. stage 팩이 촬영 샷 아래에 그리던 단어
@@ -1031,6 +1043,10 @@ grok plugin install "<path to your wjgoarxiv-skills clone>/variants/litgrok/lit-
 - `skills/frontend-ui-ux/scripts/interface-probe.mjs`와 `skills/frontend-ui-ux/scripts/interface-probe-page.mjs`:
   `data-ui-moment`로 표시한 요소 안에서는 CF-102가 제목 행간을 그 기록값까지 받아들입니다. 그 밖에서는 기준이 그대로이고,
   0.2.1 이전에 쓴 lock은 전과 똑같이 동작합니다.
+
+`design` 0.3.2 (여기서 고친 내용. 페이지를 실제 레퍼런스와 나란히 비교합니다):
+- `skills/frontend-ui-ux/SKILL.md`: 사용자가 모아 둔 레퍼런스 화면이 있으면 4단계에서 `scripts/ref-compare.mjs`(여기서 작성,
+  영수증 행 없음)를 실행하고, `references/reference-compare.md`(여기서 작성)를 안내합니다.
 
 `decks` 0.2.0 (여기서 고친 내용. 포스터 레이아웃 `poster-field`와 `poster-image`, 그리고 전용 게이트 검사):
 - `skills/lit-pptx/scripts/compile-deck.js`, `skills/lit-pptx/scripts/lib/layout-resolver.js`,

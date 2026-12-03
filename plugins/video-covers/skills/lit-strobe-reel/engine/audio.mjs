@@ -42,6 +42,7 @@ copies(){for(let i=0;i<6;i++){kick(T(0)+i/12,.75);scan(T(0)+i/12,.07);click(T(0)
 bands(){kick(T(0));snare(T(0),.8);for(let q=0;q<8;q++)hat(T(q/8),.2);stab(T(0),49,.3);slash(T(0))},
 swap(){for(let i=0;i<12;i++){tick(T(0)+i/30,[900,1300,1800][i%3],.3);snare(T(0)+i/30,.16+.04*i)}},
 lock(){boom(T(0));gate(T(0),.2,60,55,.36);kick(T(0)+.2,1.1);stab(T(0)+.2,41.2,.6,.46);for(let b=1;b<4;b++){kick(T(b),.95);stab(T(b),[55,65.4,82.4][b-1],.3);G(b,.13,110,.16);for(let q=0;q<4;q++)hat(T(b+q/4),.1);if(b===3)snare(T(b))}},
+flow(){tick(T(0),900,.12);let lp=0;add(T(0),2*beat,u=>{const k=u/(2*beat);lp+=(nz()-lp)*.03;return Math.sin(Math.PI*k)*(.07*(Math.sin(2*Math.PI*55*u)+.5*Math.sin(2*Math.PI*82.4*u)+.3*Math.sin(2*Math.PI*110.2*u*(1+.002*Math.sin(u*3))))+.25*lp)})},
 print(){boom(T(0));kick(T(0));click(T(0),.6);add(T(0),3*beat,u=>.05*Math.exp(-u*.9)*(Math.sin(2*Math.PI*55*u)+.6*Math.sin(2*Math.PI*82.4*u)+.35*Math.sin(2*Math.PI*110.2*u)+.2*Math.sin(2*Math.PI*164.8*u)));kick(T(1),.7);kick(T(2),.7);for(const b of[0,1,2])for(let q=0;q<4;q++)hat(T(b+q/4),.06);click(T(3)+.13,.8);let ph=0;add(T(3)+.13,.26,u=>{ph+=2*Math.PI*(9000*Math.exp(-u*18)+50)/SR;return .16*Math.sin(ph)*Math.exp(-u*9)})}};
 return{o,CUE,move:b=>{O+=b},api:{CFG,SR,beat,T,add,sat,nz,rnd2,kick,snare,hat,stab,boom,slash,tick,click,gate,hum,G,scan,ring,ten}}}
 export function blockCues(film){const d=desk(film.cfg,0);return{...d.CUE,...film.cues.default(d.api)}}
@@ -52,4 +53,15 @@ let pk=0;for(let i=0;i<N;i++){o[i]=Math.tanh(o[i]*.8);const r=Math.min(1,(N-i)/(
 return Int16Array.from(o,v=>Math.round(v/pk*.72*32767))}
 /** per frame: the RMS loudness, and the frame's waveform in 96 points (both 0 to 1 of full scale) */
 export function levels(s,fps=60){const F=SR/fps,n=Math.round(s.length/F),level=[],wave=[];for(let f=0;f<n;f++){const a=Math.floor(f*F),m=Math.floor((f+1)*F)-a;let e=0;for(let i=0;i<m;i++)e+=((s[a+i]||0)/32768)**2;level.push(+Math.sqrt(e/m).toFixed(4));wave.push(Array.from({length:96},(_,i)=>+((s[a+Math.floor(i*m/96)]||0)/32768).toFixed(3)))}return{level,wave}}
-export function wav(s){const N=s.length,b=Buffer.alloc(44+N*2);b.write("RIFF",0);b.writeUInt32LE(36+N*2,4);b.write("WAVEfmt ",8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(1,22);b.writeUInt32LE(SR,24);b.writeUInt32LE(SR*2,28);b.writeUInt16LE(2,32);b.writeUInt16LE(16,34);b.write("data",36);b.writeUInt32LE(N*2,40);for(let i=0;i<N;i++)b.writeInt16LE(s[i],44+i*2);return b}
+export function wav(s,ch=1){const N=s.length,b=Buffer.alloc(44+N*2);b.write("RIFF",0);b.writeUInt32LE(36+N*2,4);b.write("WAVEfmt ",8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(ch,22);b.writeUInt32LE(SR,24);b.writeUInt32LE(SR*2*ch,28);b.writeUInt16LE(2*ch,32);b.writeUInt16LE(16,34);b.write("data",36);b.writeUInt32LE(N*2,40);for(let i=0;i<N;i++)b.writeInt16LE(s[i],44+i*2);return b}
+/** the film's own record (film.json "track"): 16-bit PCM at 48 kHz, cut or padded with silence to n samples a channel.
+ * data keeps the channels for the film's sound; mono is their mix, for the levels and the scope */
+export function readTrack(buf,n){if(buf.toString("ascii",0,4)!=="RIFF"||buf.toString("ascii",8,12)!=="WAVE")throw new Error("track: not a wav file");
+ let fmt=null,at=12,data=null;while(at+8<=buf.length){const id=buf.toString("ascii",at,at+4),size=buf.readUInt32LE(at+4),body=at+8;
+  if(id==="fmt ")fmt={kind:buf.readUInt16LE(body),ch:buf.readUInt16LE(body+2),sr:buf.readUInt32LE(body+4),bits:buf.readUInt16LE(body+14)};
+  else if(id==="data")data=buf.subarray(body,Math.min(buf.length,body+size));at=body+size+(size&1)}
+ if(!fmt||!data)throw new Error("track: no fmt or data chunk");if(fmt.kind!==1||fmt.bits!==16)throw new Error("track: must be 16-bit PCM (ffmpeg -i in -c:a pcm_s16le -ar 48000 out.wav)");
+ if(fmt.sr!==SR)throw new Error("track: must be 48 kHz (ffmpeg -i in -c:a pcm_s16le -ar 48000 out.wav)");
+ const ch=fmt.ch,have=Math.floor(data.length/(2*ch)),out=new Int16Array(n*ch),mono=new Int16Array(n);
+ for(let i=0;i<Math.min(n,have);i++){let m=0;for(let k=0;k<ch;k++){const v=data.readInt16LE((i*ch+k)*2);out[i*ch+k]=v;m+=v}mono[i]=Math.round(m/ch)}
+ return{channels:ch,data:out,mono}}

@@ -1,10 +1,10 @@
 {
-  "about": "A dark world in one hue with one warm accent: neon in haze, speed in short bursts, the picture full-bleed.",
-  "palette": { "ink": "#020604", "paper": "#9dffb8", "flood": "#0c3b22", "accent": "#ff8a3d", "signal": "#ff5a24", "phosphor": "#4dff8a" },
+  "about": "A dark world lit by sodium-vapour practicals: a blue-black ink, a pale cold green that reads as fluorescent wash, one amber light that throws hard shadows, thin haze, handled surfaces, speed in short bursts, the picture full-bleed.",
+  "palette": { "ink": "#05070a", "paper": "#cfe3d8", "flood": "#12302a", "accent": "#ffb057", "signal": "#ff6a3d", "phosphor": "#7fd6a6" },
   "type": { "display": "archivo-condensed", "mono": "jetbrains", "hangul": "pretendard" },
   "grid": { "cols": 12, "margin": 64 },
   "bpm": 128,
   "strobe": "bursts",
   "frame": "grain",
-  "post": { "grain": 0.07, "dust": 0.3, "hal": 1.4, "vig": 0.45, "ca": 1.6, "tint": 0.55 }
+  "post": { "grain": 0.06, "dust": 0.1, "hal": 0.8, "vig": 0.5, "ca": 0.5, "tint": 0.35 }
 }

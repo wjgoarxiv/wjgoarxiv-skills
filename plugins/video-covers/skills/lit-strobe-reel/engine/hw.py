@@ -67,6 +67,7 @@ def ez(t): return 1-2**(-10*max(0,min(1,t)))
 # stage helpers: path() moves and look worlds come from stage.py; camera() remembers its move so the render keyframes it
 exec(compile(open(sys.argv[sys.argv.index("-P")+1].rsplit("/",1)[0]+"/stage.py").read(), "stage.py", "exec"))
 WORLD = world(CFG.get("look")); MOVES = {}
+PL = plate_look(CFG.get("look"))
 def camera(f, kind, n, foc=None, fstop=4.0, roll=0, **k):
     MOVES["cam"] = kind; loc, tgt, lens = path(kind, f, n, **k); look(loc, tgt, lens, foc or tgt, fstop, roll)
 def haze(density, colour="paper", size=None, loc=(0,0,0)):
@@ -97,7 +98,7 @@ def env(name="studio", strength=1.0, turn=0.0, seen=False):
     nt.links.new(lp.outputs["Is Camera Ray"], mix.inputs[0]); nt.links.new(lit.outputs[0], mix.inputs[1]); nt.links.new(flat.outputs[0], mix.inputs[2]); nt.links.new(mix.outputs[0], out.inputs["Surface"])
 def lights(name, centre=(0,0,0), scale=1.0, power=1.0):
     """light the subject with a named rig from stage.py: night-practical, low-sun, overcast or neon-haze"""
-    out = []
+    out = []; name = PL["rig"].get(name, name)
     for l in rig_lights(name, centre, scale):
         col = PAL[l["colour"]] if isinstance(l["colour"], str) else tuple(l["colour"])
         if l["kind"] == "sun":
@@ -109,7 +110,7 @@ def lights(name, centre=(0,0,0), scale=1.0, power=1.0):
     return out
 def worn(m, amount=.5, scale=6.0):
     """use on a material: darker crevices, uneven roughness and a little colour drift, so a surface looks handled"""
-    nt = m.node_tree; N = nt.nodes.new; L = nt.links.new; b = nt.nodes["Principled BSDF"]
+    amount *= PL["wear"]; nt = m.node_tree; N = nt.nodes.new; L = nt.links.new; b = nt.nodes["Principled BSDF"]
     ao = N("ShaderNodeAmbientOcclusion"); ao.only_local = True; ao.inputs["Distance"].default_value = .08
     base = tuple(b.inputs["Base Color"].default_value); rgb = N("ShaderNodeRGB"); rgb.outputs[0].default_value = base
     n = N("ShaderNodeTexNoise"); n.inputs["Scale"].default_value = scale; n.inputs["Detail"].default_value = 10
@@ -208,7 +209,7 @@ if S.world is None: w = bpy.data.worlds.new("w"); S.world = w; w.use_nodes = Tru
 S.render.engine = "CYCLES"; pr = bpy.context.preferences.addons["cycles"].preferences; pr.compute_device_type = "METAL"; pr.get_devices()
 for d in pr.devices: d.use = d.type == "METAL"
 S.cycles.device = "GPU"; S.cycles.samples = SPP; S.cycles.use_denoising = True; S.cycles.denoiser = "OPENIMAGEDENOISE"; S.cycles.sample_clamp_indirect = 8
-S.render.resolution_x, S.render.resolution_y, S.render.resolution_percentage = *CFG.get("size", (1280, 720)), PCT; S.view_settings.view_transform = "AgX"; S.view_settings.look = "AgX - High Contrast"; S.render.image_settings.file_format = "JPEG"; S.render.image_settings.quality = 95
+S.render.resolution_x, S.render.resolution_y, S.render.resolution_percentage = *CFG.get("size", (1280, 720)), PCT; S.view_settings.view_transform = "AgX"; S.view_settings.look = PL["view"]; S.render.image_settings.file_format = "JPEG"; S.render.image_settings.quality = 95
 S.render.use_persistent_data = True
 for f in ([int(q) for q in FRAMES.split(",")] if FRAMES != "all" else range(NF)):
     pose(f)

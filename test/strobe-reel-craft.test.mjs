@@ -57,9 +57,9 @@ print(json.dumps(out))`);
   }
 });
 
-test('light rigs: four named rigs, each with a key, a fill or bounce, and a rim, lit from where a source could be', () => {
+test('light rigs: five named rigs (sodium-practical lights nightglass plates), each with a key, a fill or bounce, and a rim, lit from where a source could be', () => {
   const o = py(`print(json.dumps({n: stage.rig_lights(n, (0, 0, 1), 4.0) for n in stage.RIGS}))`);
-  assert.deepEqual(Object.keys(o).sort(), ['low-sun', 'neon-haze', 'night-practical', 'overcast']);
+  assert.deepEqual(Object.keys(o).sort(), ['low-sun', 'neon-haze', 'night-practical', 'overcast', 'sodium-practical']);
   for (const [n, ls] of Object.entries(o)) {
     const roles = ls.map((l) => l.role);
     for (const r of ['key', 'fill', 'rim']) assert.ok(roles.includes(r), `${n} has a ${r}`);

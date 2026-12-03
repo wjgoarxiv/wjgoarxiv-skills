@@ -236,7 +236,7 @@ fca65cdcf3ae4b6c4323c11d6aada6235fd6e5ff7f8dfd044680eeb2fc75ba5c  plugins/litcla
 a08531cf2fece7b4cf4a7290cb7afbdbf90b72c0cf6cd0101df86986da86b517  plugins/litclaude/skills/frontend-ui-ux/scripts/search.mjs  plugins/design/skills/frontend-ui-ux/scripts/search.mjs
 2c24537a8b9f2161c1d06e42e7d5d44ab921b083f41d93d3e44da835cf932fb8  plugins/litclaude/skills/frontend-ui-ux/scripts/source-replay.mjs  plugins/design/skills/frontend-ui-ux/scripts/source-replay.mjs
 f05997c3836764b9f6326efe457b91fe187ca5735bb0ce10f54f14b5b1ca0e3a  plugins/litclaude/skills/frontend-ui-ux/scripts/validate-design-contract.mjs  plugins/design/skills/frontend-ui-ux/scripts/validate-design-contract.mjs
-b5c82a6ae64314bd00bd84cf1996b3550344290f2130a19cf4dd9f8be9284a4e  plugins/litclaude/skills/frontend-ui-ux/SKILL.md  plugins/design/skills/frontend-ui-ux/SKILL.md
+b86aa47fdf543ee05529146c9438644b66cb7df4ffe2b8e7499e87bf3ff6f06a  plugins/litclaude/skills/frontend-ui-ux/SKILL.md  plugins/design/skills/frontend-ui-ux/SKILL.md  edited-from:b5c82a6ae64314bd00bd84cf1996b3550344290f2130a19cf4dd9f8be9284a4e
 9adf471d95aaf17e7866e1c7674cb1a101daae9abdab87c71c96a60f2a58e6fa  plugins/litclaude/skills/frontend-ui-ux/SOURCE-MANIFEST.json  plugins/design/skills/frontend-ui-ux/SOURCE-MANIFEST.json
 ca1e7d88104177450ff848296cf9340f5f69aa421c4f215673a72a33c03c927e  plugins/litclaude/skills/frontend-ui-ux/THIRD-PARTY-NOTICE.txt  plugins/design/skills/frontend-ui-ux/THIRD-PARTY-NOTICE.txt
 b04538c9abec39a3db75108cf0af0fd9c77032fe8aa2cf38345b4d250e98e38e  plugins/litclaude/skills/lit-diagram-drawer/assets/fonts/OFL.txt  plugins/design/skills/lit-diagram-drawer/assets/fonts/OFL.txt

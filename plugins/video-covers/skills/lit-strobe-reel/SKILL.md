@@ -241,8 +241,9 @@ light breathing on the kick, an instrument drawing the actual sound.
 4. Draw an instrument from the film's own sound: `LEVELS.wave[f]` is the frame's waveform in 96 points and
    `phase(wave, lag)` turns it into an XY figure. A scope panel with a graticule, the trace drawn twice (blurred under,
    sharp over) and a border that takes the accent on the kick reads as a real instrument.
-5. A film set to the user's own record names it as `track` (a 16-bit, 48 kHz wav inside the film folder). The film
-   then plays that record, cut or padded to the film's length, and `LEVELS` and the scope follow it. Set `bpm` to the
+5. A film set to the user's own record names it as `track` (a 16-bit, 48 kHz mono or stereo wav inside the film
+   folder). The film then plays that record, cut (with a 50 ms ramp) or padded to the film's length, and `LEVELS` and
+   the scope follow it. Set `bpm` to the
    record's tempo so the blocks land on its bars. Never use a record the user has no right to.
 
 ## Measure the motion
@@ -285,7 +286,7 @@ counts as a hold, and a dissolve is not a cut.
 | `version` | `2` for a film made with `make.mjs new` today: it must state `motif` and `rule`. Left out, 1, and neither is needed |
 | `rule` | The one rule the film keeps, in one sentence (for example "nothing moves until the key is turned"); needed in a version-2 film |
 | `refs` | One to four of your own frames (jpg, png or webp) inside the film folder, for `--refs`. Never a frame you have no right to use |
-| `track` | Your own record, a 16-bit 48 kHz wav inside the film folder. It replaces the engine's sound, cut or padded to the film's length, and drives `LEVELS` (see "A quiet film") |
+| `track` | Your own record, a 16-bit 48 kHz mono or stereo wav inside the film folder. It replaces the engine's sound, cut or padded to the film's length, and drives `LEVELS` (see "A quiet film") |
 | `look` | One of the five looks; `poster` when left out |
 | `pack` | One of the eight; `keys` when left out; not read when the film has its own `pack/` folder |
 | `type` | Faces by role, over the look's: `display` (helvetica, archivo, archivo-condensed, archivo-expanded, jetbrains, vt323, silkscreen), `mono` (jetbrains, jetbrains-nf, vt323, silkscreen), `hangul` (pretendard) |

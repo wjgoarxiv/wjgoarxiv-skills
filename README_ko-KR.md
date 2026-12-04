@@ -912,6 +912,13 @@ grok plugin install "<path to your wjgoarxiv-skills clone>/variants/litgrok/lit-
   쪽을 `pair`로 기록합니다. 둘 다 선택 항목이고 모든 영상에 쓸 수 있습니다. critic이 새 라운드를 고르지 않았거나 마지막
   판정이 rebuild 또는 recapture이면 답변에 남는 미해결 항목이 되고, 끝난 영상을 붙잡지는 않습니다.
 
+`video-covers` 0.1.18:
+- `skills/lit-strobe-reel/`(여기서 씀, 영수증 줄 없음): 영상보다 긴 `track`은 이제 마지막 50 ms 동안 소리를 줄여서
+  끝에 딸깍 소리가 나지 않습니다. 모노와 스테레오를 모두 받고, 일부 오디오 프로그램이 쓰는 확장 헤더의 16비트 wav도
+  읽습니다. 헤더가 깨졌거나 채널이 셋 이상이면 이유를 적고 거절합니다. `soften()`은 장면이 바꿔 둔 투명도와 상관없이
+  온전히 그리고, `phase()`는 음수 지연에 그림을 내지 않습니다. 팩의 장면 코드가 엔진이 페이지에 넣는 이름(`soften`,
+  `phase`와 다른 도우미)을 선언하면 그 이름을 적고 거절합니다.
+
 `video-covers` 0.1.17:
 - `skills/lit-typographic-motion/references/look.md`: 사용자가 준 레퍼런스 프레임이 있으면 3번 질문에서 그 프레임을 Read로 열어
   콘택트 시트와 나란히 비교합니다. 레퍼런스가 없어 상상한 런치 영상과 비교할 때는 그렇다고 적습니다. 질문 목록은

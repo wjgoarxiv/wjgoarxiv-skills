@@ -15,14 +15,17 @@ export function soften(o, { focus = 0.5, band = 0.1, blur = 8, glow = 0.28, vig 
   [[0, 0], [focus - band - 0.24, 0], [focus - band, 1], [focus + band, 1], [focus + band + 0.24, 0], [1, 0]]
     .forEach(([t, a]) => g.addColorStop(cl(t), `rgba(0,0,0,${a})`));
   sx.globalCompositeOperation = 'destination-out'; sx.fillStyle = g; sx.fillRect(0, 0, W, H); sx.globalCompositeOperation = 'source-over';
-  x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(s[0], 0, 0);
+  x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.filter = 'none';
+  x.drawImage(s[0], 0, 0);
   x.globalCompositeOperation = 'screen'; x.globalAlpha = glow; x.drawImage(s[1], 0, 0); x.restore();
   Object.assign(o, { blur: 0, dust: 0, ca: 0, vig, hal });
 }
 
 // phase(wave, lag): the scope's XY figure from one channel, each sample against the one lag points later.
+// A negative lag gives no figure.
 export function phase(wave, lag) {
   const r = [];
+  if (!(lag >= 0)) return r;
   for (let i = 0; i + lag < wave.length; i++) r.push([wave[i], wave[i + lag]]);
   return r;
 }

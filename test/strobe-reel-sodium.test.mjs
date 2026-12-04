@@ -21,6 +21,8 @@ test('sodium is no longer a look of its own', () => {
     writeFileSync(path.join(dir, 'film.json'), JSON.stringify(c));
     const r = spawnSync(process.execPath, [path.join(KIT, 'make.mjs'), dir, '--check'], { encoding: 'utf8' });
     assert.equal(r.status, 2, r.stdout);
+    assert.match(r.stderr, /no look "sodium"/);
+    assert.match(r.stderr, /nightglass/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
 

@@ -47,21 +47,28 @@ print(){boom(T(0));kick(T(0));click(T(0),.6);add(T(0),3*beat,u=>.05*Math.exp(-u*
 return{o,CUE,move:b=>{O+=b},api:{CFG,SR,beat,T,add,sat,nz,rnd2,kick,snare,hat,stab,boom,slash,tick,click,gate,hum,G,scan,ring,ten}}}
 export function blockCues(film){const d=desk(film.cfg,0);return{...d.CUE,...film.cues.default(d.api)}}
 /** samples of the film; { only } keeps the cues of some blocks, in place, for tests */
-export function soundtrack(film,{only}={}){const{cfg,order,len,cues}=film,N=Math.round(SR*order.reduce((n,k)=>n+len[k],0)*60/bpmOf(cfg)),d=desk(cfg,N),CUE={...d.CUE,...cues.default(d.api)},{o}=d;
+/** how many samples the film's sound runs, without making it */
+export function filmSamples({cfg,order,len}){return Math.round(SR*order.reduce((n,k)=>n+len[k],0)*60/bpmOf(cfg))}
+export function soundtrack(film,{only}={}){const{cfg,order,len,cues}=film,N=filmSamples(film),d=desk(cfg,N),CUE={...d.CUE,...cues.default(d.api)},{o}=d;
 for(const k of order){if(!only||only.includes(k))CUE[k]();d.move(len[k])}
 let pk=0;for(let i=0;i<N;i++){o[i]=Math.tanh(o[i]*.8);const r=Math.min(1,(N-i)/(SR*.05));o[i]*=r;pk=Math.max(pk,Math.abs(o[i]))}
 return Int16Array.from(o,v=>Math.round(v/pk*.72*32767))}
 /** per frame: the RMS loudness, and the frame's waveform in 96 points (both 0 to 1 of full scale) */
 export function levels(s,fps=60){const F=SR/fps,n=Math.round(s.length/F),level=[],wave=[];for(let f=0;f<n;f++){const a=Math.floor(f*F),m=Math.floor((f+1)*F)-a;let e=0;for(let i=0;i<m;i++)e+=((s[a+i]||0)/32768)**2;level.push(+Math.sqrt(e/m).toFixed(4));wave.push(Array.from({length:96},(_,i)=>+((s[a+Math.floor(i*m/96)]||0)/32768).toFixed(3)))}return{level,wave}}
 export function wav(s,ch=1){const N=s.length,b=Buffer.alloc(44+N*2);b.write("RIFF",0);b.writeUInt32LE(36+N*2,4);b.write("WAVEfmt ",8);b.writeUInt32LE(16,16);b.writeUInt16LE(1,20);b.writeUInt16LE(ch,22);b.writeUInt32LE(SR,24);b.writeUInt32LE(SR*2*ch,28);b.writeUInt16LE(2*ch,32);b.writeUInt16LE(16,34);b.write("data",36);b.writeUInt32LE(N*2,40);for(let i=0;i<N;i++)b.writeInt16LE(s[i],44+i*2);return b}
-/** the film's own record (film.json "track"): 16-bit PCM at 48 kHz, cut or padded with silence to n samples a channel.
+/** the film's own record (film.json "track"): 16-bit PCM at 48 kHz, mono or stereo, cut or padded with silence to n
+ * samples a channel; a cut record ramps down over its last 50 ms so it ends without a click.
  * data keeps the channels for the film's sound; mono is their mix, for the levels and the scope */
-export function readTrack(buf,n){if(buf.toString("ascii",0,4)!=="RIFF"||buf.toString("ascii",8,12)!=="WAVE")throw new Error("track: not a wav file");
- let fmt=null,at=12,data=null;while(at+8<=buf.length){const id=buf.toString("ascii",at,at+4),size=buf.readUInt32LE(at+4),body=at+8;
-  if(id==="fmt ")fmt={kind:buf.readUInt16LE(body),ch:buf.readUInt16LE(body+2),sr:buf.readUInt32LE(body+4),bits:buf.readUInt16LE(body+14)};
+export function readTrack(buf,n){if(buf.length<12||buf.toString("ascii",0,4)!=="RIFF"||buf.toString("ascii",8,12)!=="WAVE")throw new Error("track: not a wav file");
+ const how="(ffmpeg -i in -c:a pcm_s16le -ar 48000 out.wav)";let fmt=null,at=12,data=null;
+ while(at+8<=buf.length){const id=buf.toString("ascii",at,at+4),size=buf.readUInt32LE(at+4),body=at+8;
+  if(id==="fmt "){if(size<16||body+size>buf.length)throw new Error("track: broken fmt chunk");let kind=buf.readUInt16LE(body);
+   // WAVE_FORMAT_EXTENSIBLE: the real format is the first two bytes of the sub-format GUID
+   if(kind===0xfffe){if(size<40)throw new Error("track: broken fmt chunk");kind=buf.readUInt16LE(body+24)}
+   fmt={kind,ch:buf.readUInt16LE(body+2),sr:buf.readUInt32LE(body+4),bits:buf.readUInt16LE(body+14)}}
   else if(id==="data")data=buf.subarray(body,Math.min(buf.length,body+size));at=body+size+(size&1)}
- if(!fmt||!data)throw new Error("track: no fmt or data chunk");if(fmt.kind!==1||fmt.bits!==16)throw new Error("track: must be 16-bit PCM (ffmpeg -i in -c:a pcm_s16le -ar 48000 out.wav)");
- if(fmt.sr!==SR)throw new Error("track: must be 48 kHz (ffmpeg -i in -c:a pcm_s16le -ar 48000 out.wav)");
- const ch=fmt.ch,have=Math.floor(data.length/(2*ch)),out=new Int16Array(n*ch),mono=new Int16Array(n);
- for(let i=0;i<Math.min(n,have);i++){let m=0;for(let k=0;k<ch;k++){const v=data.readInt16LE((i*ch+k)*2);out[i*ch+k]=v;m+=v}mono[i]=Math.round(m/ch)}
+ if(!fmt||!data)throw new Error("track: no fmt or data chunk");if(fmt.kind!==1||fmt.bits!==16)throw new Error("track: must be 16-bit PCM "+how);
+ if(fmt.ch!==1&&fmt.ch!==2)throw new Error("track: must be mono or stereo "+how);if(fmt.sr!==SR)throw new Error("track: must be 48 kHz "+how);
+ const ch=fmt.ch,have=Math.floor(data.length/(2*ch)),out=new Int16Array(n*ch),mono=new Int16Array(n),R=SR*.05;
+ for(let i=0;i<Math.min(n,have);i++){const g=have>n?Math.min(1,(n-1-i)/R):1;let m=0;for(let k=0;k<ch;k++){const v=Math.round(data.readInt16LE((i*ch+k)*2)*g);out[i*ch+k]=v;m+=v}mono[i]=Math.round(m/ch)}
  return{channels:ch,data:out,mono}}

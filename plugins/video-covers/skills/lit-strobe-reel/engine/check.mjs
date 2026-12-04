@@ -9,6 +9,8 @@ export function sizeOf(v,bad){if(v===undefined)return[1280,720];if(!Array.isArra
 /** transitions a film may put on a block's first beat; the page (engine/reel.html) reads them by this index */
 export const CUT_KINDS=["push","whip","wipe","zoom","leak","luma"];
 export const POST=["grain","dust","hal","vig","ca","crt","ton","tint","scan"];
+// the engine helpers make.mjs writes onto the page beside the pack; a top-level pack name like one of them breaks the page
+const PAGE_NAMES=/^\s*(?:function\*?|const|let|var|class)\s+(resolvePost|causeFinish|drift|frameInset|drawFrame|soften|phase)\b/m;
 /** the look a film names (poster when none), with the film's own settings laid over it */
 export function lookOf(cfg,bad){const name=cfg.look===undefined?"poster":String(cfg.look),f=path.join(LOOKS,name+".json");
  if(!/^[a-z]+$/.test(name)||!existsSync(f))bad(`no look "${name}" (have ${readdirSync(LOOKS).filter(n=>n.endsWith(".json")).map(n=>n.slice(0,-5)).join(", ")})`);
@@ -60,7 +62,7 @@ export async function loadFilm(dir){
  for(const[k,v]of Object.entries(cfg.layout||{})){if(!order.includes(k))bad(`layout.${k}: the film has no block "${k}"`);if(!Object.hasOwn(CORE,k))bad(`layout.${k}: only core blocks have layouts`);if(!Number.isInteger(v)||v<0||v>=LAYOUTS.length)bad(`layout.${k} must be a whole number from 0 to ${LAYOUTS.length-1} (${LAYOUTS.join(", ")})`)}
  cfg.layouts=Object.fromEntries(order.filter(b=>Object.hasOwn(CORE,b)).map(b=>[b,cfg.layout?.[b]??pickLayout(cfg.seed,b)]));
  if(order.includes("page")&&!cfg.page?.length)bad('"page" needs its lines');
- const js=readFileSync(path.join(pdir,"scenes.js"),"utf8");for(const m of pack.marks)if(!js.includes(`MARK.${m}=`))broken("no mark "+m);for(const b of Object.keys(pack.blocks))if(!js.includes(`SCENE.${b}=`))broken("no scene for "+b);
+ const js=readFileSync(path.join(pdir,"scenes.js"),"utf8");{const m=js.match(PAGE_NAMES);if(m)broken(`scenes.js declares ${m[1]}, a name the engine puts on the page; rename it`)}for(const m of pack.marks)if(!js.includes(`MARK.${m}=`))broken("no mark "+m);for(const b of Object.keys(pack.blocks))if(!js.includes(`SCENE.${b}=`))broken("no scene for "+b);
  const py=readFileSync(path.join(pdir,"shots.py"),"utf8");for(const k of Object.keys(pack.shots))if(!py.includes(`def ${k}()`))broken("no shot "+k);
  // a shot with no block of its own name is footage that any block may cut into, so it is always needed
  const need=new Set([...Object.keys(pack.shots).filter(k=>order.includes(k)||!Object.hasOwn(pack.blocks,k)),...order.includes("dither")?pack.dither.map(d=>d[0]):[],...order.includes("field")?["cols"]:[],...order.filter(b=>b==="index"||b==="print")]);

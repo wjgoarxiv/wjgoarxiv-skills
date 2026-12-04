@@ -929,6 +929,14 @@ throw away every cache already on disk.
   two unlabelled renders the critic preferred. Both are optional and apply to any film. A round the critic did not
   prefer, and a last verdict of rebuild or recapture, are open items in the reply; neither holds a finished film.
 
+`video-covers` 0.1.18:
+- `skills/lit-strobe-reel/` (written here, no receipt rows): a `track` longer than the film now ramps down over its
+  last 50 ms instead of ending on a click. It may be mono or stereo, and 16-bit wav files written with the extensible
+  header (as some audio programs do) are read. A broken header or more than two channels is refused by name.
+  `soften()` now draws at full opacity whatever the scene left set, `phase()` gives no figure for a negative lag, and a
+  pack whose scenes declare a name the engine also puts on the page (`soften`, `phase` and the other helpers) is
+  refused by name.
+
 `video-covers` 0.1.17:
 - `skills/lit-typographic-motion/references/look.md`: question 3 compares the contact sheet against the user's
   reference frames when there are any, opened with Read, and says so when it falls back to an imagined launch film.

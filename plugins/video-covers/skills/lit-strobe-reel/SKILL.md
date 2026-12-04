@@ -245,6 +245,10 @@ light breathing on the kick, an instrument drawing the actual sound.
    folder). The film then plays that record, cut (with a 50 ms ramp) or padded to the film's length, and `LEVELS` and
    the scope follow it. Set `bpm` to the
    record's tempo so the blocks land on its bars. Never use a record the user has no right to.
+6. With no record of the user's, write one as a script in the film folder (`track.mjs`, synthesised, no samples) from
+   the shot's beat list, so the kicks and the light's pulses match. Keep a night room dark (dark materials, exposure
+   about -0.8). Aim the camera along the rows of the subject, never at a bare wall, and check draft stills first.
+   A quiet film needs real Blender plates: in blind tests a drawn 2D page with drift and blur did not reach this look.
 
 ## Measure the motion
 

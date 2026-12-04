@@ -912,6 +912,12 @@ grok plugin install "<path to your wjgoarxiv-skills clone>/variants/litgrok/lit-
   쪽을 `pair`로 기록합니다. 둘 다 선택 항목이고 모든 영상에 쓸 수 있습니다. critic이 새 라운드를 고르지 않았거나 마지막
   판정이 rebuild 또는 recapture이면 답변에 남는 미해결 항목이 되고, 끝난 영상을 붙잡지는 않습니다.
 
+`video-covers` 0.1.19:
+- `skills/lit-strobe-reel/SKILL.md`(여기서 씀, 영수증 줄 없음): "A quiet film" 절에 6번째 단계가 생겼습니다. 통과한
+  영상 두 편에서 얻은 교훈입니다. 사용자의 음원이 없으면 샷의 비트 목록으로 스크립트를 써서 음악을 만듭니다. 밤 장면은
+  어둡게 둡니다. 카메라는 대상이 늘어선 방향으로 두고, 초안 스틸을 먼저 확인합니다. 그리고 실제 Blender 장면을 씁니다.
+  블라인드 테스트에서 2D 페이지로는 이 느낌이 나지 않았기 때문입니다.
+
 `video-covers` 0.1.18:
 - `skills/lit-strobe-reel/`(여기서 씀, 영수증 줄 없음): 영상보다 긴 `track`은 이제 마지막 50 ms 동안 소리를 줄여서
   끝에 딸깍 소리가 나지 않습니다. 모노와 스테레오를 모두 받고, 일부 오디오 프로그램이 쓰는 확장 헤더의 16비트 wav도

@@ -1,0 +1,36 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { familyFiles, gate, planBundle } from '../scripts/app-zips.mjs';
+
+const root = new URL('..', import.meta.url).pathname;
+const manifest = (f) => JSON.parse(readFileSync(join(root, 'plugins', f, '.claude-plugin/plugin.json'), 'utf8'));
+const tree = (family) => new Map(familyFiles(family).map((p) => [p, join(root, 'plugins', family, p)]));
+
+test('the app bundle merges every family with no conflicting file and keeps every skill', () => {
+  const { families, files, conflicts } = planBundle();
+  assert.deepEqual(conflicts, []);
+  for (const family of families) {
+    for (const p of familyFiles(family)) assert.ok(files.has(p), `${family}/${p} is in the bundle`);
+  }
+  const skills = [...files.keys()].filter((p) => /^skills\/[^/]+\/SKILL\.md$/u.test(p));
+  const each = families.flatMap((f) => familyFiles(f).filter((p) => /^skills\/[^/]+\/SKILL\.md$/u.test(p)));
+  assert.equal(skills.length, new Set(each).size);
+  assert.equal(skills.length, each.length, 'no skill id is shipped by two families');
+});
+
+test('every family and the bundle pass the app upload gate', () => {
+  for (const family of manifest('all').dependencies) assert.deepEqual(gate(tree(family), manifest(family)), [], family);
+  const { files } = planBundle();
+  const merged = new Map([...files].map(([p, f]) => [p, join(root, 'plugins', f, p)]));
+  assert.deepEqual(gate(merged, { name: 'wjgoarxiv-skills', description: manifest('all').description }), []);
+});
+
+test('the gate refuses what the app refused: a top-level bin/ and < or > in a description', () => {
+  const files = new Map([['bin/tool.js', join(root, 'scripts/app-zips.mjs')]]);
+  assert.match(gate(files, { name: 'x', description: 'ok' }).join('\n'), /bin\//u);
+  assert.match(gate(new Map(), { name: 'x', description: 'a <tag> here' }).join('\n'), /< or >/u);
+  assert.match(gate(new Map(), { name: 'x', description: 'y'.repeat(1025) }).join('\n'), /1024/u);
+  assert.match(gate(new Map(), { name: 'claude-x', description: 'ok' }).join('\n'), /reserved/u);
+});

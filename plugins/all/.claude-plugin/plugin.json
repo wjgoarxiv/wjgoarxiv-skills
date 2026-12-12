@@ -1,0 +1,9 @@
+{
+  "name": "all",
+  "description": "Installs every wjgoarxiv-skills family at once: decks, documents, figures, design, video-covers and sheets.",
+  "version": "0.1.0",
+  "author": { "name": "wjgoarxiv" },
+  "license": "MIT",
+  "keywords": ["claude-code", "skills", "bundle"],
+  "dependencies": ["decks", "documents", "figures", "design", "video-covers", "sheets"]
+}

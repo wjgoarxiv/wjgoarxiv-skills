@@ -29,7 +29,9 @@ const NATIVE_DIRS = ['plugins/video-covers/skills/lit-strobe-reel/', 'plugins/vi
   'plugins/video-covers/skills/agentvfx/web-bindings/', 'plugins/video-covers/skills/readme-studio/compositions/',
   'plugins/video-covers/skills/lit-typographic-motion/stage-recipes/'];
 // Plugins written here from the start: no file was copied, so they have no receipt file at all.
-const NATIVE_PLUGINS = ['sheets'];
+const NATIVE_PLUGINS = ['sheets', 'all'];
+// The bundle entry carries no skills: installing it pulls in every family as a dependency.
+const BUNDLE = 'all';
 
 test('every marketplace entry is a plugin folder with a manifest and at least one skill', () => {
   assert.equal(market.name, 'wjgoarxiv-skills');
@@ -38,6 +40,12 @@ test('every marketplace entry is a plugin folder with a manifest and at least on
     const dir = p.source.replace(/^\.\//, '');
     const manifest = json(`${dir}/.claude-plugin/plugin.json`);
     assert.equal(manifest.name, p.name);
+    if (p.name === BUNDLE) {
+      assert.deepEqual([...manifest.dependencies].sort(), market.plugins.map((q) => q.name).filter((n) => n !== BUNDLE).sort(), 'the bundle depends on every family');
+      assert.equal(existsSync(join(root, dir, 'skills')), false, 'the bundle has no skills of its own');
+      assert.ok(existsSync(join(root, dir, 'LICENSE')), 'the bundle carries its licence');
+      continue;
+    }
     const folders = readdirSync(join(root, dir, 'skills'));
     // A folder without SKILL.md is not a skill: it carries files a moved skill imports by relative path.
     const support = folders.filter((id) => !existsSync(join(root, dir, 'skills', id, 'SKILL.md')));

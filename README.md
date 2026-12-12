@@ -50,7 +50,7 @@ lines under [Per-harness notes](#per-harness-notes).
 
 1. Find your skill and its family in the [pick-one table](#pick-one-skill-for-one-harness).
 2. Run the check lines. Line 1 lists a same-name skill of your own; lines 2 and 3 move a personal or project copy aside.
-3. Run the install lines, keeping the line for your family.
+3. Run the install lines: one line installs every family, or keep the line for each family you want.
 4. Ask for what the skill makes: a deck, a document, a figure, an interface, a film, a README or a workbook.
 
 Run from your project folder before installing:
@@ -61,7 +61,14 @@ d="$HOME/.claude/extension-backups/$(date +%Y%m%d-%H%M%S)"; mkdir -p "$d" && mv 
 d=".claude/extension-backups/$(date +%Y%m%d-%H%M%S)"; mkdir -p "$d" && mv .claude/skills/lit-pptx "$d"/
 ```
 
-Then run from any folder, keeping only the families you want:
+Then run from any folder. The `all` plugin installs every family at once:
+
+```bash
+claude plugin marketplace add wjgoarxiv/wjgoarxiv-skills
+claude plugin install all@wjgoarxiv-skills
+```
+
+Or install only the families you want, keeping their lines:
 
 ```bash
 claude plugin marketplace add wjgoarxiv/wjgoarxiv-skills
@@ -91,7 +98,7 @@ skill's own `SKILL.md` names the handoff; the dashed one is just a pairing that 
 | --- | --- | --- |
 | A slide deck | `lit-pptx` (`decks`) | An editable `.pptx` deck |
 | A report, memo or manuscript | `lit-docx` (`documents`) | A `.docx`, clean Markdown or a PDF |
-| A spreadsheet, model or Excel dashboard | `lit-xlsx` (`sheets`, Claude Code only) | An `.xlsx` with live formulas, recalculated, audited and looked at sheet by sheet |
+| A spreadsheet, model or Excel dashboard | `lit-xlsx` (`sheets`) | An `.xlsx` with live formulas, recalculated, audited and looked at sheet by sheet |
 | A plot of measured data | `lit-scientific-visualization` (`figures`) | A publication plot |
 | A diagram of an idea or system | `lit-diagram-drawer` (`figures`) | HTML/SVG, PNG and Office-safe SVG |
 | A drawing of real equipment | `lit-schematic` (`figures`) | Millimetre-sized SVG and a 600 dpi render |
@@ -444,7 +451,7 @@ check and install lines are in [Quick start](#quick-start).
 | Check | Lists a `lit-pptx` folder in `~/.claude/skills` or a project's `.claude/skills` | Such a folder loads beside `decks:lit-pptx` and competes with it | No |
 | Move aside | Moves a personal (line 2) or project (line 3) copy whole into a dated `extension-backups/` beside its `.claude` folder | Claude Code does not read that folder | Moves one folder |
 | Add marketplace | Registers `wjgoarxiv/wjgoarxiv-skills` | The family plugins come from it | Yes |
-| Install | Installs each family you list | You get only the families you use | Yes |
+| Install | Installs `all` (every family, pulled in as dependencies) or each family you list | One line for everything, or only the families you use | Yes |
 
 </details>
 
@@ -452,6 +459,11 @@ check and install lines are in [Quick start](#quick-start).
   `/plugin install decks@wjgoarxiv-skills`.
 - **Offline:** point the marketplace line at a local clone with
   `claude plugin marketplace add <path to your wjgoarxiv-skills clone>`.
+- **Claude app (claude.ai and the desktop app):** in a clone, run `node scripts/app-zips.mjs`. It writes
+  `dist/app/wjgoarxiv-skills-<version>.zip`, every family in one plugin, and one zip per family. Upload the one zip
+  under Customize, Plugins, Upload plugin; the skills then answer as `wjgoarxiv-skills:lit-xlsx` and so on. Upload
+  either that zip or family zips, not both, or each skill loads twice. In the app, lit-xlsx, lit-docx and lit-pptx made
+  their files and passed their own checks.
 
 **After install:** the skills answer as `decks:lit-pptx`, `documents:lit-docx`, `figures:lit-diagram-drawer`,
 `figures:lit-schematic`, `design:frontend-ui-ux`, `design:visual-qa`, `video-covers:lit-typographic-motion`,
@@ -1146,6 +1158,7 @@ claude plugin validate plugins/figures
 claude plugin validate plugins/design
 claude plugin validate plugins/video-covers
 claude plugin validate plugins/sheets
+claude plugin validate plugins/all
 ```
 
 </details>

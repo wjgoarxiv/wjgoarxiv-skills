@@ -50,7 +50,7 @@ Claude Code는 GitHub에서 패밀리를 바로 설치하므로 가장 짧은 �
 1. [설치 표](#하네스별로-스킬-하나-설치하기)에서 스킬과 그 패밀리를 찾습니다.
 2. 확인 명령을 돌립니다. 첫 줄은 이름이 같은 내 스킬을 보여 주고, 둘째·셋째 줄은 개인 복사본이나 프로젝트 복사본을 옆으로
    옮깁니다.
-3. 설치 명령을 돌리되, 내 패밀리 줄만 남깁니다.
+3. 설치 명령을 돌립니다. 한 줄로 모든 패밀리를 설치하거나, 원하는 패밀리 줄만 남깁니다.
 4. 스킬이 만드는 것을 부탁합니다. 발표자료, 문서, 그림, 화면, 영상, README, 엑셀 파일 무엇이든 됩니다.
 
 설치하기 전에 프로젝트 폴더에서 실행하세요:
@@ -61,7 +61,14 @@ d="$HOME/.claude/extension-backups/$(date +%Y%m%d-%H%M%S)"; mkdir -p "$d" && mv 
 d=".claude/extension-backups/$(date +%Y%m%d-%H%M%S)"; mkdir -p "$d" && mv .claude/skills/lit-pptx "$d"/
 ```
 
-그다음 아무 폴더에서나 실행하되, 원하는 패밀리 줄만 남기세요:
+그다음 아무 폴더에서나 실행하세요. `all` 플러그인 하나로 모든 패밀리가 한 번에 설치됩니다:
+
+```bash
+claude plugin marketplace add wjgoarxiv/wjgoarxiv-skills
+claude plugin install all@wjgoarxiv-skills
+```
+
+원하는 패밀리만 설치하려면 그 패밀리 줄만 남겨서 돌리세요:
 
 ```bash
 claude plugin marketplace add wjgoarxiv/wjgoarxiv-skills
@@ -91,7 +98,7 @@ claude plugin install sheets@wjgoarxiv-skills
 | --- | --- | --- |
 | 발표자료 | `lit-pptx` (`decks`) | 고칠 수 있는 `.pptx` |
 | 보고서, 메모, 원고 | `lit-docx` (`documents`) | `.docx`, 깔끔한 Markdown, PDF |
-| 엑셀 표, 재무모델, 엑셀 대시보드 | `lit-xlsx` (`sheets`, Claude Code 전용) | 수식이 살아 있고, 재계산과 감사를 거치고, 시트마다 눈으로 확인한 `.xlsx` |
+| 엑셀 표, 재무모델, 엑셀 대시보드 | `lit-xlsx` (`sheets`) | 수식이 살아 있고, 재계산과 감사를 거치고, 시트마다 눈으로 확인한 `.xlsx` |
 | 측정 데이터 플롯 | `lit-scientific-visualization` (`figures`) | 논문용 플롯 |
 | 아이디어나 시스템 다이어그램 | `lit-diagram-drawer` (`figures`) | HTML/SVG, PNG, Office 호환 SVG |
 | 실제 장비 도면 | `lit-schematic` (`figures`) | 밀리미터 단위 SVG, 600 dpi 렌더 |
@@ -435,7 +442,7 @@ Claude Code에서는 패밀리를 이 마켓플레이스의 플러그인으로 �
 | 살펴보기 | `~/.claude/skills`나 프로젝트 `.claude/skills`의 `lit-pptx` 폴더를 보여 줌 | 그 폴더가 `decks:lit-pptx` 옆에 함께 불려 와 부딪침 | 없음 |
 | 옆으로 옮기기 | 개인 복사본(둘째 줄)이나 프로젝트 복사본(셋째 줄)을 `.claude` 옆 날짜별 `extension-backups/`로 통째로 옮김 | Claude Code는 이 폴더를 읽지 않음 | 폴더 하나 이동 |
 | 마켓플레이스 추가 | `wjgoarxiv/wjgoarxiv-skills`를 등록 | 패밀리 플러그인이 여기서 옴 | 있음 |
-| 설치 | 적은 패밀리를 설치 | 쓰는 패밀리만 받음 | 있음 |
+| 설치 | `all`(모든 패밀리를 의존성으로 함께 설치)이나 적은 패밀리를 설치 | 한 줄로 전부, 또는 쓰는 패밀리만 받음 | 있음 |
 
 </details>
 
@@ -443,6 +450,11 @@ Claude Code에서는 패밀리를 이 마켓플레이스의 플러그인으로 �
   `/plugin install decks@wjgoarxiv-skills`처럼 설치합니다.
 - **오프라인:** 마켓플레이스를 로컬 클론으로 지정합니다:
   `claude plugin marketplace add <path to your wjgoarxiv-skills clone>`.
+- **Claude 앱(claude.ai와 데스크톱 앱):** 클론에서 `node scripts/app-zips.mjs`를 실행합니다. 모든 패밀리를 플러그인
+  하나로 묶은 `dist/app/wjgoarxiv-skills-<version>.zip`과 패밀리별 zip이 만들어집니다. 사용자 지정, 플러그인, 플러그인
+  업로드에서 묶음 zip 하나만 올리면 스킬이 `wjgoarxiv-skills:lit-xlsx` 같은 이름으로 응답합니다. 묶음 zip과 패밀리 zip을
+  함께 올리면 스킬이 두 번 불려 오니 둘 중 하나만 올리세요. 앱에서 lit-xlsx, lit-docx, lit-pptx가 파일을 만들고 자체
+  검사를 통과했습니다.
 
 **설치 뒤:** 스킬은 `decks:lit-pptx`, `documents:lit-docx`, `figures:lit-diagram-drawer`, `figures:lit-schematic`,
 `design:frontend-ui-ux`, `design:visual-qa`, `video-covers:lit-typographic-motion`, `video-covers:readme-studio`,
@@ -1118,6 +1130,7 @@ claude plugin validate plugins/figures
 claude plugin validate plugins/design
 claude plugin validate plugins/video-covers
 claude plugin validate plugins/sheets
+claude plugin validate plugins/all
 ```
 
 </details>

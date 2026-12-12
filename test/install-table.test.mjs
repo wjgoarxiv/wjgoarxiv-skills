@@ -18,7 +18,7 @@ const VARIANT_PRODUCTS = ['litcodex', 'litopencode', 'litgrok', 'litgravity', 'l
 const market = json('.claude-plugin/marketplace.json');
 // Skills written here for Claude Code alone: no editions under variants/, so no row in the pick-one table.
 const CLAUDE_CODE_ONLY = ['lit-strobe-reel', 'agentvfx', 'video', 'lit-xlsx', 'ui-direction', 'design-critique'];
-const moved = market.plugins.flatMap((p) => {
+const moved = market.plugins.filter((p) => p.name !== 'all').flatMap((p) => {
   const dir = p.source.replace(/^\.\//, '');
   return readdirSync(join(root, dir, 'skills'))
     .filter((id) => existsSync(join(root, dir, 'skills', id, 'SKILL.md')) && !CLAUDE_CODE_ONLY.includes(id))

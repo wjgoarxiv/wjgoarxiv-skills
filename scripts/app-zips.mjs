@@ -1,0 +1,111 @@
+#!/usr/bin/env node
+// Build the Claude app uploads: one zip per family and one zip with every family (wjgoarxiv-skills-<version>.zip).
+// Files come from `git ls-files`, so caches and other untracked files never ship. Each zip passes the upload gate
+// first: the refusals the app has shown (a top-level bin/, < or > in a description) plus its name and length limits.
+// Usage: node scripts/app-zips.mjs [--out <dir>]   (default dist/app)
+import { spawnSync } from 'node:child_process';
+import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const BUNDLE = 'all';
+// The one path two families carry with different bytes; the decks copy names both lit-pptx and lit-docx.
+const PICK = { 'lib/office-runtime.mjs': 'decks' };
+
+const git = (args) => {
+  const r = spawnSync('git', ['-C', root, ...args], { encoding: 'utf8', maxBuffer: 1 << 26 });
+  if (r.status !== 0) throw new Error(`git ${args.join(' ')}: ${r.stderr}`);
+  return r.stdout;
+};
+const manifest = (family) => JSON.parse(readFileSync(join(root, 'plugins', family, '.claude-plugin/plugin.json'), 'utf8'));
+// Paths inside plugins/<family>, without its .claude-plugin/ folder.
+export const familyFiles = (family) => git(['ls-files', '-z', `plugins/${family}`]).split('\0').filter(Boolean)
+  .map((p) => p.slice(`plugins/${family}/`.length)).filter((p) => !p.startsWith('.claude-plugin/'));
+
+// Every family the bundle plugin depends on, merged into one tree: { files: path -> family, conflicts: [...] }.
+export function planBundle() {
+  const families = manifest(BUNDLE).dependencies;
+  const files = new Map();
+  const conflicts = [];
+  const blob = (family, p) => readFileSync(join(root, 'plugins', family, p));
+  for (const family of families) {
+    for (const p of familyFiles(family)) {
+      const had = files.get(p);
+      if (had === undefined) { files.set(p, family); continue; }
+      if (blob(had, p).equals(blob(family, p))) continue;
+      if (PICK[p]) { files.set(p, PICK[p]); continue; }
+      conflicts.push(`${p}: ${had} and ${family} differ`);
+    }
+  }
+  return { families, files, conflicts };
+}
+
+const description = (md) => {
+  const front = md.match(/^---\n([\s\S]*?)\n---/u);
+  return front && { name: front[1].match(/^name:\s*"?([^"\n]*)/mu)?.[1].trim(), text: (front[1].match(/^description:\s*(.*)$/mu)?.[1] ?? '').replace(/^"|"$/gu, '') };
+};
+
+// The upload gate for one plugin tree: { path -> source file } plus its plugin.json.
+export function gate(files, plugin) {
+  const red = [];
+  const checkName = (where, name) => {
+    if (!/^[a-z0-9-]{1,64}$/u.test(name ?? '')) red.push(`${where}: name "${name}" is not a-z, 0-9 and -`);
+    if (/anthropic|claude/u.test(name ?? '')) red.push(`${where}: name "${name}" uses a reserved word`);
+  };
+  const checkText = (where, text) => {
+    if (/[<>]/u.test(text)) red.push(`${where}: < or > in the description`);
+    if (text.length > 1024) red.push(`${where}: description is ${text.length} characters (1024 at most)`);
+  };
+  checkName('plugin.json', plugin.name);
+  checkText('plugin.json', plugin.description ?? '');
+  for (const [p, src] of files) {
+    if (p.startsWith('bin/')) red.push(`${p}: the app refuses a top-level bin/ folder`);
+    if (/^skills\/[^/]+\/SKILL\.md$/u.test(p)) {
+      const d = description(readFileSync(src, 'utf8'));
+      if (!d) { red.push(`${p}: no frontmatter`); continue; }
+      checkName(p, d.name);
+      checkText(p, d.text);
+    }
+  }
+  return red;
+}
+
+function writeZip(out, name, files, plugin) {
+  const tree = join(out, '.tree', name);
+  rmSync(tree, { recursive: true, force: true });
+  for (const [p, src] of files) {
+    mkdirSync(dirname(join(tree, p)), { recursive: true });
+    copyFileSync(src, join(tree, p));
+  }
+  mkdirSync(join(tree, '.claude-plugin'), { recursive: true });
+  writeFileSync(join(tree, '.claude-plugin/plugin.json'), `${JSON.stringify(plugin, null, 2)}\n`);
+  const zip = join(out, `${name}-${plugin.version}.zip`);
+  rmSync(zip, { force: true });
+  const r = spawnSync('zip', ['-r', '-X', '-q', zip, '.'], { cwd: tree, encoding: 'utf8' });
+  if (r.status !== 0) throw new Error(`zip ${name}: ${r.stderr || r.error}`);
+  rmSync(tree, { recursive: true, force: true });
+  return zip;
+}
+
+function main() {
+  const at = process.argv.indexOf('--out');
+  const out = resolve(at === -1 ? join(root, 'dist/app') : process.argv[at + 1]);
+  mkdirSync(out, { recursive: true });
+  const { families, files, conflicts } = planBundle();
+  const red = conflicts.map((c) => `bundle: ${c}`);
+  const jobs = families.map((family) => [family, new Map(familyFiles(family).map((p) => [p, join(root, 'plugins', family, p)])), manifest(family)]);
+  const all = manifest(BUNDLE);
+  const licenses = [...new Set(families.flatMap((f) => manifest(f).license.split(' AND ')))];
+  jobs.push(['wjgoarxiv-skills', new Map([...files].map(([p, f]) => [p, join(root, 'plugins', f, p)])),
+    { name: 'wjgoarxiv-skills', description: all.description, version: all.version, author: all.author, license: licenses.join(' AND '), keywords: all.keywords, skills: './skills' }]);
+  for (const [name, tree, plugin] of jobs) red.push(...gate(tree, plugin).map((r) => `${name}: ${r}`));
+  if (red.length) {
+    console.error(`GATE RED\n${red.join('\n')}`);
+    process.exit(1);
+  }
+  for (const [name, tree, plugin] of jobs) console.log(writeZip(out, name, tree, plugin));
+  rmSync(join(out, '.tree'), { recursive: true, force: true });
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

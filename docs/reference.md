@@ -18,6 +18,8 @@ plugins/<family>/skills/<id>/       the skill folder, copied unchanged
 plugins/<family>/lib/               the shared runtime files the skill reaches as ../../lib, copied unchanged
 plugins/<family>/vendor/            (figures) the canonical source the adapter reaches as ../../vendor; its doctor sits in lib/
 plugins/<family>/LICENSE            the licence the files came under
+plugins/all/                        no skills: its plugin.json lists every family under dependencies, so one install pulls them all
+scripts/app-zips.mjs                writes the Claude app uploads to dist/app/ (one zip per family and wjgoarxiv-skills-<version>.zip with all of them), after the upload gate
 receipts/<family>.sha256            sha256, source path, destination path for every copied file (none for sheets)
 variants/<product>/<id>/            another product's own edition of a moved skill, made to run on its own
 variants/<product>/CHANGES.md       what changed in that edition after the unchanged copy, and why

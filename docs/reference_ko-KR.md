@@ -18,6 +18,8 @@ plugins/<family>/skills/<id>/       그대로 복사한 스킬 폴더
 plugins/<family>/lib/               스킬이 ../../lib로 읽는 공용 런타임 파일, 그대로 복사
 plugins/<family>/vendor/            (figures) 어댑터가 ../../vendor로 읽는 원본 소스. doctor는 lib/에 있음
 plugins/<family>/LICENSE            파일이 원래 따르던 라이선스
+plugins/all/                        스킬 없음. plugin.json의 dependencies에 모든 패밀리를 적어, 한 번 설치로 전부 받음
+scripts/app-zips.mjs                업로드 검사를 거쳐 Claude 앱용 zip을 dist/app/에 씀(패밀리별 zip과 전부를 묶은 wjgoarxiv-skills-<version>.zip)
 receipts/<family>.sha256            복사한 파일마다 sha256, 원본 경로, 대상 경로(sheets는 없음)
 variants/<product>/<id>/            다른 제품이 만든 그 스킬의 에디션, 혼자 돌아가도록 손본 것
 variants/<product>/CHANGES.md       원본 복사 뒤에 그 에디션에서 바뀐 것과 이유

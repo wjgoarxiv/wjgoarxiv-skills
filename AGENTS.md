@@ -11,11 +11,11 @@ marketplace: one plugin per family under `plugins/<family>/`. Read `README.md` f
    plugin runs by itself, keep the cache paths, mark the receipt row `edited-from:<sha256>` and list the file under
    "Edited after the move" in README.md.
 2. Write `receipts/<family>.sha256`, one line per file: `sha256  <source path at commit>  <destination path>`.
-3. Add `plugins/<family>/.claude-plugin/plugin.json`, the family's `LICENSE`, and one entry in
-   `.claude-plugin/marketplace.json`.
+3. Add `plugins/<family>/.claude-plugin/plugin.json`, the family's `LICENSE`, one entry in
+   `.claude-plugin/marketplace.json`, and the family to `dependencies` in `plugins/all/.claude-plugin/plugin.json`.
 4. Add the family to the family sections of both READMEs (`What you can make`) and both `docs/reference*.md`
    files (`What each family carries`), English and Korean.
-5. Run `npm test`, `claude plugin validate .` and `claude plugin validate plugins/<family>`.
+5. Run `npm test`, `claude plugin validate .`, `claude plugin validate plugins/<family>` and `node scripts/app-zips.mjs`.
 
 The product side of the move (the same-name stub, routes, pins and docs) lives in the product repo, in the same
 product release.

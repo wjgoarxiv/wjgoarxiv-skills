@@ -929,6 +929,10 @@ throw away every cache already on disk.
   two unlabelled renders the critic preferred. Both are optional and apply to any film. A round the critic did not
   prefer, and a last verdict of rebuild or recapture, are open items in the reply; neither holds a finished film.
 
+`video-covers` 0.1.20:
+- `skills/lit-strobe-reel/SKILL.md` (written here, no receipt rows): the description is under 1024 characters, the
+  limit the Claude app enforces; it names the 720p default and drops three craft words. The skill is unchanged.
+
 `video-covers` 0.1.19:
 - `skills/lit-strobe-reel/SKILL.md` (written here, no receipt rows): "A quiet film" gains a sixth step, learned from
   two approved films. With no record of the user's, write one as a script from the shot's beat list. Keep a night room

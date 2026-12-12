@@ -10,7 +10,7 @@
     {
       "name": "all",
       "source": "./plugins/all",
-      "description": "Every family in one install: decks, documents, figures, design, video-covers and sheets, pulled in as dependencies."
+      "description": "Claude Code: every family in one install (decks, documents, figures, design, video-covers and sheets, pulled in as dependencies). The Claude app does not follow dependencies; install the families there."
     },
     {
       "name": "decks",

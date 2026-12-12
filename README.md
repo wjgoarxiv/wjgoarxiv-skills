@@ -459,11 +459,14 @@ check and install lines are in [Quick start](#quick-start).
   `/plugin install decks@wjgoarxiv-skills`.
 - **Offline:** point the marketplace line at a local clone with
   `claude plugin marketplace add <path to your wjgoarxiv-skills clone>`.
-- **Claude app (claude.ai and the desktop app):** in a clone, run `node scripts/app-zips.mjs`. It writes
-  `dist/app/wjgoarxiv-skills-<version>.zip`, every family in one plugin, and one zip per family. Upload the one zip
-  under Customize, Plugins, Upload plugin; the skills then answer as `wjgoarxiv-skills:lit-xlsx` and so on. Upload
-  either that zip or family zips, not both, or each skill loads twice. In the app, lit-xlsx, lit-docx and lit-pptx made
-  their files and passed their own checks.
+- **Claude app (claude.ai and the desktop app):** under Customize, Plugins, Add, Add marketplace, enter
+  `https://github.com/wjgoarxiv/wjgoarxiv-skills`, then install each family you want from that list. Install the
+  families themselves, not `all`: the app does not follow `dependencies`, so `all` alone adds no skills. Turn on sync
+  (it asks for the Claude GitHub app's access to the repository) or use Check for updates in the marketplace menu to
+  take new versions. Offline, `node scripts/app-zips.mjs` in a clone writes `dist/app/wjgoarxiv-skills-<version>.zip`
+  (every family in one plugin) and one zip per family for Customize, Plugins, Upload plugin; use either the marketplace
+  or zips, not both, or each skill loads twice. In the app, lit-xlsx, lit-docx and lit-pptx made their files and
+  passed their own checks.
 
 **After install:** the skills answer as `decks:lit-pptx`, `documents:lit-docx`, `figures:lit-diagram-drawer`,
 `figures:lit-schematic`, `design:frontend-ui-ux`, `design:visual-qa`, `video-covers:lit-typographic-motion`,

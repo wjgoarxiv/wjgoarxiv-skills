@@ -1062,6 +1062,11 @@ grok plugin install "<path to your wjgoarxiv-skills clone>/variants/litgrok/lit-
   `data-ui-moment`로 표시한 요소 안에서는 CF-102가 제목 행간을 그 기록값까지 받아들입니다. 그 밖에서는 기준이 그대로이고,
   0.2.1 이전에 쓴 lock은 전과 똑같이 동작합니다.
 
+`design` 0.3.3 (여기서 고친 내용. Claude 앱에서 이 스킬이 선택되게 합니다):
+- `skills/frontend-ui-ux/SKILL.md`: 설명에 이 스킬이 만드는 것과 사람들이 그것을 부르는 말(landing page, website, HTML
+  page, dashboard, 랜딩 페이지, 웹사이트), 나머지를 맡는 형제 스킬을 적었습니다. 예전 한 줄 설명으로는 앱이 랜딩 페이지
+  요청에 자체 내장 디자인 스킬을 골랐습니다.
+
 `design` 0.3.2 (여기서 고친 내용. 페이지를 실제 레퍼런스와 나란히 비교합니다):
 - `skills/frontend-ui-ux/SKILL.md`: 사용자가 모아 둔 레퍼런스 화면이 있으면 4단계에서 `scripts/ref-compare.mjs`(여기서 작성,
   영수증 행 없음)를 실행하고, `references/reference-compare.md`(여기서 작성)를 안내합니다.

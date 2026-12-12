@@ -1089,6 +1089,11 @@ throw away every cache already on disk.
   inside the element marked `data-ui-moment`, CF-102 accepts a heading line height down to that recorded value.
   Everywhere else the band is unchanged, and a lock written before 0.2.1 behaves as before.
 
+`design` 0.3.3 (changes made here, so the skill is picked in the Claude app):
+- `skills/frontend-ui-ux/SKILL.md`: the description names what the skill makes and the words people use for it
+  (landing page, website, HTML page, dashboard, 랜딩 페이지, 웹사이트) and which sibling skill takes the rest. With the old
+  one-line description the app chose its own built-in design skill for a landing page.
+
 `design` 0.3.2 (changes made here: compare a page against real references):
 - `skills/frontend-ui-ux/SKILL.md`: step 4 runs `scripts/ref-compare.mjs` (written here, no receipt row) when the user
   has collected reference screens, and points to `references/reference-compare.md` (written here).

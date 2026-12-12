@@ -1,6 +1,6 @@
 ---
 name: frontend-ui-ux
-description: Build and inspect authorized interfaces; clarify material choices and keep reviews read-only.
+description: "Build, restyle and inspect web interfaces in working code: landing pages, websites, single-file HTML pages, product screens, dashboards, forms, app shells and design systems, from a locked house style and design kit, then render them and check them at desktop and mobile sizes with the bundled interface probe before handing them over. Use when someone asks for a landing page, a website, a web page or an HTML page, a UI, a screen, a dashboard, a redesign or restyle, a design system, or says 랜딩 페이지, 웹사이트, 홈페이지, 웹페이지, 화면 디자인, 대시보드 UI, UI 만들어줘. Not for choosing a direction before the build (ui-direction), checking a page that is already built (visual-qa), a blind verdict on a result (design-critique), or a standalone conceptual diagram (lit-diagram-drawer)."
 ---
 
 ## #contract.activation

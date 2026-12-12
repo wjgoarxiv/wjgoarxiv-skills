@@ -101,7 +101,7 @@ test('the figures plugin carries its three skills and every file they reach outs
   const fig = (f) => join(root, 'plugins/figures', f);
   for (const id of ['lit-diagram-drawer', 'lit-schematic', 'lit-scientific-visualization']) assert.ok(statSync(fig(`skills/${id}/SKILL.md`)).isFile(), id);
   for (const f of ['lib/mark.mjs', 'lib/mark-logo.png', 'lib/npm-invocation.mjs', 'lib/project-state-root.mjs', 'lib/rules/discovery.mjs',
-    'lib/bundled-skills-integrity.mjs', 'bin/litclaude-scientific-visualization-doctor.js', 'vendor/scientific-visualization/SKILL.md',
+    'lib/bundled-skills-integrity.mjs', 'lib/litclaude-scientific-visualization-doctor.js', 'vendor/scientific-visualization/SKILL.md',
     'vendor/scientific-visualization/scripts/style_presets.py', 'vendor/handoff/SKILL.md', 'vendor/licenses/045_scientific-visualization-MIT.txt',
     'skills/lit-humanizer/scripts/core.mjs', 'skills/lit-humanizer/scripts/detect.mjs', 'skills/lit-humanizer/rules.json',
     'skills/lit-diagram-drawer/assets/fonts/PretendardVariable.woff2']) {

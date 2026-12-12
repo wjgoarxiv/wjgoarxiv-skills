@@ -16,7 +16,7 @@ docs/assets/                        이 페이지에 쓰인 커버, 다이어그
 plugins/<family>/.claude-plugin/plugin.json
 plugins/<family>/skills/<id>/       그대로 복사한 스킬 폴더
 plugins/<family>/lib/               스킬이 ../../lib로 읽는 공용 런타임 파일, 그대로 복사
-plugins/<family>/bin/, vendor/      (figures) 어댑터가 ../../bin, ../../vendor로 읽는 doctor와 원본 소스
+plugins/<family>/vendor/            (figures) 어댑터가 ../../vendor로 읽는 원본 소스. doctor는 lib/에 있음
 plugins/<family>/LICENSE            파일이 원래 따르던 라이선스
 receipts/<family>.sha256            복사한 파일마다 sha256, 원본 경로, 대상 경로(sheets는 없음)
 variants/<product>/<id>/            다른 제품이 만든 그 스킬의 에디션, 혼자 돌아가도록 손본 것
@@ -54,7 +54,7 @@ LitClaude판 스킬은 자기 폴더 밖의 파일을 읽는 경우가 많아서
   네 개만 있습니다. `SKILL.md`가 없으니 여기서는 스킬이 아니고, lit-humanizer 전체는 LitFamily 제품에 남아 있습니다.
 - **`vendor/scientific-visualization/`:** `lit-scientific-visualization`이 플롯을 그리기 전에 읽는 원본 소스 16개 파일과
   출처, MIT 라이선스.
-- **`bin/litclaude-scientific-visualization-doctor.js`와 `lib/bundled-skills-integrity.mjs`:** 읽기만 하는 doctor. 무결성
+- **`lib/litclaude-scientific-visualization-doctor.js`와 `lib/bundled-skills-integrity.mjs`:** 읽기만 하는 doctor. 무결성
   검사가 `vendor/handoff/`(파일 4개, 출처와 라이선스 포함)까지 보기 때문에 그 사본도 여기 있지만, 다른 곳에서는 쓰지
   않습니다.
 

@@ -16,7 +16,7 @@ docs/assets/                        the cover, diagrams, schematics and family s
 plugins/<family>/.claude-plugin/plugin.json
 plugins/<family>/skills/<id>/       the skill folder, copied unchanged
 plugins/<family>/lib/               the shared runtime files the skill reaches as ../../lib, copied unchanged
-plugins/<family>/bin/, vendor/      (figures) the doctor and the canonical source the adapter reaches as ../../bin and ../../vendor
+plugins/<family>/vendor/            (figures) the canonical source the adapter reaches as ../../vendor; its doctor sits in lib/
 plugins/<family>/LICENSE            the licence the files came under
 receipts/<family>.sha256            sha256, source path, destination path for every copied file (none for sheets)
 variants/<product>/<id>/            another product's own edition of a moved skill, made to run on its own
@@ -54,7 +54,7 @@ here and have no receipt rows.
   text. There is no `SKILL.md`, so it is not a skill here; the full lit-humanizer stays in the LitFamily products.
 - **`vendor/scientific-visualization/`:** the 16-file source `lit-scientific-visualization` reads before plotting, with
   its provenance and MIT licence.
-- **`bin/litclaude-scientific-visualization-doctor.js` and `lib/bundled-skills-integrity.mjs`:** the read-only doctor.
+- **`lib/litclaude-scientific-visualization-doctor.js` and `lib/bundled-skills-integrity.mjs`:** the read-only doctor.
   Its integrity check also covers `vendor/handoff/` (4 files, with provenance and licence), so that copy is here too,
   even though nothing else uses it.
 

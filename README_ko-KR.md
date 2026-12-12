@@ -1035,6 +1035,11 @@ grok plugin install "<path to your wjgoarxiv-skills clone>/variants/litgrok/lit-
   Blender 샷 팩(`keys`, `transit`, `tape`, `stones`, `pads`)으로 만드는 브루탈리스트 타이포 스트로브 릴. 예시 영상 여섯 편이
   들어 있습니다. `kits/strobe-reel/`을 대신하며, 그 폴더는 지웠습니다.
 
+`figures` 0.1.2 (여기서 고친 내용. Claude 앱에 올릴 수 있게 합니다):
+- `lib/litclaude-scientific-visualization-doctor.js`: `bin/`에서 내용 그대로 옮겼습니다. 앱은 최상위 `bin/` 폴더가 있는
+  플러그인을 받지 않고, 이 파일은 어느 폴더에 있든 `..`로 플러그인 루트를 찾습니다.
+- `skills/lit-scientific-visualization/SKILL.md`: 4단계가 옮긴 자리의 doctor를 가리킵니다.
+
 `figures` 0.1.1:
 - `skills/lit-scientific-visualization/SKILL.md`: 프런트매터에서 `disable-model-invocation` 줄을 뺐습니다. 이제 측정 데이터
   플롯 요청에 Claude가 이 스킬을 불러올 수 있습니다. `/figures:lit-scientific-visualization`을 직접 입력해도 됩니다.

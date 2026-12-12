@@ -1060,6 +1060,11 @@ throw away every cache already on disk.
   reel made from one `film.json`, a scene-block table, a check mode and packs of Blender shots (`keys`, `transit`,
   `tape`, `stones`, `pads`), with six example films. It replaces `kits/strobe-reel/`, which is removed.
 
+`figures` 0.1.2 (changes made here, so the plugin uploads to the Claude app):
+- `lib/litclaude-scientific-visualization-doctor.js`: moved unchanged from `bin/`. The app refuses a plugin with a
+  top-level `bin/` folder, and the file reaches its root as `..` from either folder.
+- `skills/lit-scientific-visualization/SKILL.md`: step 4 links the doctor at its new place.
+
 `figures` 0.1.1:
 - `skills/lit-scientific-visualization/SKILL.md`: the `disable-model-invocation` line is gone from the frontmatter, so
   Claude can load the skill for a plot of measured data; the typed command still works.

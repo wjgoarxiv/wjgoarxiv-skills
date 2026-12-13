@@ -500,6 +500,10 @@ different way from Claude Code, so it has its own steps. Nothing here runs in a 
 - **Each chat has a fresh sandbox.** The first film in a chat installs the film runtime there first.
 - In the app, lit-xlsx, lit-docx, lit-pptx, lit-scientific-visualization and frontend-ui-ux made their files and passed
   their own checks.
+- **Claude Duet:** Anthropic's [Duet help article](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet)
+  says the skills and connectors you set up in Claude are there in Duet, and that Duet supports plugins. It is silent
+  on plugins from a marketplace you add yourself, like this one, and on whether Duet's cloud computer runs the shell
+  commands these skills use. Both are untested here, so for now install and use the skills in the Claude app.
 
 ### Codex CLI
 

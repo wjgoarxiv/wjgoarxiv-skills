@@ -14,7 +14,7 @@ audit it, render it, look at it, and only then hand it over.
 
 This is the Codex edition. It is a user skill copied into `${CODEX_HOME:-$HOME/.codex}/skills/lit-xlsx`; Codex lists it
 by its bare id, and `$lit-xlsx`, the skill picker or a plain request for a spreadsheet selects it. Everything it needs
-is in this folder; no other skill and no LitFamily product has to be installed. The first script run installs the pinned
+is in this folder; no other skill has to be installed. The first script run installs the pinned
 Python packages into the runtime cache, which needs network: run `node <skill>/lib/sheets-runtime.mjs ensure` once
 outside the sandbox, or ask for escalation for that one command when Codex permits it.
 

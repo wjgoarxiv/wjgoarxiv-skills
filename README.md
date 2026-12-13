@@ -782,7 +782,7 @@ printf '{"id":"%s","source":"%s","variant":"lithermes","installed_at":"%s"}\n' "
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/diagrams/big-picture.en.dark.png">
-    <img src="docs/assets/diagrams/big-picture.en.light.png" width="900" alt="Seven LitFamily products, each keeping its core and its stubs (ten in LitClaude, nine in the others), point into the wjgoarxiv-skills repository: LitClaude to six family plugins, the six others to their own edition folder under variants.">
+    <img src="docs/assets/diagrams/big-picture.en.light.png" width="900" alt="Seven LitFamily products, each keeping its core and its stubs (ten in every product), point into the wjgoarxiv-skills repository: LitClaude to six family plugins, the six others to their own edition folder under variants.">
   </picture>
 </p>
 

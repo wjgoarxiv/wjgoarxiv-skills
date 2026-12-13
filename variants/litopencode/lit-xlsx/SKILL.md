@@ -15,7 +15,7 @@ audit it, render it, look at it, and only then hand it over.
 This is the OpenCode edition, copied into `~/.config/opencode/skills/lit-xlsx/` (or
 `$XDG_CONFIG_HOME/opencode/skills/lit-xlsx/`). OpenCode loads it through its skill tool when a request asks for a
 spreadsheet; there is no chat route, slash command or doctor line. Everything it needs is in this folder, and no other
-skill or LitFamily product has to be installed.
+skill has to be installed.
 
 `<skill>` below is the folder that holds this `SKILL.md`. The runtime helpers live in its own `lib/` folder.
 

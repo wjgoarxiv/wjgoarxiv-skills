@@ -17,7 +17,7 @@ audit it, render it, look at it, and only then hand it over.
 This is the Grok Build edition. `grok plugin install "<path to your wjgoarxiv-skills clone>/variants/litgrok/lit-xlsx" --trust` installs this
 folder alone through its one-skill manifest, `.grok-plugin/plugin.json`. The skill ships no hook or rule: its
 description is the route, and `/lit-xlsx` calls it directly. `<skill>` is the folder Grok Build lists for it.
-Everything it needs is in this folder, and no other skill or LitFamily product has to be installed.
+Everything it needs is in this folder, and no other skill has to be installed.
 
 `<skill>` below is the folder that holds this `SKILL.md`. The runtime helpers live in its own `lib/` folder.
 

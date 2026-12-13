@@ -10,13 +10,21 @@ nothing in it reads `#REF!` or `#NAME?`, and when a person can read every sheet 
 gets there the same way every time: plan the sheets, build them through one small kit, let LibreOffice compute the file,
 audit it, render it, look at it, and only then hand it over.
 
-`<skill>` below is the folder that holds this `SKILL.md`; `<plugin>` is two levels up (`<skill>/../..`).
+## In Codex CLI
+
+This is the Codex edition. It is a user skill copied into `${CODEX_HOME:-$HOME/.codex}/skills/lit-xlsx`; Codex lists it
+by its bare id, and `$lit-xlsx`, the skill picker or a plain request for a spreadsheet selects it. Everything it needs
+is in this folder; no other skill and no LitFamily product has to be installed. The first script run installs the pinned
+Python packages into the runtime cache, which needs network: run `node <skill>/lib/sheets-runtime.mjs ensure` once
+outside the sandbox, or ask for escalation for that one command when Codex permits it.
+
+`<skill>` below is the folder that holds this `SKILL.md`. The runtime helpers live in its own `lib/` folder.
 
 ## Tools in this skill
 
 | Script | What it does |
 | --- | --- |
-| `<plugin>/lib/sheets-runtime.mjs` | `status` / `ensure`: the pinned Python runtime (openpyxl, XlsxWriter, defusedxml, lxml, Pillow) in its own cache. Every script below prepares it on first use, so you rarely call it yourself. |
+| `<skill>/lib/sheets-runtime.mjs` | `status` / `ensure`: the pinned Python runtime (openpyxl, XlsxWriter, defusedxml, lxml, Pillow) in its own cache. Every script below prepares it on first use, so you rarely call it yourself. |
 | `<skill>/scripts/xlsx_kit.py` | Import it in your build script: looks, cell roles, number formats, tables, KPI tiles, charts, conditional formats, data validation, defined names. |
 | `<skill>/scripts/make_templates.py` | The one generator for the starting workbooks: `--kind model / ledger / report / dashboard / all --out DIR`. |
 | `<skill>/scripts/recalc.py` | Computes every formula in LibreOffice (a throwaway profile, never your own) and writes the values back into the file. |
@@ -25,8 +33,8 @@ audit it, render it, look at it, and only then hand it over.
 
 Run the Python scripts as `python3 <skill>/scripts/<name>.py ...`; each re-executes itself inside the runtime. Your own
 build script does the same if it starts with the two lines at the top of `make_templates.py` (`sys.path.insert` to
-`<plugin>/lib`, then `ensure_runtime([...])`). Host tools: LibreOffice (`soffice`) for recalculation and rendering,
-Poppler (`pdftoppm`) for rendering. `node <plugin>/lib/sheets-runtime.mjs status` says what is missing.
+`<skill>/lib`, then `ensure_runtime([...])`). Host tools: LibreOffice (`soffice`) for recalculation and rendering,
+Poppler (`pdftoppm`) for rendering. `node <skill>/lib/sheets-runtime.mjs status` says what is missing.
 
 ## Workflow
 

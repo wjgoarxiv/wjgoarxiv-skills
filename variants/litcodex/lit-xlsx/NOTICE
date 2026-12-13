@@ -1,5 +1,8 @@
-lit-xlsx (sheets plugin, wjgoarxiv-skills)
-Copyright (c) 2026 LitClaude contributors. MIT licence: see ../../LICENSE.
+lit-xlsx, Codex CLI edition (wjgoarxiv-skills, variants/litcodex/lit-xlsx)
+Copyright (c) 2026 LitClaude contributors. MIT licence: see LICENSE in this folder.
+
+This edition is the sheets plugin's lit-xlsx with the plugin's runtime helpers copied into lib/, so the folder
+installs and runs on its own.
 
 lit-xlsx was written for this repository. No file, function or passage was copied from another project. Its design
 borrows techniques from the sources below, rewritten in its own words and code:

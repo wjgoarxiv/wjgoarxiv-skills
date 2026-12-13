@@ -1,0 +1,14 @@
+interface:
+  display_name: "lit-xlsx"
+  short_description: "Build and check Excel workbooks with live formulas"
+  search_terms:
+    - "excel"
+    - "xlsx"
+    - "spreadsheet"
+    - "workbook"
+    - "엑셀"
+    - "스프레드시트"
+    - "예산표"
+  default_prompt: "Use $lit-xlsx to build an Excel workbook with live formulas, recalculated, audited and rendered."
+policy:
+  allow_implicit_invocation: true

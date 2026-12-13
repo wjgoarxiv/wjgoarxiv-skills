@@ -10,7 +10,16 @@
     {
       "name": "all",
       "source": "./plugins/all",
-      "description": "Claude Code: every family in one install (decks, documents, figures, design, video-covers and sheets, pulled in as dependencies). The Claude app does not follow dependencies; install the families there."
+      "description": "Claude Code: every family in one install (decks, documents, figures, design, video-covers and sheets, pulled in as dependencies). The Claude app does not follow dependencies; install wjgoarxiv-skills there."
+    },
+    {
+      "name": "wjgoarxiv-skills",
+      "source": {
+        "source": "github",
+        "repo": "wjgoarxiv/wjgoarxiv-skills",
+        "ref": "app-bundle"
+      },
+      "description": "Claude app: every family in one plugin (decks, documents, figures, design, video-covers and sheets, all skills inside). Install this or the families, not both. In Claude Code use all."
     },
     {
       "name": "decks",

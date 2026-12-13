@@ -451,8 +451,10 @@ Claude Code에서는 패밀리를 이 마켓플레이스의 플러그인으로 �
 - **오프라인:** 마켓플레이스를 로컬 클론으로 지정합니다:
   `claude plugin marketplace add <path to your wjgoarxiv-skills clone>`.
 - **Claude 앱(claude.ai와 데스크톱 앱):** 사용자 지정, 플러그인, 추가, 마켓플레이스 추가에서
-  `https://github.com/wjgoarxiv/wjgoarxiv-skills`를 넣고, 목록에서 원하는 패밀리를 하나씩 설치합니다. `all`이 아니라
-  패밀리 자체를 설치하세요. 앱은 `dependencies`를 따라 설치하지 않아서 `all`만으로는 스킬이 생기지 않습니다. 새 버전은
+  `https://github.com/wjgoarxiv/wjgoarxiv-skills`를 넣고, 목록에서 `wjgoarxiv-skills`를 설치합니다. 모든 패밀리의 스킬이
+  플러그인 하나에 들어 있고, `wjgoarxiv-skills:lit-xlsx`처럼 불립니다. 패밀리를 골라 설치하려면 하나씩 설치하고
+  `wjgoarxiv-skills`는 빼세요. 둘 다 설치하면 스킬이 두 번 불려 옵니다. 앱에서는 `all`을 쓰지 마세요. 앱은
+  `dependencies`를 따라 설치하지 않아서 `all`만으로는 스킬이 생기지 않습니다. 새 버전은
   자동 동기화를 켜거나(Claude GitHub 앱에 저장소 접근 권한을 줘야 합니다) 마켓플레이스 메뉴의 업데이트 확인으로 받습니다.
   오프라인에서는 클론에서 `node scripts/app-zips.mjs`를 실행하면 모든 패밀리를 묶은
   `dist/app/wjgoarxiv-skills-<version>.zip`과 패밀리별 zip이 만들어지고, 사용자 지정, 플러그인, 플러그인 업로드로 올릴 수

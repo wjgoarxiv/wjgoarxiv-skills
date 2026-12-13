@@ -3,6 +3,7 @@
 // Files come from `git ls-files`, so caches and other untracked files never ship. Each zip passes the upload gate
 // first: the refusals the app has shown (a top-level bin/, < or > in a description) plus its name and length limits.
 // Usage: node scripts/app-zips.mjs [--out <dir>]   (default dist/app)
+//        node scripts/app-zips.mjs --tree <dir>    writes only the bundle as a plugin folder (for the app-bundle branch)
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -73,6 +74,20 @@ export function gate(files, plugin) {
 
 function writeZip(out, name, files, plugin) {
   const tree = join(out, '.tree', name);
+  writeTree(tree, files, plugin);
+  const zip = join(out, `${name}-${plugin.version}.zip`);
+  rmSync(zip, { force: true });
+  const r = spawnSync('zip', ['-r', '-X', '-q', zip, '.'], { cwd: tree, encoding: 'utf8' });
+  if (r.status !== 0) throw new Error(`zip ${name}: ${r.stderr || r.error}`);
+  rmSync(tree, { recursive: true, force: true });
+  return zip;
+}
+
+// The bundle's version: all's major.minor, then the count of commits that touched plugins/. Any family change raises it,
+// so the app and `claude plugin update` see a new version without a hand bump.
+export const bundleVersion = () => `${manifest(BUNDLE).version.split('.').slice(0, 2).join('.')}.${git(['rev-list', '--count', 'HEAD', '--', 'plugins']).trim()}`;
+
+function writeTree(tree, files, plugin) {
   rmSync(tree, { recursive: true, force: true });
   for (const [p, src] of files) {
     mkdirSync(dirname(join(tree, p)), { recursive: true });
@@ -80,12 +95,6 @@ function writeZip(out, name, files, plugin) {
   }
   mkdirSync(join(tree, '.claude-plugin'), { recursive: true });
   writeFileSync(join(tree, '.claude-plugin/plugin.json'), `${JSON.stringify(plugin, null, 2)}\n`);
-  const zip = join(out, `${name}-${plugin.version}.zip`);
-  rmSync(zip, { force: true });
-  const r = spawnSync('zip', ['-r', '-X', '-q', zip, '.'], { cwd: tree, encoding: 'utf8' });
-  if (r.status !== 0) throw new Error(`zip ${name}: ${r.stderr || r.error}`);
-  rmSync(tree, { recursive: true, force: true });
-  return zip;
 }
 
 function main() {
@@ -98,11 +107,18 @@ function main() {
   const all = manifest(BUNDLE);
   const licenses = [...new Set(families.flatMap((f) => manifest(f).license.split(' AND ')))];
   jobs.push(['wjgoarxiv-skills', new Map([...files].map(([p, f]) => [p, join(root, 'plugins', f, p)])),
-    { name: 'wjgoarxiv-skills', description: all.description, version: all.version, author: all.author, license: licenses.join(' AND '), keywords: all.keywords, skills: './skills' }]);
+    { name: 'wjgoarxiv-skills', description: all.description, version: bundleVersion(), author: all.author, license: licenses.join(' AND '), keywords: all.keywords, skills: './skills' }]);
   for (const [name, tree, plugin] of jobs) red.push(...gate(tree, plugin).map((r) => `${name}: ${r}`));
   if (red.length) {
     console.error(`GATE RED\n${red.join('\n')}`);
     process.exit(1);
+  }
+  const treeAt = process.argv.indexOf('--tree');
+  if (treeAt !== -1) {
+    const [, files, plugin] = jobs.at(-1);
+    writeTree(resolve(process.argv[treeAt + 1]), files, plugin);
+    console.log(`${resolve(process.argv[treeAt + 1])} (${plugin.name} ${plugin.version})`);
+    return;
   }
   for (const [name, tree, plugin] of jobs) console.log(writeZip(out, name, tree, plugin));
   rmSync(join(out, '.tree'), { recursive: true, force: true });

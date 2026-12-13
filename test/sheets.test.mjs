@@ -57,9 +57,10 @@ test('every listing names the sheets plugin, and the install and validate lines 
   for (const f of ['README.md', 'README_ko-KR.md']) {
     const md = read(f);
     const installs = [...md.matchAll(/^claude plugin install ([a-z-]+)@wjgoarxiv-skills$/gmu)].map((m) => m[1]);
-    assert.deepEqual([...new Set(installs)].sort(), market.plugins.map((p) => p.name).sort(), `${f} quick start installs every plugin`);
+    const local = market.plugins.filter((p) => typeof p.source === 'string').map((p) => p.name).sort();
+    assert.deepEqual([...new Set(installs)].sort(), local, `${f} quick start installs every plugin`);
     const validates = [...md.matchAll(/^claude plugin validate plugins\/([a-z-]+)$/gmu)].map((m) => m[1]);
-    assert.deepEqual(validates.sort(), market.plugins.map((p) => p.name).sort(), `${f} validates every plugin`);
+    assert.deepEqual(validates.sort(), local, `${f} validates every plugin`);
     for (const s of ['`sheets`', 'sheets:lit-xlsx', '| `sheets` | MIT']) assert.ok(md.includes(s), `${f} names ${s}`);
   }
   for (const f of ['docs/reference.md', 'docs/reference_ko-KR.md']) assert.match(read(f), /### `sheets`/u, f);

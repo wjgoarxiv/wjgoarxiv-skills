@@ -12,6 +12,8 @@ const json = (p) => JSON.parse(read(p).toString('utf8'));
 const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? walk(join(dir, d.name)) : [join(dir, d.name)]));
 
 const market = json('.claude-plugin/marketplace.json');
+// Entries whose plugin lives in this tree; the app bundle is the one remote entry (the app-bundle branch).
+const local = market.plugins.filter((p) => typeof p.source === 'string');
 const SUPPORT_FOLDERS = { figures: ['lit-humanizer'], design: ['browser-drive', 'lit-diagram-drawer', 'lit-typographic-motion'], 'video-covers': ['lit-pptx'] };
 // Files a plugin writes itself rather than copies: they carry no receipt row.
 const NATIVE_FILES = { 'video-covers': ['plugins/video-covers/hooks/hooks.json', 'plugins/video-covers/hooks/motion-hook.mjs',
@@ -36,13 +38,13 @@ const BUNDLE = 'all';
 
 test('every marketplace entry is a plugin folder with a manifest and at least one skill', () => {
   assert.equal(market.name, 'wjgoarxiv-skills');
-  assert.ok(market.plugins.length >= 1);
-  for (const p of market.plugins) {
+  assert.ok(local.length >= 1);
+  for (const p of local) {
     const dir = p.source.replace(/^\.\//, '');
     const manifest = json(`${dir}/.claude-plugin/plugin.json`);
     assert.equal(manifest.name, p.name);
     if (p.name === BUNDLE) {
-      assert.deepEqual([...manifest.dependencies].sort(), market.plugins.map((q) => q.name).filter((n) => n !== BUNDLE).sort(), 'the bundle depends on every family');
+      assert.deepEqual([...manifest.dependencies].sort(), local.map((q) => q.name).filter((n) => n !== BUNDLE).sort(), 'the bundle depends on every family');
       assert.equal(existsSync(join(root, dir, 'skills')), false, 'the bundle has no skills of its own');
       assert.ok(existsSync(join(root, dir, 'LICENSE')), 'the bundle carries its licence');
       continue;
@@ -63,9 +65,14 @@ test('every marketplace entry is a plugin folder with a manifest and at least on
 
 // The one exception to "copied unchanged": a file edited after the move keeps its row, with its current sha256 first
 // and `edited-from:<sha256 of the unchanged copy>` as a fourth field, and the README names it.
+test('the one remote entry is the app bundle, built from the app-bundle branch', () => {
+  const remote = market.plugins.filter((p) => typeof p.source !== 'string');
+  assert.deepEqual(remote.map((p) => [p.name, p.source]), [['wjgoarxiv-skills', { source: 'github', repo: 'wjgoarxiv/wjgoarxiv-skills', ref: 'app-bundle' }]]);
+});
+
 test('every receipt matches the copied bytes, and every copied file has a receipt', () => {
   const readme = read('README.md').toString('utf8');
-  for (const p of market.plugins) {
+  for (const p of local) {
     const dir = p.source.replace(/^\.\//, '');
     if (NATIVE_PLUGINS.includes(p.name)) {
       assert.equal(existsSync(join(root, `receipts/${p.name}.sha256`)), false, `${p.name} is native and has no receipts`);

@@ -460,8 +460,10 @@ check and install lines are in [Quick start](#quick-start).
 - **Offline:** point the marketplace line at a local clone with
   `claude plugin marketplace add <path to your wjgoarxiv-skills clone>`.
 - **Claude app (claude.ai and the desktop app):** under Customize, Plugins, Add, Add marketplace, enter
-  `https://github.com/wjgoarxiv/wjgoarxiv-skills`, then install each family you want from that list. Install the
-  families themselves, not `all`: the app does not follow `dependencies`, so `all` alone adds no skills. Turn on sync
+  `https://github.com/wjgoarxiv/wjgoarxiv-skills`, then install `wjgoarxiv-skills` from that list: one plugin with every
+  family's skills inside (they load as `wjgoarxiv-skills:lit-xlsx` and so on). To pick families instead, install them
+  one by one, and leave out `wjgoarxiv-skills` so no skill loads twice. Do not use `all` in the app: the app does not
+  follow `dependencies`, so `all` alone adds no skills. Turn on sync
   (it asks for the Claude GitHub app's access to the repository) or use Check for updates in the marketplace menu to
   take new versions. Offline, `node scripts/app-zips.mjs` in a clone writes `dist/app/wjgoarxiv-skills-<version>.zip`
   (every family in one plugin) and one zip per family for Customize, Plugins, Upload plugin; use either the marketplace

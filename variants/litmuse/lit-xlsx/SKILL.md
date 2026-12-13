@@ -1,6 +1,6 @@
 ---
 name: lit-xlsx
-description: "Make Excel .xlsx workbooks with live formulas: budgets, models, dashboards. Audited, render-checked."
+description: "Excel .xlsx workbooks with live formulas, recalculated and audited. 엑셀, 스프레드시트, 예산표."
 ---
 
 # lit-xlsx
@@ -17,7 +17,7 @@ activates it from its catalog description and needs no approval for it; read it 
 with `bash`. `<skill>` is the folder Muse installed it into. When the user asks for no questions ("알아서 해 줘",
 "just make it") or the run is headless, ask nothing and state each default under the title. If the sandbox blocks the
 first-use runtime install, reply `BLOCKED:` with `node <skill>/lib/sheets-runtime.mjs ensure` for the user to run in a
-terminal. Everything it needs is in this folder, and no other skill or LitFamily product has to be installed.
+terminal. Everything it needs is in this folder, and no other skill has to be installed.
 
 `<skill>` below is the folder that holds this `SKILL.md`. The runtime helpers live in its own `lib/` folder.
 

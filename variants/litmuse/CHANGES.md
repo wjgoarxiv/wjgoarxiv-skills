@@ -235,13 +235,14 @@ hands a `lit` route over to the copy. LitMuse's installer, updates and uninstall
   `lib/` runtime files and `LICENSE`. The hashes are in `receipts/variants-litmuse-lit-xlsx.sha256`, a receipt of its
   own (see `variants/AGENTS.md`).
 - `lib/` now sits inside the folder: `sheets-runtime.mjs`, `sheets_bootstrap.py` and
-  `sheets-runtime-lock/requirements.lock`, unchanged apart from comments that said "plugin". The four scripts that
+  `sheets-runtime-lock/requirements.lock`, unchanged apart from comments that said "plugin". The lock file keeps its "sheets plugin" comment byte for byte,
+  because its bytes are the cache key. The four scripts that
   climbed to the plugin's `lib/` with `"..", "..", "..", "lib"` now read `"..", "lib"`. `NOTICE` points at the
   `LICENSE` in this folder.
 - The runtime cache stays `${XDG_CACHE_HOME:-~/.cache}/litfamily/sheets-runtime`, with the `LIT_XLSX_RUNTIME`,
   `LIT_XLSX_PYTHON` and `LIT_XLSX_NODE` overrides. None of them names a product, so there was nothing to rename.
 - SKILL.md: `<plugin>` is gone. The runtime is `<skill>/lib/sheets-runtime.mjs`.
-- The description is 100 bytes, inside the 110-byte limit. SKILL.md has an "In Muse Code" section: catalog activation
+- The description is 106 bytes, with the Korean trigger words 엑셀, 스프레드시트 and 예산표, inside the 110-byte limit. SKILL.md has an "In Muse Code" section: catalog activation
   with no approval, `read_skill` and `bash`, the no-questions mode, and `BLOCKED:` with the `ensure` line when the
   sandbox stops the first-use install.
 - Checked from a folder copied alone, with a fresh runtime in a temporary folder: `make_templates.py --kind all` built

@@ -17,7 +17,9 @@ import { requireStateDir, resolveProjectStateRoot, STATE_WRITE_FLAG } from "./pr
 
 export const MOTION_MAX_BLOCKS = 2;
 export const MOTION_DISCIPLINE = "lit-typographic-motion";
-const COMMAND = /\bmotion\.mjs["']?\s+(stage|make|cover-gate|cover|gate|sound|look|stills|sheet|video|perf)\b([^\n;&|]*)/u;
+// Only a `node <path>/motion.mjs <subcommand>` call counts. The bare words inside an echo, a heredoc or a
+// note (a line that only mentions the CLI) are not a run, and must not arm or feed the done-check.
+const COMMAND = /\bnode\s+(?:"[^"\n]*|'[^'\n]*|[^\s;&|]*)motion\.mjs["']?\s+(stage|make|cover-gate|cover|gate|sound|look|stills|sheet|video|perf)\b([^\n;&|]*)/u;
 const BLOCKED_EXITS = new Set([10, 11, 12, 14, 15, 21, 22]);
 const DONE_MODULE = new URL("../skills/lit-typographic-motion/engine/node/done.mjs", import.meta.url);
 
@@ -122,10 +124,14 @@ export const observeMotionTool = (start, { input, now = Date.now() }) => {
   return writeTurn(cwd, { ...turn, runs: [...turn.runs, run].slice(-12) });
 };
 
-/** Every file the Read tool opened in this session's transcript (Claude Code JSONL). */
+/**
+ * Every file the Read tool opened in this session's transcript (Claude Code JSONL), or null when there is
+ * no transcript to read. The Claude app keeps none on disk; null tells the done-check that nobody can say
+ * which stills were opened, instead of claiming none were.
+ */
 export function readsFromTranscript(transcriptPath) {
+  if (typeof transcriptPath !== "string" || !existsSync(transcriptPath)) return null;
   const files = new Set();
-  if (typeof transcriptPath !== "string" || !existsSync(transcriptPath)) return files;
   for (const line of readFileSync(transcriptPath, "utf8").split("\n")) {
     if (!line.includes('"Read"')) continue;
     try {

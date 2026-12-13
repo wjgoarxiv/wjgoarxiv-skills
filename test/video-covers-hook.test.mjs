@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -63,6 +63,40 @@ test('a motion.mjs run arms the turn by itself and the done-check names what is 
   assert.match(block.reason, new RegExp(`treatment\\.json is missing in ${join(cwd, 'film').replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')}`, 'u'));
   assert.ok(existsSync(join(cwd, '.litclaude/.gitignore')), 'the state folder ignores itself');
 }));
+
+test('text that only mentions the CLI, in an echo or a heredoc, does not arm the turn', () => withProject((cwd) => {
+  const base = { session_id: 's5', cwd };
+  hook('user-prompt-submit', base);
+  for (const command of [
+    'echo "- motion.mjs cover/look rounds 1-2 exit 0" >> notes.md',
+    "cat > notes.md <<'EOF'\nmotion.mjs cover --round 1 passed\nEOF",
+    'grep -n "motion.mjs stage" docs.md',
+  ]) {
+    assert.equal(hook('post-tool-use', { ...base, tool_name: 'Bash', tool_input: { command }, tool_response: { stdout: '' } }), null);
+  }
+  assert.equal(hook('stop', base), null);
+  assert.equal(existsSync(join(cwd, '.litclaude/motion/turn.json')), false);
+}));
+
+test('a quoted node path to the CLI still counts as a run', async () => {
+  const { parseMotionCommand } = await import(join(plugin, 'lib/motion-render-gate.mjs'));
+  const run = parseMotionCommand('node "$SKILL_ROOT/scripts/motion.mjs" cover --out film --round 2', '/w');
+  assert.equal(run.mode, 'cover');
+  assert.equal(run.out, '/w/film');
+  assert.equal(run.round, 2);
+  assert.equal(parseMotionCommand('motion.mjs cover --out film', '/w'), null);
+});
+
+test('no transcript on disk (the Claude app) means unknown views, not zero views', async () => {
+  const { readsFromTranscript } = await import(join(plugin, 'lib/motion-render-gate.mjs'));
+  assert.equal(readsFromTranscript(undefined), null);
+  assert.equal(readsFromTranscript('/nonexistent/session.jsonl'), null);
+  withProject((dir) => {
+    const path = join(dir, 't.jsonl');
+    writeFileSync(path, `${JSON.stringify({ message: { content: [{ type: 'tool_use', name: 'Read', input: { file_path: join(dir, 'sheet.png') } }] } })}\n`);
+    assert.deepEqual([...readsFromTranscript(path)], [join(dir, 'sheet.png')]);
+  });
+});
 
 test('a blocked environment exit goes straight to the notice, and a new prompt clears the turn', () => withProject((cwd) => {
   const base = { session_id: 's4', cwd };

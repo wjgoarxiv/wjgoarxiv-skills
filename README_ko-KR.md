@@ -927,6 +927,12 @@ grok plugin install "<path to your wjgoarxiv-skills clone>/variants/litgrok/lit-
   쪽을 `pair`로 기록합니다. 둘 다 선택 항목이고 모든 영상에 쓸 수 있습니다. critic이 새 라운드를 고르지 않았거나 마지막
   판정이 rebuild 또는 recapture이면 답변에 남는 미해결 항목이 되고, 끝난 영상을 붙잡지는 않습니다.
 
+`video-covers` 0.1.21:
+- `lib/motion-render-gate.mjs`(옮긴 뒤 고침): `node <경로>/motion.mjs <하위 명령>` 호출만 렌더로 칩니다. CLI 이름이
+  들어 있을 뿐인 echo, heredoc, grep은 더 이상 완료 검사를 켜서 턴을 붙잡지 않습니다. 세션 기록 파일이 디스크에 없으면
+  (Claude 앱에는 없습니다) 스틸을 하나도 열지 않았다고 판정하지 않고 그 검사만 건너뜁니다. 그래서 앱에서 끝난 영상이
+  더 이상 막히지 않습니다.
+
 `video-covers` 0.1.20:
 - `skills/lit-strobe-reel/SKILL.md`(여기서 작성, 영수증 행 없음): Claude 앱이 지키는 1024자 한도 안으로 설명을 줄였습니다.
   기본값을 720p로 적고 작법 단어 세 개를 뺐습니다. 스킬 동작은 그대로입니다.

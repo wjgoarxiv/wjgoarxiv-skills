@@ -1,5 +1,5 @@
 // The video-covers plugin's own hooks. LitClaude 1.0.49 and earlier ran the lit-typographic-motion
-// done-check from its Stop hook; the plugin carries that gate (lib/motion-render-gate.mjs, unchanged)
+// done-check from its Stop hook; the plugin carries that gate (lib/motion-render-gate.mjs)
 // and runs it here, so a film turn ends only when the done-check says the film is done.
 //
 // LitClaude armed the turn from its prompt router. Without it, a turn is armed when the model loads

@@ -944,6 +944,12 @@ throw away every cache already on disk.
   two unlabelled renders the critic preferred. Both are optional and apply to any film. A round the critic did not
   prefer, and a last verdict of rebuild or recapture, are open items in the reply; neither holds a finished film.
 
+`video-covers` 0.1.21:
+- `lib/motion-render-gate.mjs` (edited after the move): only a `node <path>/motion.mjs <subcommand>` call counts as a
+  render, so an echo, heredoc or grep that merely mentions the CLI no longer arms the done-check and holds the turn.
+  With no session transcript on disk (the Claude app keeps none), the done-check no longer claims that no still was
+  opened; it skips that one check, so a finished film in the app is no longer blocked.
+
 `video-covers` 0.1.20:
 - `skills/lit-strobe-reel/SKILL.md` (written here, no receipt rows): the description is under 1024 characters, the
   limit the Claude app enforces; it names the 720p default and drops three craft words. The skill is unchanged.

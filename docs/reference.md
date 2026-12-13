@@ -120,8 +120,9 @@ The parts of the moved lit-typographic-motion text that describe LitClaude-only 
 
 ### `sheets`
 
-`sheets` was written here, not moved, so it has no `receipts/sheets.sha256` and no folders under `variants/`; it is
-Claude Code only. Everything it needs sits inside the plugin:
+`sheets` was written here, not moved, so it has no `receipts/sheets.sha256`. Its six harness editions,
+`variants/<product>/lit-xlsx/`, were copied from this plugin with `lib/` moved inside the skill folder, and each has
+its own receipt, `receipts/variants-<product>-lit-xlsx.sha256`. Everything the plugin needs sits inside it:
 - **`lib/sheets-runtime.mjs`, `lib/sheets-runtime-lock/requirements.lock` and `lib/sheets_bootstrap.py`:** its own
   first-use installer for openpyxl, XlsxWriter, defusedxml, lxml and Pillow. The cache is
   `${XDG_CACHE_HOME:-~/.cache}/litfamily/sheets-runtime` (or `$LIT_XLSX_RUNTIME`), keyed by the lock, the platform and

@@ -23,10 +23,10 @@
 The repository is named `wjgoarxiv-skills`. It serves Claude Code, the Claude app and six other harnesses, and its
 Claude marketplace carries the same name, so the install lines below use it.
 
-Nine content skills for LitFamily, my set of add-ons that brings one way of working (plans, loops, goals, reviews) to
-seven coding agents. They make decks, documents, figures, interfaces, films and READMEs, and you install only the ones
-you need. Each one also works without any LitFamily product. Claude Code also gets a few skills written here for it
-alone, among them `lit-xlsx` for Excel workbooks.
+Ten content skills for LitFamily, my set of add-ons that brings one way of working (plans, loops, goals, reviews) to
+seven coding agents. They make decks, documents, Excel workbooks, figures, interfaces, films and READMEs, and you
+install only the ones you need. Each one also works without any LitFamily product. Claude Code also gets a few skills
+written here for it alone, among them `video` and `lit-strobe-reel` for films.
 
 > [!TIP]
 > **In short**
@@ -98,7 +98,7 @@ skill's own `SKILL.md` names the handoff; the dashed one is just a pairing that 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/diagrams/skill-map.en.dark.png">
-    <img src="docs/assets/diagrams/skill-map.en.light.png" width="900" alt="Map of thirteen skills in six families and what each produces. lit-scientific-visualization hands chart PNGs to lit-docx and lit-pptx, lit-diagram-drawer hands diagram PNGs to lit-pptx, frontend-ui-ux hands a built interface to visual-qa, and a lit-typographic-motion cover loop pairs with readme-studio. Three Claude Code only skills join video-covers: video picks the right video skill, lit-strobe-reel makes strobe reels with sound, and agentvfx makes music-reactive shader clips. lit-xlsx in the sheets family (also Claude Code only) builds workbooks with live formulas.">
+    <img src="docs/assets/diagrams/skill-map.en.light.png" width="900" alt="Map of thirteen skills in six families and what each produces. lit-scientific-visualization hands chart PNGs to lit-docx and lit-pptx, lit-diagram-drawer hands diagram PNGs to lit-pptx, frontend-ui-ux hands a built interface to visual-qa, and a lit-typographic-motion cover loop pairs with readme-studio. Three Claude Code only skills join video-covers: video picks the right video skill, lit-strobe-reel makes strobe reels with sound, and agentvfx makes music-reactive shader clips. lit-xlsx in the sheets family builds workbooks with live formulas.">
   </picture>
 </p>
 
@@ -371,12 +371,13 @@ over, LibreOffice computes every formula, an audit looks for `#REF!`, `#NAME?`, 
 each sheet is rendered to a PNG that the model looks at. The default look is calm (a charcoal title band and
 header rows, light grey section bands, a left gutter, plain body rows); ask for a dashboard and the same frame gets dark KPI
 boxes and charts. Korean labels use Malgun Gothic.
-It is written here for Claude Code only, so the other harnesses have no edition of it yet.
+It was written in this repository, and its editions for the six other harnesses, under
+`variants/<product>/lit-xlsx/`, were copied from this plugin.
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/families/sheets.en.dark.png">
-    <img src="docs/assets/families/sheets.en.light.png" width="340" alt="Slice of the skill map: the sheets family, for Claude Code only, with lit-xlsx, which makes a workbook with live formulas as an .xlsx file.">
+    <img src="docs/assets/families/sheets.en.light.png" width="340" alt="Slice of the skill map: the sheets family, with lit-xlsx, which makes a workbook with live formulas as an .xlsx file.">
   </picture>
 </p>
 
@@ -814,7 +815,7 @@ The family plugins hold LitClaude's copies, which were written for Claude Code a
 | `figures` | `2381bfe` (files identical to 1.0.49) |
 | `design` | `aaea364` (files identical to 1.0.49) |
 | `video-covers` | `4d03ca8` (files identical to 1.0.49) |
-| `sheets` | Nothing: written here, so it has no receipts; LitClaude's same-name `lit-xlsx` stub points here |
+| `sheets` | Nothing: written here, so the plugin has no receipts; each `variants/<product>/lit-xlsx` edition has its own, `receipts/variants-<product>-lit-xlsx.sha256`; LitClaude's same-name `lit-xlsx` stub points here |
 
 </details>
 

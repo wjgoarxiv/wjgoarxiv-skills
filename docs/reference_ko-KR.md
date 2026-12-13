@@ -114,8 +114,9 @@ LitClaude는 웹 화면 수정을 이 프로브로 확인하기 때문에, front
 
 ### `sheets`
 
-`sheets`는 옮겨 온 것이 아니라 여기서 새로 썼기 때문에 `receipts/sheets.sha256`도, `variants/` 아래 폴더도 없고 Claude Code
-전용입니다. 필요한 것은 모두 플러그인 안에 있습니다.
+`sheets`는 옮겨 온 것이 아니라 여기서 새로 썼기 때문에 `receipts/sheets.sha256`이 없습니다. 여섯 하네스용 에디션
+`variants/<product>/lit-xlsx/`는 이 플러그인을 복사하면서 `lib/`를 스킬 폴더 안으로 옮긴 것이고, 에디션마다
+`receipts/variants-<product>-lit-xlsx.sha256` 영수증이 따로 있습니다. 플러그인에 필요한 것은 모두 플러그인 안에 있습니다.
 - **`lib/sheets-runtime.mjs`, `lib/sheets-runtime-lock/requirements.lock`, `lib/sheets_bootstrap.py`:** openpyxl,
   XlsxWriter, defusedxml, lxml, Pillow를 처음 쓸 때 설치하는 자체 설치기입니다. 캐시는
   `${XDG_CACHE_HOME:-~/.cache}/litfamily/sheets-runtime`(또는 `$LIT_XLSX_RUNTIME`)이고, 잠금 파일, 플랫폼, Python 마이너

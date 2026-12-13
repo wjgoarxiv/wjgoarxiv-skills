@@ -23,10 +23,10 @@
 저장소 이름은 `wjgoarxiv-skills`입니다. Claude Code와 Claude 앱, 그리고 다른 하네스 여섯 곳에서 쓰며, Claude 마켓플레이스
 이름도 같아서 아래 설치 명령에 이 이름이 들어갑니다.
 
-LitFamily를 위한 콘텐츠 스킬 아홉 개입니다. LitFamily는 계획, 루프, 목표, 리뷰로 이어지는 같은 작업 방식을 일곱 코딩
-에이전트에 붙여 주는 애드온 묶음입니다. 발표자료, 문서, 그림, 화면, 영상, README를 만들고, 필요한 것만 골라 설치하며,
-LitFamily 제품 없이도 하나씩 따로 쓸 수 있습니다. Claude Code에는 여기서 따로 쓴 스킬도 몇 개 더 있는데, 엑셀 통합 문서를
-만드는 `lit-xlsx`도 그중 하나입니다.
+LitFamily를 위한 콘텐츠 스킬 열 개입니다. LitFamily는 계획, 루프, 목표, 리뷰로 이어지는 같은 작업 방식을 일곱 코딩
+에이전트에 붙여 주는 애드온 묶음입니다. 발표자료, 문서, 엑셀 통합 문서, 그림, 화면, 영상, README를 만들고, 필요한 것만
+골라 설치하며, LitFamily 제품 없이도 하나씩 따로 쓸 수 있습니다. Claude Code에는 여기서 따로 쓴 스킬도 몇 개 더 있는데,
+영상용 `video`와 `lit-strobe-reel`이 그렇습니다.
 
 > [!TIP]
 > **한눈에 보기**
@@ -99,7 +99,7 @@ claude plugin install sheets@wjgoarxiv-skills
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/diagrams/skill-map.ko.dark.png">
-    <img src="docs/assets/diagrams/skill-map.ko.light.png" width="900" alt="여섯 패밀리로 묶은 열세 스킬과 각자 만드는 결과물. lit-scientific-visualization의 차트 PNG는 lit-docx와 lit-pptx로, lit-diagram-drawer의 다이어그램 PNG는 lit-pptx로 가고, frontend-ui-ux가 만든 화면은 visual-qa가 점검하며, lit-typographic-motion의 커버 루프는 readme-studio와 짝을 이룬다. video-covers에는 Claude Code 전용 스킬 세 개가 더 있다. video는 맞는 영상 스킬을 골라 주고, lit-strobe-reel은 소리까지 붙은 점멸 릴을, agentvfx는 음악에 반응하는 셰이더 클립을 만든다. sheets 패밀리의 lit-xlsx(역시 Claude Code 전용)는 수식이 살아 있는 엑셀 파일을 만든다.">
+    <img src="docs/assets/diagrams/skill-map.ko.light.png" width="900" alt="여섯 패밀리로 묶은 열세 스킬과 각자 만드는 결과물. lit-scientific-visualization의 차트 PNG는 lit-docx와 lit-pptx로, lit-diagram-drawer의 다이어그램 PNG는 lit-pptx로 가고, frontend-ui-ux가 만든 화면은 visual-qa가 점검하며, lit-typographic-motion의 커버 루프는 readme-studio와 짝을 이룬다. video-covers에는 Claude Code 전용 스킬 세 개가 더 있다. video는 맞는 영상 스킬을 골라 주고, lit-strobe-reel은 소리까지 붙은 점멸 릴을, agentvfx는 음악에 반응하는 셰이더 클립을 만든다. sheets 패밀리의 lit-xlsx는 수식이 살아 있는 엑셀 파일을 만든다.">
   </picture>
 </p>
 
@@ -363,13 +363,13 @@ ISA-5.1 태그, 제어 루프 두 개, 범례, 표제란이 들어간 A3 도면�
 입력값은 파란색, 수식은 검은색, 다른 시트를 읽는 수식은 초록색으로 구분합니다. 넘기기 전에는 LibreOffice로 모든 수식을
 계산하고, `#REF!`, `#NAME?`, 수식 안에 박힌 숫자, 실패한 점검 항목을 감사로 찾고, 시트마다 PNG로 렌더해 모델이 직접
 봅니다. 기본 모양은 차분합니다(먹색 제목 띠와 머리글, 옅은 회색 구역 띠, 왼쪽 여백, 바탕색 없는 본문). 대시보드를
-부탁하면 같은 틀에 진한 KPI 상자와 차트가 붙습니다. 한글은 맑은 고딕으로 씁니다. 여기서 Claude Code 전용으로 쓴 스킬이라 다른 하네스용 에디션은 아직
-없습니다.
+부탁하면 같은 틀에 진한 KPI 상자와 차트가 붙습니다. 한글은 맑은 고딕으로 씁니다. 이 저장소에서 새로 쓴 스킬이고, 다른 여섯 하네스용 에디션
+(`variants/<product>/lit-xlsx/`)은 이 플러그인에서 복사해 만들었습니다.
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/families/sheets.ko.dark.png">
-    <img src="docs/assets/families/sheets.ko.light.png" width="340" alt="스킬 지도의 일부: Claude Code 전용인 sheets 패밀리의 lit-xlsx가 수식이 살아 있는 엑셀 파일(.xlsx)을 만든다.">
+    <img src="docs/assets/families/sheets.ko.light.png" width="340" alt="스킬 지도의 일부: sheets 패밀리의 lit-xlsx가 수식이 살아 있는 엑셀 파일(.xlsx)을 만든다.">
   </picture>
 </p>
 
@@ -803,7 +803,7 @@ LitFamily 제품마다 제일 무거운 덩어리였습니다. 대부분은 설�
 | `figures` | `2381bfe` (파일은 1.0.49와 같음) |
 | `design` | `aaea364` (파일은 1.0.49와 같음) |
 | `video-covers` | `4d03ca8` (파일은 1.0.49와 같음) |
-| `sheets` | 없음: 여기서 새로 써서 영수증이 없음. LitClaude에 이쪽을 가리키는 같은 이름의 `lit-xlsx` 스텁이 있음 |
+| `sheets` | 없음: 여기서 새로 써서 플러그인에는 영수증이 없음. `variants/<product>/lit-xlsx` 에디션마다 `receipts/variants-<product>-lit-xlsx.sha256` 영수증이 따로 있음. LitClaude에 이쪽을 가리키는 같은 이름의 `lit-xlsx` 스텁이 있음 |
 
 </details>
 

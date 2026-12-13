@@ -238,9 +238,11 @@ hands a `lit` route over to the copy. LitMuse's installer, updates and uninstall
   `sheets-runtime-lock/requirements.lock`, unchanged apart from comments that said "plugin". The lock file keeps its "sheets plugin" comment byte for byte,
   because its bytes are the cache key. The four scripts that
   climbed to the plugin's `lib/` with `"..", "..", "..", "lib"` now read `"..", "lib"`. `NOTICE` points at the
-  `LICENSE` in this folder.
+  `LICENSE` in this folder, whose copyright line names wjgoarxiv like the other editions here.
 - The runtime cache stays `${XDG_CACHE_HOME:-~/.cache}/litfamily/sheets-runtime`, with the `LIT_XLSX_RUNTIME`,
-  `LIT_XLSX_PYTHON` and `LIT_XLSX_NODE` overrides. None of them names a product, so there was nothing to rename.
+  `LIT_XLSX_PYTHON` and `LIT_XLSX_NODE` overrides. None of them names a product, so there was nothing to rename. It also
+  differs from the cache folder this product's other editions use, on purpose: the cache key is a hash of the lock file,
+  so every lit-xlsx edition and the Claude plugin share one Python runtime instead of installing it again.
 - SKILL.md: `<plugin>` is gone. The runtime is `<skill>/lib/sheets-runtime.mjs`.
 - The description is 106 bytes, with the Korean trigger words 엑셀, 스프레드시트 and 예산표, inside the 110-byte limit. SKILL.md has an "In Muse Code" section: catalog activation
   with no approval, `read_skill` and `bash`, the no-questions mode, and `BLOCKED:` with the `ensure` line when the

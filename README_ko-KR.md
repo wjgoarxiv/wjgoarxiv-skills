@@ -523,6 +523,23 @@ Claude 앱(claude.ai와 데스크톱 앱)도 같은 마켓플레이스에서 플
 3. 새 채팅을 열고 스킬이 만드는 것을 요청합니다. 스킬은 `wjgoarxiv-skills-app:lit-xlsx`, `wjgoarxiv-skills-app:lit-pptx`
    같은 이름으로 응답합니다.
 
+<p align="center">
+  <img src="docs/assets/app/app-desk.en.webp" width="900" alt="3D로 렌더링한 책상과 와이드 모니터. 화면에는 손대지 않은 Claude 앱 캡처가 들어 있습니다. 채팅에서 lit-xlsx에 월 예산표 엑셀을 요청했고, 단계 목록에 wjgoarxiv-skills-app의 lit-xlsx 스킬을 불러온 기록이 있으며, 오른쪽 패널에 완성된 예산 시트가 보입니다.">
+</p>
+<p align="center"><sub>책상과 모니터는 3D 렌더링입니다. 화면은 2026-12-13에 찍은 실제 Claude 앱 캡처를 다시 그리지 않고
+그대로 넣었습니다.</sub></p>
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/assets/app/claude-app-lit-xlsx.jpg" alt="Claude 앱 캡처: 항목 5개, 예산·실적·차이 열, 수식 합계가 들어간 월 예산표 .xlsx 요청. 단계 목록에 wjgoarxiv-skills-app의 lit-xlsx 스킬 불러옴, 빌드 스크립트, 재계산과 감사, 시트 렌더링이 보이고, 오른쪽 패널에 합계 행까지 있는 통합 문서가 열려 있습니다."></td>
+    <td width="50%"><img src="docs/assets/app/claude-app-lit-schematic.jpg" alt="Claude 앱 캡처: 원심 펌프 한 대와 열교환기, ISA 태그, 유량 제어 루프가 들어간 냉각수 루프 P&ID 요청. 단계 목록에 wjgoarxiv-skills-app의 lit-schematic 스킬 불러옴과 A3로 답한 시트 크기 질문이 보이고, 오른쪽 패널에 범례와 표제란이 있는 P&ID가 열려 있습니다."></td>
+  </tr>
+  <tr>
+    <td><sub>Claude 앱의 lit-xlsx, 2026-12-13 캡처</sub></td>
+    <td><sub>Claude 앱의 lit-schematic, 2026-12-13 캡처</sub></td>
+  </tr>
+</table>
+
 | | Claude Code | Claude 앱 |
 | --- | --- | --- |
 | 마켓플레이스 추가 | `claude plugin marketplace add wjgoarxiv/wjgoarxiv-skills` | 사용자 지정, 플러그인, 추가, 마켓플레이스 추가에 GitHub 주소 |

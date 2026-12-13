@@ -533,6 +533,23 @@ different way from Claude Code, so it has its own steps. Nothing here runs in a 
 3. Start a new chat and ask for what a skill makes. The skills answer as `wjgoarxiv-skills-app:lit-xlsx`,
    `wjgoarxiv-skills-app:lit-pptx` and so on.
 
+<p align="center">
+  <img src="docs/assets/app/app-desk.en.webp" width="900" alt="A rendered desk scene with a widescreen monitor. On its screen is an unedited capture of the Claude app: the chat asks lit-xlsx for a monthly budget workbook, the steps list shows the skill lit-xlsx loaded from wjgoarxiv-skills-app, and the panel on the right shows the finished budget sheet.">
+</p>
+<p align="center"><sub>The desk and monitor are a 3D render. The screen is a real Claude app capture from 2026-12-13, not
+redrawn.</sub></p>
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/assets/app/claude-app-lit-xlsx.jpg" alt="Claude app capture: a request for a monthly budget .xlsx with five items, budget, actual and difference columns, and formula totals. The steps show the skill lit-xlsx loaded from wjgoarxiv-skills-app, a build script, a recalculation and audit, and a render of the sheet; the right panel shows the workbook with the totals row."></td>
+    <td width="50%"><img src="docs/assets/app/claude-app-lit-schematic.jpg" alt="Claude app capture: a request for a cooling-water loop P&ID with one centrifugal pump, a heat exchanger, ISA tags and a flow control loop. The steps show the skill lit-schematic loaded from wjgoarxiv-skills-app and a sheet-size question answered A3; the right panel shows the drawn P&ID with a legend and title block."></td>
+  </tr>
+  <tr>
+    <td><sub>lit-xlsx in the Claude app, 2026-12-13 capture</sub></td>
+    <td><sub>lit-schematic in the Claude app, 2026-12-13 capture</sub></td>
+  </tr>
+</table>
+
 | | Claude Code | Claude app |
 | --- | --- | --- |
 | Add the marketplace | `claude plugin marketplace add wjgoarxiv/wjgoarxiv-skills` | Customize, Plugins, Add, Add marketplace, the GitHub URL |

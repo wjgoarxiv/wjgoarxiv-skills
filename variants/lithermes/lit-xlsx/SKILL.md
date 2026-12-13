@@ -14,9 +14,8 @@ audit it, render it, look at it, and only then hand it over.
 
 This is the Hermes edition, copied into `${HERMES_HOME:-~/.hermes}/skills/lit-xlsx`. Hermes lists it in
 `<available_skills>`, loads it with `skill_view("lit-xlsx")` and gives it the slash command `/lit-xlsx`. Hermes
-replaces `${HERMES_SKILL_DIR}` in this file with the folder that holds it, so the commands below use that token; the
-reference files say `<skill>` and mean the same folder. Everything it needs is in this folder, and no other skill or
-LitFamily product has to be installed.
+replaces `${HERMES_SKILL_DIR}` in this file with the folder that holds it, so the commands below use that token. Everything
+it needs is in this folder, and no other skill has to be installed.
 
 `${HERMES_SKILL_DIR}` below is the folder that holds this `SKILL.md`. The runtime helpers live in its own `lib/` folder.
 

@@ -181,15 +181,16 @@ names its scripts through that token. Reference files are not substituted; they 
   `lib/` runtime files and `LICENSE`. The hashes are in `receipts/variants-lithermes-lit-xlsx.sha256`, a receipt of its
   own (see `variants/AGENTS.md`).
 - `lib/` now sits inside the folder: `sheets-runtime.mjs`, `sheets_bootstrap.py` and
-  `sheets-runtime-lock/requirements.lock`, unchanged apart from comments that said "plugin". The four scripts that
+  `sheets-runtime-lock/requirements.lock`, unchanged apart from comments that said "plugin". The lock file keeps its "sheets plugin" comment byte for byte,
+  because its bytes are the cache key. The four scripts that
   climbed to the plugin's `lib/` with `"..", "..", "..", "lib"` now read `"..", "lib"`. `NOTICE` points at the
   `LICENSE` in this folder.
 - The runtime cache stays `${XDG_CACHE_HOME:-~/.cache}/litfamily/sheets-runtime`, with the `LIT_XLSX_RUNTIME`,
   `LIT_XLSX_PYTHON` and `LIT_XLSX_NODE` overrides. None of them names a product, so there was nothing to rename.
 - SKILL.md: `<plugin>` is gone. The runtime is `<skill>/lib/sheets-runtime.mjs`.
 - SKILL.md has an "In Hermes Agent" section: `<available_skills>`, `skill_view("lit-xlsx")`, `/lit-xlsx`. Every
-  command names its scripts through `${HERMES_SKILL_DIR}`. The reference files keep `<skill>`, because Hermes fills
-  the token only in SKILL.md.
+  command names its scripts through `${HERMES_SKILL_DIR}`. The reference files name scripts by their path inside the
+  folder.
 - Checked from a folder copied alone, with a fresh runtime in a temporary folder: `make_templates.py --kind all` built
   the four templates, and `recalc.py` and `audit_xlsx.py` both exited 0 on each one (0 critical, 0 warning).
   `render_sheets.py` wrote one PNG per sheet. With `lib/` removed, the scripts stop with `No module named

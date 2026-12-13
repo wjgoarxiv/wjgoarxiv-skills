@@ -3,6 +3,7 @@
 // motion cache: pinned engine deps (npm ci), pinned and hash-verified fonts with their licences,
 // and, when asked, the librosa venv (--audio) or the word-timing plan (--word-timing). status only
 // reads. A render never installs anything; an unwarmed cache is BLOCKED 14.
+import { spawnSync } from "node:child_process";
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -71,4 +72,10 @@ const invokedDirectly = (() => {
   }
 })();
 
-if (invokedDirectly) process.exitCode = await main(process.argv.slice(2));
+// Node's fetch ignores HTTPS_PROXY unless NODE_USE_ENV_PROXY is set at start-up (the Claude app's
+// sandbox reaches the web only through its proxy), so an install there re-runs itself with it set.
+const proxied = (env) => Boolean(env.HTTPS_PROXY || env.https_proxy) && !env.NODE_USE_ENV_PROXY;
+if (invokedDirectly && process.argv[2] === "install" && proxied(process.env)) {
+  const run = spawnSync(process.execPath, process.argv.slice(1), { stdio: "inherit", env: { ...process.env, NODE_USE_ENV_PROXY: "1" } });
+  process.exitCode = run.status ?? 1;
+} else if (invokedDirectly) process.exitCode = await main(process.argv.slice(2));

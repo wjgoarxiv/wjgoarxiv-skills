@@ -944,6 +944,16 @@ throw away every cache already on disk.
   two unlabelled renders the critic preferred. Both are optional and apply to any film. A round the critic did not
   prefer, and a last verdict of rebuild or recapture, are open items in the reply; neither holds a finished film.
 
+`video-covers` 0.1.22:
+- `skills/lit-typographic-motion/fonts/licences/Apache-2.0.txt` (new, written here): the Apache-2.0 text for the Meslo
+  font, byte for byte the pinned `cfc7749b…` file. `fonts/manifest.json` and `engine/node/runtime.mjs` (edited after
+  the move) copy it from the skill instead of downloading it, because some sandboxes, the Claude app's among them,
+  get a 403 from www.apache.org.
+- `scripts/motion-runtime.mjs` (edited after the move): when `HTTPS_PROXY` is set, `install` re-runs itself with
+  `NODE_USE_ENV_PROXY=1` so Node's downloads go through the proxy.
+- `SKILL.md` (edited after the move): on exit 14 in the Claude app, the chat's own sandbox is the only shell, so the
+  skill runs the install there instead of asking for a terminal outside the session.
+
 `video-covers` 0.1.21:
 - `lib/motion-render-gate.mjs` (edited after the move): only a `node <path>/motion.mjs <subcommand>` call counts as a
   render, so an echo, heredoc or grep that merely mentions the CLI no longer arms the done-check and holds the turn.

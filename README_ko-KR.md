@@ -927,6 +927,16 @@ grok plugin install "<path to your wjgoarxiv-skills clone>/variants/litgrok/lit-
   쪽을 `pair`로 기록합니다. 둘 다 선택 항목이고 모든 영상에 쓸 수 있습니다. critic이 새 라운드를 고르지 않았거나 마지막
   판정이 rebuild 또는 recapture이면 답변에 남는 미해결 항목이 되고, 끝난 영상을 붙잡지는 않습니다.
 
+`video-covers` 0.1.22:
+- `skills/lit-typographic-motion/fonts/licences/Apache-2.0.txt`(새 파일, 여기서 씀): Meslo 폰트에 딸린 Apache-2.0
+  원문으로, 고정된 `cfc7749b…` 파일과 바이트가 같습니다. `fonts/manifest.json`과 `engine/node/runtime.mjs`(옮긴 뒤
+  고침)는 이 파일을 내려받지 않고 스킬 안에서 복사합니다. Claude 앱을 비롯한 일부 샌드박스에서는 www.apache.org가
+  403을 내기 때문입니다.
+- `scripts/motion-runtime.mjs`(옮긴 뒤 고침): `HTTPS_PROXY`가 있으면 `install`이 `NODE_USE_ENV_PROXY=1`을 켜고 자신을
+  다시 실행합니다. 그래서 Node의 내려받기가 프록시를 거칩니다.
+- `SKILL.md`(옮긴 뒤 고침): Claude 앱에서 exit 14가 나면 채팅의 샌드박스가 유일한 셸이므로, 세션 밖 터미널을 요구하지
+  않고 그 자리에서 설치를 실행합니다.
+
 `video-covers` 0.1.21:
 - `lib/motion-render-gate.mjs`(옮긴 뒤 고침): `node <경로>/motion.mjs <하위 명령>` 호출만 렌더로 칩니다. CLI 이름이
   들어 있을 뿐인 echo, heredoc, grep은 더 이상 완료 검사를 켜서 턴을 붙잡지 않습니다. 세션 기록 파일이 디스크에 없으면

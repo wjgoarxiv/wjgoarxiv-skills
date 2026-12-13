@@ -259,7 +259,12 @@ export async function installFonts({ env = process.env, log = () => {} } = {}) {
     }
     log(`fetching ${key} (${spec.bytes ?? "?"} bytes) from ${spec.url}`);
     writeAtomic(path.join(fontsDir(env), spec.file), await fetchBytes(spec.url, { sha256: spec.sha256, env }));
-    for (const l of spec.licence) writeAtomic(path.join(fontsDir(env), l.file), await fetchBytes(l.url, { sha256: l.sha256, env }));
+    // A licence text shipped with the skill (`bundled`) is copied, not fetched: some sandboxes block its host.
+    for (const l of spec.licence) {
+      const bytes = l.bundled ? readFileSync(path.join(FONT_ROOT, l.bundled)) : await fetchBytes(l.url, { sha256: l.sha256, env });
+      if (sha256(bytes) !== l.sha256) throw new Error(`sha256 mismatch for ${l.bundled ?? l.url}`);
+      writeAtomic(path.join(fontsDir(env), l.file), bytes);
+    }
     const after = checkFont(key, font, env);
     if (!after.ok) throw new Error(`font ${key} failed verification after fetch: ${after.problem}`);
     done.push(key);

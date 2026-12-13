@@ -187,7 +187,8 @@ update.
   `lib/` runtime files and `LICENSE`. The hashes are in `receipts/variants-litgravity-lit-xlsx.sha256`, a receipt of its
   own (see `variants/AGENTS.md`).
 - `lib/` now sits inside the folder: `sheets-runtime.mjs`, `sheets_bootstrap.py` and
-  `sheets-runtime-lock/requirements.lock`, unchanged apart from comments that said "plugin". The four scripts that
+  `sheets-runtime-lock/requirements.lock`, unchanged apart from comments that said "plugin". The lock file keeps its "sheets plugin" comment byte for byte,
+  because its bytes are the cache key. The four scripts that
   climbed to the plugin's `lib/` with `"..", "..", "..", "lib"` now read `"..", "lib"`. `NOTICE` points at the
   `LICENSE` in this folder.
 - The runtime cache stays `${XDG_CACHE_HOME:-~/.cache}/litfamily/sheets-runtime`, with the `LIT_XLSX_RUNTIME`,

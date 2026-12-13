@@ -16,7 +16,7 @@ This is the Antigravity edition. agy loads it from `~/.gemini/config/skills/lit-
 `.agents/skills/lit-xlsx/`; `/lit-xlsx <request>` calls it, and so does any spreadsheet request agy matches to the
 description. `<skill>` is the folder agy listed for it. When the user hands the decisions over ("알아서", "you choose")
 or the run is headless (`agy -p`), ask nothing and state each default under the title. Everything it needs is in
-this folder, and no other skill or LitFamily product has to be installed.
+this folder, and no other skill has to be installed.
 
 `<skill>` below is the folder that holds this `SKILL.md`. The runtime helpers live in its own `lib/` folder.
 

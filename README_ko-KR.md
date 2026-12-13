@@ -20,7 +20,8 @@
 
 # LitFamily Extensions
 
-저장소와 Claude Code 마켓플레이스 이름은 `wjgoarxiv-skills`입니다. 아래 설치 명령에도 이 이름이 들어갑니다.
+저장소 이름은 `wjgoarxiv-skills`입니다. Claude Code와 Claude 앱, 그리고 다른 하네스 여섯 곳에서 쓰며, Claude 마켓플레이스
+이름도 같아서 아래 설치 명령에 이 이름이 들어갑니다.
 
 LitFamily를 위한 콘텐츠 스킬 아홉 개입니다. LitFamily는 계획, 루프, 목표, 리뷰로 이어지는 같은 작업 방식을 일곱 코딩
 에이전트에 붙여 주는 애드온 묶음입니다. 발표자료, 문서, 그림, 화면, 영상, README를 만들고, 필요한 것만 골라 설치하며,
@@ -63,11 +64,11 @@ d="$HOME/.claude/extension-backups/$(date +%Y%m%d-%H%M%S)"; mkdir -p "$d" && mv 
 d=".claude/extension-backups/$(date +%Y%m%d-%H%M%S)"; mkdir -p "$d" && mv .claude/skills/lit-pptx "$d"/
 ```
 
-그다음 아무 폴더에서나 실행하세요. `all` 플러그인 하나로 모든 패밀리가 한 번에 설치됩니다:
+그다음 아무 폴더에서나 실행하세요. `wjgoarxiv-skills-code` 플러그인 하나로 모든 패밀리가 한 번에 설치됩니다:
 
 ```bash
 claude plugin marketplace add wjgoarxiv/wjgoarxiv-skills
-claude plugin install all@wjgoarxiv-skills
+claude plugin install wjgoarxiv-skills-code@wjgoarxiv-skills
 ```
 
 원하는 패밀리만 설치하려면 그 패밀리 줄만 남겨서 돌리세요:
@@ -424,7 +425,7 @@ OpenCode에서는 복사본이 같은 이름의 LitOpenCode 안내 폴더 자리
 | 하네스 | 들어가는 것 | 명령 |
 | --- | --- | --- |
 | [Claude Code](#claude-code) | 패밀리 플러그인 하나 | 살펴보기, 옆으로 옮기기, 설치 |
-| [Claude 앱](#claude-앱) | `wjgoarxiv-skills` 플러그인 | 마켓플레이스 추가, 설치 |
+| [Claude 앱](#claude-앱) | `wjgoarxiv-skills-app` 플러그인 | 마켓플레이스 추가, 설치 |
 | [Codex CLI](#codex-cli) | `variants/litcodex/<id>/` | 살펴보기, 옆으로 옮기기, 복사, 영수증 |
 | [OpenCode](#opencode) | `variants/litopencode/<id>/` | 살펴보기, 옆으로 옮기기, 복사, 영수증 |
 | [Grok Build](#grok-build) | `variants/litgrok/<id>/`를 플러그인으로 | 확인 두 줄, 설치 |
@@ -445,7 +446,7 @@ Claude Code에서는 패밀리를 이 마켓플레이스의 플러그인으로 �
 | 살펴보기 | `~/.claude/skills`나 프로젝트 `.claude/skills`의 `lit-pptx` 폴더를 보여 줌 | 그 폴더가 `decks:lit-pptx` 옆에 함께 불려 와 부딪침 | 없음 |
 | 옆으로 옮기기 | 개인 복사본(둘째 줄)이나 프로젝트 복사본(셋째 줄)을 `.claude` 옆 날짜별 `extension-backups/`로 통째로 옮김 | Claude Code는 이 폴더를 읽지 않음 | 폴더 하나 이동 |
 | 마켓플레이스 추가 | `wjgoarxiv/wjgoarxiv-skills`를 등록 | 패밀리 플러그인이 여기서 옴 | 있음 |
-| 설치 | `all`(모든 패밀리를 의존성으로 함께 설치)이나 적은 패밀리를 설치 | 한 줄로 전부, 또는 쓰는 패밀리만 받음 | 있음 |
+| 설치 | `wjgoarxiv-skills-code`(모든 패밀리를 의존성으로 함께 설치)나 적은 패밀리를 설치 | 한 줄로 전부, 또는 쓰는 패밀리만 받음 | 있음 |
 
 </details>
 
@@ -470,26 +471,27 @@ Claude 앱(claude.ai와 데스크톱 앱)도 같은 마켓플레이스에서 플
 따로 있습니다. 터미널은 쓰지 않습니다.
 
 1. 사용자 지정, 플러그인, 추가, 마켓플레이스 추가를 열고 `https://github.com/wjgoarxiv/wjgoarxiv-skills`를 넣습니다.
-2. 목록에서 `wjgoarxiv-skills`를 설치합니다. 모든 패밀리의 스킬이 이 플러그인 하나에 들어 있습니다.
-3. 새 채팅을 열고 스킬이 만드는 것을 요청합니다. 스킬은 `wjgoarxiv-skills:lit-xlsx`, `wjgoarxiv-skills:lit-pptx`
+2. 목록에서 `wjgoarxiv-skills-app`을 설치합니다. 모든 패밀리의 스킬이 이 플러그인 하나에 들어 있습니다.
+3. 새 채팅을 열고 스킬이 만드는 것을 요청합니다. 스킬은 `wjgoarxiv-skills-app:lit-xlsx`, `wjgoarxiv-skills-app:lit-pptx`
    같은 이름으로 응답합니다.
 
 | | Claude Code | Claude 앱 |
 | --- | --- | --- |
 | 마켓플레이스 추가 | `claude plugin marketplace add wjgoarxiv/wjgoarxiv-skills` | 사용자 지정, 플러그인, 추가, 마켓플레이스 추가에 GitHub 주소 |
-| 한 번에 전부 | `all`(패밀리를 의존성으로 함께 설치) | `wjgoarxiv-skills`(스킬이 안에 들어 있음) |
-| 일부 패밀리만 | 패밀리를 하나씩 설치 | 패밀리를 하나씩 설치하고 `wjgoarxiv-skills`는 빼기 |
-| 스킬 이름 | `<family>:<id>`, 예: `sheets:lit-xlsx` | `wjgoarxiv-skills:<id>`, 패밀리로 설치하면 `<family>:<id>` |
+| 한 번에 전부 | `wjgoarxiv-skills-code`(패밀리를 의존성으로 함께 설치) | `wjgoarxiv-skills-app`(스킬이 안에 들어 있음) |
+| 일부 패밀리만 | 패밀리를 하나씩 설치 | 패밀리를 하나씩 설치하고 `wjgoarxiv-skills-app`은 빼기 |
+| 스킬 이름 | `<family>:<id>`, 예: `sheets:lit-xlsx` | `wjgoarxiv-skills-app:<id>`, 패밀리로 설치하면 `<family>:<id>` |
 | 새 버전 | `claude plugin marketplace update` 뒤 `claude plugin update <plugin>@wjgoarxiv-skills` | 마켓플레이스 메뉴의 업데이트 확인, 또는 자동 동기화 |
 | 마켓플레이스 없이 | `claude plugin marketplace add <path to your wjgoarxiv-skills clone>` | `node scripts/app-zips.mjs`로 만든 zip을 사용자 지정, 플러그인, 플러그인 업로드로 올리기 |
 
-- **앱에서는 `all`을 설치하지 마세요.** 앱은 `dependencies`를 따라 설치하지 않아서 `all`만으로는 스킬이 생기지 않습니다.
+- **앱에서는 `wjgoarxiv-skills-code`를 설치하지 마세요.** 앱은 `dependencies`를 따라 설치하지 않아서 이것만으로는 스킬이
+  생기지 않습니다.
 - **한 가지 방법만 쓰세요.** 묶음, 패밀리, zip은 같은 스킬을 불러오므로, 두 가지를 함께 설치하면 모든 스킬이 두 번
   불려 옵니다.
 - **업데이트:** 자동 동기화를 켜려면 Claude GitHub 앱에 저장소 접근 권한을 줘야 합니다. 권한 없이는 업데이트 확인을 씁니다.
 - **채팅마다 샌드박스가 새로 만들어집니다.** 채팅에서 처음 영상을 만들 때는 영상 런타임부터 그 자리에서 설치합니다.
 - 앱에서 lit-xlsx, lit-docx, lit-pptx, lit-scientific-visualization, frontend-ui-ux가 파일을 만들고 자체 검사를 통과했습니다.
-- **Claude Duet:** 위 방법대로 Claude 앱에 `wjgoarxiv-skills`를 설치하면 Duet에서도 그대로 쓸 수 있고, Duet용 설치가
+- **Claude Duet:** 위 방법대로 Claude 앱에 `wjgoarxiv-skills-app`을 설치하면 Duet에서도 그대로 쓸 수 있고, Duet용 설치가
   따로 없습니다. Anthropic의 [Duet 도움말](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet)에
   Claude에서 설정한 스킬이 Duet에도 넘어간다고 적혀 있고, 2026-12-13 시험에서 이 마켓플레이스도 그렇게 됐습니다. Duet이
   스킬 목록을 보여 주었고, lit-xlsx가 Duet의 클라우드 컴퓨터에서 수식이 살아 있는 가계부 엑셀을 만들었습니다. Duet에서
@@ -1176,7 +1178,7 @@ claude plugin validate plugins/figures
 claude plugin validate plugins/design
 claude plugin validate plugins/video-covers
 claude plugin validate plugins/sheets
-claude plugin validate plugins/all
+claude plugin validate plugins/wjgoarxiv-skills-code
 ```
 
 </details>

@@ -12,9 +12,9 @@ const json = (p) => JSON.parse(read(p).toString('utf8'));
 const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? walk(join(dir, d.name)) : [join(dir, d.name)]));
 
 const market = json('.claude-plugin/marketplace.json');
-// The family plugins and all; the Claude app bundle (app/wjgoarxiv-skills) is a built copy of the families, checked in
+// The family plugins and wjgoarxiv-skills-code; the Claude app bundle (app/wjgoarxiv-skills-app) is a built copy of the families, checked in
 // test/app-zips.test.mjs.
-const local = market.plugins.filter((p) => p.name !== 'wjgoarxiv-skills');
+const local = market.plugins.filter((p) => p.name !== 'wjgoarxiv-skills-app');
 const SUPPORT_FOLDERS = { figures: ['lit-humanizer'], design: ['browser-drive', 'lit-diagram-drawer', 'lit-typographic-motion'], 'video-covers': ['lit-pptx'] };
 // Files a plugin writes itself rather than copies: they carry no receipt row.
 const NATIVE_FILES = { 'video-covers': ['plugins/video-covers/hooks/hooks.json', 'plugins/video-covers/hooks/motion-hook.mjs',
@@ -33,9 +33,9 @@ const NATIVE_DIRS = ['plugins/video-covers/skills/lit-strobe-reel/', 'plugins/vi
   'plugins/video-covers/skills/agentvfx/web-bindings/', 'plugins/video-covers/skills/readme-studio/compositions/',
   'plugins/video-covers/skills/lit-typographic-motion/stage-recipes/'];
 // Plugins written here from the start: no file was copied, so they have no receipt file at all.
-const NATIVE_PLUGINS = ['sheets', 'all'];
+const NATIVE_PLUGINS = ['sheets', 'wjgoarxiv-skills-code'];
 // The bundle entry carries no skills: installing it pulls in every family as a dependency.
-const BUNDLE = 'all';
+const BUNDLE = 'wjgoarxiv-skills-code';
 
 test('every marketplace entry is a plugin folder with a manifest and at least one skill', () => {
   assert.equal(market.name, 'wjgoarxiv-skills');

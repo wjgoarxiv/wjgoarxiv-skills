@@ -1,17 +1,17 @@
 #!/usr/bin/env node
-// Build the Claude app uploads: one zip per family and one zip with every family (wjgoarxiv-skills-<version>.zip).
+// Build the Claude app uploads: one zip per family and one zip with every family (wjgoarxiv-skills-app-<version>.zip).
 // Files come from `git ls-files`, so caches and other untracked files never ship. Each zip passes the upload gate
 // first: the refusals the app has shown (a top-level bin/, < or > in a description) plus its name and length limits.
 // Usage: node scripts/app-zips.mjs [--out <dir>]   (default dist/app)
-//        node scripts/app-zips.mjs --tree [<dir>]  writes only the bundle as a plugin folder (default app/wjgoarxiv-skills,
-//                                                  the folder the marketplace's wjgoarxiv-skills entry installs)
+//        node scripts/app-zips.mjs --tree [<dir>]  writes only the bundle as a plugin folder (default app/wjgoarxiv-skills-app,
+//                                                  the folder the marketplace's wjgoarxiv-skills-app entry installs)
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const BUNDLE = 'all';
+const BUNDLE = 'wjgoarxiv-skills-code';
 // The one path two families carry with different bytes; the decks copy names both lit-pptx and lit-docx.
 const PICK = { 'lib/office-runtime.mjs': 'decks' };
 
@@ -93,7 +93,7 @@ export const bundleVersion = () => {
   }, 0);
   return `${manifest(BUNDLE).version.split('.').slice(0, 2).join('.')}.${n}`;
 };
-export const BUNDLE_DIR = 'app/wjgoarxiv-skills';
+export const BUNDLE_DIR = 'app/wjgoarxiv-skills-app';
 
 // The bundle plugin: { path -> source file } and its plugin.json.
 export function bundlePlugin() {
@@ -101,7 +101,7 @@ export function bundlePlugin() {
   const all = manifest(BUNDLE);
   const licenses = [...new Set(families.flatMap((f) => manifest(f).license.split(' AND ')))];
   return [new Map([...files].map(([p, f]) => [p, join(root, 'plugins', f, p)])),
-    { name: 'wjgoarxiv-skills', description: all.description, version: bundleVersion(), author: all.author, license: licenses.join(' AND '), keywords: all.keywords, skills: './skills' }];
+    { name: 'wjgoarxiv-skills-app', description: all.description, version: bundleVersion(), author: all.author, license: licenses.join(' AND '), keywords: all.keywords, skills: './skills' }];
 }
 
 function writeTree(tree, files, plugin) {
@@ -121,7 +121,7 @@ function main() {
   const { families, conflicts } = planBundle();
   const red = conflicts.map((c) => `bundle: ${c}`);
   const jobs = families.map((family) => [family, new Map(familyFiles(family).map((p) => [p, join(root, 'plugins', family, p)])), manifest(family)]);
-  jobs.push(['wjgoarxiv-skills', ...bundlePlugin()]);
+  jobs.push(['wjgoarxiv-skills-app', ...bundlePlugin()]);
   for (const [name, tree, plugin] of jobs) red.push(...gate(tree, plugin).map((r) => `${name}: ${r}`));
   if (red.length) {
     console.error(`GATE RED\n${red.join('\n')}`);

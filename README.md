@@ -20,8 +20,8 @@
 
 # LitFamily Extensions
 
-The repository and its Claude Code marketplace are named `wjgoarxiv-skills`, and the install lines below use
-that name.
+The repository is named `wjgoarxiv-skills`. It serves Claude Code, the Claude app and six other harnesses, and its
+Claude marketplace carries the same name, so the install lines below use it.
 
 Nine content skills for LitFamily, my set of add-ons that brings one way of working (plans, loops, goals, reviews) to
 seven coding agents. They make decks, documents, figures, interfaces, films and READMEs, and you install only the ones
@@ -63,11 +63,11 @@ d="$HOME/.claude/extension-backups/$(date +%Y%m%d-%H%M%S)"; mkdir -p "$d" && mv 
 d=".claude/extension-backups/$(date +%Y%m%d-%H%M%S)"; mkdir -p "$d" && mv .claude/skills/lit-pptx "$d"/
 ```
 
-Then run from any folder. The `all` plugin installs every family at once:
+Then run from any folder. The `wjgoarxiv-skills-code` plugin installs every family at once:
 
 ```bash
 claude plugin marketplace add wjgoarxiv/wjgoarxiv-skills
-claude plugin install all@wjgoarxiv-skills
+claude plugin install wjgoarxiv-skills-code@wjgoarxiv-skills
 ```
 
 Or install only the families you want, keeping their lines:
@@ -433,7 +433,7 @@ lines.
 | Harness | What goes in | Lines |
 | --- | --- | --- |
 | [Claude Code](#claude-code) | One family plugin | Check, move aside, install |
-| [Claude app](#claude-app) | The `wjgoarxiv-skills` plugin | Add marketplace, install |
+| [Claude app](#claude-app) | The `wjgoarxiv-skills-app` plugin | Add marketplace, install |
 | [Codex CLI](#codex-cli) | `variants/litcodex/<id>/` | Check, move aside, copy, receipt |
 | [OpenCode](#opencode) | `variants/litopencode/<id>/` | Check, move aside, copy, receipt |
 | [Grok Build](#grok-build) | `variants/litgrok/<id>/` as a plugin | Two checks, install |
@@ -454,7 +454,7 @@ check and install lines are in [Quick start](#quick-start).
 | Check | Lists a `lit-pptx` folder in `~/.claude/skills` or a project's `.claude/skills` | Such a folder loads beside `decks:lit-pptx` and competes with it | No |
 | Move aside | Moves a personal (line 2) or project (line 3) copy whole into a dated `extension-backups/` beside its `.claude` folder | Claude Code does not read that folder | Moves one folder |
 | Add marketplace | Registers `wjgoarxiv/wjgoarxiv-skills` | The family plugins come from it | Yes |
-| Install | Installs `all` (every family, pulled in as dependencies) or each family you list | One line for everything, or only the families you use | Yes |
+| Install | Installs `wjgoarxiv-skills-code` (every family, pulled in as dependencies) or each family you list | One line for everything, or only the families you use | Yes |
 
 </details>
 
@@ -480,27 +480,28 @@ The Claude app (claude.ai and the desktop app) takes plugins from the same marke
 different way from Claude Code, so it has its own steps. Nothing here runs in a terminal.
 
 1. Open Customize, Plugins, Add, Add marketplace, and enter `https://github.com/wjgoarxiv/wjgoarxiv-skills`.
-2. From that list, install `wjgoarxiv-skills`. It is one plugin with every family's skills inside.
-3. Start a new chat and ask for what a skill makes. The skills answer as `wjgoarxiv-skills:lit-xlsx`,
-   `wjgoarxiv-skills:lit-pptx` and so on.
+2. From that list, install `wjgoarxiv-skills-app`. It is one plugin with every family's skills inside.
+3. Start a new chat and ask for what a skill makes. The skills answer as `wjgoarxiv-skills-app:lit-xlsx`,
+   `wjgoarxiv-skills-app:lit-pptx` and so on.
 
 | | Claude Code | Claude app |
 | --- | --- | --- |
 | Add the marketplace | `claude plugin marketplace add wjgoarxiv/wjgoarxiv-skills` | Customize, Plugins, Add, Add marketplace, the GitHub URL |
-| Everything at once | `all` (pulls the families in as dependencies) | `wjgoarxiv-skills` (the skills are inside it) |
-| Only some families | Install each family | Install each family, and leave out `wjgoarxiv-skills` |
-| Skill names | `<family>:<id>`, for example `sheets:lit-xlsx` | `wjgoarxiv-skills:<id>`, or `<family>:<id>` for a family install |
+| Everything at once | `wjgoarxiv-skills-code` (pulls the families in as dependencies) | `wjgoarxiv-skills-app` (the skills are inside it) |
+| Only some families | Install each family | Install each family, and leave out `wjgoarxiv-skills-app` |
+| Skill names | `<family>:<id>`, for example `sheets:lit-xlsx` | `wjgoarxiv-skills-app:<id>`, or `<family>:<id>` for a family install |
 | New versions | `claude plugin marketplace update`, then `claude plugin update <plugin>@wjgoarxiv-skills` | Check for updates in the marketplace menu, or turn on sync |
 | Without the marketplace | `claude plugin marketplace add <path to your wjgoarxiv-skills clone>` | Upload a zip from `node scripts/app-zips.mjs` (Customize, Plugins, Upload plugin) |
 
-- **Do not install `all` in the app.** The app does not follow `dependencies`, so `all` alone adds no skills.
+- **Do not install `wjgoarxiv-skills-code` in the app.** The app does not follow `dependencies`, so it adds no skills
+  there.
 - **Pick one way.** The bundle, the families and the zips each load the same skills; installing two of them loads every
   skill twice.
 - **Updates:** sync asks for the Claude GitHub app's access to the repository; without it, use Check for updates.
 - **Each chat has a fresh sandbox.** The first film in a chat installs the film runtime there first.
 - In the app, lit-xlsx, lit-docx, lit-pptx, lit-scientific-visualization and frontend-ui-ux made their files and passed
   their own checks.
-- **Claude Duet:** install `wjgoarxiv-skills` in the Claude app as above and Duet picks it up; there is no separate
+- **Claude Duet:** install `wjgoarxiv-skills-app` in the Claude app as above and Duet picks it up; there is no separate
   Duet install. Anthropic's [Duet help article](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet)
   says the skills you set up in Claude carry over, and a test on 2026-12-13 confirmed it for this marketplace: Duet
   listed the skills and lit-xlsx built a working budget workbook on Duet's cloud computer. Only lit-xlsx has been run
@@ -1205,7 +1206,7 @@ claude plugin validate plugins/figures
 claude plugin validate plugins/design
 claude plugin validate plugins/video-covers
 claude plugin validate plugins/sheets
-claude plugin validate plugins/all
+claude plugin validate plugins/wjgoarxiv-skills-code
 ```
 
 </details>

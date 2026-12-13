@@ -21,10 +21,10 @@ test('the app bundle merges every family with no conflicting file and keeps ever
 });
 
 test('every family and the bundle pass the app upload gate', () => {
-  for (const family of manifest('all').dependencies) assert.deepEqual(gate(tree(family), manifest(family)), [], family);
+  for (const family of manifest('wjgoarxiv-skills-code').dependencies) assert.deepEqual(gate(tree(family), manifest(family)), [], family);
   const { files } = planBundle();
   const merged = new Map([...files].map(([p, f]) => [p, join(root, 'plugins', f, p)]));
-  assert.deepEqual(gate(merged, { name: 'wjgoarxiv-skills', description: manifest('all').description }), []);
+  assert.deepEqual(gate(merged, { name: 'wjgoarxiv-skills-app', description: manifest('wjgoarxiv-skills-code').description }), []);
 });
 
 test('the gate refuses what the app refused: a top-level bin/ and < or > in a description', () => {
@@ -37,9 +37,9 @@ test('the gate refuses what the app refused: a top-level bin/ and < or > in a de
 
 // The marketplace's wjgoarxiv-skills entry installs this folder in the Claude app, which ignores dependencies. It is
 // rebuilt with `node scripts/app-zips.mjs --tree`; this fails until it is.
-test('app/wjgoarxiv-skills is the current bundle: same files, same bytes, same plugin.json', () => {
+test('app/wjgoarxiv-skills-app is the current bundle: same files, same bytes, same plugin.json', () => {
   const market = JSON.parse(readFileSync(join(root, '.claude-plugin/marketplace.json'), 'utf8'));
-  assert.ok(market.plugins.some((p) => p.name === 'wjgoarxiv-skills' && p.source === `./${BUNDLE_DIR}`));
+  assert.ok(market.plugins.some((p) => p.name === 'wjgoarxiv-skills-app' && p.source === `./${BUNDLE_DIR}`));
   const dir = join(root, BUNDLE_DIR);
   const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]));
   const [files, plugin] = bundlePlugin();

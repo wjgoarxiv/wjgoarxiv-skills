@@ -8,14 +8,14 @@
   },
   "plugins": [
     {
-      "name": "all",
-      "source": "./plugins/all",
-      "description": "Claude Code: every family in one install (decks, documents, figures, design, video-covers and sheets, pulled in as dependencies). The Claude app does not follow dependencies; install wjgoarxiv-skills there."
+      "name": "wjgoarxiv-skills-code",
+      "source": "./plugins/wjgoarxiv-skills-code",
+      "description": "Claude Code: every family in one install (decks, documents, figures, design, video-covers and sheets, pulled in as dependencies). The Claude app does not follow dependencies; install wjgoarxiv-skills-app there."
     },
     {
-      "name": "wjgoarxiv-skills",
-      "source": "./app/wjgoarxiv-skills",
-      "description": "Claude app: every family in one plugin (decks, documents, figures, design, video-covers and sheets, all skills inside). Install this or the families, not both. In Claude Code use all."
+      "name": "wjgoarxiv-skills-app",
+      "source": "./app/wjgoarxiv-skills-app",
+      "description": "Claude app: every family in one plugin (decks, documents, figures, design, video-covers and sheets, all skills inside). Install this or the families, not both. In Claude Code use wjgoarxiv-skills-code."
     },
     {
       "name": "decks",

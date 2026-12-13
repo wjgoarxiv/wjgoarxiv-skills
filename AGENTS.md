@@ -12,11 +12,11 @@ marketplace: one plugin per family under `plugins/<family>/`. Read `README.md` f
    "Edited after the move" in README.md.
 2. Write `receipts/<family>.sha256`, one line per file: `sha256  <source path at commit>  <destination path>`.
 3. Add `plugins/<family>/.claude-plugin/plugin.json`, the family's `LICENSE`, one entry in
-   `.claude-plugin/marketplace.json`, and the family to `dependencies` in `plugins/all/.claude-plugin/plugin.json`.
+   `.claude-plugin/marketplace.json`, and the family to `dependencies` in `plugins/wjgoarxiv-skills-code/.claude-plugin/plugin.json`.
 4. Add the family to the family sections of both READMEs (`What you can make`) and both `docs/reference*.md`
    files (`What each family carries`), English and Korean.
 5. Run `npm test`, `claude plugin validate .`, `claude plugin validate plugins/<family>` and `node scripts/app-zips.mjs`.
-6. Rebuild `app/wjgoarxiv-skills/`, which the `wjgoarxiv-skills` marketplace entry installs in the Claude app, with
+6. Rebuild `app/wjgoarxiv-skills-app/`, which the `wjgoarxiv-skills-app` marketplace entry installs in the Claude app, with
    `node scripts/app-zips.mjs --tree`, and commit it with the family change. Never edit it by hand: `npm test` fails
    until it matches the families. Its version adds up the family versions, so it needs no hand bump.
 

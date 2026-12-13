@@ -1,4 +1,4 @@
-"""Run a lit-xlsx script inside the sheets plugin's own Python runtime.
+"""Run a lit-xlsx script inside this skill's own Python runtime.
 
 Each script calls ``ensure_runtime([...])`` before its third-party imports. Unless it already
 runs inside the pinned environment, the script asks ``sheets-runtime.mjs python`` for the

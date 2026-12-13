@@ -129,3 +129,23 @@ Changes that apply to every folder:
 - `SKILL.md`: the product's managed install and doctor line, the `doctor-install` feature id and the banner line are
   replaced by the copy instruction (the whole folder, so the templates run). Everything else was already inside the
   folder.
+
+## lit-xlsx
+
+- This one did not come from a product. lit-xlsx was written in this repository, and no product ever shipped it, so its
+  unchanged copy is this repository's `plugins/sheets/skills/lit-xlsx` at commit `0671380`, plus the plugin's
+  `lib/` runtime files and `LICENSE`. The hashes are in `receipts/variants-litopencode-lit-xlsx.sha256`, a receipt of its
+  own (see `variants/AGENTS.md`).
+- `lib/` now sits inside the folder: `sheets-runtime.mjs`, `sheets_bootstrap.py` and
+  `sheets-runtime-lock/requirements.lock`, unchanged apart from comments that said "plugin". The four scripts that
+  climbed to the plugin's `lib/` with `"..", "..", "..", "lib"` now read `"..", "lib"`. `NOTICE` points at the
+  `LICENSE` in this folder.
+- The runtime cache stays `${XDG_CACHE_HOME:-~/.cache}/litfamily/sheets-runtime`, with the `LIT_XLSX_RUNTIME`,
+  `LIT_XLSX_PYTHON` and `LIT_XLSX_NODE` overrides. None of them names a product, so there was nothing to rename.
+- SKILL.md: `<plugin>` is gone. The runtime is `<skill>/lib/sheets-runtime.mjs`.
+- SKILL.md has an "In OpenCode" section: the folder under `~/.config/opencode/skills`, loaded through OpenCode's skill
+  tool, with no chat route, slash command or doctor line.
+- Checked from a folder copied alone, with a fresh runtime in a temporary folder: `make_templates.py --kind all` built
+  the four templates, and `recalc.py` and `audit_xlsx.py` both exited 0 on each one (0 critical, 0 warning).
+  `render_sheets.py` wrote one PNG per sheet. With `lib/` removed, the scripts stop with `No module named
+  'sheets_bootstrap'` and reach nothing outside the folder.

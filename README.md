@@ -29,14 +29,20 @@ you need. Each one also works without any LitFamily product. Claude Code also ge
 alone, among them `lit-xlsx` for Excel workbooks.
 
 > [!TIP]
-> On Claude Code, the lines in [Quick start](#quick-start) install one family; then ask your agent for a deck. Every
-> other harness clones this repository once and copies one folder.
+> **In short**
+> - **You ask** for a deck, a Word report, a plot, a P&ID, a web page, a short film or an Excel workbook.
+> - **A skill makes the real file** (`.pptx`, `.docx`, PNG/SVG/PDF, HTML, WebP/MP4, `.xlsx`) and checks it before
+>   handing it over. See [Examples](#examples).
+> - **Claude Code:** [Quick start](#quick-start) installs one family. **Claude app:** [Claude app](#claude-app) installs
+>   one plugin. **Other agents:** clone once and copy one folder, see
+>   [Pick one skill for one harness](#pick-one-skill-for-one-harness).
 
 ## Pick your path
 
 | I want to… | Do this | Go to |
 | --- | --- | --- |
 | See what each skill makes | Read the skill table and family pictures | [What you can make](#what-you-can-make) |
+| See real results first | A P&ID, an equipment cutaway and a plot, each with the request that made it | [Examples](#examples) |
 | Install on Claude Code | Add the marketplace, install one family | [Quick start](#quick-start) |
 | Install in the Claude app (claude.ai, desktop) | Add the marketplace in Customize, install one plugin | [Claude app](#claude-app) |
 | Install on another harness | Clone once, copy one folder | [Pick one skill for one harness](#pick-one-skill-for-one-harness) |
@@ -126,6 +132,47 @@ with `readme-studio`.
 The pictures on this page are samples too. The cover at the top is a silent, seamless README cover loop, exactly the
 kind of thing `video-covers` makes; the big picture, the skill map and the install paths come from
 `lit-diagram-drawer`, and the plant and the manifold from `lit-schematic`.
+
+### Examples
+
+Three requests, typed in Korean as a user would, and the files that came back. The same three requests also ran in the
+Claude app on 2026-12-13 and reached the same skills.
+
+**1. A P&ID** with `lit-schematic`
+
+> P&ID 그려 줘: 원료 탱크 → 원심 펌프 → 쉘앤튜브 열교환기 → 반응기. 반응기 레벨 제어 루프와 열교환기 출구 온도 제어 루프
+> 포함, ISA-5.1 태그 사용
+
+<p align="center">
+  <img src="docs/assets/examples/pid.png" width="900" alt="A3 P&ID of a reactor feed train: feed tank TK-101, centrifugal pump P-101, shell-and-tube heater E-101 and stirred reactor R-101, with level loop LT-101, LIC-101, LV-101 and temperature loop TT-201, TIC-201, TV-201, a legend, notes and a title block.">
+</p>
+
+You get an A3 sheet as SVG, PDF and PNG with ISA-5.1 tags, both control loops, a legend and a title block. Sizes and
+set points the request did not give are marked as placeholders in the drawing notes.
+
+**2. Equipment during a factory acceptance test (FAT)** with `lit-schematic`
+
+> FAT(공장 인수 시험) 중인 스키드형 펌프·열교환기 설비를 아이소메트릭 컷어웨이로 그려 줘. 스테인리스 배관, 계기, 밸브, 시험용
+> 임시 배관까지 실사처럼
+
+<p align="center">
+  <img src="docs/assets/examples/fat-skid.en.png" width="900" alt="Isometric cutaway of a skid-mounted pump and heat exchanger under factory acceptance test: motor and end-suction pump, a shell-and-tube exchanger with a window showing the tube bundle and baffles, stainless piping, valves, gauges, a flowmeter, and temporary test piping with a red recirculation hose and a temporary utility tank, labelled in side columns.">
+</p>
+
+You get a labelled isometric cutaway as SVG, PDF and PNG: the pump set, the exchanger opened to show its tubes and
+baffles, the valves and instruments, and the temporary test spool, hoses and tank. It is a shaded illustration in
+material colours, not a photographic render, even when the request says "실사처럼" (lifelike).
+
+**3. A publication plot** with `lit-scientific-visualization`
+
+> 이 데이터로 논문용 그래프 그려 줘. 온도(°C) 10, 20, 30, 40, 50 / 용해도(g/L) 1.2, 2.0, 2.9, 4.1, 5.6, 오차 ±0.2
+
+<p align="center">
+  <img src="docs/assets/examples/plot.png" width="560" alt="Two-panel plot of solubility against temperature: five points with ±0.2 g/L error bars, a weighted exponential fit with a shaded ±1σ band and its parameters, and a residual panel below.">
+</p>
+
+You get PNG, PDF and SVG with error bars, a fit whose parameters are printed on the plot and a residual panel. The fit
+model is the skill's choice when the request names none, so check it before you publish.
 
 ### Quality gates
 
@@ -499,8 +546,15 @@ different way from Claude Code, so it has its own steps. Nothing here runs in a 
   skill twice.
 - **Updates:** sync asks for the Claude GitHub app's access to the repository; without it, use Check for updates.
 - **Each chat has a fresh sandbox.** The first film in a chat installs the film runtime there first.
-- In the app, lit-xlsx, lit-docx, lit-pptx, lit-scientific-visualization and frontend-ui-ux made their files and passed
-  their own checks.
+- In the app, lit-xlsx, lit-docx, lit-pptx, lit-scientific-visualization, lit-schematic (a P&ID and a cutaway),
+  frontend-ui-ux and lit-typographic-motion made their files and passed their own checks.
+- **Name the skill or the file type.** The app has its own tools for slides (Claude Slides), Word files (a built-in
+  `docx` skill) and pages (Claude Design), and a plain request for slides, a Word document or a landing page goes to
+  them. Ask for the file type or name the skill, for example "발표 슬라이드 5장을 .pptx로 만들어 줘",
+  "lit-docx 스킬로 회의록 양식 만들어 줘" or "frontend-ui-ux 스킬로 카페 랜딩 페이지 만들어 줘". In a 2026-12-13 test,
+  spreadsheet and film requests reached lit-xlsx and lit-typographic-motion without a name.
+- **A plot request can pause on a suggestion to set up Claude Science.** Dismiss it (나중에 in the Korean app) and the
+  skill carries on; naming the skill avoided the pause in the same test.
 - **Claude Duet:** install `wjgoarxiv-skills-app` in the Claude app as above and Duet picks it up; there is no separate
   Duet install. Anthropic's [Duet help article](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet)
   says the skills you set up in Claude carry over, and a test on 2026-12-13 confirmed it for this marketplace: Duet

@@ -180,9 +180,11 @@ folder smaller.
   `sheets-runtime-lock/requirements.lock`, unchanged apart from comments that said "plugin". The lock file keeps its "sheets plugin" comment byte for byte,
   because its bytes are the cache key. The four scripts that
   climbed to the plugin's `lib/` with `"..", "..", "..", "lib"` now read `"..", "lib"`. `NOTICE` points at the
-  `LICENSE` in this folder.
+  `LICENSE` in this folder, whose copyright line names wjgoarxiv like the other editions here.
 - The runtime cache stays `${XDG_CACHE_HOME:-~/.cache}/litfamily/sheets-runtime`, with the `LIT_XLSX_RUNTIME`,
-  `LIT_XLSX_PYTHON` and `LIT_XLSX_NODE` overrides. None of them names a product, so there was nothing to rename.
+  `LIT_XLSX_PYTHON` and `LIT_XLSX_NODE` overrides. None of them names a product, so there was nothing to rename. It also
+  differs from the cache folder this product's other editions use, on purpose: the cache key is a hash of the lock file,
+  so every lit-xlsx edition and the Claude plugin share one Python runtime instead of installing it again.
 - SKILL.md: `<plugin>` is gone. The runtime is `<skill>/lib/sheets-runtime.mjs`.
 - SKILL.md has an "In Codex CLI" section: the folder under `${CODEX_HOME:-$HOME/.codex}/skills`, `$lit-xlsx`, the picker
   and implicit requests, and `node <skill>/lib/sheets-runtime.mjs ensure` once outside the sandbox, because the first

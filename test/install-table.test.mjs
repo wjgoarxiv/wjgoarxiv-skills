@@ -161,18 +161,30 @@ test('every variant is a moved skill id, and its receipt matches the unchanged c
       assert.match(rev, /^[0-9a-f]{40}$/u, `${receipt} is committed`);
       const own = read(receipt).toString('utf8').trim().split('\n').map((l) => l.split('  '));
       const copy = blobs(rev, own.map(([, , dest]) => dest));
+      const first = receipt === `receipts/variants-${product}.sha256`;
+      // A later receipt's source is this repository's own plugin, so the copy must equal that file at the same commit.
+      const local = first ? [] : own;
+      const original = blobs(rev, local.map(([, source]) => source));
       for (const [sha, source, dest] of own) {
         assert.ok(source && dest, `${receipt} row has three fields`);
         assert.ok(copy.get(dest), `${dest} is in ${rev.slice(0, 7)}`);
         assert.equal(createHash('sha256').update(copy.get(dest)).digest('hex'), sha, dest);
       }
-      const ids = new Set(own.map(([, , dest]) => dest.split('/')[2]));
+      for (const [sha, source] of local) {
+        assert.ok(original.get(source), `${source} is in ${rev.slice(0, 7)}`);
+        assert.equal(createHash('sha256').update(original.get(source)).digest('hex'), sha, `${source} equals its copy`);
+      }
+      const receiptIds = new Set(own.map(([, , dest]) => dest.split('/')[2]));
       const owned = new Set(own.map(([, , dest]) => dest));
-      const files = git(['ls-tree', '-r', '--name-only', rev, '--', ...[...ids].map((id) => `${dir}/${id}`)]).toString('utf8').trim().split('\n');
+      const scope = first ? [dir] : [...receiptIds].map((id) => `${dir}/${id}`);
+      const files = git(['ls-tree', '-r', '--name-only', rev, '--', ...scope]).toString('utf8').trim().split('\n');
       assert.deepEqual(files.filter((f) => !owned.has(f)), [], `${receipt}: files without a receipt at ${rev.slice(0, 7)}`);
       rows.push(...own);
     }
     const covered = new Set(rows.map(([, , dest]) => dest));
+    for (const id of readdirSync(join(root, dir)).filter((d) => statSync(join(root, dir, d)).isDirectory())) {
+      assert.ok(rows.some(([, , dest]) => dest.startsWith(`${dir}/${id}/`)), `${dir}/${id} is named in a receipt`);
+    }
     const now = walk(join(root, dir)).map((f) => relative(root, f));
     const same = now.length === covered.size && now.every((f) => covered.has(f) && createHash('sha256').update(read(f)).digest('hex') === rows.find((r) => r[2] === f)[0]);
     if (!same) assert.ok(existsSync(join(root, dir, 'CHANGES.md')), `${dir} differs from its receipt, so CHANGES.md says why`);

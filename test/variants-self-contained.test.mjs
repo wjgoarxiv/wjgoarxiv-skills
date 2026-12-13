@@ -53,6 +53,7 @@ function builtPaths(file) {
       return acc && isAbsolute(acc) ? acc : null;
     }
     if (py) {
+      if (/^os\.path\.dirname\(os\.path\.(?:abspath|realpath)\(__file__\)\)$/u.test(e)) return dir;
       m = e.match(/^Path\(__file__\)(?:\.resolve\(\))?((?:\.parent)*)(?:\.parents\[(\d+)\])?((?:\s*\/\s*['"][^'"]*['"])*)$/u);
       if (m) {
         let p = file;

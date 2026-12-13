@@ -38,6 +38,7 @@ alone, among them `lit-xlsx` for Excel workbooks.
 | --- | --- | --- |
 | See what each skill makes | Read the skill table and family pictures | [What you can make](#what-you-can-make) |
 | Install on Claude Code | Add the marketplace, install one family | [Quick start](#quick-start) |
+| Install in the Claude app (claude.ai, desktop) | Add the marketplace in Customize, install one plugin | [Claude app](#claude-app) |
 | Install on another harness | Clone once, copy one folder | [Pick one skill for one harness](#pick-one-skill-for-one-harness) |
 | Update or remove a copy | Rerun the lines, or move the copy aside | [Update and remove](#update-and-remove) |
 | Know where the editions came from | Read the source commits and changes | [How it works](#how-it-works) |
@@ -45,8 +46,9 @@ alone, among them `lit-xlsx` for Excel workbooks.
 
 ## Quick start
 
-Claude Code installs a family straight from GitHub, which makes it the shortest path. Any other harness follows its own
-lines under [Per-harness notes](#per-harness-notes).
+These steps are for Claude Code in a terminal. In the Claude app (claude.ai or the desktop app), follow
+[Claude app](#claude-app) instead. Claude Code installs a family straight from GitHub, which makes it the shortest
+path. Any other harness follows its own lines under [Per-harness notes](#per-harness-notes).
 
 1. Find your skill and its family in the [pick-one table](#pick-one-skill-for-one-harness).
 2. Run the check lines. Line 1 lists a same-name skill of your own; lines 2 and 3 move a personal or project copy aside.
@@ -431,6 +433,7 @@ lines.
 | Harness | What goes in | Lines |
 | --- | --- | --- |
 | [Claude Code](#claude-code) | One family plugin | Check, move aside, install |
+| [Claude app](#claude-app) | The `wjgoarxiv-skills` plugin | Add marketplace, install |
 | [Codex CLI](#codex-cli) | `variants/litcodex/<id>/` | Check, move aside, copy, receipt |
 | [OpenCode](#opencode) | `variants/litopencode/<id>/` | Check, move aside, copy, receipt |
 | [Grok Build](#grok-build) | `variants/litgrok/<id>/` as a plugin | Two checks, install |
@@ -459,16 +462,7 @@ check and install lines are in [Quick start](#quick-start).
   `/plugin install decks@wjgoarxiv-skills`.
 - **Offline:** point the marketplace line at a local clone with
   `claude plugin marketplace add <path to your wjgoarxiv-skills clone>`.
-- **Claude app (claude.ai and the desktop app):** under Customize, Plugins, Add, Add marketplace, enter
-  `https://github.com/wjgoarxiv/wjgoarxiv-skills`, then install `wjgoarxiv-skills` from that list: one plugin with every
-  family's skills inside (they load as `wjgoarxiv-skills:lit-xlsx` and so on). To pick families instead, install them
-  one by one, and leave out `wjgoarxiv-skills` so no skill loads twice. Do not use `all` in the app: the app does not
-  follow `dependencies`, so `all` alone adds no skills. Turn on sync
-  (it asks for the Claude GitHub app's access to the repository) or use Check for updates in the marketplace menu to
-  take new versions. Offline, `node scripts/app-zips.mjs` in a clone writes `dist/app/wjgoarxiv-skills-<version>.zip`
-  (every family in one plugin) and one zip per family for Customize, Plugins, Upload plugin; use either the marketplace
-  or zips, not both, or each skill loads twice. In the app, lit-xlsx, lit-docx and lit-pptx made their files and
-  passed their own checks.
+
 
 **After install:** the skills answer as `decks:lit-pptx`, `documents:lit-docx`, `figures:lit-diagram-drawer`,
 `figures:lit-schematic`, `design:frontend-ui-ux`, `design:visual-qa`, `video-covers:lit-typographic-motion`,
@@ -479,6 +473,33 @@ keeps working: when the skill is installed, the stub it loads points there.
 > `lit-scientific-visualization` loads like the other skills now: Claude can pick it for a plot of measured data,
 > and LitClaude offers it for such a request even without `lit`. Typing
 > `/figures:lit-scientific-visualization <request>` still works.
+
+### Claude app
+
+The Claude app (claude.ai and the desktop app) takes plugins from the same marketplace, but it installs them in a
+different way from Claude Code, so it has its own steps. Nothing here runs in a terminal.
+
+1. Open Customize, Plugins, Add, Add marketplace, and enter `https://github.com/wjgoarxiv/wjgoarxiv-skills`.
+2. From that list, install `wjgoarxiv-skills`. It is one plugin with every family's skills inside.
+3. Start a new chat and ask for what a skill makes. The skills answer as `wjgoarxiv-skills:lit-xlsx`,
+   `wjgoarxiv-skills:lit-pptx` and so on.
+
+| | Claude Code | Claude app |
+| --- | --- | --- |
+| Add the marketplace | `claude plugin marketplace add wjgoarxiv/wjgoarxiv-skills` | Customize, Plugins, Add, Add marketplace, the GitHub URL |
+| Everything at once | `all` (pulls the families in as dependencies) | `wjgoarxiv-skills` (the skills are inside it) |
+| Only some families | Install each family | Install each family, and leave out `wjgoarxiv-skills` |
+| Skill names | `<family>:<id>`, for example `sheets:lit-xlsx` | `wjgoarxiv-skills:<id>`, or `<family>:<id>` for a family install |
+| New versions | `claude plugin marketplace update`, then `claude plugin update <plugin>@wjgoarxiv-skills` | Check for updates in the marketplace menu, or turn on sync |
+| Without the marketplace | `claude plugin marketplace add <path to your wjgoarxiv-skills clone>` | Upload a zip from `node scripts/app-zips.mjs` (Customize, Plugins, Upload plugin) |
+
+- **Do not install `all` in the app.** The app does not follow `dependencies`, so `all` alone adds no skills.
+- **Pick one way.** The bundle, the families and the zips each load the same skills; installing two of them loads every
+  skill twice.
+- **Updates:** sync asks for the Claude GitHub app's access to the repository; without it, use Check for updates.
+- **Each chat has a fresh sandbox.** The first film in a chat installs the film runtime there first.
+- In the app, lit-xlsx, lit-docx, lit-pptx, lit-scientific-visualization and frontend-ui-ux made their files and passed
+  their own checks.
 
 ### Codex CLI
 

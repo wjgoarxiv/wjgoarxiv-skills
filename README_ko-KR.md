@@ -37,6 +37,7 @@ LitFamily 제품 없이도 하나씩 따로 쓸 수 있습니다. Claude Code에
 | --- | --- | --- |
 | 스킬마다 무엇을 만드는지 보기 | 스킬 표와 패밀리 그림 보기 | [만들 수 있는 것](#만들-수-있는-것) |
 | Claude Code에 설치 | 마켓플레이스 추가, 패밀리 하나 설치 | [빠른 시작](#빠른-시작) |
+| Claude 앱(claude.ai, 데스크톱)에 설치 | 사용자 지정에서 마켓플레이스 추가, 플러그인 하나 설치 | [Claude 앱](#claude-앱) |
 | 다른 하네스에 설치 | 한 번 클론, 폴더 하나 복사 | [하네스별로 스킬 하나 설치하기](#하네스별로-스킬-하나-설치하기) |
 | 복사본 업데이트·제거 | 같은 줄을 다시 돌리거나 옆으로 옮기기 | [업데이트와 제거](#업데이트와-제거) |
 | 에디션의 출처 알기 | 원본 커밋과 바뀐 점 보기 | [동작 방식](#동작-방식) |
@@ -44,6 +45,7 @@ LitFamily 제품 없이도 하나씩 따로 쓸 수 있습니다. Claude Code에
 
 ## 빠른 시작
 
+이 단계는 터미널의 Claude Code용입니다. Claude 앱(claude.ai나 데스크톱 앱)이라면 [Claude 앱](#claude-앱)을 따르세요.
 Claude Code는 GitHub에서 패밀리를 바로 설치하므로 가장 짧은 길입니다. 다른 하네스라면
 [하네스별 참고](#하네스별-참고)에 있는 그 하네스의 명령을 따르세요.
 
@@ -422,6 +424,7 @@ OpenCode에서는 복사본이 같은 이름의 LitOpenCode 안내 폴더 자리
 | 하네스 | 들어가는 것 | 명령 |
 | --- | --- | --- |
 | [Claude Code](#claude-code) | 패밀리 플러그인 하나 | 살펴보기, 옆으로 옮기기, 설치 |
+| [Claude 앱](#claude-앱) | `wjgoarxiv-skills` 플러그인 | 마켓플레이스 추가, 설치 |
 | [Codex CLI](#codex-cli) | `variants/litcodex/<id>/` | 살펴보기, 옆으로 옮기기, 복사, 영수증 |
 | [OpenCode](#opencode) | `variants/litopencode/<id>/` | 살펴보기, 옆으로 옮기기, 복사, 영수증 |
 | [Grok Build](#grok-build) | `variants/litgrok/<id>/`를 플러그인으로 | 확인 두 줄, 설치 |
@@ -450,16 +453,7 @@ Claude Code에서는 패밀리를 이 마켓플레이스의 플러그인으로 �
   `/plugin install decks@wjgoarxiv-skills`처럼 설치합니다.
 - **오프라인:** 마켓플레이스를 로컬 클론으로 지정합니다:
   `claude plugin marketplace add <path to your wjgoarxiv-skills clone>`.
-- **Claude 앱(claude.ai와 데스크톱 앱):** 사용자 지정, 플러그인, 추가, 마켓플레이스 추가에서
-  `https://github.com/wjgoarxiv/wjgoarxiv-skills`를 넣고, 목록에서 `wjgoarxiv-skills`를 설치합니다. 모든 패밀리의 스킬이
-  플러그인 하나에 들어 있고, `wjgoarxiv-skills:lit-xlsx`처럼 불립니다. 패밀리를 골라 설치하려면 하나씩 설치하고
-  `wjgoarxiv-skills`는 빼세요. 둘 다 설치하면 스킬이 두 번 불려 옵니다. 앱에서는 `all`을 쓰지 마세요. 앱은
-  `dependencies`를 따라 설치하지 않아서 `all`만으로는 스킬이 생기지 않습니다. 새 버전은
-  자동 동기화를 켜거나(Claude GitHub 앱에 저장소 접근 권한을 줘야 합니다) 마켓플레이스 메뉴의 업데이트 확인으로 받습니다.
-  오프라인에서는 클론에서 `node scripts/app-zips.mjs`를 실행하면 모든 패밀리를 묶은
-  `dist/app/wjgoarxiv-skills-<version>.zip`과 패밀리별 zip이 만들어지고, 사용자 지정, 플러그인, 플러그인 업로드로 올릴 수
-  있습니다. 마켓플레이스와 zip 중 하나만 쓰세요. 둘 다 쓰면 스킬이 두 번 불려 옵니다. 앱에서 lit-xlsx, lit-docx,
-  lit-pptx가 파일을 만들고 자체 검사를 통과했습니다.
+
 
 **설치 뒤:** 스킬은 `decks:lit-pptx`, `documents:lit-docx`, `figures:lit-diagram-drawer`, `figures:lit-schematic`,
 `design:frontend-ui-ux`, `design:visual-qa`, `video-covers:lit-typographic-motion`, `video-covers:readme-studio`,
@@ -469,6 +463,32 @@ Claude Code에서는 패밀리를 이 마켓플레이스의 플러그인으로 �
 > [!NOTE]
 > `lit-scientific-visualization`도 이제 다른 스킬처럼 불러옵니다. 측정 데이터 그래프를 요청하면 Claude가 고를 수 있고,
 > LitClaude는 `lit` 없이 요청해도 후보로 알려 줍니다. `/figures:lit-scientific-visualization <request>`로 직접 불러도 됩니다.
+
+### Claude 앱
+
+Claude 앱(claude.ai와 데스크톱 앱)도 같은 마켓플레이스에서 플러그인을 받지만, 설치 방식이 Claude Code와 달라서 단계가
+따로 있습니다. 터미널은 쓰지 않습니다.
+
+1. 사용자 지정, 플러그인, 추가, 마켓플레이스 추가를 열고 `https://github.com/wjgoarxiv/wjgoarxiv-skills`를 넣습니다.
+2. 목록에서 `wjgoarxiv-skills`를 설치합니다. 모든 패밀리의 스킬이 이 플러그인 하나에 들어 있습니다.
+3. 새 채팅을 열고 스킬이 만드는 것을 요청합니다. 스킬은 `wjgoarxiv-skills:lit-xlsx`, `wjgoarxiv-skills:lit-pptx`
+   같은 이름으로 응답합니다.
+
+| | Claude Code | Claude 앱 |
+| --- | --- | --- |
+| 마켓플레이스 추가 | `claude plugin marketplace add wjgoarxiv/wjgoarxiv-skills` | 사용자 지정, 플러그인, 추가, 마켓플레이스 추가에 GitHub 주소 |
+| 한 번에 전부 | `all`(패밀리를 의존성으로 함께 설치) | `wjgoarxiv-skills`(스킬이 안에 들어 있음) |
+| 일부 패밀리만 | 패밀리를 하나씩 설치 | 패밀리를 하나씩 설치하고 `wjgoarxiv-skills`는 빼기 |
+| 스킬 이름 | `<family>:<id>`, 예: `sheets:lit-xlsx` | `wjgoarxiv-skills:<id>`, 패밀리로 설치하면 `<family>:<id>` |
+| 새 버전 | `claude plugin marketplace update` 뒤 `claude plugin update <plugin>@wjgoarxiv-skills` | 마켓플레이스 메뉴의 업데이트 확인, 또는 자동 동기화 |
+| 마켓플레이스 없이 | `claude plugin marketplace add <path to your wjgoarxiv-skills clone>` | `node scripts/app-zips.mjs`로 만든 zip을 사용자 지정, 플러그인, 플러그인 업로드로 올리기 |
+
+- **앱에서는 `all`을 설치하지 마세요.** 앱은 `dependencies`를 따라 설치하지 않아서 `all`만으로는 스킬이 생기지 않습니다.
+- **한 가지 방법만 쓰세요.** 묶음, 패밀리, zip은 같은 스킬을 불러오므로, 두 가지를 함께 설치하면 모든 스킬이 두 번
+  불려 옵니다.
+- **업데이트:** 자동 동기화를 켜려면 Claude GitHub 앱에 저장소 접근 권한을 줘야 합니다. 권한 없이는 업데이트 확인을 씁니다.
+- **채팅마다 샌드박스가 새로 만들어집니다.** 채팅에서 처음 영상을 만들 때는 영상 런타임부터 그 자리에서 설치합니다.
+- 앱에서 lit-xlsx, lit-docx, lit-pptx, lit-scientific-visualization, frontend-ui-ux가 파일을 만들고 자체 검사를 통과했습니다.
 
 ### Codex CLI
 

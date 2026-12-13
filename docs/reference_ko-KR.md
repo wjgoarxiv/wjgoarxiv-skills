@@ -25,6 +25,7 @@ receipts/<family>.sha256            복사한 파일마다 sha256, 원본 경로
 variants/<product>/<id>/            다른 제품이 만든 그 스킬의 에디션, 혼자 돌아가도록 손본 것
 variants/<product>/CHANGES.md       원본 복사 뒤에 그 에디션에서 바뀐 것과 이유
 receipts/variants-<product>.sha256  sha256, 그 제품 커밋에서의 원본 경로, 원본 복사본의 대상 경로
+receipts/variants-<product>-<id>.sha256  나중에 이 저장소의 플러그인에서 복사한 에디션(lit-xlsx)의 같은 기록
 test/                               매니페스트, 영수증, 설치 표를 확인하는 node --test 검사
 ```
 

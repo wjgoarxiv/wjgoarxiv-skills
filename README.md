@@ -838,6 +838,8 @@ draws the whole family, and every other branch draws one folder from its own edi
 Each edition first came in unchanged under `variants/<product>/<id>/`, copied byte for byte from the product commit that
 last shipped it, with one receipt per product in `receipts/variants-<product>.sha256`. One more commit per product then
 made its folders work on their own, and `variants/<product>/CHANGES.md` lists each change and the reason for it.
+lit-xlsx came later and from this repository: each product's copy has its own receipt,
+`receipts/variants-<product>-lit-xlsx.sha256`, and its own fix commit.
 
 <details>
 <summary>The product commit each edition was copied from</summary>

@@ -25,6 +25,7 @@ receipts/<family>.sha256            sha256, source path, destination path for ev
 variants/<product>/<id>/            another product's own edition of a moved skill, made to run on its own
 variants/<product>/CHANGES.md       what changed in that edition after the unchanged copy, and why
 receipts/variants-<product>.sha256  sha256, source path at that product's commit, destination path of the unchanged copy
+receipts/variants-<product>-<id>.sha256  the same for an edition copied later from this repository's own plugin (lit-xlsx)
 test/                               node --test checks for manifests, receipts and the pick-one table
 ```
 

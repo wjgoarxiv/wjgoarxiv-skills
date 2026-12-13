@@ -826,6 +826,8 @@ LitFamily 제품마다 제일 무거운 덩어리였습니다. 대부분은 설�
 에디션은 처음에 `variants/<product>/<id>/` 아래로 아무것도 안 바꾼 채 들어왔습니다. 그 제품이 마지막으로 배포한 커밋에서
 바이트 단위로 그대로 복사했고, 제품마다 영수증을 하나씩 `receipts/variants-<product>.sha256`에 남겼습니다. 그다음 제품마다
 커밋을 하나씩 더 해서 폴더가 혼자 돌아가게 만들었고, 무엇을 왜 바꿨는지는 `variants/<product>/CHANGES.md`에 적어 두었습니다.
+lit-xlsx는 나중에 이 저장소에서 왔습니다. 제품마다 복사본의 영수증이 `receipts/variants-<product>-lit-xlsx.sha256`에 따로
+있고, 손본 커밋도 따로 있습니다.
 
 <details>
 <summary>에디션마다 복사해 온 제품 커밋</summary>

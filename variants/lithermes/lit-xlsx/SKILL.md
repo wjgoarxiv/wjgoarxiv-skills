@@ -10,23 +10,31 @@ nothing in it reads `#REF!` or `#NAME?`, and when a person can read every sheet 
 gets there the same way every time: plan the sheets, build them through one small kit, let LibreOffice compute the file,
 audit it, render it, look at it, and only then hand it over.
 
-`<skill>` below is the folder that holds this `SKILL.md`; `<plugin>` is two levels up (`<skill>/../..`).
+## In Hermes Agent
+
+This is the Hermes edition, copied into `${HERMES_HOME:-~/.hermes}/skills/lit-xlsx`. Hermes lists it in
+`<available_skills>`, loads it with `skill_view("lit-xlsx")` and gives it the slash command `/lit-xlsx`. Hermes
+replaces `${HERMES_SKILL_DIR}` in this file with the folder that holds it, so the commands below use that token; the
+reference files say `<skill>` and mean the same folder. Everything it needs is in this folder, and no other skill or
+LitFamily product has to be installed.
+
+`${HERMES_SKILL_DIR}` below is the folder that holds this `SKILL.md`. The runtime helpers live in its own `lib/` folder.
 
 ## Tools in this skill
 
 | Script | What it does |
 | --- | --- |
-| `<plugin>/lib/sheets-runtime.mjs` | `status` / `ensure`: the pinned Python runtime (openpyxl, XlsxWriter, defusedxml, lxml, Pillow) in its own cache. Every script below prepares it on first use, so you rarely call it yourself. |
-| `<skill>/scripts/xlsx_kit.py` | Import it in your build script: looks, cell roles, number formats, tables, KPI tiles, charts, conditional formats, data validation, defined names. |
-| `<skill>/scripts/make_templates.py` | The one generator for the starting workbooks: `--kind model / ledger / report / dashboard / all --out DIR`. |
-| `<skill>/scripts/recalc.py` | Computes every formula in LibreOffice (a throwaway profile, never your own) and writes the values back into the file. |
-| `<skill>/scripts/audit_xlsx.py` | Reports error values, broken references, missing `_xlfn.` prefixes, hardcodes, pattern breaks, failed checks. Changes nothing. |
-| `<skill>/scripts/render_sheets.py` | One PNG per visible sheet (LibreOffice to PDF, Poppler to PNG) plus a font report. |
+| `${HERMES_SKILL_DIR}/lib/sheets-runtime.mjs` | `status` / `ensure`: the pinned Python runtime (openpyxl, XlsxWriter, defusedxml, lxml, Pillow) in its own cache. Every script below prepares it on first use, so you rarely call it yourself. |
+| `${HERMES_SKILL_DIR}/scripts/xlsx_kit.py` | Import it in your build script: looks, cell roles, number formats, tables, KPI tiles, charts, conditional formats, data validation, defined names. |
+| `${HERMES_SKILL_DIR}/scripts/make_templates.py` | The one generator for the starting workbooks: `--kind model / ledger / report / dashboard / all --out DIR`. |
+| `${HERMES_SKILL_DIR}/scripts/recalc.py` | Computes every formula in LibreOffice (a throwaway profile, never your own) and writes the values back into the file. |
+| `${HERMES_SKILL_DIR}/scripts/audit_xlsx.py` | Reports error values, broken references, missing `_xlfn.` prefixes, hardcodes, pattern breaks, failed checks. Changes nothing. |
+| `${HERMES_SKILL_DIR}/scripts/render_sheets.py` | One PNG per visible sheet (LibreOffice to PDF, Poppler to PNG) plus a font report. |
 
-Run the Python scripts as `python3 <skill>/scripts/<name>.py ...`; each re-executes itself inside the runtime. Your own
+Run the Python scripts as `python3 ${HERMES_SKILL_DIR}/scripts/<name>.py ...`; each re-executes itself inside the runtime. Your own
 build script does the same if it starts with the two lines at the top of `make_templates.py` (`sys.path.insert` to
-`<plugin>/lib`, then `ensure_runtime([...])`). Host tools: LibreOffice (`soffice`) for recalculation and rendering,
-Poppler (`pdftoppm`) for rendering. `node <plugin>/lib/sheets-runtime.mjs status` says what is missing.
+`${HERMES_SKILL_DIR}/lib`, then `ensure_runtime([...])`). Host tools: LibreOffice (`soffice`) for recalculation and rendering,
+Poppler (`pdftoppm`) for rendering. `node ${HERMES_SKILL_DIR}/lib/sheets-runtime.mjs status` says what is missing.
 
 ## Workflow
 
@@ -148,7 +156,7 @@ after formulas exist is the usual source of `#REF!`.
 ### 4. Recalculate
 
 ```bash
-python3 <skill>/scripts/recalc.py book.xlsx
+python3 ${HERMES_SKILL_DIR}/scripts/recalc.py book.xlsx
 ```
 
 openpyxl stores formulas without results, so until this runs every viewer, PDF and `data_only` read sees blanks.
@@ -161,7 +169,7 @@ the workbook was not recalculated and that Excel will compute it on open.
 ### 5. Audit
 
 ```bash
-python3 <skill>/scripts/audit_xlsx.py book.xlsx
+python3 ${HERMES_SKILL_DIR}/scripts/audit_xlsx.py book.xlsx
 ```
 
 Fix every `critical` finding (error values, `#REF!` in a formula). Treat `warning` findings as defects unless you can
@@ -173,7 +181,7 @@ audit-only job.
 ### 6. Render and look
 
 ```bash
-python3 <skill>/scripts/render_sheets.py book.xlsx --out-dir <folder>
+python3 ${HERMES_SKILL_DIR}/scripts/render_sheets.py book.xlsx --out-dir <folder>
 ```
 
 Then open every PNG it lists and look at it, the way a reader would. You are looking for: `####` where a column is too

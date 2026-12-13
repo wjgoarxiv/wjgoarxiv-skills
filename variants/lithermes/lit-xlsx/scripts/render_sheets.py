@@ -22,8 +22,8 @@ from __future__ import annotations
 import os
 import sys
 
-sys.dont_write_bytecode = True  # keep the installed plugin folder free of __pycache__
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "lib"))
+sys.dont_write_bytecode = True  # keep the installed skill folder free of __pycache__
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "lib"))
 from sheets_bootstrap import ensure_runtime  # noqa: E402
 
 ensure_runtime(["lxml", "PIL"])

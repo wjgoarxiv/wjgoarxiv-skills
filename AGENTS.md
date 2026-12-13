@@ -16,9 +16,9 @@ marketplace: one plugin per family under `plugins/<family>/`. Read `README.md` f
 4. Add the family to the family sections of both READMEs (`What you can make`) and both `docs/reference*.md`
    files (`What each family carries`), English and Korean.
 5. Run `npm test`, `claude plugin validate .`, `claude plugin validate plugins/<family>` and `node scripts/app-zips.mjs`.
-6. Refresh the `app-bundle` branch, which the `wjgoarxiv-skills` marketplace entry installs in the Claude app: run
-   `node scripts/app-zips.mjs --tree <dir>`, replace that branch's files with `<dir>` and commit. Its version follows
-   the commit count under `plugins/`, so it needs no hand bump. Pushing it is part of the release.
+6. Rebuild `app/wjgoarxiv-skills/`, which the `wjgoarxiv-skills` marketplace entry installs in the Claude app, with
+   `node scripts/app-zips.mjs --tree`, and commit it with the family change. Never edit it by hand: `npm test` fails
+   until it matches the families. Its version adds up the family versions, so it needs no hand bump.
 
 The product side of the move (the same-name stub, routes, pins and docs) lives in the product repo, in the same
 product release.

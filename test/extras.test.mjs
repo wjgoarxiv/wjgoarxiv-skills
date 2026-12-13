@@ -12,8 +12,9 @@ const json = (p) => JSON.parse(read(p).toString('utf8'));
 const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? walk(join(dir, d.name)) : [join(dir, d.name)]));
 
 const market = json('.claude-plugin/marketplace.json');
-// Entries whose plugin lives in this tree; the app bundle is the one remote entry (the app-bundle branch).
-const local = market.plugins.filter((p) => typeof p.source === 'string');
+// The family plugins and all; the Claude app bundle (app/wjgoarxiv-skills) is a built copy of the families, checked in
+// test/app-zips.test.mjs.
+const local = market.plugins.filter((p) => p.name !== 'wjgoarxiv-skills');
 const SUPPORT_FOLDERS = { figures: ['lit-humanizer'], design: ['browser-drive', 'lit-diagram-drawer', 'lit-typographic-motion'], 'video-covers': ['lit-pptx'] };
 // Files a plugin writes itself rather than copies: they carry no receipt row.
 const NATIVE_FILES = { 'video-covers': ['plugins/video-covers/hooks/hooks.json', 'plugins/video-covers/hooks/motion-hook.mjs',
@@ -65,11 +66,6 @@ test('every marketplace entry is a plugin folder with a manifest and at least on
 
 // The one exception to "copied unchanged": a file edited after the move keeps its row, with its current sha256 first
 // and `edited-from:<sha256 of the unchanged copy>` as a fourth field, and the README names it.
-test('the one remote entry is the app bundle, built from the app-bundle branch', () => {
-  const remote = market.plugins.filter((p) => typeof p.source !== 'string');
-  assert.deepEqual(remote.map((p) => [p.name, p.source]), [['wjgoarxiv-skills', { source: 'github', repo: 'wjgoarxiv/wjgoarxiv-skills', ref: 'app-bundle' }]]);
-});
-
 test('every receipt matches the copied bytes, and every copied file has a receipt', () => {
   const readme = read('README.md').toString('utf8');
   for (const p of local) {

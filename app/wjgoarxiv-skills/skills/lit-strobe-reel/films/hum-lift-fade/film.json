@@ -1,0 +1,20 @@
+{
+  "look": "nightglass",
+  "pack": "stage",
+  "seed": 23,
+  "motif": "stage light rising out of a hum before the room empties",
+  "words": ["Hum", "Lift", "Fade"],
+  "sub": ["웅웅", "떠오르고", "잦아든다"],
+  "acts": [
+    { "label": "Hum", "blocks": ["platter", "crop", "panels", "score", "count"] },
+    { "label": "Lift", "blocks": ["flow", "rig", "modules", "strobe"] },
+    { "label": "Fade", "blocks": ["scan", "bands", "slash", "swap", "rest"] }
+  ],
+  "layout": { "flow": 0 },
+  "cuts": {
+    "panels": { "kind": "leak", "beats": 1 },
+    "flow": { "kind": "luma", "beats": 1 },
+    "rig": { "kind": "wipe", "beats": 0.75 },
+    "rest": { "kind": "luma", "beats": 1 }
+  }
+}

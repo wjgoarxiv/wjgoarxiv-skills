@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { familyFiles, gate, planBundle } from '../scripts/app-zips.mjs';
+import { BUNDLE_DIR, bundlePlugin, familyFiles, gate, planBundle } from '../scripts/app-zips.mjs';
 
 const root = new URL('..', import.meta.url).pathname;
 const manifest = (f) => JSON.parse(readFileSync(join(root, 'plugins', f, '.claude-plugin/plugin.json'), 'utf8'));
@@ -33,4 +33,21 @@ test('the gate refuses what the app refused: a top-level bin/ and < or > in a de
   assert.match(gate(new Map(), { name: 'x', description: 'a <tag> here' }).join('\n'), /< or >/u);
   assert.match(gate(new Map(), { name: 'x', description: 'y'.repeat(1025) }).join('\n'), /1024/u);
   assert.match(gate(new Map(), { name: 'claude-x', description: 'ok' }).join('\n'), /reserved/u);
+});
+
+// The marketplace's wjgoarxiv-skills entry installs this folder in the Claude app, which ignores dependencies. It is
+// rebuilt with `node scripts/app-zips.mjs --tree`; this fails until it is.
+test('app/wjgoarxiv-skills is the current bundle: same files, same bytes, same plugin.json', () => {
+  const market = JSON.parse(readFileSync(join(root, '.claude-plugin/marketplace.json'), 'utf8'));
+  assert.ok(market.plugins.some((p) => p.name === 'wjgoarxiv-skills' && p.source === `./${BUNDLE_DIR}`));
+  const dir = join(root, BUNDLE_DIR);
+  const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]));
+  const [files, plugin] = bundlePlugin();
+  const have = walk(dir).map((f) => f.slice(dir.length + 1)).filter((p) => p !== '.claude-plugin/plugin.json').sort();
+  assert.deepEqual(have, [...files.keys()].sort(), 'run node scripts/app-zips.mjs --tree');
+  for (const [p, src] of files) {
+    assert.ok(readFileSync(join(dir, p)).equals(readFileSync(src)), `${p} differs: run node scripts/app-zips.mjs --tree`);
+    assert.equal(statSync(join(dir, p)).mode & 0o111, statSync(src).mode & 0o111, `${p} executable bit`);
+  }
+  assert.deepEqual(JSON.parse(readFileSync(join(dir, '.claude-plugin/plugin.json'), 'utf8')), plugin);
 });

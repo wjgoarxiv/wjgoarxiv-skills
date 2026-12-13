@@ -18,7 +18,7 @@ const VARIANT_PRODUCTS = ['litcodex', 'litopencode', 'litgrok', 'litgravity', 'l
 const market = json('.claude-plugin/marketplace.json');
 // Skills written here for Claude Code alone: no editions under variants/, so no row in the pick-one table.
 const CLAUDE_CODE_ONLY = ['lit-strobe-reel', 'agentvfx', 'video', 'lit-xlsx', 'ui-direction', 'design-critique'];
-const moved = market.plugins.filter((p) => p.name !== 'all' && typeof p.source === 'string').flatMap((p) => {
+const moved = market.plugins.filter((p) => p.name !== 'all' && p.name !== 'wjgoarxiv-skills').flatMap((p) => {
   const dir = p.source.replace(/^\.\//, '');
   return readdirSync(join(root, dir, 'skills'))
     .filter((id) => existsSync(join(root, dir, 'skills', id, 'SKILL.md')) && !CLAUDE_CODE_ONLY.includes(id))
@@ -61,7 +61,7 @@ test('the pick-one table has one row per marketplace skill, with its family plug
 
 test('a Claude-Code-only skill ships in a plugin, is named in both READMEs and has no pick-one row', () => {
   for (const id of CLAUDE_CODE_ONLY) {
-    assert.ok(market.plugins.some((p) => typeof p.source === 'string' && existsSync(join(root, p.source, 'skills', id, 'SKILL.md'))), id);
+    assert.ok(market.plugins.some((p) => existsSync(join(root, p.source, 'skills', id, 'SKILL.md'))), id);
     for (const f of READMES) {
       const md = read(f).toString('utf8');
       assert.ok(!table(md).body.some((r) => r[0] === id), `${f} pick-one`);

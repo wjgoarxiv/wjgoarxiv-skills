@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Stage recipe: a 2.5D depth scene. Flat paper layers sit at different distances from one camera, and the depth
+     kit's thin-lens blur grows with each layer's distance from the focal plane. Read it with recipe.md; the
+     treatment.json beside it is its film. -->
+<link rel="stylesheet" href="/lit/fonts.css">
+<link rel="stylesheet" href="/lit/style.css">
+<script src="/lit/style.js"></script>
+<script src="/lit/stage-kit.js"></script>
+<script type="importmap">{ "imports": { "three": "/lit/three/three.module.js", "three/addons/": "/lit/three/addons/" } }</script>
+<style>
+  html, body { width: 1920px; height: 1080px; }
+  #world { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
+  .shot { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; visibility: hidden; }
+  .type { display: flex; flex-direction: column; justify-content: center; }
+</style>
+</head>
+<body>
+<canvas id="world" width="1920" height="1080"></canvas>
+<section class="shot" data-shot="0"><div class="type" data-zone="type"><p class="lit-headline lit-ink" data-copy="0"></p></div></section>
+<section class="shot" data-shot="1"><div class="type" data-zone="type"><p class="lit-headline lit-ink" data-copy="1"></p></div></section>
+<section class="shot" data-shot="2"><div class="type" data-zone="type"><p class="lit-headline lit-ink" data-copy="2"></p></div></section>
+<script type="module">
+  import * as THREE from "three";
+  import { createDof, lensFov } from "/lit/depth-kit.js";
+
+  const COPY = ["Look closer.", "Now look further.", "Everything has a distance."];
+  const { define, shot, place, text, ease, kf, rand, lerp } = LitStage;
+  const BEATS = LitTimeline.beats;
+  const SHOTS = [...document.querySelectorAll(".shot")];
+  SHOTS.forEach((el, i) => place(el.querySelector(".type"), BEATS[i].layout, "type"));
+  for (const el of document.querySelectorAll("[data-copy]")) { el.textContent = COPY[Number(el.dataset.copy)]; text(el); }
+
+  const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById("world"), antialias: true, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(1);
+  renderer.setSize(1920, 1080, false);
+  const FOV = lensFov(50, 16 / 9);
+  const cam = new THREE.PerspectiveCamera(FOV, 16 / 9, 0.1, 100);
+  const scene = new THREE.Scene();
+  const DOF = createDof(renderer, { width: 1920, height: 1080 }); // one scene unit stands for 10 cm
+
+  // Five ridges, back to front: distance from the camera in scene units, where the ridge sits in the frame
+  // (b, 0 bottom to 1 top), its height (a), its wave count (f) and how far it is mixed toward the ground.
+  const LAYERS = [
+    { d: 20, b: 0.66, a: 0.06, f: 6, mixed: 0.35 }, { d: 16, b: 0.58, a: 0.07, f: 8, mixed: 0.5 },
+    { d: 12.5, b: 0.49, a: 0.08, f: 10, mixed: 0.65 }, { d: 9.5, b: 0.40, a: 0.09, f: 13, mixed: 0.78 },
+    { d: 7, b: 0.30, a: 0.1, f: 17, mixed: 0.9 },
+  ];
+  const view = (d) => { const h = 2 * d * Math.tan(THREE.MathUtils.degToRad(FOV / 2)); return [h * 16 / 9, h]; };
+  const paper = (hex, k = 0) => new THREE.MeshBasicMaterial({ color: new THREE.Color(hex).lerp(new THREE.Color("#0C0E13"), k) });
+  const place3 = (mesh, z) => { mesh.position.z = -z; scene.add(mesh); return mesh; };
+
+  const sky = view(26);
+  place3(new THREE.Mesh(new THREE.PlaneGeometry(sky[0] * 1.5, sky[1] * 1.5), paper("#171B24")), 26);
+  const r = rand(5);
+  LAYERS.forEach((L, i) => {
+    const [vw, vh] = view(L.d);
+    const half = vw * 0.85; // wider than the frame so the camera can slide
+    const y = (x) => vh * (L.b - 0.5 + L.a * (Math.sin((x / vw) * L.f + i) + 0.4 * Math.sin((x / vw) * L.f * 2.6 + 2 * i)));
+    const shape = new THREE.Shape().moveTo(-half, -vh);
+    for (let x = -half; x <= half; x += vw / 60) shape.lineTo(x, y(x));
+    shape.lineTo(half, -vh).closePath();
+    place3(new THREE.Mesh(new THREE.ShapeGeometry(shape), paper("#0F7A82", L.mixed)), L.d);
+    for (let n = 0; n < 4; n++) { // lights of one size on each ridge: the blur on them shows the distance
+      const x = (r() - 0.5) * vw * 1.3;
+      const light = new THREE.Mesh(new THREE.CircleGeometry(0.0065 * L.d * (0.8 + 0.4 * r()), 24), paper(["#D9A441", "#D9A441", "#E2725B"][n % 3]));
+      light.position.set(x, y(x) + vh * 0.012, -L.d + 0.25);
+      scene.add(light);
+    }
+  });
+
+  const FSTOP = 5.6;
+  const FOCUS = [{ t: 0, v: 7 }, { t: 3.2, v: 7, ease: "inOutSine" }, { t: 4.4, v: 12.5 }, { t: 6.4, v: 12.5, ease: "inOutSine" }, { t: 7.6, v: 20 }];
+
+  define({ width: 1920, height: 1080, fps: 60, duration: 9, render(t) {
+    const s = shot(t);
+    SHOTS.forEach((el, i) => { el.style.visibility = i === s.index ? "visible" : "hidden"; });
+    const type = SHOTS[s.index].querySelector(".type");
+    const e = s.enter(0.15);
+    type.style.opacity = String(s.index === SHOTS.length - 1 ? e : e * (1 - s.exit(0.3)));
+    type.style.transform = `translateY(${(1 - e) * 24}px)`;
+
+    cam.position.set(lerp(-0.8, 0.8, ease.inOutSine(t / 9)), 0, 0); // a slide, so near layers cross the frame faster
+    DOF.render(scene, cam, { focus: kf(t, FOCUS), fstop: FSTOP });
+  } });
+</script>
+</body>
+</html>

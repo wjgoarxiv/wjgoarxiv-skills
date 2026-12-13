@@ -14,11 +14,7 @@
     },
     {
       "name": "wjgoarxiv-skills",
-      "source": {
-        "source": "github",
-        "repo": "wjgoarxiv/wjgoarxiv-skills",
-        "ref": "app-bundle"
-      },
+      "source": "./app/wjgoarxiv-skills",
       "description": "Claude app: every family in one plugin (decks, documents, figures, design, video-covers and sheets, all skills inside). Install this or the families, not both. In Claude Code use all."
     },
     {

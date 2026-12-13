@@ -3,7 +3,8 @@
 // Files come from `git ls-files`, so caches and other untracked files never ship. Each zip passes the upload gate
 // first: the refusals the app has shown (a top-level bin/, < or > in a description) plus its name and length limits.
 // Usage: node scripts/app-zips.mjs [--out <dir>]   (default dist/app)
-//        node scripts/app-zips.mjs --tree <dir>    writes only the bundle as a plugin folder (for the app-bundle branch)
+//        node scripts/app-zips.mjs --tree [<dir>]  writes only the bundle as a plugin folder (default app/wjgoarxiv-skills,
+//                                                  the folder the marketplace's wjgoarxiv-skills entry installs)
 import { spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -83,9 +84,25 @@ function writeZip(out, name, files, plugin) {
   return zip;
 }
 
-// The bundle's version: all's major.minor, then the count of commits that touched plugins/. Any family change raises it,
-// so the app and `claude plugin update` see a new version without a hand bump.
-export const bundleVersion = () => `${manifest(BUNDLE).version.split('.').slice(0, 2).join('.')}.${git(['rev-list', '--count', 'HEAD', '--', 'plugins']).trim()}`;
+// The bundle's version: all's major.minor, then the families' versions added up (major*10000 + minor*100 + patch each).
+// Every family change bumps that family's version, so the bundle's rises with it and needs no hand bump.
+export const bundleVersion = () => {
+  const n = manifest(BUNDLE).dependencies.reduce((sum, f) => {
+    const [a, b, c] = manifest(f).version.split('.').map(Number);
+    return sum + a * 10000 + b * 100 + c;
+  }, 0);
+  return `${manifest(BUNDLE).version.split('.').slice(0, 2).join('.')}.${n}`;
+};
+export const BUNDLE_DIR = 'app/wjgoarxiv-skills';
+
+// The bundle plugin: { path -> source file } and its plugin.json.
+export function bundlePlugin() {
+  const { families, files } = planBundle();
+  const all = manifest(BUNDLE);
+  const licenses = [...new Set(families.flatMap((f) => manifest(f).license.split(' AND ')))];
+  return [new Map([...files].map(([p, f]) => [p, join(root, 'plugins', f, p)])),
+    { name: 'wjgoarxiv-skills', description: all.description, version: bundleVersion(), author: all.author, license: licenses.join(' AND '), keywords: all.keywords, skills: './skills' }];
+}
 
 function writeTree(tree, files, plugin) {
   rmSync(tree, { recursive: true, force: true });
@@ -101,13 +118,10 @@ function main() {
   const at = process.argv.indexOf('--out');
   const out = resolve(at === -1 ? join(root, 'dist/app') : process.argv[at + 1]);
   mkdirSync(out, { recursive: true });
-  const { families, files, conflicts } = planBundle();
+  const { families, conflicts } = planBundle();
   const red = conflicts.map((c) => `bundle: ${c}`);
   const jobs = families.map((family) => [family, new Map(familyFiles(family).map((p) => [p, join(root, 'plugins', family, p)])), manifest(family)]);
-  const all = manifest(BUNDLE);
-  const licenses = [...new Set(families.flatMap((f) => manifest(f).license.split(' AND ')))];
-  jobs.push(['wjgoarxiv-skills', new Map([...files].map(([p, f]) => [p, join(root, 'plugins', f, p)])),
-    { name: 'wjgoarxiv-skills', description: all.description, version: bundleVersion(), author: all.author, license: licenses.join(' AND '), keywords: all.keywords, skills: './skills' }]);
+  jobs.push(['wjgoarxiv-skills', ...bundlePlugin()]);
   for (const [name, tree, plugin] of jobs) red.push(...gate(tree, plugin).map((r) => `${name}: ${r}`));
   if (red.length) {
     console.error(`GATE RED\n${red.join('\n')}`);
@@ -116,8 +130,9 @@ function main() {
   const treeAt = process.argv.indexOf('--tree');
   if (treeAt !== -1) {
     const [, files, plugin] = jobs.at(-1);
-    writeTree(resolve(process.argv[treeAt + 1]), files, plugin);
-    console.log(`${resolve(process.argv[treeAt + 1])} (${plugin.name} ${plugin.version})`);
+    const dir = resolve(root, process.argv[treeAt + 1] ?? BUNDLE_DIR);
+    writeTree(dir, files, plugin);
+    console.log(`${dir} (${plugin.name} ${plugin.version})`);
     return;
   }
   for (const [name, tree, plugin] of jobs) console.log(writeZip(out, name, tree, plugin));

@@ -1,0 +1,14 @@
+{
+  "look": "acidscan",
+  "pack": "stage",
+  "seed": 23,
+  "words": ["Patch", "Gate", "Loop"],
+  "sub": ["연결", "관문", "반복"],
+  "motif": "one cable glowing as it is pulled taut",
+  "labels": ["After hours", "Green room", "Return"],
+  "acts": [
+    { "label": "Patch", "blocks": ["crt", "synth", "scan", "modules", "dither"] },
+    { "label": "Gate", "blocks": ["strobe", "rig", "pieces", "panels", "bands"] },
+    { "label": "Loop", "blocks": ["platter", "field", "slash"] }
+  ]
+}

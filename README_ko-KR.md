@@ -489,10 +489,11 @@ Claude 앱(claude.ai와 데스크톱 앱)도 같은 마켓플레이스에서 플
 - **업데이트:** 자동 동기화를 켜려면 Claude GitHub 앱에 저장소 접근 권한을 줘야 합니다. 권한 없이는 업데이트 확인을 씁니다.
 - **채팅마다 샌드박스가 새로 만들어집니다.** 채팅에서 처음 영상을 만들 때는 영상 런타임부터 그 자리에서 설치합니다.
 - 앱에서 lit-xlsx, lit-docx, lit-pptx, lit-scientific-visualization, frontend-ui-ux가 파일을 만들고 자체 검사를 통과했습니다.
-- **Claude Duet:** Anthropic의 [Duet 도움말](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet)에는
-  Claude에서 설정한 스킬과 커넥터가 Duet에서도 그대로 쓰이고, Duet이 플러그인을 지원한다고 적혀 있습니다. 이 저장소처럼
-  직접 추가한 마켓플레이스의 플러그인, 그리고 Duet의 클라우드 컴퓨터가 이 스킬들이 쓰는 셸 명령을 실행하는지는 도움말에
-  나와 있지 않습니다. 둘 다 여기서 시험하기 전이라, 지금은 Claude 앱에서 설치하고 쓰는 것을 권합니다.
+- **Claude Duet:** 위 방법대로 Claude 앱에 `wjgoarxiv-skills`를 설치하면 Duet에서도 그대로 쓸 수 있고, Duet용 설치가
+  따로 없습니다. Anthropic의 [Duet 도움말](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet)에
+  Claude에서 설정한 스킬이 Duet에도 넘어간다고 적혀 있고, 2026-12-13 시험에서 이 마켓플레이스도 그렇게 됐습니다. Duet이
+  스킬 목록을 보여 주었고, lit-xlsx가 Duet의 클라우드 컴퓨터에서 수식이 살아 있는 가계부 엑셀을 만들었습니다. Duet에서
+  돌려 본 것은 아직 lit-xlsx뿐이고, 다른 패밀리도 같은 방식으로 동작할 것으로 보지만 시험 전입니다.
 
 ### Codex CLI
 

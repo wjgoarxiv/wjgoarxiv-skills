@@ -17,7 +17,7 @@ const VARIANT_PRODUCTS = ['litcodex', 'litopencode', 'litgrok', 'litgravity', 'l
 // Every skill the marketplace ships, as [family, id]. A skills/ folder without SKILL.md is a support folder.
 const market = json('.claude-plugin/marketplace.json');
 // Skills written here for Claude Code alone: no editions under variants/, so no row in the pick-one table.
-const CLAUDE_CODE_ONLY = ['lit-strobe-reel', 'agentvfx', 'video', 'lit-xlsx', 'ui-direction', 'design-critique'];
+const CLAUDE_CODE_ONLY = ['lit-strobe-reel', 'agentvfx', 'video', 'ui-direction', 'design-critique'];
 const moved = market.plugins.filter((p) => p.name !== 'wjgoarxiv-skills-code' && p.name !== 'wjgoarxiv-skills-app').flatMap((p) => {
   const dir = p.source.replace(/^\.\//, '');
   return readdirSync(join(root, dir, 'skills'))
@@ -149,20 +149,30 @@ test('every variant is a moved skill id, and its receipt matches the unchanged c
       const md = read(`${dir}/${id}/SKILL.md`).toString('utf8');
       assert.match(md, new RegExp(`^---\\nname: "?${id}"?\\n`), `${dir}/${id} frontmatter names it`);
     }
-    const receipt = `receipts/variants-${product}.sha256`;
-    const rev = git(['log', '--format=%H', '-1', '--', receipt]).toString('utf8').trim();
-    assert.match(rev, /^[0-9a-f]{40}$/u, `${receipt} is committed`);
-    const rows = read(receipt).toString('utf8').trim().split('\n').map((l) => l.split('  '));
-    const copy = blobs(rev, rows.map(([, , dest]) => dest));
-    const covered = new Set();
-    for (const [sha, source, dest] of rows) {
-      assert.ok(source && dest, `${product} receipt row has three fields`);
-      assert.ok(copy.get(dest), `${dest} is in ${rev.slice(0, 7)}`);
-      assert.equal(createHash('sha256').update(copy.get(dest)).digest('hex'), sha, dest);
-      covered.add(dest);
+    // The first receipt covers the editions a product shipped. An edition that landed later from a skill written here
+    // has its own receipt, receipts/variants-<product>-<id>.sha256, checked at the commit that last touched it.
+    const receipts = readdirSync(join(root, 'receipts'))
+      .filter((f) => f === `variants-${product}.sha256` || (f.startsWith(`variants-${product}-`) && f.endsWith('.sha256')))
+      .map((f) => `receipts/${f}`);
+    assert.ok(receipts.includes(`receipts/variants-${product}.sha256`), `${product} has its first receipt`);
+    const rows = [];
+    for (const receipt of receipts) {
+      const rev = git(['log', '--format=%H', '-1', '--', receipt]).toString('utf8').trim();
+      assert.match(rev, /^[0-9a-f]{40}$/u, `${receipt} is committed`);
+      const own = read(receipt).toString('utf8').trim().split('\n').map((l) => l.split('  '));
+      const copy = blobs(rev, own.map(([, , dest]) => dest));
+      for (const [sha, source, dest] of own) {
+        assert.ok(source && dest, `${receipt} row has three fields`);
+        assert.ok(copy.get(dest), `${dest} is in ${rev.slice(0, 7)}`);
+        assert.equal(createHash('sha256').update(copy.get(dest)).digest('hex'), sha, dest);
+      }
+      const ids = new Set(own.map(([, , dest]) => dest.split('/')[2]));
+      const owned = new Set(own.map(([, , dest]) => dest));
+      const files = git(['ls-tree', '-r', '--name-only', rev, '--', ...[...ids].map((id) => `${dir}/${id}`)]).toString('utf8').trim().split('\n');
+      assert.deepEqual(files.filter((f) => !owned.has(f)), [], `${receipt}: files without a receipt at ${rev.slice(0, 7)}`);
+      rows.push(...own);
     }
-    const files = git(['ls-tree', '-r', '--name-only', rev, '--', dir]).toString('utf8').trim().split('\n');
-    assert.deepEqual(files.filter((f) => !covered.has(f)), [], `${product} files without a receipt at ${rev.slice(0, 7)}`);
+    const covered = new Set(rows.map(([, , dest]) => dest));
     const now = walk(join(root, dir)).map((f) => relative(root, f));
     const same = now.length === covered.size && now.every((f) => covered.has(f) && createHash('sha256').update(read(f)).digest('hex') === rows.find((r) => r[2] === f)[0]);
     if (!same) assert.ok(existsSync(join(root, dir, 'CHANGES.md')), `${dir} differs from its receipt, so CHANGES.md says why`);

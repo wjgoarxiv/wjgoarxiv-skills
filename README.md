@@ -411,6 +411,7 @@ the other six harnesses copy that skill's own edition for their harness from a l
 | --- | --- | --- | --- |
 | `lit-pptx` | `decks` | `decks@wjgoarxiv-skills` | `variants/<product>/lit-pptx/` |
 | `lit-docx` | `documents` | `documents@wjgoarxiv-skills` | `variants/<product>/lit-docx/` |
+| `lit-xlsx` | `sheets` | `sheets@wjgoarxiv-skills` | `variants/<product>/lit-xlsx/` |
 | `lit-diagram-drawer` | `figures` | `figures@wjgoarxiv-skills` | `variants/<product>/lit-diagram-drawer/` |
 | `lit-schematic` | `figures` | `figures@wjgoarxiv-skills` | `variants/<product>/lit-schematic/` |
 | `lit-scientific-visualization` | `figures` | `figures@wjgoarxiv-skills` | `variants/<product>/lit-scientific-visualization/` |

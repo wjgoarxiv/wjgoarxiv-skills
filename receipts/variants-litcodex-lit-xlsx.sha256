@@ -1,0 +1,17 @@
+a9be3737d13da27c17535a0a1f42c7767fba2c337bdb13e6dbbe8b95776a1639  plugins/sheets/skills/lit-xlsx/NOTICE  variants/litcodex/lit-xlsx/NOTICE
+059de74aab4b8acc9ec5197e7b3bac9bb27f0c0302b0f8024a66cf1309519636  plugins/sheets/skills/lit-xlsx/SKILL.md  variants/litcodex/lit-xlsx/SKILL.md
+f82b3689048970b4eaa6a6e87e2ea601d554f36baf08c405c95822e686949677  plugins/sheets/skills/lit-xlsx/references/audit.md  variants/litcodex/lit-xlsx/references/audit.md
+340d563d509ac0da8898a1b18d490369b725df3b838fd6a6979f3e7f05d52b9f  plugins/sheets/skills/lit-xlsx/references/formulas.md  variants/litcodex/lit-xlsx/references/formulas.md
+bfa546f2179ba7069d38d0ea124a11321b0b946f699fd924d9c39ad154679d9e  plugins/sheets/skills/lit-xlsx/references/large-data.md  variants/litcodex/lit-xlsx/references/large-data.md
+ca9b9d151bcc9aa760cb522f66dc9b900fe5334f21ba477893e205e772b1d579  plugins/sheets/skills/lit-xlsx/references/look.md  variants/litcodex/lit-xlsx/references/look.md
+1b77a2dee7f660cfb3d845e71958493eb9718878388a0449722116fcb9c06bfe  plugins/sheets/skills/lit-xlsx/references/rules-and-validation.md  variants/litcodex/lit-xlsx/references/rules-and-validation.md
+950e8de56f5a993bba3c6d70bf4037df8be68cb5d6f58258d8040d6b744a33aa  plugins/sheets/skills/lit-xlsx/scripts/audit_xlsx.py  variants/litcodex/lit-xlsx/scripts/audit_xlsx.py
+e295b00a4deeef3cf1aa67753bdc842f642ece92b35c06c2366f4e04614b4b7a  plugins/sheets/skills/lit-xlsx/scripts/lo_profile.py  variants/litcodex/lit-xlsx/scripts/lo_profile.py
+dba7912a5a0549f40020070ca6af900f0d6c9fab9cf43593535318d139bad948  plugins/sheets/skills/lit-xlsx/scripts/make_templates.py  variants/litcodex/lit-xlsx/scripts/make_templates.py
+6575f7576bc0a7423e3e93491697ca525b5ce1556ccf0214893af1d3bc25beda  plugins/sheets/skills/lit-xlsx/scripts/recalc.py  variants/litcodex/lit-xlsx/scripts/recalc.py
+e5a00ca0567715871d1605a22c8d7a85bf44fa86384f85408ebf1343c450467b  plugins/sheets/skills/lit-xlsx/scripts/render_sheets.py  variants/litcodex/lit-xlsx/scripts/render_sheets.py
+c9416c90a2890035a9953f15aea4b65bb0628c642bb4b4037bece62ce9fdabe9  plugins/sheets/skills/lit-xlsx/scripts/xlsx_kit.py  variants/litcodex/lit-xlsx/scripts/xlsx_kit.py
+0c02120969ccb306669ef96d5444f139c00221275928e72aec07986901b18a99  plugins/sheets/lib/sheets-runtime-lock/requirements.lock  variants/litcodex/lit-xlsx/lib/sheets-runtime-lock/requirements.lock
+8382b0a8423125a12af0ac06d9f59f298f0170df4f987bf73e4cfe5b70222562  plugins/sheets/lib/sheets-runtime.mjs  variants/litcodex/lit-xlsx/lib/sheets-runtime.mjs
+7079fefdad3f594cdfce59f48a29b9cfd8311aef1b5f94cf1e00d1bb64db8832  plugins/sheets/lib/sheets_bootstrap.py  variants/litcodex/lit-xlsx/lib/sheets_bootstrap.py
+a03098dc7f73e791343be35cf34a3fb5e041ea1b527d75aed7e372d055caaa99  plugins/sheets/LICENSE  variants/litcodex/lit-xlsx/LICENSE

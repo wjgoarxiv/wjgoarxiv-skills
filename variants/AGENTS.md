@@ -9,6 +9,8 @@ still applies; this file covers what differs.
 1. It first lands byte for byte from the product commit that last shipped it, committed together with
    `receipts/variants-<product>.sha256` (three fields per row: sha256, source path, destination path).
    Do not edit the receipt afterwards; `npm test` checks it against the files at the commit that last touched it.
+   A skill written in this repository, which no product ever shipped (lit-xlsx), lands byte for byte from this
+   repository's own plugin instead, with its own receipt, `receipts/variants-<product>-<id>.sha256`.
 2. Changes that make it run on its own come in later, separate commits (`fix(variants/<product>): ...`) and are
    recorded in `variants/<product>/CHANGES.md`. An edition that differs from its receipt must have that file.
 3. Unlike `plugins/<family>/`, there is no `plugin.json` version to bump here.

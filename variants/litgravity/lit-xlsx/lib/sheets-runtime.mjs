@@ -1,9 +1,9 @@
 #!/usr/bin/env node
-// Python runtime for lit-xlsx (the sheets plugin).
+// Python runtime for lit-xlsx (this skill folder, lib/).
 //
 // The lit-xlsx scripts need openpyxl, XlsxWriter, defusedxml, lxml and Pillow. None of them ship
-// with the plugin. They install on first use from ./sheets-runtime-lock/requirements.lock into a
-// cache that belongs to this plugin alone:
+// with the skill. They install on first use from ./sheets-runtime-lock/requirements.lock into a
+// cache that belongs to this skill alone:
 //
 //   $LIT_XLSX_RUNTIME                                   when set (tests, isolated probes)
 //   ${XDG_CACHE_HOME:-~/.cache}/litfamily/sheets-runtime otherwise

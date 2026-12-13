@@ -1,0 +1,12 @@
+{
+  "name": "lit-xlsx",
+  "version": "0.1.0",
+  "description": "lit-xlsx for Grok Build, one skill: Excel workbooks with live formulas, recalculated in LibreOffice, audited and rendered sheet by sheet.",
+  "author": {
+    "name": "wjgoarxiv"
+  },
+  "license": "MIT",
+  "skills": [
+    "./"
+  ]
+}

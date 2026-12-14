@@ -7,7 +7,7 @@
       <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/cover/poster-light.webp">
       <source media="(prefers-color-scheme: dark)" srcset="docs/assets/cover/cover-dark.webp">
       <source media="(prefers-color-scheme: light)" srcset="docs/assets/cover/cover-light.webp">
-      <img src="docs/assets/cover/cover-dark.webp" width="960" alt="A shelf of nine skills (decks, documents, figures, design, video covers) sends one skill at a time along a wire to one of seven coding agents: Claude Code, Codex CLI, OpenCode, Grok Build, Muse Code, Antigravity and Hermes Agent.">
+      <img src="docs/assets/cover/cover-dark.webp" width="960" alt="A shelf of fifteen skills in six families (decks, documents, figures, design, video covers, sheets) sends one skill at a time along a wire to one of seven coding agents: Claude Code, Codex CLI, OpenCode, Grok Build, Muse Code, Antigravity and Hermes Agent. Five dashed skills are Claude Code only.">
     </picture>
   </a>
 </p>
@@ -99,7 +99,7 @@ skill's own `SKILL.md` names the handoff; the dashed one is just a pairing that 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/diagrams/skill-map.en.dark.png">
-    <img src="docs/assets/diagrams/skill-map.en.light.png" width="900" alt="Map of thirteen skills in six families and what each produces. lit-scientific-visualization hands chart PNGs to lit-docx and lit-pptx, lit-diagram-drawer hands diagram PNGs to lit-pptx, frontend-ui-ux hands a built interface to visual-qa, and a lit-typographic-motion cover loop pairs with readme-studio. Three Claude Code only skills join video-covers: video picks the right video skill, lit-strobe-reel makes strobe reels with sound, and agentvfx makes music-reactive shader clips. lit-xlsx in the sheets family builds workbooks with live formulas.">
+    <img src="docs/assets/diagrams/skill-map.en.light.png" width="900" alt="Map of fifteen skills in six families and what each produces. lit-scientific-visualization hands chart PNGs to lit-docx and lit-pptx, lit-diagram-drawer hands diagram PNGs to lit-pptx, and a lit-typographic-motion cover loop pairs with readme-studio. In design, ui-direction hands a locked world to frontend-ui-ux, whose built interface goes to visual-qa and design-critique. lit-xlsx in the sheets family builds workbooks with live formulas. Five skills are marked Claude Code only: ui-direction, design-critique, video (picks the right video skill), lit-strobe-reel (strobe reels with sound) and agentvfx (music-reactive shader clips).">
   </picture>
 </p>
 
@@ -277,7 +277,7 @@ judges the result.
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/families/design.en.dark.png">
-    <img src="docs/assets/families/design.en.light.png" width="340" alt="Slice of the skill map: frontend-ui-ux builds an interface and hands the built interface to visual-qa, which writes a visual QA report.">
+    <img src="docs/assets/families/design.en.light.png" width="640" alt="Slice of the skill map: ui-direction, marked Claude Code only, hands a locked world to frontend-ui-ux. Its built interface goes to visual-qa, which writes a visual QA report, and to design-critique, also Claude Code only, which returns five notes and a verdict.">
   </picture>
 </p>
 
@@ -317,7 +317,7 @@ names no skill, picks one of the four and loads it. It is Claude Code only too, 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/families/video-covers.en.dark.png">
-    <img src="docs/assets/families/video-covers.en.light.png" width="340" alt="Slice of the skill map: lit-typographic-motion makes films and cover loops, and a cover loop pairs with readme-studio, which makes a README.">
+    <img src="docs/assets/families/video-covers.en.light.png" width="640" alt="Slice of the skill map: lit-typographic-motion makes films and cover loops, and a cover loop pairs with readme-studio, which makes a README. video, agentvfx and lit-strobe-reel are marked Claude Code only.">
   </picture>
 </p>
 

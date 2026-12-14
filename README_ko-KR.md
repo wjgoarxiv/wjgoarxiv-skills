@@ -7,7 +7,7 @@
       <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/cover/poster-light.webp">
       <source media="(prefers-color-scheme: dark)" srcset="docs/assets/cover/cover-dark.webp">
       <source media="(prefers-color-scheme: light)" srcset="docs/assets/cover/cover-light.webp">
-      <img src="docs/assets/cover/cover-dark.webp" width="960" alt="스킬 아홉 개(덱, 문서, 도표, 디자인, 영상 커버)가 놓인 선반에서 한 번에 하나씩 선을 따라 일곱 코딩 에이전트(Claude Code, Codex CLI, OpenCode, Grok Build, Muse Code, Antigravity, Hermes Agent) 중 하나로 설치되는 모습.">
+      <img src="docs/assets/cover/cover-dark.webp" width="960" alt="스킬 열다섯 개가 여섯 패밀리(덱, 문서, 도표, 디자인, 영상 커버, 엑셀)로 놓인 선반에서 한 번에 하나씩 선을 따라 일곱 코딩 에이전트(Claude Code, Codex CLI, OpenCode, Grok Build, Muse Code, Antigravity, Hermes Agent) 중 하나로 설치되는 모습. 점선으로 그린 다섯 스킬은 Claude Code 전용이다.">
     </picture>
   </a>
 </p>
@@ -99,7 +99,7 @@ claude plugin install sheets@wjgoarxiv-skills
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/diagrams/skill-map.ko.dark.png">
-    <img src="docs/assets/diagrams/skill-map.ko.light.png" width="900" alt="여섯 패밀리로 묶은 열세 스킬과 각자 만드는 결과물. lit-scientific-visualization의 차트 PNG는 lit-docx와 lit-pptx로, lit-diagram-drawer의 다이어그램 PNG는 lit-pptx로 가고, frontend-ui-ux가 만든 화면은 visual-qa가 점검하며, lit-typographic-motion의 커버 루프는 readme-studio와 짝을 이룬다. video-covers에는 Claude Code 전용 스킬 세 개가 더 있다. video는 맞는 영상 스킬을 골라 주고, lit-strobe-reel은 소리까지 붙은 점멸 릴을, agentvfx는 음악에 반응하는 셰이더 클립을 만든다. sheets 패밀리의 lit-xlsx는 수식이 살아 있는 엑셀 파일을 만든다.">
+    <img src="docs/assets/diagrams/skill-map.ko.light.png" width="900" alt="여섯 패밀리로 묶은 열다섯 스킬과 각자 만드는 결과물. lit-scientific-visualization의 차트 PNG는 lit-docx와 lit-pptx로, lit-diagram-drawer의 다이어그램 PNG는 lit-pptx로 가고, lit-typographic-motion의 커버 루프는 readme-studio와 짝을 이룬다. design에서는 ui-direction이 고정한 world를 frontend-ui-ux에 넘기고, 완성된 화면은 visual-qa와 design-critique로 간다. sheets 패밀리의 lit-xlsx는 수식이 살아 있는 엑셀 파일을 만든다. Claude Code 전용으로 표시된 스킬은 다섯 개다. ui-direction, design-critique, video(맞는 영상 스킬을 골라 줌), lit-strobe-reel(소리까지 붙은 점멸 릴), agentvfx(음악에 반응하는 셰이더 클립).">
   </picture>
 </p>
 
@@ -274,7 +274,7 @@ ISA-5.1 태그, 제어 루프 두 개, 범례, 표제란이 들어간 A3 도면�
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/families/design.ko.dark.png">
-    <img src="docs/assets/families/design.ko.light.png" width="340" alt="스킬 지도의 일부: frontend-ui-ux가 화면을 만들어 visual-qa에 넘기고, visual-qa가 시각 QA 보고서를 쓴다.">
+    <img src="docs/assets/families/design.ko.light.png" width="640" alt="스킬 지도의 일부: Claude Code 전용인 ui-direction이 고정한 world를 frontend-ui-ux에 넘긴다. 완성된 화면은 시각 QA 보고서를 쓰는 visual-qa와, 역시 Claude Code 전용으로 메모 다섯 개와 판정을 돌려주는 design-critique로 간다.">
   </picture>
 </p>
 
@@ -313,7 +313,7 @@ ISA-5.1 태그, 제어 루프 두 개, 범례, 표제란이 들어간 A3 도면�
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/families/video-covers.ko.dark.png">
-    <img src="docs/assets/families/video-covers.ko.light.png" width="340" alt="스킬 지도의 일부: lit-typographic-motion이 영상과 커버 루프를 만들고, 커버 루프는 README를 만드는 readme-studio와 짝을 이룬다.">
+    <img src="docs/assets/families/video-covers.ko.light.png" width="640" alt="스킬 지도의 일부: lit-typographic-motion이 영상과 커버 루프를 만들고, 커버 루프는 README를 만드는 readme-studio와 짝을 이룬다. video, agentvfx, lit-strobe-reel은 Claude Code 전용으로 표시되어 있다.">
   </picture>
 </p>
 

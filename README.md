@@ -580,6 +580,17 @@ redrawn.</sub></p>
   listed the skills and lit-xlsx built a working budget workbook on Duet's cloud computer. Only lit-xlsx has been run
   there so far; the other families should work the same way but are untested in Duet.
 
+<table>
+  <tr>
+    <td width="62%"><img src="docs/assets/app/claude-duet-lit-xlsx-chat.jpg" alt="A Claude Duet chat: the request names lit-xlsx and asks for a monthly budget workbook with formulas; Duet starts a lit-xlsx task and returns 월_예산표.xlsx with live formulas and no errors"></td>
+    <td width="38%"><img src="docs/assets/app/claude-duet-lit-xlsx-workbook.jpg" alt="Preview of the 월_예산표.xlsx workbook from Duet: summary, income, fixed costs, variable costs and savings blocks with totals; blue cells are inputs"></td>
+  </tr>
+  <tr>
+    <td><sub>lit-xlsx in Claude Duet, 2026-12-14 capture</sub></td>
+    <td><sub>The workbook Duet returned, 2026-12-14 capture</sub></td>
+  </tr>
+</table>
+
 ### Codex CLI
 
 Codex reads skills from its own `skills` folder, from `~/.agents/skills`, and from a project's `.agents/skills` and

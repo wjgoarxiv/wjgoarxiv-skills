@@ -570,6 +570,17 @@ Claude 앱(claude.ai와 데스크톱 앱)도 같은 마켓플레이스에서 플
   스킬 목록을 보여 주었고, lit-xlsx가 Duet의 클라우드 컴퓨터에서 수식이 살아 있는 가계부 엑셀을 만들었습니다. Duet에서
   돌려 본 것은 아직 lit-xlsx뿐이고, 다른 패밀리도 같은 방식으로 동작할 것으로 보지만 시험 전입니다.
 
+<table>
+  <tr>
+    <td width="62%"><img src="docs/assets/app/claude-duet-lit-xlsx-chat.jpg" alt="Claude Duet 대화: lit-xlsx로 수식이 들어간 월 예산표를 만들어 달라는 요청에 Duet이 lit-xlsx 작업을 시작하고, 수식이 살아 있고 오류가 없는 월_예산표.xlsx를 돌려줌"></td>
+    <td width="38%"><img src="docs/assets/app/claude-duet-lit-xlsx-workbook.jpg" alt="Duet이 만든 월_예산표.xlsx 미리보기: 요약, 수입, 고정지출, 변동지출, 저축 블록과 합계, 파란 칸은 입력 칸"></td>
+  </tr>
+  <tr>
+    <td><sub>Claude Duet의 lit-xlsx, 2026-12-14 캡처</sub></td>
+    <td><sub>Duet이 돌려준 workbook, 2026-12-14 캡처</sub></td>
+  </tr>
+</table>
+
 ### Codex CLI
 
 Codex는 자기 `skills` 폴더와 `~/.agents/skills`, 그리고 프로젝트의 `.agents/skills`와 `.codex/skills`에서 스킬을 읽습니다.

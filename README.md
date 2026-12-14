@@ -23,10 +23,11 @@
 The repository is named `wjgoarxiv-skills`. It serves Claude Code, the Claude app and six other harnesses, and its
 Claude marketplace carries the same name, so the install lines below use it.
 
-Ten content skills for LitFamily, my set of add-ons that brings one way of working (plans, loops, goals, reviews) to
-seven coding agents. They make decks, documents, Excel workbooks, figures, interfaces, films and READMEs, and you
-install only the ones you need. Each one also works without any LitFamily product. Claude Code also gets a few skills
-written here for it alone, among them `video` and `lit-strobe-reel` for films.
+This repository holds ten content skills for LitFamily, my set of add-ons that brings one way of working (plans,
+loops, goals, reviews) to seven coding agents. They make decks, documents, Excel workbooks, figures, interfaces, films
+and READMEs, and you install only the ones you need. Each one also works without any LitFamily product. Claude Code
+also gets five skills of its own: `ui-direction` and `design-critique` for interfaces, and `video`, `lit-strobe-reel`
+and `agentvfx` for films.
 
 > [!TIP]
 > **In short**
@@ -289,7 +290,7 @@ judges the result.
   manifest. When something blocks a check, it names exactly what.
 - **`ui-direction`** writes three direction contracts for a read-once page (subject, image source, type scale, the
   default page it avoids), checks that they differ, and turns the one you pick into a world: a full style file with
-  every colour role derived from a short seed and moved until its text clears 4.5 in light and dark.
+  every colour role derived from a short seed and moved until its text reaches a 4.5:1 contrast ratio in light and dark.
   `frontend-ui-ux` locks that file with `design-lock.mjs init --from` and builds in it. An `experience` world that
   declares `shader` may use the bundled WebGL2 hero, which falls back to a poster image.
 - **`design-critique`** hands the screenshots and the contract to a reader with no build context. It returns at most
@@ -512,21 +513,21 @@ check and install lines are in [Quick start](#quick-start).
 - **Offline:** point the marketplace line at a local clone with
   `claude plugin marketplace add <path to your wjgoarxiv-skills clone>`.
 
-
 **After install:** the skills answer as `decks:lit-pptx`, `documents:lit-docx`, `figures:lit-diagram-drawer`,
 `figures:lit-schematic`, `design:frontend-ui-ux`, `design:visual-qa`, `video-covers:lit-typographic-motion`,
-`video-covers:readme-studio` and `sheets:lit-xlsx`. LitClaude's own `lit` routing for decks, documents, workbooks, figures, interfaces, films and READMEs
+`video-covers:readme-studio` and `sheets:lit-xlsx`, and so on for the rest. Run `/reload-plugins` or start a new
+session first. LitClaude's own `lit` routing for decks, documents, workbooks, figures, interfaces, films and READMEs
 keeps working: when the skill is installed, the stub it loads points there.
 
 > [!NOTE]
-> `lit-scientific-visualization` loads like the other skills now: Claude can pick it for a plot of measured data,
+> `lit-scientific-visualization` loads like the other skills: Claude can pick it for a plot of measured data,
 > and LitClaude offers it for such a request even without `lit`. Typing
 > `/figures:lit-scientific-visualization <request>` still works.
 
 ### Claude app
 
 The Claude app (claude.ai and the desktop app) takes plugins from the same marketplace, but it installs them in a
-different way from Claude Code, so it has its own steps. Nothing here runs in a terminal.
+different way from Claude Code, so it has its own steps. The three steps below need no terminal.
 
 1. Open Customize, Plugins, Add, Add marketplace, and enter `https://github.com/wjgoarxiv/wjgoarxiv-skills`.
 2. From that list, install `wjgoarxiv-skills-app`. It is one plugin with every family's skills inside.
@@ -814,10 +815,10 @@ printf '{"id":"%s","source":"%s","variant":"lithermes","installed_at":"%s"}\n' "
   </picture>
 </p>
 
-Every LitFamily product kept its core, plus one stub for each skill that moved out, and every stub points to one place
-in this repository. LitClaude's stubs point to the six family plugins, and it also has a `lit-xlsx` stub for the
-`sheets` skill written here; the six other products point to their own edition under `variants/<product>/<id>/`,
-one self-contained folder per skill.
+Every LitFamily product kept its core, plus ten stubs: one for each of the nine skills that moved out and one for
+`lit-xlsx`, which was written here. Every stub points to one place in this repository. LitClaude's stubs point to the
+six family plugins; the six other products' stubs point to their own edition under `variants/<product>/<id>/`, one
+self-contained folder per skill.
 
 ### Why the skills moved here
 
@@ -831,7 +832,8 @@ The repository is public at https://github.com/wjgoarxiv/wjgoarxiv-skills.
 
 ### Family plugins and their sources
 
-The family plugins hold LitClaude's copies, which were written for Claude Code and moved unchanged.
+The family plugins hold LitClaude's copies, which were written for Claude Code and moved unchanged. Skills written
+here, and edits made after the move, are listed under [Edited after the move](#edited-after-the-move).
 
 <details>
 <summary>The LitClaude commit each family plugin came from</summary>
@@ -896,7 +898,7 @@ lit-xlsx came later and from this repository: each product's copy has its own re
 - **Internal names kept on purpose:** measured expectations or saved files depend on them. These are schema ids such as
   `litfamily.*` and the product-prefixed ones, the brand word in sample cover recipes, and (in the Codex edition) the
   `LITCODEX_*` knobs and error codes of its own scripts.
-- **Third-party corpora pinned by hash:** such as frontend-ui-ux's `references/_canonical-corpus/`, are left as they
+- **Third-party corpora pinned by hash** (such as frontend-ui-ux's `references/_canonical-corpus/`) are left as they
   came and may name other coding agents.
 
 </details>
@@ -964,7 +966,7 @@ routing finds the moved skill by name.
 
 **Why do the skills keep their `lit-` names?** The prefix is just a name tag that records where a skill came from, and
 you need nothing called lit to use it. Each product's stub carries the same id so its routing finds the moved skill, and
-renaming here would break that link and stop the receipts that prove each copy is unchanged from matching.
+renaming here would break that link, and the receipts that prove each copy is unchanged would stop matching.
 
 **My harness loads a different copy.** Two same-name skills compete and the harness quietly keeps one. Run your
 harness's check line and move the other folder aside.
@@ -988,12 +990,12 @@ This part is for maintaining the repository, and a first-time user can skip it. 
 
 ### Edited after the move
 
-A moved file stays as it came, with two exceptions. The first is a line that tells you (or the model) to run a
+A moved file stays as it came, apart from the three kinds of edit listed below. The first is a line that tells you (or the model) to run a
 LitFamily product command the product has since removed: such a line is changed to a command the installed plugin runs
 by itself, and nothing else in the file changes. The second is a bug fix LitClaude made to the same file after the
-move: the fix is carried over byte for byte, so both copies stay alike. lit-typographic-motion and readme-studio
-left LitClaude in 1.0.50, so this repository is now where they change; such a change is listed here with the version
-that carries it.
+move: the fix is carried over byte for byte, so both copies stay alike. The third is a change made in this repository:
+lit-typographic-motion and readme-studio left LitClaude in 1.0.50, so this is now where they and the other family
+skills change. Each edit is listed with the version that carries it.
 
 <details>
 <summary>The edited files, family by family</summary>

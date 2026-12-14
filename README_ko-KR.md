@@ -23,10 +23,10 @@
 저장소 이름은 `wjgoarxiv-skills`입니다. Claude Code와 Claude 앱, 그리고 다른 하네스 여섯 곳에서 쓰며, Claude 마켓플레이스
 이름도 같아서 아래 설치 명령에 이 이름이 들어갑니다.
 
-LitFamily를 위한 콘텐츠 스킬 열 개입니다. LitFamily는 계획, 루프, 목표, 리뷰로 이어지는 같은 작업 방식을 일곱 코딩
-에이전트에 붙여 주는 애드온 묶음입니다. 발표자료, 문서, 엑셀 통합 문서, 그림, 화면, 영상, README를 만들고, 필요한 것만
-골라 설치하며, LitFamily 제품 없이도 하나씩 따로 쓸 수 있습니다. Claude Code에는 여기서 따로 쓴 스킬도 몇 개 더 있는데,
-영상용 `video`와 `lit-strobe-reel`이 그렇습니다.
+이 저장소에는 LitFamily용 콘텐츠 스킬 열 개가 들어 있습니다. LitFamily는 계획, 루프, 목표, 리뷰로 이어지는 같은 작업
+방식을 일곱 코딩 에이전트에 붙여 주는, 제가 만든 애드온 묶음입니다. 발표자료, 문서, 엑셀 통합 문서, 그림, 화면, 영상, README를 만들고, 필요한 것만
+골라 설치하며, LitFamily 제품 없이도 하나씩 따로 쓸 수 있습니다. Claude Code에는 전용 스킬이 다섯 개 더
+있습니다. 화면용 `ui-direction`과 `design-critique`, 영상용 `video`, `lit-strobe-reel`, `agentvfx`입니다.
 
 > [!TIP]
 > **한눈에 보기**
@@ -89,7 +89,7 @@ claude plugin install video-covers@wjgoarxiv-skills
 claude plugin install sheets@wjgoarxiv-skills
 ```
 
-스킬이 `decks:lit-pptx`(내 스킬이라면 `<family>:<id>`)라는 이름으로 응답하면 준비가 끝난 겁니다.
+스킬이 `decks:lit-pptx`(다른 스킬이라면 `<family>:<id>`)라는 이름으로 응답하면 준비가 끝난 겁니다.
 
 ## 만들 수 있는 것
 
@@ -148,8 +148,8 @@ README 커버 루프입니다. 전체 그림, 스킬 지도, 설치 경로는 `l
   <img src="docs/assets/examples/pid.png" width="900" alt="반응기 원료 공급 계통의 A3 P&ID. 원료 탱크 TK-101, 원심 펌프 P-101, 쉘앤튜브 가열기 E-101, 교반 반응기 R-101과 레벨 루프 LT-101·LIC-101·LV-101, 온도 루프 TT-201·TIC-201·TV-201, 범례, 주석, 표제란.">
 </p>
 
-ISA-5.1 태그, 제어 루프 두 개, 범례, 표제란이 들어간 A3 도면이 SVG, PDF, PNG로 나옵니다. 요청에 없던 용량과 설정값은
-도면 주석에 임시값으로 표시됩니다.
+ISA-5.1 태그, 제어 루프 두 개, 범례, 표제란이 들어간 A3 도면이 SVG, PDF, PNG로 나옵니다. 요청에 없던 치수와 설정값은
+도면 주석에 임시값으로 적어 둡니다.
 
 **2. FAT(공장 인수 시험) 중인 설비** · `lit-schematic`
 
@@ -157,7 +157,7 @@ ISA-5.1 태그, 제어 루프 두 개, 범례, 표제란이 들어간 A3 도면�
 > 임시 배관까지 실사처럼
 
 <p align="center">
-  <img src="docs/assets/examples/fat-skid.ko.png" width="900" alt="FAT 중인 스키드형 펌프·열교환기 아이소메트릭 컷어웨이. 모터와 단흡입 펌프, 창을 내어 튜브 다발과 배플을 보여 주는 쉘앤튜브 열교환기, 스테인리스 배관, 밸브, 압력계, 유량계, 빨간 순환 호스와 임시 유틸리티 탱크로 된 시험용 임시 배관에 양옆 이름표.">
+  <img src="docs/assets/examples/fat-skid.ko.png" width="900" alt="FAT 중인 스키드형 펌프·열교환기 아이소메트릭 컷어웨이. 모터와 단흡입 펌프, 창을 내어 튜브 다발과 배플을 보여 주는 쉘앤튜브 열교환기, 스테인리스 배관, 밸브, 계기, 유량계, 빨간 순환 호스와 임시 유틸리티 탱크로 된 시험용 임시 배관에 양옆 이름표.">
 </p>
 
 이름표가 달린 아이소메트릭 컷어웨이가 SVG, PDF, PNG로 나옵니다. 펌프, 속을 열어 튜브와 배플을 보여 주는 열교환기,
@@ -240,7 +240,7 @@ ISA-5.1 태그, 제어 루프 두 개, 범례, 표제란이 들어간 A3 도면�
 <details>
 <summary>lit-docx가 문서를 꾸미고 검사하는 방식</summary>
 
-- **문체와 디자인:** 내용에 맞춰 고르거나, 지정한 출판사 양식(Elsevier, ACS, IEEE, Nature, 한국어 일반 양식)을 따릅니다.
+- **스타일:** 내용에 맞는 톤을 고르거나, 지정한 출판사 양식(Elsevier, ACS, IEEE, Nature, 한국어 일반 양식)을 따릅니다.
 - **검사:** 마지막에는 렌더링한 페이지를 놓고 무결성, 문장, 디자인을 검사합니다.
 
 </details>
@@ -257,7 +257,7 @@ ISA-5.1 태그, 제어 루프 두 개, 범례, 표제란이 들어간 A3 도면�
 | `lit-schematic` | 실물 장비 | 밀리미터 단위 SVG, QA 게이트와 600 dpi 렌더 |
 
 `lit-diagram-drawer`는 발표자료와 문서에 넣을 형태로 내보냅니다. `lit-schematic`은 P&ID, PFD, BFD, 장비 배치도, 실험
-장치도, 아이소메트릭 단면도를 다룹니다.
+장치도, 아이소메트릭 컷어웨이를 다룹니다.
 
 <p align="center">
   <picture>
@@ -281,16 +281,16 @@ ISA-5.1 태그, 제어 루프 두 개, 범례, 표제란이 들어간 A3 도면�
 <details>
 <summary>디자인 스킬마다 뒤에 붙은 것</summary>
 
-- **`frontend-ui-ux`** 는 하나로 고정한 하우스 스타일, 레이아웃 계열, 디자인 키트를 바탕으로 일합니다. 여기에 디자인 계약,
+- **`frontend-ui-ux`는** 하나로 고정한 하우스 스타일, 레이아웃 계열, 디자인 키트를 바탕으로 일합니다. 여기에 디자인 계약,
   디자인 지식 데이터베이스, 반응형 매트릭스 전체를 훑는 인터페이스 프로브가 같이 붙습니다.
-- **`visual-qa`** 는 여러 뷰포트 크기에서 상태를 하나씩 바꿔 보며 스크린샷을 찍고 증거 목록을 남깁니다. 확인을 막는 게
+- **`visual-qa`는** 여러 뷰포트 크기에서 상태를 하나씩 바꿔 보며 스크린샷을 찍고 증거 목록을 남깁니다. 확인을 막는 게
   있으면 정확히 무엇이 막았는지 짚어 줍니다.
-- **`ui-direction`** 은 한 번 읽고 지나가는 페이지를 위해 방향 계약서 셋을 씁니다. 계약서에는 주제, 이미지 소스, 타입
+- **`ui-direction`은** 한 번 읽고 지나가는 페이지를 위해 방향 계약서 셋을 씁니다. 계약서에는 주제, 이미지 소스, 타입
   크기, 피해야 할 기본 페이지가 들어갑니다. 셋이 서로 다른지 확인한 뒤, 고른 하나를 world로 바꿉니다. world는 짧은
-  seed에서 모든 색 역할을 유도하고 라이트와 다크 양쪽에서 글자 대비가 4.5를 넘도록 조정한 완전한 스타일 파일입니다.
+  seed에서 모든 색 역할을 유도하고 라이트와 다크 양쪽에서 글자 대비가 4.5:1 이상이 되도록 조정한 완전한 스타일 파일입니다.
   `frontend-ui-ux`가 이 파일을 `design-lock.mjs init --from`으로 고정하고 그 안에서 만듭니다. `shader`를 선언한
   `experience` world는 함께 실린 WebGL2 hero를 쓸 수 있고, 쓸 수 없는 환경에서는 포스터 이미지가 보입니다.
-- **`design-critique`** 는 스크린샷과 계약서를 빌드 맥락을 모르는 읽는이에게 넘깁니다. 노트는 최대 다섯 개이고, 각
+- **`design-critique`는** 스크린샷과 계약서를 빌드 맥락을 모르는 읽는 사람에게 넘깁니다. 노트는 최대 다섯 개이고, 각
   노트에는 어디서 보이는지와 무엇을 바꿀지가 붙습니다. 두 번째 라운드부터는 새 결과와 이전 결과를 어느 쪽인지 모른 채
   비교하고, 새 결과가 이겼을 때만 그 라운드를 인정합니다.
 
@@ -302,13 +302,13 @@ ISA-5.1 태그, 제어 루프 두 개, 범례, 표제란이 들어간 A3 도면�
 소리 없이 끊김 없이 도는 README 커버 루프를 만듭니다. `readme-studio`는 저장소를 직접 읽고 사실에 맞는 README를 씁니다.
 `lit-strobe-reel`은 단어 세 개와 설정 파일 하나로 글자, 심볼, Blender로 찍은 사물을 이어 붙인 16:9 릴을 소리까지 붙여
 만듭니다. 룩 다섯 가지 가운데 하나가 영상 전체의 색, 글꼴, 템포, 점멸, 질감, 프레임을 정합니다. `agentvfx`는 FX 스코어를 써서 agentvfx npm 엔진으로 렌더합니다. 음악에 반응하는 셰이더 클립, 페스티벌 루프, 웹
-페이지용 실시간 효과를 만들고, 렌더마다 점멸 검사를 거칩니다. 두 스킬 모두 Claude Code 전용이며, 다른 하네스용 에디션은 없습니다.
+페이지용 실시간 효과를 만들고, 렌더마다 섬광 검사를 거칩니다. 두 스킬 모두 Claude Code 전용이며, 다른 하네스용 에디션은 없습니다.
 `video`는 입구 역할을 합니다. 스킬 이름 없이 들어온 영상 요청을 읽고, 네 스킬 가운데 하나를 골라 불러 줍니다. 고르는 대상
 둘이 Claude Code 전용이라 이 스킬도 Claude Code 전용입니다.
 
-> **점멸 경고.** 점멸을 켠 `lit-strobe-reel` 영상은 화면 전체를 초당 최대 30번 반전하며 WCAG 2.3.1 점멸 한계를 넘습니다.
-> 이 스킬은 점멸을 끈 영상도 검사하지 않습니다. 공개할 때는
-> 영상 앞에 경고를 붙이세요. 점멸 검사를 거친 영상이 필요하면 `lit-typographic-motion`을 쓰세요.
+> **점멸 경고.** 점멸을 켠 `lit-strobe-reel` 영상은 화면 전체를 초당 최대 30번 반전하며 WCAG 2.3.1 섬광 한계를 넘습니다.
+> 이 스킬로 만든 영상에는 섬광 검사가 없습니다(점멸을 끈 영상도 마찬가지입니다). 공개할 때는
+> 영상 앞에 경고를 붙이세요. 섬광 검사를 거친 영상이 필요하면 `lit-typographic-motion`을 쓰세요.
 
 <p align="center">
   <picture>
@@ -322,7 +322,7 @@ ISA-5.1 태그, 제어 루프 두 개, 범례, 표제란이 들어간 A3 도면�
 
 - **영상 단계:** `lit-typographic-motion`은 트리트먼트를 먼저 쓰고, 본 렌더 전에 눈으로 볼 수 있는 스토리보드 단계를
   거칩니다. 그다음 직접 만든 음악과 룩 조정, 그리고 섬광, 가독성, 결정성, 소리를 보는 QA 게이트를 지납니다.
-- **영상 종류:** 키네틱 타이포그래피, 가사나 인용구 영상, 타이틀 시퀀스, 무대형 영상까지 만듭니다.
+- **영상 종류:** 키네틱 타이포그래피, 가사나 인용구 영상, 타이틀 시퀀스, stage 영상까지 만듭니다.
 - **점멸 릴:** `lit-strobe-reel`은 룩(`poster`, `dawn`, `nightglass`, `blueprint`, `acidscan`)을 고르고, 사물 팩 여섯 가지(keys, transit, tape, stones, pads, stage)나, 실사 같은 긴 Blender 샷 하나를
   릴로 자르는 `glasses`, `train` 팩 가운데 하나의 예시 설정 파일을 복사하고 설정을 검사합니다. 박자마다 한 장씩 모은 시트를 먼저 보여 준 다음 영상을 렌더합니다. `train`은
   지나가는 열차의 창문이 점멸을 만듭니다.
@@ -361,7 +361,7 @@ ISA-5.1 태그, 제어 루프 두 개, 범례, 표제란이 들어간 A3 도면�
 `lit-xlsx`는 누가 숫자 하나를 바꿔도 계속 맞게 돌아가는 엑셀 파일을 만듭니다. 시나리오가 있는 재무모델, 예산 대비 실적,
 보고용 표, KPI 대시보드를 만들고, CSV를 가져오거나 이미 있는 파일을 고치는 일도 합니다. 합계와 비율은 모두 수식으로 두고,
 입력값은 파란색, 수식은 검은색, 다른 시트를 읽는 수식은 초록색으로 구분합니다. 넘기기 전에는 LibreOffice로 모든 수식을
-계산하고, `#REF!`, `#NAME?`, 수식 안에 박힌 숫자, 실패한 점검 항목을 감사로 찾고, 시트마다 PNG로 렌더해 모델이 직접
+계산하고, `#REF!`, `#NAME?`, 수식 안에 박힌 숫자, 실패한 점검 항목을 감사 단계에서 찾고, 시트마다 PNG로 렌더해 모델이 직접
 봅니다. 기본 모양은 차분합니다(먹색 제목 띠와 머리글, 옅은 회색 구역 띠, 왼쪽 여백, 바탕색 없는 본문). 대시보드를
 부탁하면 같은 틀에 진한 KPI 상자와 차트가 붙습니다. 한글은 맑은 고딕으로 씁니다. 이 저장소에서 새로 쓴 스킬이고, 다른 여섯 하네스용 에디션
 (`variants/<product>/lit-xlsx/`)은 이 플러그인에서 복사해 만들었습니다.
@@ -393,11 +393,11 @@ ISA-5.1 태그, 제어 루프 두 개, 범례, 표제란이 들어간 A3 도면�
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/diagrams/install-paths.ko.dark.png">
-    <img src="docs/assets/diagrams/install-paths.ko.light.png" width="900" alt="스킬 하나를 설치하는 두 가지 길: Claude Code는 마켓플레이스 추가 후 패밀리 플러그인 설치, 다른 여섯 하네스는 한 번 클론한 뒤 폴더 하나를 하네스별 한 줄 명령으로 옮긴다.">
+    <img src="docs/assets/diagrams/install-paths.ko.light.png" width="900" alt="스킬 하나를 설치하는 두 가지 길: Claude Code는 마켓플레이스 추가 후 패밀리 플러그인 설치, 다른 여섯 하네스(Codex CLI, OpenCode, Grok Build, Muse Code, Antigravity CLI, Hermes Agent)는 저장소를 한 번 클론한 뒤 폴더 하나를 하네스별 명령으로 복사한다.">
   </picture>
 </p>
 
-왼쪽 열에서 확장을 찾으세요. Claude Code는 그 옆에 적힌 패밀리 플러그인을 GitHub에서 바로 설치하고, 나머지 여섯
+왼쪽 열에서 스킬을 찾으세요. Claude Code는 그 옆에 적힌 패밀리 플러그인을 GitHub에서 바로 설치하고, 나머지 여섯
 하네스는 그 스킬을 자기 하네스에 맞게 고친 에디션을 로컬 클론에서 가져갑니다.
 
 | 스킬 | 패밀리 | Claude Code가 설치하는 것 | 나머지 여섯이 복사하는 폴더 |
@@ -419,7 +419,7 @@ ISA-5.1 태그, 제어 루프 두 개, 범례, 표제란이 들어간 A3 도면�
 ### 패밀리 통째로, 또는 폴더 하나
 
 Claude Code에서 패밀리 플러그인을 통째로 설치하는 건 LitClaude판 스킬이 옆에 있는 공용 파일(`lib/`, `vendor/`, 보조
-폴더)을 읽기 때문입니다. 그래도 설치되는 건 그 패밀리 하나뿐입니다. 다른 하네스는 각 제품이 만든 자기 에디션 폴더 하나만
+폴더)을 읽기 때문입니다. 다만 설치되는 건 그 패밀리 하나뿐입니다. 다른 하네스는 각 제품이 만든 자기 에디션 폴더 하나만
 설치하는데, 스킬이 읽는 파일이 이 폴더 안에 다 들어 있습니다.
 
 OpenCode에서는 복사본이 같은 이름의 LitOpenCode 안내 폴더 자리에 들어갑니다. 다른 하네스에서는 복사본이 제품 스텁 옆에
@@ -503,11 +503,11 @@ Claude Code에서는 패밀리를 이 마켓플레이스의 플러그인으로 �
 - **오프라인:** 마켓플레이스를 로컬 클론으로 지정합니다:
   `claude plugin marketplace add <path to your wjgoarxiv-skills clone>`.
 
-
 **설치 뒤:** 스킬은 `decks:lit-pptx`, `documents:lit-docx`, `figures:lit-diagram-drawer`, `figures:lit-schematic`,
 `design:frontend-ui-ux`, `design:visual-qa`, `video-covers:lit-typographic-motion`, `video-covers:readme-studio`,
-`sheets:lit-xlsx`라는 이름으로 응답합니다. LitClaude의 `lit` 라우팅도 발표자료, 문서, 통합 문서, 그림, 화면, 영상, README에 대해 그대로 동작합니다.
-스킬이 설치되어 있으면, 라우팅이 불러오는 스텁이 그쪽을 가리키기 때문입니다.
+`sheets:lit-xlsx` 같은 이름으로 응답하고, 나머지 스킬도 같은 방식입니다. 먼저 `/reload-plugins`를 실행하거나 새 세션을
+여세요. LitClaude의 `lit` 라우팅도 발표자료, 문서, 통합 문서, 그림, 화면, 영상, README 요청에서 그대로 동작합니다.
+스킬이 설치돼 있으면 라우팅이 불러오는 스텁이 그 스킬을 가리키기 때문입니다.
 
 > [!NOTE]
 > `lit-scientific-visualization`도 이제 다른 스킬처럼 불러옵니다. 측정 데이터 그래프를 요청하면 Claude가 고를 수 있고,
@@ -516,7 +516,7 @@ Claude Code에서는 패밀리를 이 마켓플레이스의 플러그인으로 �
 ### Claude 앱
 
 Claude 앱(claude.ai와 데스크톱 앱)도 같은 마켓플레이스에서 플러그인을 받지만, 설치 방식이 Claude Code와 달라서 단계가
-따로 있습니다. 터미널은 쓰지 않습니다.
+따로 있습니다. 아래 세 단계는 터미널 없이 진행합니다.
 
 1. 사용자 지정, 플러그인, 추가, 마켓플레이스 추가를 열고 `https://github.com/wjgoarxiv/wjgoarxiv-skills`를 넣습니다.
 2. 목록에서 `wjgoarxiv-skills-app`을 설치합니다. 모든 패밀리의 스킬이 이 플러그인 하나에 들어 있습니다.
@@ -546,14 +546,14 @@ Claude 앱(claude.ai와 데스크톱 앱)도 같은 마켓플레이스에서 플
 | 한 번에 전부 | `wjgoarxiv-skills-code`(패밀리를 의존성으로 함께 설치) | `wjgoarxiv-skills-app`(스킬이 안에 들어 있음) |
 | 일부 패밀리만 | 패밀리를 하나씩 설치 | 패밀리를 하나씩 설치하고 `wjgoarxiv-skills-app`은 빼기 |
 | 스킬 이름 | `<family>:<id>`, 예: `sheets:lit-xlsx` | `wjgoarxiv-skills-app:<id>`, 패밀리로 설치하면 `<family>:<id>` |
-| 새 버전 | `claude plugin marketplace update` 뒤 `claude plugin update <plugin>@wjgoarxiv-skills` | 마켓플레이스 메뉴의 업데이트 확인, 또는 자동 동기화 |
+| 새 버전 | `claude plugin marketplace update` 뒤 `claude plugin update <plugin>@wjgoarxiv-skills` | 마켓플레이스 메뉴의 업데이트 확인, 또는 동기화 |
 | 마켓플레이스 없이 | `claude plugin marketplace add <path to your wjgoarxiv-skills clone>` | `node scripts/app-zips.mjs`로 만든 zip을 사용자 지정, 플러그인, 플러그인 업로드로 올리기 |
 
 - **앱에서는 `wjgoarxiv-skills-code`를 설치하지 마세요.** 앱은 `dependencies`를 따라 설치하지 않아서 이것만으로는 스킬이
   생기지 않습니다.
 - **한 가지 방법만 쓰세요.** 묶음, 패밀리, zip은 같은 스킬을 불러오므로, 두 가지를 함께 설치하면 모든 스킬이 두 번
   불려 옵니다.
-- **업데이트:** 자동 동기화를 켜려면 Claude GitHub 앱에 저장소 접근 권한을 줘야 합니다. 권한 없이는 업데이트 확인을 씁니다.
+- **업데이트:** 동기화를 켜려면 Claude GitHub 앱에 저장소 접근 권한을 줘야 합니다. 권한 없이는 업데이트 확인을 씁니다.
 - **채팅마다 샌드박스가 새로 만들어집니다.** 채팅에서 처음 영상을 만들 때는 영상 런타임부터 그 자리에서 설치합니다.
 - 앱에서 lit-xlsx, lit-docx, lit-pptx, lit-scientific-visualization, lit-schematic(P&ID와 컷어웨이), frontend-ui-ux,
   lit-typographic-motion이 파일을 만들고 자체 검사를 통과했습니다.
@@ -567,7 +567,7 @@ Claude 앱(claude.ai와 데스크톱 앱)도 같은 마켓플레이스에서 플
 - **Claude Duet:** 위 방법대로 Claude 앱에 `wjgoarxiv-skills-app`을 설치하면 Duet에서도 그대로 쓸 수 있고, Duet용 설치가
   따로 없습니다. Anthropic의 [Duet 도움말](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet)에
   Claude에서 설정한 스킬이 Duet에도 넘어간다고 적혀 있고, 2026-12-13 시험에서 이 마켓플레이스도 그렇게 됐습니다. Duet이
-  스킬 목록을 보여 주었고, lit-xlsx가 Duet의 클라우드 컴퓨터에서 수식이 살아 있는 가계부 엑셀을 만들었습니다. Duet에서
+  스킬 목록을 보여 주었고, lit-xlsx가 Duet의 클라우드 컴퓨터에서 동작하는 예산표 엑셀을 만들었습니다. Duet에서
   돌려 본 것은 아직 lit-xlsx뿐이고, 다른 패밀리도 같은 방식으로 동작할 것으로 보지만 시험 전입니다.
 
 <table>
@@ -577,7 +577,7 @@ Claude 앱(claude.ai와 데스크톱 앱)도 같은 마켓플레이스에서 플
   </tr>
   <tr>
     <td><sub>Claude Duet의 lit-xlsx, 2026-12-14 캡처</sub></td>
-    <td><sub>Duet이 돌려준 workbook, 2026-12-14 캡처</sub></td>
+    <td><sub>Duet이 돌려준 엑셀 파일, 2026-12-14 캡처</sub></td>
   </tr>
 </table>
 
@@ -800,26 +800,27 @@ printf '{"id":"%s","source":"%s","variant":"lithermes","installed_at":"%s"}\n' "
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/diagrams/big-picture.ko.dark.png">
-    <img src="docs/assets/diagrams/big-picture.ko.light.png" width="900" alt="일곱 LitFamily 제품이 핵심 스킬과 스텁(제품마다 열 개)을 지닌 채 wjgoarxiv-skills 저장소를 가리킨다. LitClaude는 패밀리 플러그인 여섯 개를, 나머지 여섯 제품은 variants 아래 자기 에디션 폴더를 가리킨다.">
+    <img src="docs/assets/diagrams/big-picture.ko.light.png" width="900" alt="일곱 LitFamily 제품이 핵심과 스텁(제품마다 열 개)을 지닌 채 wjgoarxiv-skills 저장소를 가리킨다. LitClaude는 패밀리 플러그인 여섯 개를, 나머지 여섯 제품은 variants 아래 자기 에디션 폴더를 가리킨다.">
   </picture>
 </p>
 
-LitFamily 제품들은 핵심 스킬은 그대로 두고, 옮겨 간 스킬마다 스텁을 하나씩 남겼으며, 스텁은 모두 이 저장소의 한 곳을
-가리킵니다. LitClaude 스텁은 패밀리 플러그인 여섯 개를 가리키고, 여기서 새로 쓴 `sheets`를 가리키는 `lit-xlsx` 스텁도
-하나 더 있습니다. 나머지 여섯 제품은 `variants/<product>/<id>/` 아래 스킬마다 혼자 돌아가는 자기 에디션 폴더를 가리킵니다.
+LitFamily 제품마다 핵심(core)은 그대로 두고 스텁을 열 개 남겼습니다. 옮겨 간 스킬 아홉 개에 하나씩, 그리고 여기서 새로
+쓴 `lit-xlsx`에 하나입니다. 스텁은 모두 이 저장소의 한 곳을 가리킵니다. LitClaude 스텁은 패밀리 플러그인 여섯 개를
+가리키고, 나머지 여섯 제품의 스텁은 `variants/<product>/<id>/` 아래 스킬마다 혼자 돌아가는 자기 에디션 폴더를 가리킵니다.
 
 ### 스킬을 이쪽으로 옮긴 이유
 
 자체 오피스 런타임을 가진 발표자료 빌더, 문서 스튜디오, 세 종류의 그림 도구, 화면 디자인 키트, 영상 엔진까지, 이 스킬들은
 LitFamily 제품마다 제일 무거운 덩어리였습니다. 대부분은 설치할 때마다 이걸 전부 받을 필요가 없어서, 핵심은 가볍고 그
-자체로 완결되게 두고 스킬은 한 글자도 고치지 않고 이쪽으로 옮겼습니다. 쓰고 있는 LitFamily 제품 옆에 하나를 설치하면 같은
+자체로 완결되게 두고 스킬은 고치지 않은 채 이쪽으로 옮겼습니다. 쓰고 있는 LitFamily 제품 옆에 하나를 설치하면 같은
 이름의 스텁이 이름으로 확장을 찾아 일을 넘기므로, LitFamily를 온전히 누릴 수 있습니다.
 
-저장소 주소는 https://github.com/wjgoarxiv/wjgoarxiv-skills 입니다.
+저장소는 <https://github.com/wjgoarxiv/wjgoarxiv-skills>에 공개되어 있습니다.
 
 ### 패밀리 플러그인과 그 출처
 
-패밀리 플러그인에는 Claude Code용으로 쓴 LitClaude판이 고치지 않은 채 들어 있습니다.
+패밀리 플러그인에는 Claude Code용으로 쓴 LitClaude판이 고치지 않은 채 들어 있습니다. 여기서 새로 쓴 스킬과 옮긴 뒤 고친
+파일은 [옮긴 뒤 고친 파일](#옮긴-뒤-고친-파일)에 적어 두었습니다.
 
 <details>
 <summary>패밀리 플러그인마다 옮겨 온 LitClaude 커밋</summary>
@@ -884,7 +885,7 @@ lit-xlsx는 나중에 이 저장소에서 왔습니다. 제품마다 복사본�
 - **일부러 남긴 내부 이름:** 측정해 둔 기댓값이나 저장된 파일이 그 이름에 기대고 있어서입니다. `litfamily.*` 같은 스키마
   id와 제품 접두사가 붙은 id, 견본 커버 레시피의 브랜드 단어, 그리고 Codex 에디션 스크립트의 `LITCODEX_*` 설정값과 오류
   코드가 그렇습니다.
-- **해시로 고정한 외부 자료:** frontend-ui-ux의 `references/_canonical-corpus/`처럼 손대지 않은 자료라서, 그 안에 다른
+- **해시로 고정한 외부 자료**(frontend-ui-ux의 `references/_canonical-corpus/` 등)는 받은 그대로 두므로, 그 안에 다른
   코딩 에이전트 이름이 나올 수도 있습니다.
 
 </details>
@@ -898,12 +899,12 @@ Claude Code와 Grok Build는 각자의 명령으로 업데이트하고, Hermes A
 | 하네스 | 업데이트 | 제거 |
 | --- | --- | --- |
 | Claude Code | 마켓플레이스를 새로 받고 패밀리를 업데이트 | `claude plugin uninstall decks@wjgoarxiv-skills` |
-| Codex CLI | 클론을 pull 한 뒤 네 줄을 다시 | 옆으로 옮기는 줄만 |
+| Codex CLI | 클론을 pull한 뒤 네 줄을 다시 | 옆으로 옮기는 줄만 |
 | OpenCode | 네 줄을 다시 | 둘째 줄. 그러면 `litopencode install`이 안내 폴더를 다시 놓아 줌 |
 | Grok Build | pull, 센 복사본 수만큼 제거, 다시 설치 | `grok plugin uninstall lit-pptx`. 원본은 클론에 남음 |
 | Muse Code | 세 줄을 다시 | 둘째 줄 뒤 `muse skills uninstall lit-pptx` |
 | Antigravity CLI | 같은 줄을 다시 | 둘째 줄만 |
-| Hermes Agent | 클론을 pull 한 뒤 같은 줄을 다시 붙여 넣기 | 첫 줄을 붙여 넣고 아래 제거 줄 |
+| Hermes Agent | 클론을 pull한 뒤 같은 줄을 다시 붙여 넣기 | 첫 줄을 붙여 넣고 아래 제거 줄 |
 
 그다음에는 그 하네스의 **설치 뒤** 줄대로 다시 시작합니다(Claude Code는 `/reload-plugins`). Grok Build, Muse Code, Hermes
 Agent는 다시 시작할 필요가 없습니다.
@@ -975,28 +976,29 @@ grok plugin install "<path to your wjgoarxiv-skills clone>/variants/litgrok/lit-
 
 ### 옮긴 뒤 고친 파일
 
-옮겨 온 파일은 받은 그대로 둡니다. 예외는 둘입니다. 첫째는 제품이 나중에 없앤 LitFamily 제품 명령을 실행하라고
+옮겨 온 파일은 받은 그대로 두고, 아래 세 가지 수정만 합니다. 첫째는 제품이 나중에 없앤 LitFamily 제품 명령을 실행하라고
 사용자(또는 모델)에게 말하는 줄입니다. 그런 줄은 설치된 플러그인이 혼자 실행할 수 있는 명령으로 바꾸고 파일의 나머지는
 건드리지 않습니다. 둘째는 옮긴 뒤 LitClaude가 같은 파일에서 고친 버그입니다. 그 수정은 바이트 그대로 가져와서 두 사본이
-같게 유지됩니다. lit-typographic-motion과 readme-studio는 LitClaude 1.0.50에서 빠졌으므로 이제 이 저장소에서
-고칩니다. 그런 변경은 그 변경이 들어간 버전과 함께 여기에 적습니다.
+같게 유지됩니다. 셋째는 이 저장소에서 한 변경입니다. lit-typographic-motion과 readme-studio는 LitClaude 1.0.50에서
+빠졌으므로 이제 이들과 다른 패밀리 스킬은 이 저장소에서 고칩니다. 수정마다 그 수정이 들어간 버전을 함께 적습니다.
 
 <details>
 <summary>패밀리별로 고친 파일</summary>
 
 고친 파일도 영수증 행을 그대로 두되, 첫 칸에 지금의 sha256을 적고 넷째 칸에
-`edited-from:<원래 복사본의 sha256>`을 붙입니다. `npm test`는 둘 다 확인하고, 고친 파일이 모두 영어 README의 같은 목록에
+`edited-from:<sha256 of the unchanged copy>`(원래 복사본의 sha256)를 붙입니다. `npm test`는 둘 다 확인하고, 고친 파일이 모두 영어 README의 같은 목록에
 올라 있는지도 확인합니다. 캐시 경로는 그대로라서, 예전 제품 릴리스가 설치해 둔 런타임을 다시 씁니다.
 
 `video-covers` (LitClaude 1.0.50에서 `litclaude-ai motion-runtime`과 모션 doctor 줄이 빠짐):
 - `skills/lit-typographic-motion/engine/node/runtime.mjs`: BLOCKED 14·15 메시지, status, doctor가 모두 출력하는
-  `INSTALL_COMMAND`가 `node "<스킬 폴더 절대 경로>/scripts/motion-runtime.mjs" install`입니다.
+  `INSTALL_COMMAND`가 `node "<absolute skill dir>/scripts/motion-runtime.mjs" install`입니다.
 - `skills/lit-typographic-motion/engine/node/stage-serve.mjs`: 스테이지 글꼴 BLOCKED 메시지 두 개가 이 명령을 출력합니다.
 - `skills/lit-typographic-motion/scripts/motion-runtime.mjs`: 사용법 안내가 스크립트 자신을 가리킵니다.
 - `skills/lit-typographic-motion/SKILL.md`: exit 14 행.
 - `skills/lit-typographic-motion/references/runtime.md`: 설치 표, 미리 받기 절(미리 받기, doctor, status를 스크립트로),
   exit 14 행, 오디오 경고.
-- `engine/audio/beat_grid.py`, `fonts/manifest.json`, `engine/models/word-timing.json`, `engine/THIRD_PARTY_NOTICES`:
+- `skills/lit-typographic-motion/engine/audio/beat_grid.py`, `skills/lit-typographic-motion/fonts/manifest.json`,
+  `skills/lit-typographic-motion/engine/models/word-timing.json`, `skills/lit-typographic-motion/engine/THIRD_PARTY_NOTICES`:
   설치 프로그램을 가리키는 줄.
 
 `engine/package.json`과 `engine/audio/requirements.lock`에는 옛 명령이 일부러 남아 있습니다. 이 두 파일의 바이트가 캐시
@@ -1020,7 +1022,7 @@ grok plugin install "<path to your wjgoarxiv-skills clone>/variants/litgrok/lit-
   영상에서만 기본으로 켜지고, 다른 영상은 `motionBlur`로 켭니다.
 - `skills/lit-typographic-motion/engine/node/treatment.mjs`: 선택 필드 `motionBlur`와 그 범위, 그리고 숫자로 적는 샷 시트(`shots[]`,
   샷마다 문구 최대 두 줄)를 갖춘 `cinematic` 레지스터.
-- `skills/lit-typographic-motion/engine/node/stage-qa.mjs`: 시네마틱 영상에서는 `TEXT-LABELS`와 `RICH-FILL`이 N/A입니다. 플래시 검사를
+- `skills/lit-typographic-motion/engine/node/stage-qa.mjs`: 시네마틱 영상에서는 `TEXT-LABELS`와 `RICH-FILL`이 N/A입니다. 섬광 검사를
   포함한 나머지 규칙은 전과 같이 돕니다.
 - `skills/lit-typographic-motion/engine/node/scaffold.mjs`, `skills/lit-typographic-motion/engine/node/stage-serve.mjs`: 3D 스캐폴드가
   뎁스 키트(`engine/stage/depth-kit.js`, `engine/stage/depth-math.js`, 여기서 새로 쓴 파일, 영수증 행 없음)를 불러옵니다.
@@ -1034,7 +1036,7 @@ grok plugin install "<path to your wjgoarxiv-skills clone>/variants/litgrok/lit-
 
 `sheets` 0.1.0:
 - 플러그인 전체(새로 씀, 영수증 파일 없음, Claude Code 전용): `skills/lit-xlsx/`와 `lib/` 아래의 자체 Python 런타임.
-  `skills/lit-xlsx/NOTICE`에 기법을 참고해 새로 쓴 Apache-2.0 스킬들을 밝혀 두었습니다.
+  `skills/lit-xlsx/NOTICE`에 기법을 빌려 온 Apache-2.0 스킬들을 밝혀 두었습니다.
 
 `video-covers` 0.1.12:
 - `skills/lit-typographic-motion/engine/node/look.mjs`, `engine/node/done.mjs`, `references/look.md`: 맹검 critic
@@ -1053,7 +1055,7 @@ grok plugin install "<path to your wjgoarxiv-skills clone>/variants/litgrok/lit-
   않고 그 자리에서 설치를 실행합니다.
 
 `video-covers` 0.1.21:
-- `lib/motion-render-gate.mjs`(옮긴 뒤 고침): `node <경로>/motion.mjs <하위 명령>` 호출만 렌더로 칩니다. CLI 이름이
+- `lib/motion-render-gate.mjs`(옮긴 뒤 고침): `node <path>/motion.mjs <subcommand>` 호출만 렌더로 칩니다. CLI 이름이
   들어 있을 뿐인 echo, heredoc, grep은 더 이상 완료 검사를 켜서 턴을 붙잡지 않습니다. 세션 기록 파일이 디스크에 없으면
   (Claude 앱에는 없습니다) 스틸을 하나도 열지 않았다고 판정하지 않고 그 검사만 건너뜁니다. 그래서 앱에서 끝난 영상이
   더 이상 막히지 않습니다.
@@ -1065,13 +1067,13 @@ grok plugin install "<path to your wjgoarxiv-skills clone>/variants/litgrok/lit-
 `video-covers` 0.1.19:
 - `skills/lit-strobe-reel/SKILL.md`(여기서 씀, 영수증 줄 없음): "A quiet film" 절에 6번째 단계가 생겼습니다. 통과한
   영상 두 편에서 얻은 교훈입니다. 사용자의 음원이 없으면 샷의 비트 목록으로 스크립트를 써서 음악을 만듭니다. 밤 장면은
-  어둡게 둡니다. 카메라는 대상이 늘어선 방향으로 두고, 초안 스틸을 먼저 확인합니다. 그리고 실제 Blender 장면을 씁니다.
+  어둡게 둡니다. 카메라는 대상이 늘어선 방향으로 두고, 초안 스틸을 먼저 확인합니다. 그리고 실제 Blender plate를 씁니다.
   블라인드 테스트에서 2D 페이지로는 이 느낌이 나지 않았기 때문입니다.
 
 `video-covers` 0.1.18:
 - `skills/lit-strobe-reel/`(여기서 씀, 영수증 줄 없음): 영상보다 긴 `track`은 이제 마지막 50 ms 동안 소리를 줄여서
   끝에 딸깍 소리가 나지 않습니다. 모노와 스테레오를 모두 받고, 일부 오디오 프로그램이 쓰는 확장 헤더의 16비트 wav도
-  읽습니다. 헤더가 깨졌거나 채널이 셋 이상이면 이유를 적고 거절합니다. `soften()`은 장면이 바꿔 둔 투명도와 상관없이
+  읽습니다. 헤더가 깨졌거나 채널이 셋 이상이면 그 원인을 이름으로 밝히고 거절합니다. `soften()`은 장면이 바꿔 둔 투명도와 상관없이
   온전히 그리고, `phase()`는 음수 지연에 그림을 내지 않습니다. 팩의 장면 코드가 엔진이 페이지에 넣는 이름(`soften`,
   `phase`와 다른 도우미)을 선언하면 그 이름을 적고 거절합니다.
 
@@ -1080,9 +1082,9 @@ grok plugin install "<path to your wjgoarxiv-skills clone>/variants/litgrok/lit-
   콘택트 시트와 나란히 비교합니다. 레퍼런스가 없어 상상한 런치 영상과 비교할 때는 그렇다고 적습니다. 질문 목록은
   lit-strobe-reel이 관리하는 생성 영상 티 목록(banned list)으로 연결됩니다.
 - `skills/lit-strobe-reel/`(여기서 씀, 영수증 줄 없음): 카메라 흔들림이 기본으로 손에 든 카메라처럼 부드럽게
-  움직입니다(블라인드 테스트 6 대 0 승리, 예전 흔들림은 `shake: "white"`). `nightglass`는 이제 나트륨등 조명 아래의 밤입니다.
+  움직입니다(블라인드 테스트 6회 모두 승리, 예전 흔들림은 `shake: "white"`). `nightglass`는 이제 나트륨등 조명 아래의 밤입니다.
   푸른 기가 도는 검정, 옅고 차가운 초록, 호박색 불빛 하나, 더 옅은 안개와 손때 묻은 표면으로 바뀌었습니다(예전 nightglass와의
-  블라인드 테스트 6 대 0 승리). 조용한 영상을 위해 글자는 선명하게 두고 그림만 흐리는 `soften()`, 영상의 소리로 스코프 그림을
+  블라인드 테스트 6회 모두 승리). 조용한 영상을 위해 글자는 선명하게 두고 그림만 흐리는 `soften()`, 영상의 소리로 스코프 그림을
   그리는 `phase()`, 엔진 사운드 대신 내 음원을 쓰는 `film.json`의 `track`이 생겼습니다. 그 밖에 선택 항목 `finish: "cause"`,
   `motif`와 `rule`을 적는 버전 2 영상, `refs` 슬롯과 `--refs`, 블록마다 세 순간을 보여 주는 시트, `references/banned.md`가
   생겼습니다.
@@ -1101,7 +1103,7 @@ grok plugin install "<path to your wjgoarxiv-skills clone>/variants/litgrok/lit-
   `skills/lit-typographic-motion/engine/stage/qa.js`: stage 영상이 `typeLane: "expressive"`를 선언할 수 있습니다. 그러면
   고정 텍스트 규칙(title-safe, 겹침, 영역, 대비, 읽는 시간, 글자 크기 단계)은 N/A가 되고 `TEXT-LEGIBLE`이 대신 돕니다.
   `copy.lines`의 줄마다 온전히 보이고, 짧은 변의 2.4% 이상 크기에 대비 4.5:1 이상인 구간이 엔진의 읽는 시간만큼 있어야
-  합니다. flash audit, 다른 게이트 숫자, 선언하지 않은 영상은 그대로입니다.
+  합니다. 섬광 검사, 다른 게이트 숫자, 선언하지 않은 영상은 그대로입니다.
 - `skills/lit-typographic-motion/references/treatment.md`, `skills/lit-typographic-motion/references/studio.md`,
   `skills/lit-typographic-motion/references/stage.md`: type lane 설명과 stage 예시 안내.
 - `skills/lit-typographic-motion/stage-recipes/`와 `engine/node/stage-lint.mjs`(여기서 씀, 영수증 줄 없음): 완성된 stage
@@ -1149,12 +1151,12 @@ grok plugin install "<path to your wjgoarxiv-skills clone>/variants/litgrok/lit-
 `video-covers` 0.1.9:
 - `skills/lit-strobe-reel/looks/`, `engine/check.mjs`: 룩 다섯 가지(`poster`, `dawn`, `nightglass`, `blueprint`,
   `acidscan`)와 영상 설정 `look`, `type`, `grid`, `bpm`, `strobe`, `post`, `frame`, `labels`, `layout`을 넣었습니다.
-  템포가 프레임 수를 정하고, 함께 든 글꼴은 `lit-typographic-motion/fonts/`에서 읽습니다. 기존 영상은 `poster`, 150 bpm으로
+  템포가 프레임 레이트를 정하고, 함께 든 글꼴은 `lit-typographic-motion/fonts/`에서 읽습니다. 기존 영상은 `poster`, 150 bpm으로
   읽혀 길이가 그대로입니다.
 - `skills/lit-strobe-reel/engine/post.mjs`, `frame.mjs`, `blocks.mjs`, `reel.html`: 영상 전체에 걸리는 질감과 한 색 틴트,
   시드가 고르는 코어 블록 레이아웃 네 가지, 영상의 소리로 움직이는 프레임 층(rack, corners, HUD).
 - `skills/lit-strobe-reel/engine/stage.py`, `engine/hw.py`: Blender 샷용 카메라 경로(orbit, push, crane, fly)와 모션 블러,
-  룩별 하늘과 안개, 발광, 와이어프레임, 점 구름.
+  룩별 월드(안개, 발광, 와이어프레임, 점 구름).
 - `skills/lit-strobe-reel/packs/stage/`와 새 룩마다 하나씩 예시 영상 네 편(`tune-wait-open`, `patch-gate-loop`,
   `wake-cross-arrive`, `set-read-keep`).
 - `skills/video/SKILL.md`: 고르는 표를 영상의 쓰임별로 묶고, 룩 다섯 가지를 적었습니다.
@@ -1202,7 +1204,7 @@ grok plugin install "<path to your wjgoarxiv-skills clone>/variants/litgrok/lit-
   (`eval --stdin`). base64 인자 하나로 넘기면 Linux에서는 `E2BIG`, Windows에서는 `ENAMETOOLONG`으로 실패했습니다.
 - `skills/frontend-ui-ux/scripts/interface-probe-page.mjs`: 반투명 색을 `getImageData`가 준 값 그대로 읽습니다. 알파로 한 번
   더 나누면 색이 부풀어서 틀린 대비 경고가 나왔습니다.
-- `skills/browser-drive/scripts/capability-probe.mjs`: 입력을 넘기는 드라이버 호출만 stdin 파이프를 받습니다. Windows에서는
+- `skills/browser-drive/scripts/capability-probe.mjs`: 입력을 넘기는 드라이버 호출은 stdin 파이프를 받습니다. Windows에서는
   `PATH`와 `PATHEXT`로 agent-browser를 찾고, npm `.cmd` 심을 따라가 실제 실행 파일을 쓰고, 출력을 임시 파일로 받아서
   데몬을 띄우는 호출이 시간 초과까지 기다리지 않습니다.
 

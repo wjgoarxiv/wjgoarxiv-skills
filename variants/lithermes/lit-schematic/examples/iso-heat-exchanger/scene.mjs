@@ -4,7 +4,8 @@
 // Parts list (written before any geometry): base pad, two saddles with base plates; front
 // channel with ellipsoidal bonnet, channel and shell flanges with bolt circles, shell with a
 // window cutaway, rear bonnet and flange; inside: twelve tubes split at every baffle, four
-// baffles, two tubesheets; nozzles: shell-side and tube-side inlets with flanges and bolts.
+// baffles, two tubesheets; nozzles: shell-side inlet (top, rear) and outlet (bottom, front),
+// tube-side inlet on the channel and axial outlet on the rear bonnet, each with flange and bolts.
 //
 // Assemblies (groups) and how they come apart for maintenance: the front head (channel, its
 // flange and the tube-side nozzle) comes off first, then the tube bundle is pulled out of the
@@ -97,24 +98,38 @@ export function scene({ azimuth = 62, elevation = 28, explode = 0, flow = null, 
   });
 
   // Nozzles with flanges: shell side on the shell, tube side on the channel.
-  const nozzle = (name, s, group) => {
+  // Shell side runs counter to the tubes: in at the top near the rear, out at the bottom near
+  // the front. Tube side enters the channel and leaves through the rear bonnet.
+  const nozzle = (name, s, group, { down = false } = {}) => {
     const at = shift(group, [s, 0, Z]);
-    const body = v.lathe({ name, origin: at, axis: "z", profile: [[R - 6, 0], [R - 6, 13], [R + 26, 13], [R + 26, 0]], tone: "mid", group });
-    v.lathe({ name: `${name} flange`, origin: at, axis: "z", profile: [[R + 26, 0], [R + 26, 21], [R + 32, 21], [R + 32, 0]], tone: "mid", group });
-    v.boltCircle({ name: `${name} bolts`, frame: frameAlong([at[0], at[1], at[2] + R + 32], "z"), s: 0, radius: 17, count: 8, group });
+    const axisZ = down ? "-z" : "z";
+    const sign = down ? -1 : 1;
+    const body = v.lathe({ name, origin: at, axis: axisZ, profile: [[R - 6, 0], [R - 6, 13], [R + 26, 13], [R + 26, 0]], tone: "mid", group });
+    v.lathe({ name: `${name} flange`, origin: at, axis: axisZ, profile: [[R + 26, 0], [R + 26, 21], [R + 32, 21], [R + 32, 0]], tone: "mid", group });
+    v.boltCircle({ name: `${name} bolts`, frame: frameAlong([at[0], at[1], at[2] + sign * (R + 32)], axisZ), s: 0, radius: 17, count: 8, group });
     return body;
   };
   const shellInlet = nozzle("shell inlet", 312, "shell");
+  const shellOutlet = nozzle("shell outlet", 28, "shell", { down: true });
   const tubeInlet = nozzle("tube inlet", -40, "front");
+  // Tube-side outlet: an axial nozzle on the crown of the rear bonnet.
+  const rearAt = shift("rear", [0, 0, Z]);
+  const tubeOutlet = v.lathe({ name: "tube outlet", origin: rearAt, axis, profile: [[350, 0], [350, 13], [378, 13], [378, 0]], tone: "mid", group: "rear" });
+  v.lathe({ name: "tube outlet flange", origin: rearAt, axis, profile: [[378, 0], [378, 21], [384, 21], [384, 0]], tone: "mid", group: "rear" });
+  v.boltCircle({ name: "tube outlet bolts", frame: frameAlong(rearAt, axis), s: 384, radius: 17, count: 8, group: "rear" });
 
   if (callouts) {
-    v.callout({ part: shell, at: shell.anchor(0.93, -25), text: "Shell" });
-    v.callout({ part: baffles[2], at: baffles[2].anchor(0.5, -72), text: "Segmental baffle" });
-    v.callout({ part: tubeInlet, text: "Tube-side inlet" });
-    v.callout({ part: shellInlet, text: "Shell-side inlet" });
-    v.callout({ part: channelFlange, at: channelFlange.anchor(0.5, -40), text: "Channel flange" });
-    v.callout({ part: saddles[1], at: saddles[1].anchor(), text: "Saddle support" });
-    v.callout({ part: tubes[stops.length / 2 * 1 + 2], text: "Tube bundle" });
+    // Front-end parts are labelled on the left, rear-end parts on the right, so no leader
+    // has to cross the whole exchanger; the shell dot sits on closed skin outside the window.
+    v.callout({ part: tubeInlet, text: "Tube-side inlet", side: "left" });
+    v.callout({ part: channelFlange, at: channelFlange.anchor(0.5, -40), text: "Channel flange", side: "left" });
+    v.callout({ part: tubes[stops.length / 2 * 1 + 2], text: "Tube bundle", side: "left" });
+    v.callout({ part: shellOutlet, text: "Shell-side outlet", side: "left" });
+    v.callout({ part: shellInlet, text: "Shell-side inlet", side: "right" });
+    v.callout({ part: tubeOutlet, text: "Tube-side outlet", side: "right" });
+    v.callout({ part: shell, at: shell.anchor(0.8, 75), text: "Shell", side: "right" });
+    v.callout({ part: baffles[3], at: baffles[3].anchor(0.5, -30), text: "Baffle", side: "right" });
+    v.callout({ part: saddles[1], at: saddles[1].anchor(), text: "Saddle support", side: "right" });
   }
 
   const fig = createFigure({ width, height, mode: "iso", title: "Shell-and-tube heat exchanger, window cutaway", desc: "Isometric cutaway of a shell-and-tube heat exchanger showing tubes, baffles, tubesheets, nozzles and saddles." });

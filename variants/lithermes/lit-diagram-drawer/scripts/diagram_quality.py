@@ -41,6 +41,10 @@ OFFICE_RULES = {
 }
 
 
+# A label must clear a boundary stroke by a visible margin, not just avoid touching it: text widths are
+# estimated, so a label that only just misses the stroke here can sit on it once the font renders.
+OUTLINE_TEXT_CLEARANCE = 4
+
 def _office_craft_issues(parsed: ParsedSvg, nodes: tuple[Shape, ...]) -> list[str]:
     issues: list[str] = []
     if len(parsed.boundaries) >= 2:
@@ -258,7 +262,7 @@ def quality_issues(source: str, *, enforce_canvas: bool = False, scale: float | 
     issues.extend(sequence_issues(source, parsed, nodes))
     for text in parsed.texts:
         for boundary in parsed.boundaries:
-            if any(segment_hits_text(edge, text, boundary.stroke_width / 2 + 0.5) for edge in _boundary_edges(boundary)):
+            if any(segment_hits_text(edge, text, boundary.stroke_width / 2 + OUTLINE_TEXT_CLEARANCE) for edge in _boundary_edges(boundary)):
                 issues.append(f"OUTLINE_TEXT_COLLISION {text.label} crosses {boundary.name}")
                 break
     boundary_failures = {failure["text"] for failure in metrics["contrastFailures"]}

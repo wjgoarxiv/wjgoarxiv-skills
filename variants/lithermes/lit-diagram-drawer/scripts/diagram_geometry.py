@@ -104,13 +104,13 @@ def parse_svg(source: str) -> ParsedSvg:
                 if "data-lifeline-for" not in attrs:
                     line_segments.append(segment)
                 if attrs.get("data-from") and attrs.get("data-to"):
-                    routes.append(Route(attrs["data-from"], attrs["data-to"], attrs.get("data-label", ""), (segment,), attrs.get("marker-start", ""), attrs.get("marker-end", ""), _number(attrs.get("stroke-width"), 1)))
+                    routes.append(Route(attrs["data-from"], attrs["data-to"], attrs.get("data-label", ""), (segment,), attrs.get("marker-start", ""), attrs.get("marker-end", ""), _number(attrs.get("stroke-width"), 1), attrs.get("data-async") == "true"))
         if kind.lower() == "rect" and "data-from" in attrs and "data-to" in attrs:
             continue
         if kind.lower() == "path" and attrs.get("data-from") and attrs.get("data-to"):
             segments = _path_segments(attrs.get("d", ""), curve_steps=16)
             if segments:
-                routes.append(Route(attrs["data-from"], attrs["data-to"], attrs.get("data-label", ""), segments, attrs.get("marker-start", ""), attrs.get("marker-end", ""), _number(attrs.get("stroke-width"), 1)))
+                routes.append(Route(attrs["data-from"], attrs["data-to"], attrs.get("data-label", ""), segments, attrs.get("marker-start", ""), attrs.get("marker-end", ""), _number(attrs.get("stroke-width"), 1), attrs.get("data-async") == "true"))
     for shape in shapes:
         attrs = shape.attributes
         marker_keys = ("data-trust-boundary", "data-boundary", "data-boundary-name", "data-group-boundary", "data-group-name", "data-group-label", "data-group-id")

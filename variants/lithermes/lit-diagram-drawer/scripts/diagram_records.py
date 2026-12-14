@@ -59,6 +59,7 @@ class Route:
     marker_start: str
     marker_end: str
     stroke_width: float
+    is_async: bool = False
 
 
 @dataclass(frozen=True, slots=True)

@@ -52,6 +52,10 @@ export const CODES = Object.freeze({
   "PALETTE.CVD": "Two category colours become hard to tell apart for normal or colour-deficient vision.",
   "PANEL.LABELS": "Panel labels are missing, out of order, inconsistent, or not at the panel's top left.",
   "FONT.FAMILIES": "More than two font families are used (advisory).",
+  "LOOP.FINAL": "A controller's output signal reaches no final element (valve, pump, drive).",
+  "LOOP.SPARE": "A loop drives one machine of a duty/standby pair (P-101A, P-101B) but not the other.",
+  "NOZZLE.PAIRS": "A fluid has an inlet but no outlet, or an outlet but no inlet (parts named '<fluid> inlet' / '<fluid> outlet').",
+  "FLOW.PANELS": "The same unit is fed from the top in one panel and from the bottom in another.",
 });
 
 const ADVISORY = new Set(["LINE.CROSSING", "FONT.FAMILIES"]);
@@ -311,7 +315,7 @@ function polygonHitsBox(poly, box) {
 
 export function collect(svgText) {
   const root = parseXml(svgText);
-  const out = { root, texts: [], symbols: [], lines: [], strokes: [], parts: [], leaders: [], dots: [], panels: [], arrows: [], legend: new Set(), titleblock: new Map(), external: [], active: [], families: new Set(), roleColors: new Map(), legendGlyphs: 0 };
+  const out = { root, texts: [], symbols: [], lines: [], strokes: [], parts: [], leaders: [], dots: [], panels: [], arrows: [], flowEnds: [], legend: new Set(), titleblock: new Map(), external: [], active: [], families: new Set(), roleColors: new Map(), legendGlyphs: 0 };
   const walk = (node, ctm) => {
     const m = node.attrs.transform ? mul(ctm, parseTransform(node.attrs.transform)) : ctm;
     const a = node.attrs;
@@ -383,6 +387,11 @@ export function collect(svgText) {
       }
       const stroke = inherited(node, "stroke");
       if (a["data-line"]) {
+        for (const side of ["inlet", "outlet"]) {
+          const unitName = a[side === "inlet" ? "data-enters" : "data-leaves"];
+          const xy = a[side === "inlet" ? "data-enters-at" : "data-leaves-at"];
+          if (unitName && xy) out.flowEnds.push({ unit: unitName, side, point: apply(m, numbers(xy)) });
+        }
         for (const p of polys) out.lines.push({ node, kind: a["data-line"], id: a["data-line-id"] ?? "", points: p.points, closed: p.closed, hops: p.hops, color: stroke });
         if (a["data-role"] && stroke) out.roleColors.set(a["data-role"], stroke);
       } else {
@@ -588,6 +597,94 @@ export function check(svgText, options = {}) {
     if (!parsed.ok) add("TAG.GRAMMAR", `${s.tag}: ${parsed.error}`);
     if (seen.has(s.tag)) add("TAG.DUPLICATE", `${s.tag} appears on ${seen.get(s.tag)} and ${s.kind}`);
     seen.set(s.tag, s.kind);
+  }
+  // Control loops (sheets): every controller reaches a final element, and a loop that drives
+  // one machine of a duty/standby pair drives the other too.
+  if (mode === "pid" || mode === "pfd") {
+    const signals = new Map();
+    for (const l of c.lines) if (l.kind.startsWith("signal")) signals.set(l.id, [...(signals.get(l.id) ?? []), l.points]);
+    const ids = [...signals.keys()];
+    const root = new Map(ids.map((id) => [id, id]));
+    const find = (id) => (root.get(id) === id ? id : find(root.get(id)));
+    const ends = (id) => signals.get(id).flatMap((p) => [p[0], p.at(-1)]);
+    const touches = (pt, id) => signals.get(id).some((p) => segmentsOf(p).some(([a, b]) => pointSegmentDistance(pt, a, b) < 0.35));
+    for (const i of ids) for (const j of ids) if (i !== j && ends(i).some((pt) => touches(pt, j))) root.set(find(i), find(j));
+    const groups = new Map();
+    for (const id of ids) groups.set(find(id), [...(groups.get(find(id)) ?? []), id]);
+    const symbolAt = (pt) => symbols.find((s) => s.ports.some((p) => dist(p.point, pt) < 0.35));
+    const pair = /^(.+?)([A-Z])$/u;
+    // What each instrument drives, over every signal network it touches.
+    const drives = new Map();
+    for (const members of groups.values()) {
+      const reached = new Set(members.flatMap(ends).map(symbolAt).filter(Boolean));
+      const finals = [...reached].filter((r) => !r.kind.startsWith("instrument."));
+      for (const s of reached) if (s.kind.startsWith("instrument.")) drives.set(s, new Set([...(drives.get(s) ?? []), ...finals]));
+    }
+    for (const [inst, finals] of drives) {
+      for (const s of finals) {
+        const m = s.tag ? pair.exec(s.tag) : null;
+        if (!m) continue;
+        for (const twin of symbols) {
+          const t = twin.tag ? pair.exec(twin.tag) : null;
+          if (t && t[1] === m[1] && twin.tag !== s.tag && twin.kind === s.kind && !finals.has(twin)) {
+            add("LOOP.SPARE", `${inst.tag ?? "a loop"} drives ${s.tag} but not ${twin.tag}; signal both (or a selector) so the standby can take over`, s.ports[0]?.point);
+          }
+        }
+      }
+    }
+    for (const s of symbols) {
+      if (!s.kind.startsWith("instrument.") || !s.tag) continue;
+      const parsed = parseInstrumentTag(s.tag);
+      if (parsed.ok && parsed.functions.includes("C") && !drives.get(s)?.size) add("LOOP.FINAL", `${s.tag} sends its output nowhere a final element receives it`, s.ports[0]?.point);
+    }
+  }
+  // Nozzles and flow direction (figures and cutaways), from part names and stream ends.
+  const flowParts = new Map();
+  for (const p of c.parts) {
+    const m = /^(.*?)\s*\b(inlet|outlet)\b/iu.exec(p.name.replace(/#\d+$/u, ""));
+    if (!m) continue;
+    const key = m[1].trim().toLowerCase();
+    const entry = flowParts.get(key) ?? { inlet: [], outlet: [] };
+    entry[m[2].toLowerCase()].push(p);
+    flowParts.set(key, entry);
+  }
+  for (const [fluid, e] of flowParts) {
+    if (e.inlet.length && !e.outlet.length) add("NOZZLE.PAIRS", `"${fluid || "unnamed"}" has an inlet but no outlet`, e.inlet[0].hull[0]);
+    if (e.outlet.length && !e.inlet.length) add("NOZZLE.PAIRS", `"${fluid || "unnamed"}" has an outlet but no inlet`, e.outlet[0].hull[0]);
+  }
+  if (c.panels.length > 1) {
+    const panelOf = (pt) => c.panels.find((p) => pointIn(pt, p.box))?.label;
+    const sense = new Map();
+    const note = (unitName, panel, side, pt) => {
+      if (!panel) return;
+      const k = `${unitName.toLowerCase()}|${panel}`;
+      const v = sense.get(k) ?? { unit: unitName.toLowerCase(), panel, inlet: [], outlet: [] };
+      v[side].push(pt[1]);
+      sense.set(k, v);
+    };
+    for (const e of c.flowEnds) note(e.unit, panelOf(e.point), e.side, e.point);
+    for (const [fluid, e] of flowParts) {
+      for (const side of ["inlet", "outlet"]) {
+        for (const p of e[side]) {
+          const cy = p.hull.reduce((t, q) => t + q[1], 0) / p.hull.length;
+          const cx = p.hull.reduce((t, q) => t + q[0], 0) / p.hull.length;
+          note(fluid, panelOf([cx, cy]), side, [cx, cy]);
+        }
+      }
+    }
+    const mean = (xs) => xs.reduce((t, x) => t + x, 0) / xs.length;
+    const byUnit = new Map();
+    for (const v of sense.values()) {
+      if (!v.inlet.length || !v.outlet.length) continue;
+      const dy = mean(v.inlet) - mean(v.outlet);
+      if (Math.abs(dy) < 1) continue;
+      byUnit.set(v.unit, [...(byUnit.get(v.unit) ?? []), { panel: v.panel, top: dy < 0 }]);
+    }
+    for (const [unitName, list] of byUnit) {
+      if (new Set(list.map((x) => x.top)).size > 1) {
+        add("FLOW.PANELS", `${unitName} is fed from the ${list[0].top ? "top" : "bottom"} in panel ${list[0].panel} and from the ${list[0].top ? "bottom" : "top"} in panel ${list.find((x) => x.top !== list[0].top).panel}`);
+      }
+    }
   }
   // Legend and title block (sheets).
   if (mode === "pid" || mode === "pfd") {

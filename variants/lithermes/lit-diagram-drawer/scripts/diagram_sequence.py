@@ -52,4 +52,20 @@ def sequence_issues(source: str, parsed: ParsedSvg, nodes: tuple[Shape, ...]) ->
         if message_y <= previous_y:
             issues.append(f"SEQUENCE_MESSAGE_ORDER {route.from_id}->{route.to_id} is not top-to-bottom")
         previous_y = message_y
+    # Every request gets its answer: a message A->B stays open until a later B->A closes it. A
+    # fire-and-forget message carries data-async="true" and needs no answer.
+    open_messages = []
+    for route, *_ in messages:
+        if route.is_async:
+            continue
+        back = next((i for i in range(len(open_messages) - 1, -1, -1)
+                     if open_messages[i].from_id == route.to_id and open_messages[i].to_id == route.from_id), -1)
+        if back >= 0:
+            open_messages.pop(back)
+        else:
+            open_messages.append(route)
+    for route in open_messages:
+        label = f" ({route.label})" if route.label else ""
+        issues.append(f"SEQUENCE_UNANSWERED {route.from_id}->{route.to_id}{label} has no reply; "
+                      'draw the response or mark it data-async="true"')
     return issues

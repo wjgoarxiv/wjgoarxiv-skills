@@ -46,7 +46,7 @@ function parseRoutes(svg){
         else {cmd='';while(i<parts.length&&!/^[a-z]$/i.test(parts[i]))i++;}
       }
     }
-    if(segments.length)routes.push({from:a['data-from'],to:a['data-to'],label:a['data-label']||'',segments,markerStart:a['marker-start']||'',markerEnd:a['marker-end']||'',strokeWidth:Number(a['stroke-width']||1)});
+    if(segments.length)routes.push({from:a['data-from'],to:a['data-to'],label:a['data-label']||'',segments,markerStart:a['marker-start']||'',markerEnd:a['marker-end']||'',strokeWidth:Number(a['stroke-width']||1),async:a['data-async']==='true'});
   }
   return routes;
 }
@@ -134,7 +134,10 @@ function pointSegmentDistance(point,segment){
 function routeDistance(point,route){return Math.min(...route.segments.map((segment)=>pointSegmentDistance(point,segment)));}
 function isBoundaryLabel(text,outlines){return text.role==='boundary'||text.boundaryFor||outlines.some((outline)=>outline.labels.includes(text.label)||outline.id===text.boundaryFor);}
 function outlineEdges(outline){return [[outline.x,outline.y,outline.x+outline.w,outline.y],[outline.x+outline.w,outline.y,outline.x+outline.w,outline.y+outline.h],[outline.x+outline.w,outline.y+outline.h,outline.x,outline.y+outline.h],[outline.x,outline.y+outline.h,outline.x,outline.y]];}
-function textHitsOutline(text,outline){return outlineEdges(outline).some((edge)=>segmentHitsText(edge,text,outline.strokeWidth/2+.5));}
+// A label must clear a boundary stroke by a visible margin, not just avoid touching it: text widths are
+// estimated, so a label that only just misses the stroke here can sit on it once the font renders.
+const OUTLINE_TEXT_CLEARANCE=4;
+function textHitsOutline(text,outline){return outlineEdges(outline).some((edge)=>segmentHitsText(edge,text,outline.strokeWidth/2+OUTLINE_TEXT_CLEARANCE));}
 function segmentAlongOutline(segment,outline){
   const [x1,y1,x2,y2]=segment,loX=Math.min(x1,x2),hiX=Math.max(x1,x2),loY=Math.min(y1,y2),hiY=Math.max(y1,y2),right=outline.x+outline.w,bottom=outline.y+outline.h;
   if(Math.abs(y1-y2)<=1){const overlap=Math.min(hiX,right)-Math.max(loX,outline.x);return overlap>BOUNDARY_EDGE_MIN_OVERLAP&&(Math.abs(y1-outline.y)<=BOUNDARY_EDGE_PADDING||Math.abs(y1-bottom)<=BOUNDARY_EDGE_PADDING);}
@@ -295,6 +298,15 @@ function sequenceQuality(source,svg=svgContent(source),nodes=rectangles(svg),rou
     if(message.y<=previousY)issues.push('SEQUENCE_MESSAGE_ORDER '+message.route.from+'->'+message.route.to+' is not top-to-bottom');
     previousY=message.y;
   }
+  // Every request gets its answer: a message A->B stays open until a later B->A closes it. A
+  // fire-and-forget message carries data-async="true" and needs no answer.
+  const open=[];
+  for(const message of messages){
+    if(message.route.async)continue;
+    const back=open.findLastIndex((m)=>m.route.from===message.route.to&&m.route.to===message.route.from);
+    if(back>=0)open.splice(back,1);else open.push(message);
+  }
+  for(const message of open)issues.push('SEQUENCE_UNANSWERED '+message.route.from+'->'+message.route.to+(message.route.label?' ('+message.route.label+')':'')+' has no reply; draw the response or mark it data-async="true"');
   return issues;
 }
 

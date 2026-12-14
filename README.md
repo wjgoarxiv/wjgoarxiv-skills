@@ -1212,6 +1212,31 @@ throw away every cache already on disk.
   reel made from one `film.json`, a scene-block table, a check mode and packs of Blender shots (`keys`, `transit`,
   `tape`, `stones`, `pads`), with six example films. It replaces `kits/strobe-reel/`, which is removed.
 
+`figures` 0.1.3 (changes made here):
+- `skills/lit-schematic/scripts/lib/qa-core.mjs`: four checks on what a drawing means. `LOOP.FINAL` fails a controller
+  whose output reaches no valve, pump or drive; `LOOP.SPARE` fails a loop that drives one machine of a duty/standby
+  pair and not the other; `NOZZLE.PAIRS` fails a fluid with an inlet and no outlet; `FLOW.PANELS` fails a unit fed
+  from the top in one panel and from the bottom in another.
+- `skills/lit-schematic/scripts/lib/sheet.mjs`: a stream records the unit it enters and leaves, for `FLOW.PANELS`, and
+  `zone(..., { fill })` draws an enclosure as a tinted area behind the lines instead of a dashed box.
+- `skills/lit-schematic/examples/pid-dosing-skid/build.mjs`: FIC-101 drives both pumps; each pump has suction and
+  discharge isolation valves; a Coriolis meter replaces the orifice at 0-40 L/h; a calibration column, a
+  back-pressure valve and more line numbers are added (revision B).
+- `skills/lit-schematic/examples/journal-adsorption-rig/build.mjs`: both panels show the column in down-flow; the oven
+  is a tinted area, the MS vent line is a sample stream, so dashes mean one thing; the transmitter is PT-101.
+- `skills/lit-schematic/examples/iso-heat-exchanger/scene.mjs`: shell-side and tube-side outlet nozzles; callouts on
+  both sides so no leader crosses the exchanger; the shell dot sits on closed skin.
+- `skills/lit-schematic/SKILL.md`, `skills/lit-schematic/references/verification.md` and
+  `skills/lit-schematic/references/kit-api.md`: the four checks and the `zone` fill.
+- `skills/lit-diagram-drawer/scripts/visual-quality.mjs`: `SEQUENCE_UNANSWERED` fails a sequence request with no later
+  reply (`data-async="true"` exempts one), and a label must clear a boundary stroke by 4 px.
+- `skills/lit-diagram-drawer/examples/01-service-architecture/after.html`: the HTTPS label no longer touches the trust
+  boundary.
+- `skills/lit-diagram-drawer/examples/04-oauth-sequence/after.html` and
+  `skills/lit-diagram-drawer/examples/04-oauth-sequence/brief.md`: the full PKCE exchange, eight messages, each
+  request answered.
+- `skills/lit-diagram-drawer/SKILL.md`: the two rules above.
+
 `figures` 0.1.2 (changes made here, so the plugin uploads to the Claude app):
 - `lib/litclaude-scientific-visualization-doctor.js`: moved unchanged from `bin/`. The app refuses a plugin with a
   top-level `bin/` folder, and the file reaches its root as `..` from either folder.

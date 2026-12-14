@@ -27,7 +27,7 @@ const mfc2 = c.add(S.mfc({ x: 33, y: 29 }));
 const column = c.add(S.vessel({ x: 60, y: 40, w: 9, h: 34, packing: true, name: "Column" }));
 const ms = c.add(S.unit({ x: 96, y: 30, w: 14, h: 10, caption: "MS", ports: { in: ["left", 0.5], vent: ["top", 0.65] } }));
 const vent = c.add(S.vent({ x: 98.1, y: 17, text: "Vent" }));
-c.zone([43, 17, 76, 64], "Oven");
+c.zone([43, 17, 76, 64], "Oven", { fill: "#f6ece2", color: "#8a5a2b" });
 
 c.stream({ from: co2.port("outlet"), to: mfc1.port("a"), role: "gas" });
 c.stream({ from: he.port("outlet"), to: mfc2.port("a"), role: "gas" });
@@ -35,12 +35,12 @@ const feed = c.stream({ from: mfc1.port("b"), to: column.port("top"), role: "gas
 c.stream({ from: mfc2.port("b"), to: feed.tap([40, 15]), role: "gas" });
 const effluent = c.stream({ from: column.port("bottom"), to: ms.port("in"), role: "sample", via: [[60, 68], [80, 68], [80, 30]] });
 c.inline(effluent, (o) => S.regulator({ ...o, backPressure: true }), { at: [80, 42] });
-c.stream({ from: ms.port("vent"), to: vent.port("in"), role: "vent" });
+c.stream({ from: ms.port("vent"), to: vent.port("in"), role: "sample" });
 const pressureTap = effluent.tap([80, 54]);
-const pt = c.add(S.instrument({ x: 90, y: 54, tag: "PT-1" }));
+const pt = c.add(S.instrument({ x: 90, y: 54, tag: "PT-101" }));
 c.connect({ from: pressureTap.dir[0] < 0 ? pressureTap.flip() : pressureTap, to: pt.port("left") });
 
-fig.key(["gas", "sample", "vent"], [4, 81], { columns: 3, colWidth: 30 });
+fig.key(["gas", "sample"], [4, 81], { columns: 2, colWidth: 30 });
 
 // ---------------------------------------------------------------- (b) column cutaway
 const b = fig.panel("b", [110, 0, 68, 84]);
@@ -68,8 +68,9 @@ v.dots({ name: "pellets", points: pellets, r: 0.26, color: "#b08a6a", into: tube
 for (const [z, name] of [[0, "bottom fitting"], [L, "top fitting"]]) {
   v.lathe({ name, origin: [0, 0, z], axis: z ? "z" : "-z", profile: [[0, 0], [0, R + 3], [8, R + 3], [8, 0]], tone: "brass" });
 }
-const inlet = v.pipe({ name: "gas inlet", points: [[0, 0, -8], [0, 0, -18], [34, 0, -18]], r: 2.2, tone: "stainless" });
-const outlet = v.pipe({ name: "effluent line", points: [[0, 0, L + 8], [0, 0, L + 18], [34, 0, L + 18]], r: 2.2, tone: "stainless" });
+// Down-flow, as in (a): feed enters through the top fitting, effluent leaves at the bottom.
+const inlet = v.pipe({ name: "column inlet", points: [[0, 0, L + 8], [0, 0, L + 18], [34, 0, L + 18]], r: 2.2, tone: "stainless" });
+const outlet = v.pipe({ name: "column outlet", points: [[0, 0, -8], [0, 0, -18], [34, 0, -18]], r: 2.2, tone: "stainless" });
 const wells = [0.3, 0.5, 0.7].map((f, i) => v.pipe({ name: `thermocouple ${i + 1}`, points: [[R + 0.2, 0, L * f], [R + 24, 0, L * f]], r: 1, tone: "stainless", caps: [false, true] }));
 
 v.callout({ part: tube, at: tube.anchor(0.92, -35), text: "Column, 26 mm ID" });

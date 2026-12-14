@@ -154,6 +154,7 @@ export function createCanvas({ box, style = "pid", grid = style === "pid" ? 2.5 
   const occupiedBoxes = () => symbols.flatMap((s) => s.boxes);
   const labelBoxes = () => labels.map((l) => l.box);
   const zoneSegments = [];
+  const under = [];
   const drawnSegments = () => [...lines.flatMap((l) => l.pieces.flatMap((p) => segmentsOf(p))), ...zoneSegments];
 
   function add(sym) {
@@ -462,12 +463,19 @@ export function createCanvas({ box, style = "pid", grid = style === "pid" ? 2.5 
       const stroke = lineStroke(lineObj);
       const dash = lineObj.role && STREAM[lineObj.role]?.dash && style !== "pid" ? STREAM[lineObj.role].dash : spec.dash;
       const width = lineObj.kind === "stream" && lineObj.width ? lineObj.width : spec.width;
-      for (const piece of lineObj.pieces) {
+      // Which unit a stream enters or leaves, so QA can compare flow direction across panels.
+      const unitOf = (port) => { const sym = port && symbols.find((s) => s.id === port.owner); return sym ? sym.label ?? sym.tag ?? undefined : undefined; };
+      const ends = isProcess(lineObj.kind) ? {
+        "data-enters": unitOf(lineObj.to), "data-enters-at": unitOf(lineObj.to) ? `${n(lineObj.to.x)} ${n(lineObj.to.y)}` : undefined,
+        "data-leaves": unitOf(lineObj.from), "data-leaves-at": unitOf(lineObj.from) ? `${n(lineObj.from.x)} ${n(lineObj.from.y)}` : undefined,
+      } : {};
+      for (const [index, piece] of lineObj.pieces.entries()) {
         const d = isProcess(lineObj.kind) ? hopped(piece, drawnProcess) : pathOf(piece);
         // A wave signal keeps its route as an unstroked carrier; the wave itself is the mark.
         out.push(el("path", {
           d, fill: "none", stroke: isWave(lineObj.kind) ? "none" : stroke, "stroke-width": width, "stroke-dasharray": dash, "stroke-linejoin": "round", "stroke-linecap": "butt",
           "data-line": lineObj.kind, "data-line-id": lineObj.id, "data-role": lineObj.role ?? undefined, "data-number": lineObj.number ?? undefined,
+          ...(index === 0 ? ends : {}),
         }));
         out.push(lineMarks(piece, lineObj.kind, stroke));
       }
@@ -488,7 +496,7 @@ export function createCanvas({ box, style = "pid", grid = style === "pid" ? 2.5 
       ...symbols.map(valveTagLabel),
       ...lines.map(lineNumberLabel),
     ].join("");
-    return `<g data-canvas="${esc(style)}" data-canvas-box="${box.map(n).join(" ")}">${lineSvg}${symbolSvg}${tagSvg}${extras.join("")}</g>`;
+    return `<g data-canvas="${esc(style)}" data-canvas-box="${box.map(n).join(" ")}">${under.join("")}${lineSvg}${symbolSvg}${tagSvg}${extras.join("")}</g>`;
   }
 
   return {
@@ -555,9 +563,13 @@ export function createCanvas({ box, style = "pid", grid = style === "pid" ? 2.5 
     },
     // A dashed boundary around equipment that shares an enclosure (oven, cold box, skid, fume
     // hood). It is not a symbol: lines may cross it, and its name sits inside its top-left corner.
-    zone: ([x0, y0, x1, y1], name, { color = "#555555" } = {}) => {
+    // A zone is dashed by default; `fill` draws it as a tinted area behind the lines instead,
+    // which keeps dashes free for one meaning (a signal or a vent) in a figure.
+    zone: ([x0, y0, x1, y1], name, { color = "#555555", fill = null } = {}) => {
       zoneSegments.push(...segmentsOf([[x0, y0], [x1, y0], [x1, y1], [x0, y1], [x0, y0]]));
-      extras.push(el("path", { d: pathOf([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], true), fill: "none", stroke: color, "stroke-width": 0.25, "stroke-dasharray": "1.6 0.9", "data-zone": name }));
+      const outline = pathOf([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], true);
+      if (fill) under.push(el("path", { d: outline, fill, stroke: "none", "data-zone": name }));
+      else extras.push(el("path", { d: outline, fill: "none", stroke: color, "stroke-width": 0.25, "stroke-dasharray": "1.6 0.9", "data-zone": name }));
       if (name) {
         const size = style === "pid" ? PID.text.small : labelSize;
         fixedLabels.push({ box: textBox(x0 + 1.2, y0 + size + 0.8, name, size, "start"), owner: "zone" });

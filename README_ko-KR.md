@@ -1187,6 +1187,30 @@ grok plugin install "<path to your wjgoarxiv-skills clone>/variants/litgrok/lit-
   Blender 샷 팩(`keys`, `transit`, `tape`, `stones`, `pads`)으로 만드는 브루탈리스트 타이포 스트로브 릴. 예시 영상 여섯 편이
   들어 있습니다. `kits/strobe-reel/`을 대신하며, 그 폴더는 지웠습니다.
 
+`figures` 0.1.3 (여기서 고친 내용):
+- `skills/lit-schematic/scripts/lib/qa-core.mjs`: 도면의 의미를 보는 검사 네 가지를 넣었습니다. `LOOP.FINAL`은 출력이
+  밸브, 펌프, 구동부 어디에도 닿지 않는 제어기를, `LOOP.SPARE`는 운전/대기 쌍 중 한 대만 제어하는 루프를,
+  `NOZZLE.PAIRS`는 입구만 있고 출구가 없는 유체를, `FLOW.PANELS`는 같은 장치가 한 패널에서는 위로, 다른 패널에서는
+  아래로 들어가는 그림을 FAIL로 처리합니다.
+- `skills/lit-schematic/scripts/lib/sheet.mjs`: `FLOW.PANELS`에 쓰도록 스트림이 들어가고 나오는 장치를 기록하고,
+  `zone(..., { fill })`로 영역을 점선 상자 대신 선 뒤의 음영으로 그릴 수 있게 했습니다.
+- `skills/lit-schematic/examples/pid-dosing-skid/build.mjs`: FIC-101이 두 펌프를 모두 제어하고, 펌프마다 흡입·토출
+  격리 밸브가 있습니다. 0-40 L/h에 맞게 오리피스를 Coriolis 유량계로 바꾸고, 교정 컬럼과 배압 밸브, 라인 번호를
+  더했습니다(리비전 B).
+- `skills/lit-schematic/examples/journal-adsorption-rig/build.mjs`: 두 패널 모두 컬럼을 하향류로 그립니다. 오븐은 음영
+  영역, MS 벤트는 시료 스트림으로 바꿔 점선이 한 가지 뜻만 갖게 했고, 전송기 태그는 PT-101입니다.
+- `skills/lit-schematic/examples/iso-heat-exchanger/scene.mjs`: 셸 측과 튜브 측 출구 노즐을 넣었습니다. 콜아웃을 양쪽에
+  나눠 지시선이 열교환기를 가로지르지 않고, Shell 점은 닫힌 외피 위에 있습니다.
+- `skills/lit-schematic/SKILL.md`, `skills/lit-schematic/references/verification.md`,
+  `skills/lit-schematic/references/kit-api.md`: 네 검사와 `zone` 음영 옵션.
+- `skills/lit-diagram-drawer/scripts/visual-quality.mjs`: `SEQUENCE_UNANSWERED`는 뒤에 응답이 없는 시퀀스 요청을 FAIL로
+  처리합니다(`data-async="true"`이면 예외). 라벨은 경계선에서 4 px 이상 떨어져야 합니다.
+- `skills/lit-diagram-drawer/examples/01-service-architecture/after.html`: HTTPS 라벨이 신뢰 경계선에 닿지 않습니다.
+- `skills/lit-diagram-drawer/examples/04-oauth-sequence/after.html`,
+  `skills/lit-diagram-drawer/examples/04-oauth-sequence/brief.md`: PKCE 교환 전체를 메시지 여덟 개로 그리고, 요청마다
+  응답이 있습니다.
+- `skills/lit-diagram-drawer/SKILL.md`: 위 두 규칙.
+
 `figures` 0.1.2 (여기서 고친 내용. Claude 앱에 올릴 수 있게 합니다):
 - `lib/litclaude-scientific-visualization-doctor.js`: `bin/`에서 내용 그대로 옮겼습니다. 앱은 최상위 `bin/` 폴더가 있는
   플러그인을 받지 않고, 이 파일은 어느 폴더에 있든 `..`로 플러그인 루트를 찾습니다.

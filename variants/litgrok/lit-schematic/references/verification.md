@@ -56,6 +56,10 @@ QA is necessary, never sufficient: it reads geometry and markers, not appearance
 | `PALETTE.CVD` | Two stream colours are too close for some reader. | Use the `STREAM` roles; never invent colours for categories. |
 | `PANEL.LABELS` | Panel labels missing, out of order, unequal or misplaced. | Use `fig.panel("a", …)` in reading order. |
 | `FONT.FAMILIES` (warn) | More than two families. | Arial for Latin, Pretendard for Hangul. |
+| `LOOP.FINAL` | A controller (a tag with `C`, such as FIC or LIC) sends its output to no final element: no valve, pump, drive or other non-instrument symbol sits on its signal network. | Run a signal from the controller to the valve actuator or the machine's `signal` port. |
+| `LOOP.SPARE` | A loop drives one machine of a duty/standby pair (P-101A, P-101B: same tag, last letter differs) and not the other, so the standby runs uncontrolled. | Signal both machines, or draw the selector or switch that hands the output over. |
+| `NOZZLE.PAIRS` | A part named `<fluid> inlet` has no `<fluid> outlet`, or the reverse: the fluid goes in and never leaves. | Draw the missing nozzle and name both with the same fluid word (`shell inlet` / `shell outlet`). |
+| `FLOW.PANELS` | The same unit is fed from the top in one panel and from the bottom in another. Panels compare streams that enter or leave a named symbol (`name: "Column"`) with parts named `column inlet` / `column outlet`. | Make one panel follow the other; the process truth says which way the flow goes. |
 
 ## 3. Render and look
 

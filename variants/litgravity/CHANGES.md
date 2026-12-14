@@ -203,3 +203,20 @@ update.
   the four templates, and `recalc.py` and `audit_xlsx.py` both exited 0 on each one (0 critical, 0 warning).
   `render_sheets.py` wrote one PNG per sheet. With `lib/` removed, the scripts stop with `No module named
   'sheets_bootstrap'` and reach nothing outside the folder.
+
+## 2026-12-15: figures 0.1.3 checks and examples
+
+- lit-schematic: took the `figures` 0.1.3 changes from this repository's plugin. `scripts/lib/qa-core.mjs` adds
+  LOOP.FINAL (a controller with no final element), LOOP.SPARE (a loop that drives one pump of a duty/standby pair),
+  NOZZLE.PAIRS (a fluid with an inlet and no outlet) and FLOW.PANELS (two panels that show one unit with opposite flow).
+  `scripts/lib/sheet.mjs` marks where each process line enters and leaves a unit, and `zone()` takes `fill`. The three
+  examples, `references/verification.md`, `references/kit-api.md` and the anti-pattern line of `SKILL.md` follow the
+  plugin; this edition's own edits to those files stay.
+- lit-diagram-drawer: a sequence request with no later reply on the same pair of lifelines fails as
+  SEQUENCE_UNANSWERED unless the message carries `data-async="true"`, and a label must keep 4 px from a boundary
+  stroke (OUTLINE_TEXT_COLLISION). The change is in `scripts/visual-quality.mjs` (the reply check) and `scripts/visual-quality-geometry.mjs` (route parsing and the clearance). Examples 01 and 04 and the 04 brief are the corrected
+  ones from the plugin.
+- Checked: `node scripts/verify-all.mjs` reports no failures. With the previous examples 01 and 04 put back, it reports one
+  OUTLINE_TEXT_COLLISION and two SEQUENCE_UNANSWERED.
+- Checked: the three schematic examples build and print `QA PASS`. The previous pid and journal examples, built
+  against the new QA, fail with LOOP.SPARE and NOZZLE.PAIRS, as they do in the plugin.

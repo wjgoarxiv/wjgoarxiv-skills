@@ -39,7 +39,7 @@ A routed drawing area in a sheet or a journal panel. `style` is `"pid"` (black i
 | `inline(line, factory, options)` | Puts a valve, element or filter on the line at `options.at` (fraction, or a point near the line) and gaps the line under it. It snaps to the nearest straight run long enough; it throws when none is. Returns the symbol. |
 | `line.tap(at)` | A branch point on a line (fraction, arc length, or a point within 1 mm of the line, and at least 3 mm from a bend). The port normal points to the line's left; `.flip()` gives the other side. A junction dot is drawn. |
 | `line.at(fraction)` | `{ point, direction }` along the routed line. |
-| `zone(box, name)` | A dashed enclosure (oven, cold box, skid boundary) with its name inside the top-left corner; lines may cross it, labels avoid it. |
+| `zone(box, name, { fill, color })` | An enclosure (oven, cold box, skid boundary) with its name inside the top-left corner; lines may cross it, labels avoid it. Dashed by default; `fill` draws it as a tinted area behind the lines instead, which keeps dashes for one meaning in a journal figure. |
 | `streamNumber(line, n, { at })` | PFD stream number diamond on a straight run. |
 | `streamTable({ box: [x0, y0, x1], streams, rows: [{ label, values }] })` | A stream table; returns its bottom y. |
 | `text(x, y, text, { size, anchor, bold, color, kind })` | A fixed label that routes and later labels avoid. |

@@ -78,6 +78,15 @@ function sequenceQuality(source,svg=svgContent(source),nodes=rectangles(svg),rou
     if(message.y<=previousY)issues.push('SEQUENCE_MESSAGE_ORDER '+message.route.from+'->'+message.route.to+' is not top-to-bottom');
     previousY=message.y;
   }
+  // Every request gets its answer: a message A->B stays open until a later B->A closes it. A
+  // fire-and-forget message carries data-async="true" and needs no answer.
+  const open=[];
+  for(const message of messages){
+    if(message.route.async)continue;
+    const back=open.findLastIndex((m)=>m.route.from===message.route.to&&m.route.to===message.route.from);
+    if(back>=0)open.splice(back,1);else open.push(message);
+  }
+  for(const message of open)issues.push('SEQUENCE_UNANSWERED '+message.route.from+'->'+message.route.to+(message.route.label?' ('+message.route.label+')':'')+' has no reply; draw the response or mark it data-async="true"');
   return issues;
 }
 

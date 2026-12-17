@@ -788,10 +788,10 @@
     const q = clamp(p), theta = q * (1 + soft);
     const tint = (() => { const c = document.createElement("canvas"); c.width = c.height = 1; const g = c.getContext("2d"); g.fillStyle = rimColor; g.fillRect(0, 0, 1, 1); return g.getImageData(0, 0, 1, 1).data; })();
     const px = new Uint8ClampedArray(src.length);
-    for (let y = 0; y < h; y++) {
-      for (let x = 0; x < w; x++) {
-        const a = q <= 0 ? 0 : q >= 1 ? 1 : clamp((theta - arrive[Math.floor(y / cell) * cols + Math.floor(x / cell)]) / soft);
-        const bump = rim * 4 * a * (1 - a), o = (y * w + x) * 4;
+    for (let row = 0; row < h; row++) {
+      for (let col = 0; col < w; col++) {
+        const a = q <= 0 ? 0 : q >= 1 ? 1 : clamp((theta - arrive[Math.floor(row / cell) * cols + Math.floor(col / cell)]) / soft);
+        const bump = rim * 4 * a * (1 - a), o = (row * w + col) * 4;
         for (let k = 0; k < 3; k++) px[o + k] = Math.round(src[o + k] + (tint[k] - src[o + k]) * bump);
         px[o + 3] = Math.round(src[o + 3] * a);
       }

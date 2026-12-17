@@ -53,12 +53,12 @@ export function changeMask(a, b, w, h, { tile = PAIR.tilePx, threshold = PAIR.th
   const mask = Buffer.alloc(Math.ceil((tw * th) / 8));
   let changed = 0;
   let changedTiles = 0;
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const o = (y * w + x) * 3;
+  for (let py = 0; py < h; py++) {
+    for (let px = 0; px < w; px++) {
+      const o = (py * w + px) * 3;
       if (Math.abs(a[o] - b[o]) >= threshold || Math.abs(a[o + 1] - b[o + 1]) >= threshold || Math.abs(a[o + 2] - b[o + 2]) >= threshold) {
         changed += 1;
-        const t = Math.floor(y / tile) * tw + Math.floor(x / tile);
+        const t = Math.floor(py / tile) * tw + Math.floor(px / tile);
         if (!(mask[t >> 3] & (1 << (t & 7)))) { mask[t >> 3] |= 1 << (t & 7); changedTiles += 1; }
       }
     }

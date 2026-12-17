@@ -50,7 +50,7 @@ test('blockCut: the grid origin stays fixed and a block size is whole at its own
     // p = 0.25 with peak 0.5 is half way up the four doublings: exactly the 4 px blocks of the outgoing layer.
     const c = LitStage.blockCut(out, inc, 0.25, { cell: 16, peak: 0.5 });
     let aligned = true;
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!same(at(c, x, y), at(c, x - (x % 4), y - (y % 4)))) aligned = false;
+    for (let row = 0; row < H; row++) for (let col = 0; col < W; col++) if (!same(at(c, col, row), at(c, col - (col % 4), row - (row % 4)))) aligned = false;
     const edges = !same(at(c, 3, 0), at(c, 4, 0));
     return { aligned, edges };`);
   assert.deepEqual(r, { aligned: true, edges: true });

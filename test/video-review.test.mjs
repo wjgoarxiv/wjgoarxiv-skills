@@ -546,7 +546,7 @@ test('pair: a 30 fps and a 60 fps clip aligned at 1 s: A holds on alternate step
   const files = readdirSync(out);
   for (const f of ['pair.json', 'pair.html', 'pair-1.png', 'report.json', 'report.txt']) assert.ok(files.includes(f), f);
   const pair = JSON.parse(readFileSync(join(out, 'pair.json'), 'utf8'));
-  const times = (f) => spawnSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'packet=pts_time', '-of', 'csv=p=0', f], { encoding: 'utf8' }).stdout.split('\n').filter(Boolean).map(Number);
+  const times = (f) => spawnSync('ffprobe', ['-v', 'error', '-of', 'csv=p=0', '-select_streams', 'v:0', '-show_entries', 'packet=pts_time', f], { encoding: 'utf8' }).stdout.split('\n').filter(Boolean).map(Number);
   const aligned = [...times(a), ...times(b)].map((t) => t - 1).filter((t) => t >= -0.45 - 1e-6 && t <= 0.75 + 1e-6).sort((x, y) => x - y);
   const union = aligned.filter((t, i) => i === 0 || t - aligned[i - 1] > 1e-4);
   assert.equal(pair.steps.length, union.length);

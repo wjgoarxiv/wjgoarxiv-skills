@@ -65,7 +65,7 @@ function rawFloats(tools, file, channels) {
 }
 
 function durationOf(tools, file) {
-  const r = spawnSync(tools.ffprobe, ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file], { encoding: "utf8" });
+  const r = spawnSync(tools.ffprobe, ["-v", "error", "-of", "csv=p=0", "-show_entries", "format=duration", file], { encoding: "utf8" });
   const d = Number(r.stdout.trim());
   if (r.status !== 0 || !Number.isFinite(d)) throw new ExitError(EXIT.NO_INPUT, `ffprobe could not read the length of ${file}`);
   return d;

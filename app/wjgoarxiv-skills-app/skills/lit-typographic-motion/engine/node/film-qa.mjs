@@ -149,7 +149,8 @@ export function decodePaceSamples({ ffmpeg, film }) {
       const inY = y >= y0 && y < y1;
       for (let x = 0; x < w; x += 1) {
         const i = (y * w + x) * 3;
-        const moved = Math.max(Math.abs(buf[a + i] - buf[b + i]), Math.abs(buf[a + i + 1] - buf[b + i + 1]), Math.abs(buf[a + i + 2] - buf[b + i + 2])) > P.pixelDelta;
+        const channelGap = (k) => Math.abs(buf[a + i + k] - buf[b + i + k]);
+        const moved = Math.max(channelGap(0), channelGap(1), channelGap(2)) > P.pixelDelta;
         if (moved) whole += 1;
         if (inY && x >= x0 && x < x1) { centreTotal += 1; if (moved) centre += 1; }
       }
@@ -168,9 +169,10 @@ const secOf = (v) => (v === undefined || v === null || v === "N/A" || !Number.is
 /** Turn ffprobe's json (`-show_entries stream=...`) into stream facts, or null when it holds no video stream (exported for tests). */
 export function parseStreamProbe(json) {
   const streams = json?.streams ?? [];
-  const v = streams.find((s) => s.codec_type === "video");
+  const firstOf = (type) => streams.find((st) => st.codec_type === type);
+  const v = firstOf("video");
   if (!v) return null;
-  const a = streams.find((s) => s.codec_type === "audio");
+  const a = firstOf("audio");
   return {
     frames: Number(v.nb_read_packets),
     fps: fraction(v.avg_frame_rate),

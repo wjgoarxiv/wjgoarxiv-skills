@@ -19,9 +19,10 @@ export function canvas(width, height, fill = BACKDROP) {
 }
 
 export function rect(c, x, y, w, h, color) {
-  for (let yy = Math.max(0, y); yy < Math.min(c.height, y + h); yy++) {
-    for (let xx = Math.max(0, x); xx < Math.min(c.width, x + w); xx++) {
-      const o = (yy * c.width + xx) * 3;
+  const top = Math.max(0, y), bottom = Math.min(c.height, y + h), left = Math.max(0, x), right = Math.min(c.width, x + w);
+  for (let row = top; row < bottom; row++) {
+    for (let col = left; col < right; col++) {
+      const o = (row * c.width + col) * 3;
       c.data[o] = color[0]; c.data[o + 1] = color[1]; c.data[o + 2] = color[2];
     }
   }

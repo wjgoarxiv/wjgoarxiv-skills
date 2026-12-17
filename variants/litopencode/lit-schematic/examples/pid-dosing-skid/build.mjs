@@ -31,7 +31,7 @@ const sheet = createSheet({
 // calibration column on the suction manifold.
 const tank = sheet.add(S.tank({ x: 92, y: 150, w: 40, h: 50, tag: "TK-101", name: "Hypochlorite tank" }));
 const pumpA = sheet.add(S.pump({ x: 190, y: 125, type: "metering", tag: "P-101A", name: "Dosing pump" }));
-const pumpB = sheet.add(S.pump({ x: 190, y: 185, type: "metering", tag: "P-101B", name: "Dosing pump" }));
+const pumpB = sheet.add(S.pump({ x: 190, y: 200, type: "metering", tag: "P-101B", name: "Dosing pump" }));
 const calib = sheet.add(S.vessel({ x: 136, y: 108, w: 8, h: 20, tag: "V-102", name: "Calibration column" }));
 sheet.equipmentInfo(tank, ["2.5 m3, HDPE", "Atmospheric"]);
 sheet.equipmentInfo(calib, ["1 L, PVC-U, graduated", "Atmospheric"]);
@@ -55,8 +55,8 @@ sheet.inline(suction, S.valve, { type: "ball", at: 0.12 });
 sheet.inline(suction, S.valve, { type: "ball", at: [160, 125] });
 sheet.inline(suction, S.filter, { at: [173, 125] });
 const branchB = sheet.pipe({ from: suction.tap([140, 171]), to: pumpB.port("suction"), kind: "process-minor", number: '1"-NAOCL-104-P1' });
-sheet.inline(branchB, S.valve, { type: "ball", at: [160, 185] });
-sheet.inline(branchB, S.filter, { at: [173, 185] });
+sheet.inline(branchB, S.valve, { type: "ball", at: [160, 200] });
+sheet.inline(branchB, S.filter, { at: [173, 200] });
 
 // Calibration column: filled from the tank through the manifold, drawn down by the running pump.
 const calibLine = sheet.pipe({ from: suction.tap([150, 145]).flip(), to: calib.port("bottom"), kind: "process-minor", arrows: false });
@@ -66,15 +66,15 @@ sheet.pipe({ from: calib.port("top"), to: calibVent.port("in"), kind: "process-m
 
 // Discharge: check and isolation valve on each pump into a common header that rises to the
 // injection point through a Coriolis meter and a back-pressure valve.
-const injection = sheet.add(S.offPage({ x: 302, y: 95, text: "TO INJECTION POINT" }));
-const header = sheet.pipe({ from: pumpB.port("discharge"), to: injection.port("in"), via: [[226, 180], [226, 95]], number: '1/2"-NAOCL-103-P2' });
-sheet.inline(header, S.valve, { type: "check", at: [205, 180] });
-sheet.inline(header, S.valve, { type: "ball", at: [216, 180] });
+const injection = sheet.add(S.offPage({ x: 300, y: 95, text: "TO INJECTION POINT" }));
+const header = sheet.pipe({ from: pumpB.port("discharge"), to: injection.port("in"), via: [[226, 195], [226, 95]], number: '1/2"-NAOCL-103-P2' });
+sheet.inline(header, S.valve, { type: "check", at: [205, 195] });
+sheet.inline(header, S.valve, { type: "ball", at: [216, 195] });
 const flowEl = sheet.inline(header, S.flowElement, { type: "coriolis", at: [268, 95], tag: "FE-101" });
 sheet.inline(header, S.regulator, { backPressure: true, at: [289, 95], tag: "PCV-104" });
-const dischargeA = sheet.pipe({ from: pumpA.port("discharge"), to: header.tap([226, 120]).flip(), kind: "process-minor", number: '1/2"-NAOCL-105-P2' });
-sheet.inline(dischargeA, S.valve, { type: "check", at: [205, 120] });
-sheet.inline(dischargeA, S.valve, { type: "ball", at: [216, 120] });
+const dischargeA = sheet.pipe({ from: pumpA.port("discharge"), to: header.tap([226, 150]).flip(), via: [[220, 120], [220, 150]], kind: "process-minor", number: '1/2"-NAOCL-105-P2' });
+sheet.inline(dischargeA, S.valve, { type: "check", at: [203, 120] });
+sheet.inline(dischargeA, S.valve, { type: "ball", at: [212, 120] });
 
 // Relief: PSV above the header, discharge back into the tank side above the liquid.
 const psv = sheet.add(S.safetyValve({ x: 240, y: 76, outlet: "left", tag: "PSV-101", setPressure: "SET 8 barg" }));
@@ -92,10 +92,10 @@ sheet.connect({ from: header.tap([254, 95]), to: pi.port("top") });
 const ftX = flowEl.port("b").x + 4;
 const ft = sheet.add(S.instrument({ x: ftX, y: 116, tag: "FT-101" }));
 sheet.connect({ from: header.tap([ftX, 95]), to: ft.port("top") });
-const fic = sheet.add(S.instrument({ x: ftX, y: 152, tag: "FIC-101", location: "dcs" }));
+const fic = sheet.add(S.instrument({ x: ftX, y: 165, tag: "FIC-101", location: "dcs" }));
 sheet.signal({ from: ft.port("bottom"), to: fic.port("top") });
 const stroke = sheet.signal({ from: fic.port("bottom"), to: pumpB.port("signal") });
-sheet.signal({ from: fic.port("left"), to: pumpA.port("signal"), via: [[193, 152]] });
+sheet.signal({ from: fic.port("left"), to: pumpA.port("signal"), via: [[193, 165]] });
 
 mkdirSync(out, { recursive: true });
 const file = join(out, "pid-dosing-skid.svg");

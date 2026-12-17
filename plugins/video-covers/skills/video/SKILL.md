@@ -1,6 +1,6 @@
 ---
 name: video
-description: The front door for video requests in video-covers. Reads what the film is for - a README, a film safe for anyone, a live or web effect, a mood or music reel with real scenes, or words as the film - picks the one skill that makes it (readme-studio, lit-typographic-motion, agentvfx or lit-strobe-reel and its five looks), says which in one line and loads it. Use when someone asks for a video, film, clip, reel, loop, visualizer or README cover without naming a skill, or asks which video skill to use. A request that already names a skill goes straight to that skill.
+description: The front door for video requests in video-covers. Reads what the film is for - a README, a film safe for anyone, a live or web effect, a mood or music reel with real scenes, or words as the film - picks the one skill that makes it (readme-studio, lit-typographic-motion, agentvfx or lit-strobe-reel and its five looks), or video-review when a video that already exists needs checking, says which in one line and loads it. Use when someone asks for a video, film, clip, reel, loop, visualizer or README cover without naming a skill, asks to review, check or QA a video file, or asks which video skill to use. A request that already names a skill goes straight to that skill.
 ---
 
 # video
@@ -14,6 +14,7 @@ Read what the film is for, then go down the table and take the first row that fi
 
 | Use | The request asks for | Load |
 | --- | --- | --- |
+| Review a video that exists | Review, check or QA a video file the user already has: a film made here, one from elsewhere, or a reference clip to study; it reads the file and changes nothing | `video-covers:video-review` |
 | A README | A README to write or rewrite, with or without its animated cover | `video-covers:readme-studio` |
 | Safe for anyone | A cover loop on its own for a README or a hero, or a film with a flash limit: accessible, an ad, broadcast, a public screen | `video-covers:lit-typographic-motion` |
 | Live, in a page or on a stage | A music-reactive shader clip, a visualizer, a festival or stage loop, a live effect for a web page | `video-covers:agentvfx` |
@@ -33,13 +34,13 @@ These belong elsewhere; say so in one line and load nothing here:
 | Slides or a report with no video noun | `decks:lit-pptx` or `documents:lit-docx` |
 | A web page, a video inside a page, UI motion | `design:frontend-ui-ux` |
 
-## How the four differ
+## How the five differ
 
-| | lit-typographic-motion | lit-strobe-reel | agentvfx | readme-studio |
-| --- | --- | --- | --- | --- |
-| Makes | A finished short film or a silent cover loop | A 16:9 reel with sound in one of five looks | A 3-5 s shader clip, a loop or a web effect | A README and its cover |
-| Flash check | A flash audit that withholds a failing film | None | A flash audit; it enforces the limit only in `broadcast-safe` mode | A loop seam and reduced-motion check |
-| Harness | Every harness | Claude Code only | Claude Code only | Every harness |
+| | lit-typographic-motion | lit-strobe-reel | agentvfx | readme-studio | video-review |
+| --- | --- | --- | --- | --- | --- |
+| Makes | A finished short film or a silent cover loop | A 16:9 reel with sound in one of five looks | A 3-5 s shader clip, a loop or a web effect | A README and its cover | A review folder of findings, frame sheets and listening pages for a video that exists |
+| Flash check | A flash audit that withholds a failing film | None | A flash audit; it enforces the limit only in `broadcast-safe` mode | A loop seam and reduced-motion check | Reports the flash audit as information on any file |
+| Harness | Every harness | Claude Code only | Claude Code only | Every harness | Claude Code only |
 
 ## When two rows fit
 

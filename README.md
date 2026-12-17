@@ -26,8 +26,8 @@ Claude marketplace carries the same name, so the install lines below use it.
 This repository holds ten content skills for LitFamily, my set of add-ons that brings one way of working (plans,
 loops, goals, reviews) to seven coding agents. They make decks, documents, Excel workbooks, figures, interfaces, films
 and READMEs, and you install only the ones you need. Each one also works without any LitFamily product. Claude also
-gets five skills the other agents lack: `ui-direction` and `design-critique` for interfaces (Claude Code and the Claude
-app), and `video`, `lit-strobe-reel` and `agentvfx` for films (Claude Code only).
+gets six skills the other agents lack: `ui-direction` and `design-critique` for interfaces (Claude Code and the Claude
+app), and `video`, `lit-strobe-reel`, `agentvfx` and `video-review` for films (Claude Code only).
 
 > [!TIP]
 > **In short**
@@ -82,7 +82,7 @@ npx @litfamily/litcodex extensions list
 The lines install one skill, one family and all ten, then list what is installed. Leave out `--yes` to see the plan
 first. Each product was checked at version 1.1.0 on 2026-12-17, installing, updating and removing in a throwaway home
 folder. Add `--from <path to your wjgoarxiv-skills clone>` to install from your own clone instead of the product's.
-The five Claude-only skills (`ui-direction`, `design-critique`, `video`, `lit-strobe-reel`, `agentvfx`) are not among
+The six Claude-only skills (`ui-direction`, `design-critique`, `video`, `lit-strobe-reel`, `agentvfx`, `video-review`) are not among
 the ten; on Claude Code they come with their family plugin. Updating and removing are under
 [Update and remove](#update-and-remove).
 
@@ -150,11 +150,12 @@ skill's own `SKILL.md` names the handoff; the dashed one is just a pairing that 
 | An interface | `frontend-ui-ux` (`design`) | A built interface |
 | A check of a built page | `visual-qa` (`design`) | Screenshots, an evidence manifest, a QA report |
 | A verdict on whether a built page is good | `design-critique` (`design`, Claude Code and the Claude app) | At most five notes with evidence, and a blind comparison with the round before |
-| Any video, when you are not sure which skill | `video` (`video-covers`, Claude Code only) | The right one of the four below, picked and loaded |
+| Any video, when you are not sure which skill | `video` (`video-covers`, Claude Code only) | The right one of the five below, picked and loaded |
 | A short film or cover loop | `lit-typographic-motion` (`video-covers`) | A film or a silent cover loop |
 | A mood, music or strobe reel | `lit-strobe-reel` (`video-covers`, Claude Code only) | A 16:9 reel with sound in one of five looks (poster, dawn, nightglass, blueprint, acidscan) |
 | A music-reactive VFX clip | `agentvfx` (`video-covers`, Claude Code only) | A 3-5 s shader clip, a loop or a live web effect |
 | A README | `readme-studio` (`video-covers`) | A factual README with its cover |
+| A check of a video you already have | `video-review` (`video-covers`, Claude Code only) | Timecoded findings on colour tags, cadence and one-frame glitches, frame sheets, a level-matched listening page, two clips on one clock |
 
 <details>
 <summary>Which skill hands what to which</summary>
@@ -343,7 +344,10 @@ type, marks and Blender-photographed objects, in one of five looks that set the 
 and frame of the whole film. `agentvfx` writes an FX score and renders it with the agentvfx npm
 engine: music-reactive shader clips, festival loops and live effects for a web page, each with a flash audit. Both are
 Claude Code only: the other harnesses have no edition of them. `video` is the front door: it reads a video request that
-names no skill, picks one of the four and loads it. It is Claude Code only too, since two of the four are.
+names no skill, picks one of the four and loads it. It is Claude Code only too, since two of the four are. `video-review`
+checks a video that already exists, from this skill or anywhere else, and never changes it: colour tags in the stream and
+the container, frame cadence, one-frame glitches and flat runs, sheets of exact frames, a listening page at matched
+loudness, two clips on one clock, and a frame-by-frame study of a reference. It is Claude Code only.
 
 > **Strobe warning.** `lit-strobe-reel` films with the strobe on invert the whole frame up to 30 times a second and are
 > outside the WCAG 2.3.1 flash limit; no film from it gets a flash check. Put a warning in front of any you publish; for a film with a flash audit, use
@@ -603,9 +607,9 @@ redrawn.</sub></p>
   skill twice.
 - **Updates:** sync asks for the Claude GitHub app's access to the repository; without it, use Check for updates.
 - **Each chat has a fresh sandbox.** The first film in a chat installs the film runtime there first.
-- **`wjgoarxiv-skills-app` leaves out `video`, `lit-strobe-reel` and `agentvfx`.** They need Blender or the agentvfx
-  npm engine, which the chat sandbox does not have. Films in the app come from `lit-typographic-motion`. A
-  `video-covers` family install still carries the three, and they were not tested in the app.
+- **`wjgoarxiv-skills-app` leaves out `video`, `lit-strobe-reel`, `agentvfx` and `video-review`.** The first three need Blender or the agentvfx
+  npm engine, which the chat sandbox does not have, and `video-review` was written for Claude Code and has not been tried there. Films in the app come from `lit-typographic-motion`. A
+  `video-covers` family install still carries the four, and they were not tested in the app.
 - In the app, lit-xlsx, lit-docx, lit-pptx, lit-scientific-visualization, lit-schematic (a P&ID and a cutaway),
   frontend-ui-ux and lit-typographic-motion made their files and passed their own checks.
 - **Name the skill or the file type.** The app has its own tools for slides (Claude Slides), Word files (a built-in

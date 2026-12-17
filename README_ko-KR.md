@@ -26,8 +26,8 @@
 이 저장소에는 LitFamily용 콘텐츠 스킬 열 개가 들어 있습니다. LitFamily는 계획, 루프, 목표, 리뷰로 이어지는 같은 작업
 방식을 일곱 코딩 에이전트에 붙여 주는, 제가 만든 애드온 묶음입니다. 발표자료, 문서, 엑셀 통합 문서, 그림, 화면, 영상, README를 만들고, 필요한 것만
 골라 설치하며, LitFamily 제품 없이도 하나씩 따로 쓸 수 있습니다. Claude에는 다른 에이전트에 없는 스킬이
-다섯 개 더 있습니다. 화면용 `ui-direction`과 `design-critique`(Claude Code와 Claude 앱), 영상용 `video`, `lit-strobe-reel`,
-`agentvfx`(Claude Code 전용)입니다.
+여섯 개 더 있습니다. 화면용 `ui-direction`과 `design-critique`(Claude Code와 Claude 앱), 영상용 `video`, `lit-strobe-reel`,
+`agentvfx`, `video-review`(Claude Code 전용)입니다.
 
 > [!TIP]
 > **한눈에 보기**
@@ -81,7 +81,7 @@ npx @litfamily/litcodex extensions list
 위에서부터 스킬 하나, 패밀리 하나, 열 개 전부를 설치하고, 마지막 줄은 설치된 것을 보여 줍니다. 먼저 할 일을 보려면
 `--yes`를 빼고 실행합니다. 2026-12-17에 각 제품 1.1.0으로 임시 홈 폴더에서 설치, 업데이트, 제거를 돌려 확인했습니다.
 제품이 받아 둔 저장소 대신 내 클론에서 설치하려면 `--from <path to your wjgoarxiv-skills clone>`을 붙입니다. Claude
-전용 스킬 다섯 개(`ui-direction`, `design-critique`, `video`, `lit-strobe-reel`, `agentvfx`)는 이 열 개에 들어 있지
+전용 스킬 여섯 개(`ui-direction`, `design-critique`, `video`, `lit-strobe-reel`, `agentvfx`, `video-review`)는 이 열 개에 들어 있지
 않고, Claude Code에서는 각자의 패밀리 플러그인과 함께 설치됩니다. 업데이트와 제거는
 [업데이트와 제거](#업데이트와-제거)에 있습니다.
 
@@ -150,11 +150,12 @@ claude plugin install sheets@wjgoarxiv-skills
 | 화면 | `frontend-ui-ux` (`design`) | 완성된 화면 |
 | 완성된 화면 점검 | `visual-qa` (`design`) | 스크린샷, 증거 목록, QA 보고서 |
 | 완성된 화면이 좋은지에 대한 판정 | `design-critique` (`design`, Claude Code와 Claude 앱) | 근거가 달린 노트 최대 다섯 개, 이전 라운드와의 맹검 비교 |
-| 영상인데 어떤 스킬인지 모를 때 | `video` (`video-covers`, Claude Code 전용) | 아래 네 스킬 가운데 맞는 하나를 골라 실행 |
+| 영상인데 어떤 스킬인지 모를 때 | `video` (`video-covers`, Claude Code 전용) | 아래 다섯 스킬 가운데 맞는 하나를 골라 실행 |
 | 짧은 영상이나 커버 루프 | `lit-typographic-motion` (`video-covers`) | 영상이나 소리 없는 커버 루프 |
 | 분위기, 음악, 점멸 릴 | `lit-strobe-reel` (`video-covers`, Claude Code 전용) | 룩 다섯 가지(poster, dawn, nightglass, blueprint, acidscan) 가운데 하나로 만든, 소리까지 붙은 16:9 릴 |
 | 음악에 반응하는 VFX 클립 | `agentvfx` (`video-covers`, Claude Code 전용) | 3~5초 셰이더 클립, 루프, 웹 실시간 효과 |
 | README | `readme-studio` (`video-covers`) | 커버까지 붙은 사실에 맞는 README |
+| 이미 있는 영상 점검 | `video-review` (`video-covers`, Claude Code 전용) | 색 태그, 프레임 간격, 한 프레임짜리 튐을 시각과 함께 짚은 결과, 프레임 시트, 음량을 맞춘 비교 청취 페이지, 한 시계에 맞춘 두 클립 |
 
 <details>
 <summary>어떤 스킬이 무엇을 어디로 넘기나</summary>
@@ -339,7 +340,10 @@ ISA-5.1 태그, 제어 루프 두 개, 범례, 표제란이 들어간 A3 도면�
 만듭니다. 룩 다섯 가지 가운데 하나가 영상 전체의 색, 글꼴, 템포, 점멸, 질감, 프레임을 정합니다. `agentvfx`는 FX 스코어를 써서 agentvfx npm 엔진으로 렌더합니다. 음악에 반응하는 셰이더 클립, 페스티벌 루프, 웹
 페이지용 실시간 효과를 만들고, 렌더마다 섬광 검사를 거칩니다. 두 스킬 모두 Claude Code 전용이며, 다른 하네스용 에디션은 없습니다.
 `video`는 입구 역할을 합니다. 스킬 이름 없이 들어온 영상 요청을 읽고, 네 스킬 가운데 하나를 골라 불러 줍니다. 고르는 대상
-둘이 Claude Code 전용이라 이 스킬도 Claude Code 전용입니다.
+둘이 Claude Code 전용이라 이 스킬도 Claude Code 전용입니다. `video-review`는 이 스킬로 만들었든 다른 곳에서 왔든 이미 있는
+영상을 점검하고, 파일은 바꾸지 않습니다. 스트림과 컨테이너의 색 태그, 프레임 간격, 한 프레임짜리 튐과 평평한 구간을 보고,
+정확한 프레임을 모은 시트, 음량을 맞춘 비교 청취 페이지, 한 시계에 맞춘 두 클립, 참고 영상의 프레임별 분석을 만듭니다.
+Claude Code 전용입니다.
 
 > **점멸 경고.** 점멸을 켠 `lit-strobe-reel` 영상은 화면 전체를 초당 최대 30번 반전하며 WCAG 2.3.1 섬광 한계를 넘습니다.
 > 이 스킬로 만든 영상에는 섬광 검사가 없습니다(점멸을 끈 영상도 마찬가지입니다). 공개할 때는
@@ -592,9 +596,9 @@ Claude 앱(claude.ai와 데스크톱 앱)도 같은 마켓플레이스에서 플
   불려 옵니다.
 - **업데이트:** 동기화를 켜려면 Claude GitHub 앱에 저장소 접근 권한을 줘야 합니다. 권한 없이는 업데이트 확인을 씁니다.
 - **채팅마다 샌드박스가 새로 만들어집니다.** 채팅에서 처음 영상을 만들 때는 영상 런타임부터 그 자리에서 설치합니다.
-- **`wjgoarxiv-skills-app`에는 `video`, `lit-strobe-reel`, `agentvfx`가 없습니다.** 이 셋은 Blender나 agentvfx npm 엔진이
-  필요한데, 채팅 샌드박스에는 둘 다 없습니다. 앱에서 영상은 `lit-typographic-motion`이 만듭니다. `video-covers` 패밀리를
-  따로 설치하면 셋도 함께 들어오지만, 앱에서는 시험하지 않았습니다.
+- **`wjgoarxiv-skills-app`에는 `video`, `lit-strobe-reel`, `agentvfx`, `video-review`가 없습니다.** 앞의 셋은 Blender나 agentvfx npm 엔진이
+  필요한데, 채팅 샌드박스에는 둘 다 없습니다. `video-review`는 Claude Code용으로 만들었고 앱에서는 아직 돌려 보지 않았습니다. 앱에서 영상은 `lit-typographic-motion`이 만듭니다. `video-covers` 패밀리를
+  따로 설치하면 넷도 함께 들어오지만, 앱에서는 시험하지 않았습니다.
 - 앱에서 lit-xlsx, lit-docx, lit-pptx, lit-scientific-visualization, lit-schematic(P&ID와 컷어웨이), frontend-ui-ux,
   lit-typographic-motion이 파일을 만들고 자체 검사를 통과했습니다.
 - **스킬 이름이나 파일 형식을 함께 적으세요.** 앱에는 슬라이드(Claude Slides), 워드 파일(기본 `docx` 스킬), 페이지(Claude

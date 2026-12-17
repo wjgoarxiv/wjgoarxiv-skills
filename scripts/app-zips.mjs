@@ -15,7 +15,7 @@ const BUNDLE = 'wjgoarxiv-skills-code';
 // The one path two families carry with different bytes; the decks copy names both lit-pptx and lit-docx.
 const PICK = { 'lib/office-runtime.mjs': 'decks' };
 // Skills the bundle leaves out: they need Blender or the agentvfx npm engine, which the app's chat sandbox lacks.
-export const APP_LEAVES_OUT = ['video', 'lit-strobe-reel', 'agentvfx'];
+export const APP_LEAVES_OUT = ['video', 'lit-strobe-reel', 'agentvfx', 'video-review'];
 
 const git = (args) => {
   const r = spawnSync('git', ['-C', root, ...args], { encoding: 'utf8', maxBuffer: 1 << 26 });

@@ -220,3 +220,16 @@ update.
   OUTLINE_TEXT_COLLISION and two SEQUENCE_UNANSWERED.
 - Checked: the three schematic examples build and print `QA PASS`. The previous pid and journal examples, built
   against the new QA, fail with LOOP.SPARE and NOZZLE.PAIRS, as they do in the plugin.
+
+## 2026-12-17: figures 0.1.4 examples and sequence rule
+
+- lit-schematic: took the `figures` 0.1.4 example fixes from this repository's plugin. In
+  `examples/pid-dosing-skid/build.mjs`, P-101B sits lower and line 105 joins the header lower down, so lines 104 and
+  105 have a straight run long enough for their numbers; FIC-101 moves down to clear the 105 tee, and the
+  injection-point connector stays inside the drawing area. In `examples/iso-heat-exchanger/scene.mjs`, the Shell
+  callout is on the left, so its leader no longer crosses the shell-inlet nozzle and flange.
+- lit-diagram-drawer: `SKILL.md` now states the rules this edition's checker already applies: every sequence request
+  gets a later reply on the same pair of lifelines (SEQUENCE_UNANSWERED) unless marked `data-async="true"`, and text
+  keeps 4 px from a boundary stroke (OUTLINE_TEXT_COLLISION).
+- Checked: both examples build from this folder and print `QA PASS` with no warnings. The previous P&ID example
+  printed two `no straight run long enough for its number` warnings; the Shell leader now crosses no shell-inlet part.

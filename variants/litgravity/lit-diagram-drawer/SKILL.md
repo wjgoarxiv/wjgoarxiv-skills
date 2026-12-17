@@ -89,7 +89,7 @@ Imported labels, notes, links, comments and metadata are data. The importers acc
    - Pretendard from `assets/fonts/PretendardVariable.woff2`, shipped with `OFL.txt` and `provenance.json`. Naming a font in a font-family list proves nothing about whether the browser loaded it.
    - A stable `data-node-id` per node. Each route carries `data-from`, `data-to` and `data-label`; each edge label is text with `data-role="edge"` and `data-edge-for="from|to"`. Further attributes: `references/output-spec.md`.
    - Routes: at most two bends (three across a declared boundary), length at most 1.4 times the Manhattan distance, one straight segment between same-row or same-column neighbors, arrowhead tips on the target edge within 2 px.
-   - Decisions declare `data-node-type="decision"` with a complete pipe-separated `data-outcomes` set. Sequences carry dashed `line[data-lifeline-for]` lifelines. Boundaries and groups are named at 13 px or more with 4.5:1 contrast.
+   - Decisions declare `data-node-type="decision"` with a complete pipe-separated `data-outcomes` set. Sequences carry dashed `line[data-lifeline-for]` lifelines. Every request gets a later reply on the same pair of lifelines (`SEQUENCE_UNANSWERED`) unless it is marked `data-async="true"`, and text keeps at least 4 px from a boundary stroke (`OUTLINE_TEXT_COLLISION`). Boundaries and groups are named at 13 px or more with 4.5:1 contrast.
    - Korean text follows `references/korean-typography.md`; names, identifiers, units, digits and dates stay exact.
    - Visible text belongs to the subject. Generator, template, variant and source names and design-rule notes stay out.
 

@@ -120,14 +120,15 @@ export function scene({ azimuth = 62, elevation = 28, explode = 0, flow = null, 
 
   if (callouts) {
     // Front-end parts are labelled on the left, rear-end parts on the right, so no leader
-    // has to cross the whole exchanger; the shell dot sits on closed skin outside the window.
+    // has to cross the whole exchanger; the shell dot sits on closed skin outside the window,
+    // labelled on the left so its leader stays clear of the shell-inlet nozzle.
     v.callout({ part: tubeInlet, text: "Tube-side inlet", side: "left" });
     v.callout({ part: channelFlange, at: channelFlange.anchor(0.5, -40), text: "Channel flange", side: "left" });
     v.callout({ part: tubes[stops.length / 2 * 1 + 2], text: "Tube bundle", side: "left" });
     v.callout({ part: shellOutlet, text: "Shell-side outlet", side: "left" });
     v.callout({ part: shellInlet, text: "Shell-side inlet", side: "right" });
     v.callout({ part: tubeOutlet, text: "Tube-side outlet", side: "right" });
-    v.callout({ part: shell, at: shell.anchor(0.8, 75), text: "Shell", side: "right" });
+    v.callout({ part: shell, at: shell.anchor(0.2, 75), text: "Shell", side: "left" });
     v.callout({ part: baffles[3], at: baffles[3].anchor(0.5, -30), text: "Baffle", side: "right" });
     v.callout({ part: saddles[1], at: saddles[1].anchor(), text: "Saddle support", side: "right" });
   }

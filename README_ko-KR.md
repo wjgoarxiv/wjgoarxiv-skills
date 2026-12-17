@@ -1187,6 +1187,13 @@ grok plugin install "<path to your wjgoarxiv-skills clone>/variants/litgrok/lit-
   Blender 샷 팩(`keys`, `transit`, `tape`, `stones`, `pads`)으로 만드는 브루탈리스트 타이포 스트로브 릴. 예시 영상 여섯 편이
   들어 있습니다. `kits/strobe-reel/`을 대신하며, 그 폴더는 지웠습니다.
 
+`figures` 0.1.4 (여기서 고친 내용):
+- `skills/lit-schematic/examples/pid-dosing-skid/build.mjs`: P-101B를 아래로 내리고 105번 라인이 헤더에 더 아래에서
+  합류하게 해, 104번과 105번 라인에 번호가 들어갈 만큼 곧은 구간이 생겼습니다. FIC-101도 내려 신호선이 105번 분기점을
+  피하고, 주입점 커넥터는 도면 영역 안에 들도록 왼쪽으로 2 mm 옮겼습니다.
+- `skills/lit-schematic/examples/iso-heat-exchanger/scene.mjs`: Shell 콜아웃을 왼쪽에 두어 지시선이 셸 입구 노즐과
+  플랜지를 가로지르지 않습니다.
+
 `figures` 0.1.3 (여기서 고친 내용):
 - `skills/lit-schematic/scripts/lib/qa-core.mjs`: 도면의 의미를 보는 검사 네 가지를 넣었습니다. `LOOP.FINAL`은 출력이
   밸브, 펌프, 구동부 어디에도 닿지 않는 제어기를, `LOOP.SPARE`는 운전/대기 쌍 중 한 대만 제어하는 루프를,

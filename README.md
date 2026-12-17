@@ -1212,6 +1212,13 @@ throw away every cache already on disk.
   reel made from one `film.json`, a scene-block table, a check mode and packs of Blender shots (`keys`, `transit`,
   `tape`, `stones`, `pads`), with six example films. It replaces `kits/strobe-reel/`, which is removed.
 
+`figures` 0.1.4 (changes made here):
+- `skills/lit-schematic/examples/pid-dosing-skid/build.mjs`: P-101B sits lower and line 105 joins the header lower
+  down, so lines 104 and 105 have a straight run long enough for their numbers; FIC-101 moves down so its signal clears
+  the 105 tee, and the injection-point connector moves 2 mm left to stay inside the drawing area.
+- `skills/lit-schematic/examples/iso-heat-exchanger/scene.mjs`: the Shell callout is on the left, so its leader no
+  longer crosses the shell-inlet nozzle and flange.
+
 `figures` 0.1.3 (changes made here):
 - `skills/lit-schematic/scripts/lib/qa-core.mjs`: four checks on what a drawing means. `LOOP.FINAL` fails a controller
   whose output reaches no valve, pump or drive; `LOOP.SPARE` fails a loop that drives one machine of a duty/standby

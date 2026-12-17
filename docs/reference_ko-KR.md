@@ -108,7 +108,11 @@ LitClaude는 웹 화면 수정을 이 프로브로 확인하기 때문에, front
 - **`skills/readme-studio/compositions/`:** 여기서 새로 썼고 영수증 줄이 없습니다. world 파일에서 팔레트를 읽고, 함께 실린
   Archivo와 Pretendard로 글자를 윤곽선으로 바꾸는 커버 컴포지션 다섯 가지(poster, object, spec, procedural, animated)입니다.
 - **`skills/video/`:** Claude Code만을 위해 여기서 새로 쓴 스킬이라 영수증 줄과 `variants/` 폴더가 없습니다. `SKILL.md` 하나로
-  영상 요청을 옆의 네 스킬 가운데 하나로 보냅니다.
+  영상 요청을 옆의 스킬 가운데 하나로 보냅니다.
+- **`skills/video-review/`:** Claude Code만을 위해 여기서 새로 쓴 스킬이라 영수증 줄과 `variants/` 폴더가 없고, 앱 번들에서도
+  빠집니다. `scripts/review.mjs`가 이미 있는 영상에 `check`, `sheets`, `listen`, `pair`, `study`를 돌려 새 점검 폴더에 쓰고,
+  입력 파일은 바꾸지 않습니다. `lib/`에 영상 엔진의 PNG 기록기와 섬광 검출기 사본이 따로 있어 혼자서도 불러집니다.
+  `NOTICE`에 다시 쓴 방법의 출처가 있고, 옮긴 뒤 더한 영상 검사의 출처는 `skills/lit-typographic-motion/NOTICE-methods`에 있습니다.
 
 옮겨 온 lit-typographic-motion 문서 가운데 LitClaude에만 있는 부품을 말하는 줄은 README의
 [LitClaude 밖에서 영상 스킬 쓰기](../README_ko-KR.md#video-covers)에 정리했습니다.

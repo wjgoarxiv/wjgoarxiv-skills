@@ -1200,7 +1200,8 @@ throw away every cache already on disk.
   two unlabelled renders the critic preferred. Both are optional and apply to any film. A round the critic did not
   prefer, and a last verdict of rebuild or recapture, are open items in the reply; neither holds a finished film.
 
-`video-covers`, next release (unreleased; techniques credited in `skills/video-review/NOTICE`):
+`video-covers`, next release (unreleased; techniques credited in `skills/video-review/NOTICE` and
+`skills/lit-typographic-motion/NOTICE-methods`, both written here):
 - `skills/lit-typographic-motion/engine/node/film-qa.mjs` (written here): `FILM-STREAM`, `SOUND-INTEGRATED`,
   `FILM-PACE` and `SOUND-SYNC` read the muxed film back. All four only warn.
 - `engine/node/pipeline.mjs` and `engine/node/stage.mjs` (edited after the move): pass ffprobe, the sound mode, the cue
@@ -1507,7 +1508,7 @@ This repository has no single licence of its own. Each family plugin carries the
 | `documents` | MIT | LitClaude's own files |
 | `figures` | MIT | LitClaude's own files; the copies under `vendor/` keep their own provenance and licence files |
 | `design` | MIT AND Apache-2.0 | frontend-ui-ux's `LICENSE` (MIT) and `THIRD-PARTY-NOTICE.txt` cover its design data, and its `references/_canonical-corpus/legal/` holds the Apache-2.0 licence of the reference corpus |
-| `video-covers` | MIT AND OFL-1.1 AND Apache-2.0 | LitClaude's own files, the Pretendard fonts under their OFL licence, and `skills/agentvfx/` under Apache-2.0 (its `LICENSE` and `NOTICE` sit beside it) |
+| `video-covers` | MIT AND OFL-1.1 AND Apache-2.0 | LitClaude's own files, the Pretendard fonts under their OFL licence, and `skills/agentvfx/` under Apache-2.0 (its `LICENSE` and `NOTICE` sit beside it); techniques re-expressed from Cinetic v3 (MIT) are credited in `skills/video-review/NOTICE` and `skills/lit-typographic-motion/NOTICE-methods` |
 | `sheets` | MIT | Written here; `skills/lit-xlsx/NOTICE` credits the Apache-2.0 skills whose techniques it borrows, without copying their text or code |
 
 </details>

@@ -114,7 +114,12 @@ Two skills in `design` were written here and have no receipt rows:
   spec, procedural, animated) that read their palette from a world file and outline their type from the bundled
   Archivo and Pretendard files.
 - **`skills/video/`:** written here for Claude Code alone, so it has no receipt rows and no folders under `variants/`.
-  One `SKILL.md` that sends a video request to one of the four skills beside it.
+  One `SKILL.md` that sends a video request to one of the skills beside it.
+- **`skills/video-review/`:** written here for Claude Code alone, so it has no receipt rows and no folders under
+  `variants/`; the app bundle leaves it out. `scripts/review.mjs` runs `check`, `sheets`, `listen`, `pair` and `study`
+  on a video that already exists and writes a new review folder; it never changes the input. Its `lib/` holds its own
+  copies of the film engine's PNG writer and flash detector, so it loads alone. `NOTICE` credits the methods it
+  re-expresses. `skills/lit-typographic-motion/NOTICE-methods` does the same for the film checks added after the move.
 
 The parts of the moved lit-typographic-motion text that describe LitClaude-only pieces are listed in the README under
 [Running the film skill outside LitClaude](../README.md#video-covers).

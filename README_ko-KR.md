@@ -427,7 +427,7 @@ ISA-5.1 태그, 제어 루프 두 개, 범례, 표제란이 들어간 A3 도면�
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/diagrams/install-paths.ko.dark.png">
-    <img src="docs/assets/diagrams/install-paths.ko.light.png" width="900" alt="스킬 하나를 설치하는 두 가지 길: Claude Code는 마켓플레이스 추가 후 패밀리 플러그인 설치, 다른 여섯 하네스(Codex CLI, OpenCode, Grok Build, Muse Code, Antigravity CLI, Hermes Agent)는 저장소를 한 번 클론한 뒤 폴더 하나를 하네스별 명령으로 복사한다.">
+    <img src="docs/assets/diagrams/install-paths.ko.light.png" width="900" alt="스킬 하나를 설치하는 두 가지 길: Claude Code는 마켓플레이스 추가 후 패밀리 플러그인 설치, 다른 여섯 하네스(Codex CLI, OpenCode, Grok Build, Muse Code, Antigravity CLI, Hermes Agent)는 쓰는 LitFamily 제품이 npx @litfamily/&lt;product&gt; extensions install &lt;id&gt; --yes 한 줄로 스킬 하나를 설치한다. 제품이 없으면 저장소를 한 번 클론해 폴더 하나를 직접 복사한다. 아래에는 하네스별 제품 명령과 스킬이 놓이는 곳.">
   </picture>
 </p>
 

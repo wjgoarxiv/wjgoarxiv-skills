@@ -437,7 +437,7 @@ Your agent decides which of the two ways in you take, and the drawing shows both
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/diagrams/install-paths.en.dark.png">
-    <img src="docs/assets/diagrams/install-paths.en.light.png" width="900" alt="Flowchart: pick a skill, then Claude Code adds the marketplace and installs the family plugin, while the six other harnesses clone the repository once and copy one folder with the command shown for Codex CLI, OpenCode, Grok Build, Muse Code, Antigravity CLI and Hermes Agent.">
+    <img src="docs/assets/diagrams/install-paths.en.light.png" width="900" alt="Flowchart: pick a skill, then Claude Code adds the marketplace and installs the family plugin, while on the six other harnesses your LitFamily product installs one skill with npx @litfamily/&lt;product&gt; extensions install &lt;id&gt; --yes; without a product, clone once and copy one folder by hand. Below, the product command for Codex CLI, OpenCode, Grok Build, Muse Code, Antigravity CLI and Hermes Agent and where each skill goes.">
   </picture>
 </p>
 

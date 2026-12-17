@@ -1,0 +1,38 @@
+name: Problem with a skill
+description: A skill failed, made a wrong file, or did not install.
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: plugin
+    attributes:
+      label: Plugin
+      options: [wjgoarxiv-skills-app, wjgoarxiv-skills-code, decks, documents, figures, design, video-covers, sheets]
+    validations:
+      required: true
+  - type: input
+    id: skill
+    attributes:
+      label: Skill and plugin version
+      description: The skill's name and the version that `claude plugin list` shows (or the app's plugin page).
+      placeholder: lit-pptx, decks 0.2.1
+    validations:
+      required: true
+  - type: dropdown
+    id: harness
+    attributes:
+      label: Where you ran it
+      options: [Claude Code, Claude app, Codex, OpenCode, Grok, Hermes, Antigravity, Muse]
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you asked for, what you expected, and what you got. Paste the error text if there was one; leave out keys, tokens and private file contents.
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: macOS 27, Windows 11, Ubuntu 26.04

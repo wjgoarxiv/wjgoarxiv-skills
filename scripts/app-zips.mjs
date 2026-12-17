@@ -35,6 +35,7 @@ export function planBundle() {
   const blob = (family, p) => readFileSync(join(root, 'plugins', family, p));
   for (const family of families) {
     for (const p of familyFiles(family)) {
+      if (p === 'README.md') continue; // each family describes itself; the bundle has its own README
       const had = files.get(p);
       if (had === undefined) { files.set(p, family); continue; }
       if (blob(had, p).equals(blob(family, p))) continue;

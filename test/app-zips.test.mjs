@@ -12,7 +12,8 @@ test('the app bundle merges every family with no conflicting file and keeps ever
   const { families, files, conflicts } = planBundle();
   assert.deepEqual(conflicts, []);
   for (const family of families) {
-    for (const p of familyFiles(family)) assert.ok(files.has(p), `${family}/${p} is in the bundle`);
+    // A family README describes that family alone; the bundle ships its own README.
+    for (const p of familyFiles(family)) if (p !== 'README.md') assert.ok(files.has(p), `${family}/${p} is in the bundle`);
   }
   const skills = [...files.keys()].filter((p) => /^skills\/[^/]+\/SKILL\.md$/u.test(p));
   const each = families.flatMap((f) => familyFiles(f).filter((p) => /^skills\/[^/]+\/SKILL\.md$/u.test(p)));

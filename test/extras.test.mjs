@@ -17,7 +17,7 @@ const market = json('.claude-plugin/marketplace.json');
 const local = market.plugins.filter((p) => p.name !== 'wjgoarxiv-skills-app');
 const SUPPORT_FOLDERS = { figures: ['lit-humanizer'], design: ['browser-drive', 'lit-diagram-drawer', 'lit-typographic-motion'], 'video-covers': ['lit-pptx'] };
 // Files a plugin writes itself rather than copies: they carry no receipt row.
-const NATIVE_FILES = { 'video-covers': ['plugins/video-covers/hooks/hooks.json', 'plugins/video-covers/hooks/motion-hook.mjs',
+const NATIVE_FILES = { 'video-covers': ['plugins/video-covers/README.md', 'plugins/video-covers/hooks/hooks.json', 'plugins/video-covers/hooks/motion-hook.mjs',
   'plugins/video-covers/skills/lit-typographic-motion/engine/node/film-qa.mjs',
   'plugins/video-covers/skills/lit-typographic-motion/engine/node/rehearse.mjs',
   'plugins/video-covers/skills/lit-typographic-motion/NOTICE-methods',
@@ -27,8 +27,9 @@ const NATIVE_FILES = { 'video-covers': ['plugins/video-covers/hooks/hooks.json',
   'plugins/video-covers/skills/lit-typographic-motion/engine/stage/depth-kit.js',
   'plugins/video-covers/skills/lit-typographic-motion/engine/stage/depth-math.js',
   'plugins/video-covers/skills/lit-typographic-motion/fonts/licences/Apache-2.0.txt'],
-  decks: ['plugins/decks/skills/lit-pptx/scripts/poster_checks.py', 'plugins/decks/skills/lit-pptx/scripts/lib/poster-scrim.js'],
-  design: ['plugins/design/skills/frontend-ui-ux/scripts/ref-compare.mjs', 'plugins/design/skills/frontend-ui-ux/references/reference-compare.md'] };
+  documents: ['plugins/documents/README.md'], figures: ['plugins/figures/README.md'],
+  decks: ['plugins/decks/README.md', 'plugins/decks/skills/lit-pptx/scripts/poster_checks.py', 'plugins/decks/skills/lit-pptx/scripts/lib/poster-scrim.js'],
+  design: ['plugins/design/README.md', 'plugins/design/skills/frontend-ui-ux/scripts/ref-compare.mjs', 'plugins/design/skills/frontend-ui-ux/references/reference-compare.md'] };
 // Skill folders written here: nothing inside them carries a receipt row.
 const NATIVE_DIRS = ['plugins/video-covers/skills/lit-strobe-reel/', 'plugins/video-covers/skills/video/', 'plugins/video-covers/skills/video-review/',
   'plugins/design/skills/ui-direction/', 'plugins/design/skills/design-critique/',

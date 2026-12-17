@@ -1200,6 +1200,13 @@ throw away every cache already on disk.
   two unlabelled renders the critic preferred. Both are optional and apply to any film. A round the critic did not
   prefer, and a last verdict of rebuild or recapture, are open items in the reply; neither holds a finished film.
 
+`video-covers`, next release (unreleased; techniques credited in `skills/video-review/NOTICE`):
+- `skills/lit-typographic-motion/engine/node/film-qa.mjs` (written here): `FILM-STREAM`, `SOUND-INTEGRATED`,
+  `FILM-PACE` and `SOUND-SYNC` read the muxed film back. All four only warn.
+- `engine/node/pipeline.mjs` and `engine/node/stage.mjs` (edited after the move): pass ffprobe, the sound mode, the cue
+  file and the events stem to the film checks. `references/look.md` and `skills/lit-typographic-motion/references/sound.md` (edited after the move):
+  questions 6 and 8 and the sound notes point at those lines.
+
 `video-covers` 0.1.22:
 - `skills/lit-typographic-motion/fonts/licences/Apache-2.0.txt` (new, written here): the Apache-2.0 text for the Meslo
   font, byte for byte the pinned `cfc7749b…` file. `fonts/manifest.json` and `engine/node/runtime.mjs` (edited after

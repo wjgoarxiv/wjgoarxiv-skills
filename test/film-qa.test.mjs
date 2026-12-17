@@ -1,12 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const root = new URL('..', import.meta.url).pathname;
-const { FILM_QA, filmQa, filmQaRules, parseFilmLog, paceRules, parseStreamProbe, decodePaceSamples } = await import(join(root, 'plugins/video-covers/skills/lit-typographic-motion/engine/node/film-qa.mjs'));
+const { FILM_QA, filmQa, filmQaRules, parseFilmLog, paceRules, parseStreamProbe, decodePaceSamples, syncScore } = await import(join(root, 'plugins/video-covers/skills/lit-typographic-motion/engine/node/film-qa.mjs'));
 const hasFfmpeg = spawnSync('ffmpeg', ['-version']).status === 0;
 const byId = (rules) => Object.fromEntries(rules.map((r) => [r.id, r]));
 
@@ -220,5 +220,147 @@ test('audio that starts 0.1 s late in the mux warns FILM-STREAM', { skip: !hasFf
     assert.match(rules['FILM-STREAM'].detail, /audio starts/u);
   } finally {
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+// ---- SOUND-SYNC: where each event's sound lands in the muxed film ----
+
+const { encodeWav } = await import(join(root, 'plugins/video-covers/skills/lit-typographic-motion/engine/node/sound.mjs'));
+const SYNC_SR = 16000;
+const ms = (n) => Math.round((n * SYNC_SR) / 1000);
+const radius = ms(FILM_QA.sync.radiusMs);
+const noiseSeed = (seed) => () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 2 ** 31 - 1; };
+// A click: 10 ms of decaying noise. A thump: one smooth 80 ms swell (its match is broad, and it has no period to alias on).
+const click = () => { const r = noiseSeed(7); return Float32Array.from({ length: ms(10) }, (_, i) => r() * Math.exp(-i / ms(2))); };
+const thump = () => Float32Array.from({ length: ms(80) }, (_, i) => Math.sin((Math.PI * i) / ms(80)) ** 2);
+// The reference is the stem from preMs before to postMs after the planned time; the sound sits preMs in.
+const refOf = (sound) => { const r = new Float32Array(ms(FILM_QA.sync.preMs + FILM_QA.sync.postMs)); r.set(sound, ms(FILM_QA.sync.preMs)); return r; };
+// The programme is the film's audio from radius before the window to radius after it; lateMs moves the sound later.
+const programmeOf = (sound, lateMs, base = null) => {
+  const p = base ?? new Float32Array(refOf(sound).length + 2 * radius);
+  p.set(sound, radius + ms(FILM_QA.sync.preMs) + ms(lateMs));
+  return p;
+};
+
+test('syncScore: a click 20 ms late is a match at +20 ms', () => {
+  const r = syncScore(refOf(click()), programmeOf(click(), 20), radius, { sampleRate: SYNC_SR });
+  assert.equal(r.label, 'match');
+  assert.ok(Math.abs(r.offsetMs - 20) <= 1, `offset ${r.offsetMs} ms`);
+  assert.ok(r.score > 0.9);
+  const early = syncScore(refOf(click()), programmeOf(click(), -30), radius, { sampleRate: SYNC_SR });
+  assert.equal(early.label, 'match');
+  assert.ok(Math.abs(early.offsetMs + 30) <= 1, `offset ${early.offsetMs} ms`);
+});
+
+test('syncScore: white noise is weak, and a click buried in it still matches', () => {
+  const r = noiseSeed(99);
+  const noise = Float32Array.from({ length: refOf(click()).length + 2 * radius }, () => r());
+  assert.equal(syncScore(refOf(click()), noise, radius, { sampleRate: SYNC_SR }).label, 'weak');
+  const buried = programmeOf(click(), 12, Float32Array.from(noise, (v) => v * 0.05));
+  const found = syncScore(refOf(click()), buried, radius, { sampleRate: SYNC_SR });
+  assert.equal(found.label, 'match');
+  assert.ok(Math.abs(found.offsetMs - 12) <= 1);
+});
+
+test('syncScore: a click at the edge of the search window is ambiguous, whichever edge', () => {
+  for (const late of [FILM_QA.sync.radiusMs, -FILM_QA.sync.radiusMs]) {
+    const r = syncScore(refOf(click()), programmeOf(click(), late), radius, { sampleRate: SYNC_SR });
+    assert.equal(r.label, 'ambiguous', `late ${late}`);
+  }
+});
+
+test('syncScore: a smooth sound 90 ms late, beyond the window, is ambiguous (its best peak runs into the edge)', () => {
+  const r = syncScore(refOf(thump()), programmeOf(thump(), 90), radius, { sampleRate: SYNC_SR });
+  assert.equal(r.label, 'ambiguous');
+  assert.ok(r.offsetMs >= FILM_QA.sync.radiusMs - 1);
+  const ok = syncScore(refOf(thump()), programmeOf(thump(), 20), radius, { sampleRate: SYNC_SR });
+  assert.equal(ok.label, 'match');
+  assert.ok(Math.abs(ok.offsetMs - 20) <= 1);
+  assert.equal(syncScore(new Float32Array(refOf(thump()).length), programmeOf(thump(), 0), radius, { sampleRate: SYNC_SR }).label, 'weak');
+});
+
+test('SOUND-SYNC: the rule warns on a match over a frame late, a weak cue and an ambiguous one, with the numbers', () => {
+  const rule = (sync, extra = {}) => byId(filmQaRules({ cuts: [], freezes: [], blacks: [], shortTerm: [], sync, ...extra }, { fps: 30, durationSec: 5, hasAudio: true }))['SOUND-SYNC'];
+  const cue = (over) => ({ t: 1.5, sound: 'tap', offsetMs: 4, score: 0.8, label: 'match', ...over });
+  const ok = rule([cue(), cue({ t: 3, offsetMs: -20 })]);
+  assert.equal(ok.status, 'PASS', ok.detail);
+  const late = rule([cue(), cue({ t: 3, offsetMs: 50 })]);
+  assert.equal(late.status, 'WARN');
+  assert.match(late.detail, /\+50 ms/u);
+  assert.match(late.detail, /3\.00 s/u);
+  assert.equal(rule([cue({ label: 'weak', score: 0.12 })]).status, 'WARN');
+  assert.match(rule([cue({ label: 'ambiguous', offsetMs: 85 })]).detail, /ambiguous/u);
+  assert.equal(rule(undefined), undefined, 'no stems, no rule');
+  assert.equal(byId(filmQaRules({ cuts: [], freezes: [], blacks: [], sync: [cue()] }, { fps: 30, durationSec: 5, hasAudio: false }))['SOUND-SYNC'], undefined);
+  assert.equal(rule(null).status, 'WARN');
+  assert.ok(Object.isFrozen(FILM_QA.sync));
+});
+
+// A scored film in the smallest form: the events stem, the cue file and a muxed mp4 whose audio holds the events (and a bed).
+const makeScored = (dir, lateSec) => {
+  const sr = 48000;
+  const len = 4 * sr;
+  const events = new Float32Array(len);
+  const cues = [];
+  [1, 2.5].forEach((t) => {
+    const n = Math.round(0.08 * sr);
+    for (let i = 0; i < n; i++) events[Math.round(t * sr) + i] = 0.6 * Math.sin((Math.PI * i) / n) ** 2;
+    cues.push({ kind: 'event', sound: 'tap', t, beatIndex: 0, target: t, delta: 0, on: 'a thump' });
+  });
+  cues.push({ kind: 'hit', t: 2, beatIndex: 0, target: 2, delta: 0 });
+  mkdirSync(join(dir, 'sound', 'stems'), { recursive: true });
+  const stemFile = join(dir, 'sound', 'stems', 'events.wav');
+  writeFileSync(stemFile, encodeWav({ left: events, right: events }));
+  const cuesFile = join(dir, 'sound-cues.json');
+  writeFileSync(cuesFile, JSON.stringify({ schema: 'litclaude.motion-sound-cues/v1', mode: 'score', cues }));
+  const lag = Math.round(lateSec * sr);
+  const programme = new Float32Array(len);
+  for (let i = 0; i < len; i++) programme[i] = (events[i - lag] ?? 0) + 0.02 * Math.sin((2 * Math.PI * 330 * i) / sr);
+  const wav = join(dir, 'programme.wav');
+  writeFileSync(wav, encodeWav({ left: programme, right: programme }));
+  const film = join(dir, 'film.mp4');
+  const r = spawnSync('ffmpeg', ['-v', 'error', '-y', '-f', 'lavfi', '-i', 'testsrc2=s=320x180:r=30:d=4', '-i', wav, '-map', '0:v', '-map', '1:a', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-t', '4', film]);
+  assert.equal(r.status, 0, r.stderr?.toString());
+  return { film, cuesFile, stemFile };
+};
+
+test('a scored film yields exactly one SOUND-SYNC rule and its measured deltas land in sound-cues.json', { skip: !hasFfmpeg && 'ffmpeg not on PATH' }, () => {
+  const dir = mkdtempSync(join(tmpdir(), 'film-sync-'));
+  try {
+    const { film, cuesFile, stemFile } = makeScored(dir, 0.012);
+    const rules = filmQa({ ffmpeg: 'ffmpeg', film, fps: 30, durationSec: 4, hasAudio: true, cuesFile, eventsStem: stemFile });
+    const sync = rules.filter((r) => r.id === 'SOUND-SYNC');
+    assert.equal(sync.length, 1);
+    assert.equal(sync[0].status, 'PASS', sync[0].detail);
+    const written = JSON.parse(readFileSync(cuesFile, 'utf8')).cues;
+    const events = written.filter((c) => c.kind === 'event');
+    assert.equal(events.length, 2);
+    for (const c of events) {
+      assert.equal(c.sync.label, 'match');
+      assert.ok(Math.abs(c.sync.offsetMs - 12) <= 2, `offset ${c.sync.offsetMs}`);
+      assert.ok(Math.abs(c.delta - 0.012) <= 0.002, `delta ${c.delta}`);
+    }
+    assert.equal(written.find((c) => c.kind === 'hit').delta, 0, 'a non-event cue keeps its planned delta');
+    // No stem, no rule: a supplied track has none.
+    assert.equal(filmQa({ ffmpeg: 'ffmpeg', film, fps: 30, durationSec: 4, hasAudio: true, cuesFile, eventsStem: join(dir, 'none.wav') }).filter((r) => r.id === 'SOUND-SYNC').length, 0);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a sound 50 ms late in the film warns SOUND-SYNC, and one 90 ms late is ambiguous', { skip: !hasFfmpeg && 'ffmpeg not on PATH' }, () => {
+  for (const [late, label, status] of [[0.05, 'match', 'WARN'], [0.09, 'ambiguous', 'WARN']]) {
+    const dir = mkdtempSync(join(tmpdir(), 'film-sync-'));
+    try {
+      const { film, cuesFile, stemFile } = makeScored(dir, late);
+      const rules = byId(filmQa({ ffmpeg: 'ffmpeg', film, fps: 30, durationSec: 4, hasAudio: true, cuesFile, eventsStem: stemFile }));
+      assert.equal(rules['SOUND-SYNC'].status, status, rules['SOUND-SYNC'].detail);
+      assert.match(rules['SOUND-SYNC'].detail, label === 'match' ? /\+(49|50|51) ms/u : /ambiguous/u);
+      const first = JSON.parse(readFileSync(cuesFile, 'utf8')).cues[0];
+      assert.equal(first.sync.label, label);
+      if (label === 'ambiguous') assert.equal(first.delta, 0, 'an unplaced cue keeps its planned delta');
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   }
 });

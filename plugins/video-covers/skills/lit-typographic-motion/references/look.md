@@ -40,6 +40,8 @@ Answer all ten every round. Each answer names the frame it is about and what you
 5. Does the ending land?
 6. Does the sound follow the cuts and the events? Answer it from `sound-cues.json` and the stills:
    each event cue's frame should show what its `on` says.
+   The measured `delta` on each event cue, and the gate's `SOUND-SYNC` line, say where its sound really lands:
+   a `match` more than a frame off is a no, and a `weak` or `ambiguous` cue is judged by ear.
 7. Name one thing a skilled motion designer, given only the request, would have shown that this film
    does not: a part, a label, a layer, a camera move, a sound. If you can name one, add it and revise.
 8. Is any element on screen without a job in its beat?

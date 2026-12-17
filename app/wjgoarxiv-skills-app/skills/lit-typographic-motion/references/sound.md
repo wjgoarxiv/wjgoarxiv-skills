@@ -120,6 +120,9 @@ bed's sha256. Look question 6 ("does the sound follow the cuts and the events?")
 this file and the stills: each asked-for accent should sit on its cut with a delta within one frame,
 every cut the treatment marks for sound should have a cue, and each event's frame should show what its
 `on` says.
+After the film is muxed, the gate's `SOUND-SYNC` line searches each event's sound from `sound/stems/events.wav` in
+the film's own audio within ±85 ms of its `t`, writes the measured landing to that cue's `delta` (seconds, positive
+is late) and `sync` in `sound-cues.json`, and warns on a match more than a frame off or a cue it cannot place.
 
 ## Loudness and limits
 

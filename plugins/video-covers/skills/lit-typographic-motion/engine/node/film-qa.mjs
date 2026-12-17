@@ -5,6 +5,8 @@
 // never fail the gate: a WARN is something to look at in the next look round. FILM-PACE names the slackest windows
 // of the cut, FILM-STREAM reads the muxed film's stream facts back, SOUND-INTEGRATED its loudness and tail.
 import { spawnSync } from "node:child_process";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { decodeWav } from "./sound.mjs";
 
 export const FILM_QA = Object.freeze({
   cutScore: 10,
@@ -26,6 +28,11 @@ export const FILM_QA = Object.freeze({
   stream: Object.freeze({ sampleRate: 48000, channels: 2, frameSlack: 0, fpsTolerance: 0.01, startFrames: 0.5, lengthMinSec: 0.08 }),
   // SOUND-INTEGRATED: the score's master target, the last tailMs of the film, and the level that means no sound at all.
   loudness: Object.freeze({ targetLufs: -16, toleranceLu: 1.5, tailMs: 50, tailPeakDb: -40, missingLufs: -45 }),
+  // SOUND-SYNC: each event's sound is taken from the events stem, preMs before to postMs after its planned time, and
+  // searched for in the film's audio within radiusMs of that time by normalised cross-correlation (on audio averaged
+  // down by `decimate`). A peak under minScore is weak; one within clearGap of the next peak (further than exclusionMs
+  // away), or on the edge of the search, is ambiguous. A match more than a frame off warns.
+  sync: Object.freeze({ preMs: 60, postMs: 200, radiusMs: 85, minScore: 0.3, clearGap: 0.05, exclusionMs: 1.5, decimate: 4 }),
 });
 
 const num = (re, text) => [...text.matchAll(re)].map((m) => Number(m[1]));
@@ -234,6 +241,121 @@ function loudnessRule(m, soundMode) {
   return { id: "SOUND-INTEGRATED", status: "PASS", detail: `${Number.isFinite(lufs) ? `integrated ${lufs.toFixed(1)} LUFS (master ${L.targetLufs} ±${L.toleranceLu})` : "integrated loudness not measured"}; ${tailText} (limit ${L.tailPeakDb} dBFS)` };
 }
 
+/**
+ * Find `reference` in `programme` by normalised cross-correlation. `programme` is the reference's span plus `radius`
+ * samples either side, so a lag of 0 is on time and a positive lag is late. Returns { lag, offsetMs, score, next, label }:
+ * `match` (score at least FILM_QA.sync.minScore and clear of the next peak), `weak`, or `ambiguous` (the peak sits on
+ * the search edge, or a second peak is within FILM_QA.sync.clearGap of it).
+ */
+export function syncScore(reference, programme, radius, { sampleRate = 48000 } = {}) {
+  const Y = FILM_QA.sync;
+  const n = reference.length;
+  const lags = 2 * radius + 1;
+  let er = 0;
+  for (let k = 0; k < n; k += 1) er += reference[k] * reference[k];
+  const prefix = new Float64Array(programme.length + 1);
+  for (let i = 0; i < programme.length; i += 1) prefix[i + 1] = prefix[i] + programme[i] * programme[i];
+  const cc = new Float64Array(lags);
+  for (let j = 0; j < lags; j += 1) {
+    let dot = 0;
+    for (let k = 0; k < n; k += 1) dot += reference[k] * (programme[j + k] ?? 0);
+    const ep = prefix[Math.min(j + n, programme.length)] - prefix[Math.min(j, programme.length)];
+    cc[j] = er > 0 && ep > 0 ? dot / Math.sqrt(er * ep) : 0;
+  }
+  let best = 0;
+  for (let j = 1; j < lags; j += 1) if (cc[j] > cc[best]) best = j;
+  const away = Math.max(1, Math.round((Y.exclusionMs * sampleRate) / 1000));
+  let next = 0;
+  for (let j = 1; j < lags - 1; j += 1) if (Math.abs(j - best) > away && cc[j] > cc[j - 1] && cc[j] >= cc[j + 1] && cc[j] > next) next = cc[j];
+  const score = cc[best];
+  const edge = best === 0 || best === lags - 1;
+  const label = score < Y.minScore ? "weak" : edge || score - next < Y.clearGap ? "ambiguous" : "match";
+  const lag = best - radius;
+  return { lag, offsetMs: (lag * 1000) / sampleRate, score, next, label };
+}
+
+const averageDown = (x, by) => {
+  const out = new Float32Array(Math.floor(x.length / by));
+  for (let i = 0; i < out.length; i += 1) {
+    let sum = 0;
+    for (let k = 0; k < by; k += 1) sum += x[i * by + k];
+    out[i] = sum / by;
+  }
+  return out;
+};
+
+/** The film's audio as mono float samples at `sampleRate`, or null when it cannot be decoded. */
+function decodeFilmAudio({ ffmpeg, film, sampleRate }) {
+  const r = spawnSync(ffmpeg, ["-v", "error", "-i", film, "-vn", "-ac", "1", "-ar", String(sampleRate), "-f", "f32le", "-"], { maxBuffer: 1024 * 1024 * 1024 });
+  if (!ffmpeg || r.status !== 0 || r.stdout.length < 4) return null;
+  const b = r.stdout;
+  return new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length - (b.length % 4)));
+}
+
+/**
+ * Measure each `event` cue of `sound-cues.json` against the film's audio: the event's sound comes from the events stem.
+ * Returns [{ index, t, sound, offsetMs, score, label }] (index is the cue's place in the file), [] when the file has no
+ * event cue, and null when the stem, the cue file or the film's audio cannot be read.
+ */
+export function measureSync({ ffmpeg, film, cuesFile, eventsStem }) {
+  const Y = FILM_QA.sync;
+  let cues;
+  let stem;
+  try {
+    cues = JSON.parse(readFileSync(cuesFile, "utf8")).cues ?? [];
+    const wav = decodeWav(readFileSync(eventsStem));
+    stem = { sampleRate: wav.sampleRate, mono: Float32Array.from(wav.channels[0], (v, i) => (wav.channels.length > 1 ? 0.5 * (v + wav.channels[1][i]) : v)) };
+  } catch {
+    return null;
+  }
+  const events = cues.map((c, index) => ({ c, index })).filter(({ c }) => c?.kind === "event" && Number.isFinite(c.t));
+  if (!events.length) return [];
+  const audio = decodeFilmAudio({ ffmpeg, film, sampleRate: stem.sampleRate });
+  if (!audio) return null;
+  const rate = stem.sampleRate / Y.decimate;
+  const ref = averageDown(stem.mono, Y.decimate);
+  const prog = averageDown(audio, Y.decimate);
+  const at = (ms) => Math.round((ms * rate) / 1000);
+  const radius = at(Y.radiusMs);
+  const len = at(Y.preMs + Y.postMs);
+  const slice = (x, from, n) => Float32Array.from({ length: n }, (_, i) => x[from + i] ?? 0);
+  return events.map(({ c, index }) => {
+    const start = Math.round(c.t * rate) - at(Y.preMs);
+    const r = syncScore(slice(ref, start, len), slice(prog, start - radius, len + 2 * radius), radius, { sampleRate: rate });
+    return { index, t: c.t, sound: c.sound, offsetMs: Math.round(r.offsetMs * 100) / 100, score: Math.round(r.score * 1000) / 1000, label: r.label };
+  });
+}
+
+/** Record each measurement on its cue: `delta` is the measured landing in seconds (positive is late) for a matched cue, `sync` the detail for all. */
+function recordSync(cuesFile, results) {
+  try {
+    const doc = JSON.parse(readFileSync(cuesFile, "utf8"));
+    for (const r of results) {
+      const cue = doc.cues?.[r.index];
+      if (!cue) continue;
+      if (r.label === "match") cue.delta = Math.round(r.offsetMs * 10) / 10000; // a weak or ambiguous cue keeps its planned delta
+      cue.sync = { offsetMs: r.offsetMs, score: r.score, label: r.label };
+    }
+    writeFileSync(cuesFile, `${JSON.stringify(doc, null, 2)}\n`);
+  } catch { /* the rule still reports; the file keeps its planned deltas */ }
+}
+
+/** SOUND-SYNC: WARN when a match is more than a frame off, or any event cue is weak or ambiguous. */
+function syncRule(results, fps) {
+  if (!results) return { id: "SOUND-SYNC", status: "WARN", detail: "the events stem, the cue file or the film's audio could not be read, so where the event sounds land is unchecked" };
+  const frameMs = 1000 / fps;
+  const signed = (x) => `${x >= 0 ? "+" : ""}${Math.round(x)} ms`;
+  const off = results.filter((r) => r.label === "match" && Math.abs(r.offsetMs) > frameMs);
+  const unsure = results.filter((r) => r.label !== "match");
+  const line = (r) => `${r.sound ?? "event"} at ${r.t.toFixed(2)} s ${r.label === "match" ? signed(r.offsetMs) : `${r.label} (best ${signed(r.offsetMs)}, score ${r.score.toFixed(2)})`}`;
+  const shown = (list) => list.slice(0, 5).map(line).join("; ") + (list.length > 5 ? `; +${list.length - 5} more` : "");
+  if (!off.length && !unsure.length) return { id: "SOUND-SYNC", status: "PASS", detail: `${results.length} event sound(s) land within a frame (${frameMs.toFixed(0)} ms) of their planned time: ${shown(results)}` };
+  const parts = [];
+  if (off.length) parts.push(`${off.length} event sound(s) land more than a frame (${frameMs.toFixed(0)} ms) from their cue: ${shown(off)}`);
+  if (unsure.length) parts.push(`${unsure.length} could not be placed: ${shown(unsure)}`);
+  return { id: "SOUND-SYNC", status: "WARN", detail: `${parts.join("; ")}; sound-cues.json holds the measured delta per cue` };
+}
+
 /** Turn measurements into gate rules. `boundaries` are the planned cut times (beat starts, end card start). */
 export function filmQaRules(m, { fps, boundaries = [], cardStartSec = null, hasAudio, grain = 0, durationSec, soundMode }) {
   const rules = [];
@@ -259,6 +381,7 @@ export function filmQaRules(m, { fps, boundaries = [], cardStartSec = null, hasA
   const nanBad = Number.isFinite(m.nan) && m.nan > 0;
   rules.push({ id: "SOUND-DC", status: dcBad || nanBad ? "WARN" : "PASS", detail: `DC offset ${Number.isFinite(m.dc) ? m.dc.toFixed(4) : "not measured"} (limit ±${FILM_QA.dcOffset}), NaN samples ${Number.isFinite(m.nan) ? m.nan : "not measured"}` });
   if (m.tailPeakDb !== undefined || Number.isFinite(m.integrated)) rules.push(loudnessRule(m, soundMode));
+  if (m.sync !== undefined) rules.push(syncRule(m.sync, fps));
   return rules;
 }
 
@@ -266,7 +389,7 @@ export function filmQaRules(m, { fps, boundaries = [], cardStartSec = null, hasA
 const siblingProbe = (ffmpeg) => (/ffmpeg(\.exe)?$/u.test(String(ffmpeg)) ? String(ffmpeg).replace(/ffmpeg(\.exe)?$/u, "ffprobe$1") : "ffprobe");
 
 /** Decode the encoded film once and return its rules. A decode that fails is one WARN, never a FAIL. */
-export function filmQa({ ffmpeg, ffprobe = siblingProbe(ffmpeg), film, fps, durationSec, boundaries = [], cardStartSec = null, hasAudio, grain = 0, soundMode }) {
+export function filmQa({ ffmpeg, ffprobe = siblingProbe(ffmpeg), film, fps, durationSec, boundaries = [], cardStartSec = null, hasAudio, grain = 0, soundMode, cuesFile = null, eventsStem = null }) {
   const v = `[0:v]scdet=threshold=${FILM_QA.cutScore},freezedetect=n=${FILM_QA.freezeNoiseDb}dB:d=${Math.min(FILM_QA.freezeSec, 1)},blackdetect=d=${FILM_QA.blackSec}:pix_th=${FILM_QA.blackPixel}[v]`;
   const a = "[0:a:0]ebur128=peak=true:framelog=info,astats=measure_overall=DC_offset+Number_of_NaNs:measure_perchannel=none[a]";
   const args = ["-hide_banner", "-nostats", "-i", film, "-filter_complex", hasAudio ? `${v};${a}` : v, "-map", "[v]", ...(hasAudio ? ["-map", "[a]"] : []), "-f", "null", "-"];
@@ -276,5 +399,11 @@ export function filmQa({ ffmpeg, ffprobe = siblingProbe(ffmpeg), film, fps, dura
   m.paceSamples = decodePaceSamples({ ffmpeg, film });
   m.stream = probeStreamFacts({ ffprobe, film });
   if (hasAudio) m.tailPeakDb = probeTailPeak({ ffmpeg, film, endSec: m.stream?.audio?.duration ?? durationSec }) ?? undefined;
+  // SOUND-SYNC only for a score: its events stem is on disk. Each cue's measured delta is written back to `cuesFile`.
+  if (hasAudio && cuesFile && eventsStem && existsSync(eventsStem)) {
+    const sync = measureSync({ ffmpeg, film, cuesFile, eventsStem });
+    if (sync === null || sync.length) m.sync = sync;
+    if (sync?.length) recordSync(cuesFile, sync);
+  }
   return filmQaRules(m, { fps, boundaries, cardStartSec, hasAudio, grain, durationSec, soundMode });
 }

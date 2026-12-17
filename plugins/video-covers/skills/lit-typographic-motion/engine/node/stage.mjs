@@ -502,7 +502,7 @@ export async function renderStage({ out, round = 1, stillsOnly = false, env = pr
     tagStaged(stageOut, env);
     const probe = probeVideo(filmPath, env);
     const soundAudit = auditMuxed({ ffmpeg, ffprobe: findFfprobe(env), film: filmPath, videoDurationSec: (frameCount + cardFrames) / fps, mode: sound.mode });
-    const filmRules = existsSync(filmPath) ? filmQa({ ffmpeg, film: filmPath, fps, durationSec: (frameCount + cardFrames) / fps, boundaries: treatment.beats.map((b) => b.t0).filter((t) => t > 0), cardStartSec: cardFrames ? frameCount / fps : null, hasAudio: sound.mode !== "none", grain: kit?.grain ?? 0 }) : [];
+    const filmRules = existsSync(filmPath) ? filmQa({ ffmpeg, ffprobe: findFfprobe(env), film: filmPath, fps, durationSec: (frameCount + cardFrames) / fps, boundaries: treatment.beats.map((b) => b.t0).filter((t) => t > 0), cardStartSec: cardFrames ? frameCount / fps : null, hasAudio: sound.mode !== "none", soundMode: sound.mode, grain: kit?.grain ?? 0, cuesFile: path.join(out, "sound-cues.json"), eventsStem: path.join(out, "sound", "stems", "events.wav") }) : [];
     // The film's content rules judge its own frames; the flash audit reads every frame, end card included.
     const filmLines = lines.filter((l) => !l.endCard);
     const cardRule = card ? endCardRule({ lines: lines.filter((l) => l.endCard), plan: card, fps }) : null;

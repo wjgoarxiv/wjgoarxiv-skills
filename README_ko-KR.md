@@ -1179,6 +1179,13 @@ grok plugin install "<path to your wjgoarxiv-skills clone>/variants/litgrok/lit-
   쪽을 `pair`로 기록합니다. 둘 다 선택 항목이고 모든 영상에 쓸 수 있습니다. critic이 새 라운드를 고르지 않았거나 마지막
   판정이 rebuild 또는 recapture이면 답변에 남는 미해결 항목이 되고, 끝난 영상을 붙잡지는 않습니다.
 
+`video-covers` 다음 릴리스(아직 내지 않음; 기법 출처는 `skills/video-review/NOTICE`):
+- `skills/lit-typographic-motion/engine/node/film-qa.mjs`(여기서 씀): `FILM-STREAM`, `SOUND-INTEGRATED`, `FILM-PACE`,
+  `SOUND-SYNC`가 완성 파일을 다시 읽어 확인합니다. 넷 모두 경고만 합니다.
+- `engine/node/pipeline.mjs`, `engine/node/stage.mjs`(옮긴 뒤 고침): ffprobe, 소리 모드, 큐 파일, 이벤트 스템을 영상
+  검사에 넘깁니다. `references/look.md`, `skills/lit-typographic-motion/references/sound.md`(옮긴 뒤 고침): 6번, 8번 질문과 소리 설명이 그 줄을
+  가리킵니다.
+
 `video-covers` 0.1.22:
 - `skills/lit-typographic-motion/fonts/licences/Apache-2.0.txt`(새 파일, 여기서 씀): Meslo 폰트에 딸린 Apache-2.0
   원문으로, 고정된 `cfc7749b…` 파일과 바이트가 같습니다. `fonts/manifest.json`과 `engine/node/runtime.mjs`(옮긴 뒤

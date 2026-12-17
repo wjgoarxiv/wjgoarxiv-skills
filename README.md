@@ -1495,8 +1495,8 @@ claude plugin validate plugins/wjgoarxiv-skills-code
 
 ## Licences
 
-This repository has no single licence of its own. Each family plugin carries the licence its files came under, in
-`plugins/<family>/LICENSE`, and declares it in its `plugin.json`. Every plugin is MIT; `design` adds Apache-2.0 and
+The root `LICENSE` (MIT) covers the repository's own files: its scripts, tests and docs. Each family plugin carries
+the licence its files came under, in `plugins/<family>/LICENSE`, and declares it in its `plugin.json`. Every plugin is MIT; `design` adds Apache-2.0 and
 `video-covers` adds OFL-1.1 and Apache-2.0.
 
 <details>

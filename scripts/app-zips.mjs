@@ -96,6 +96,12 @@ export const bundleVersion = () => {
   return `${manifest(BUNDLE).version.split('.').slice(0, 2).join('.')}.${n}`;
 };
 export const BUNDLE_DIR = 'app/wjgoarxiv-skills-app';
+// Files only the bundle carries: the README Anthropic's directory shows as the listing, and its icon once one exists.
+const BUNDLE_EXTRAS = 'scripts/app-bundle';
+const REPO = 'https://github.com/wjgoarxiv/wjgoarxiv-skills';
+// Every host the bundle's scripts reach on their own; the README's "Data and network" section names each one.
+const BUNDLE_HOSTS = ['registry.npmjs.org', 'pypi.org', 'files.pythonhosted.org', 'cdn.jsdelivr.net', 'raw.githubusercontent.com',
+  'www.apache.org', 'huggingface.co', 'api.github.com'];
 
 // The bundle plugin: { path -> source file } and its plugin.json.
 export function bundlePlugin() {
@@ -103,8 +109,14 @@ export function bundlePlugin() {
   const all = manifest(BUNDLE);
   const licenses = [...new Set(families.flatMap((f) => manifest(f).license.split(' AND ')))];
   const kept = [...files].filter(([p]) => !APP_LEAVES_OUT.some((id) => p.startsWith(`skills/${id}/`)));
-  return [new Map(kept.map(([p, f]) => [p, join(root, 'plugins', f, p)])),
-    { name: 'wjgoarxiv-skills-app', description: all.description, version: bundleVersion(), author: all.author, license: licenses.join(' AND '), keywords: all.keywords, skills: './skills' }];
+  const tree = new Map(kept.map(([p, f]) => [p, join(root, 'plugins', f, p)]));
+  const extras = git(['ls-files', '-z', BUNDLE_EXTRAS]).split('\0').filter(Boolean);
+  for (const p of extras) tree.set(p.slice(BUNDLE_EXTRAS.length + 1), join(root, p));
+  const icon = tree.has('icon.png') ? { icon: './icon.png' } : {};
+  return [tree,
+    { name: 'wjgoarxiv-skills-app', description: all.description, version: bundleVersion(), author: all.author, license: licenses.join(' AND '), keywords: all.keywords,
+      homepage: REPO, repository: REPO, ...icon, documentationUrl: `${REPO}#claude-app`, supportUrl: `${REPO}/issues`,
+      privacyPolicyUrl: `${REPO}/blob/main/${BUNDLE_DIR}/README.md#data-and-network`, network: { hosts: BUNDLE_HOSTS }, skills: './skills' }];
 }
 
 function writeTree(tree, files, plugin) {

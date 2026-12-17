@@ -11,5 +11,23 @@
     "skills",
     "bundle"
   ],
+  "homepage": "https://github.com/wjgoarxiv/wjgoarxiv-skills",
+  "repository": "https://github.com/wjgoarxiv/wjgoarxiv-skills",
+  "icon": "./icon.png",
+  "documentationUrl": "https://github.com/wjgoarxiv/wjgoarxiv-skills#claude-app",
+  "supportUrl": "https://github.com/wjgoarxiv/wjgoarxiv-skills/issues",
+  "privacyPolicyUrl": "https://github.com/wjgoarxiv/wjgoarxiv-skills/blob/main/app/wjgoarxiv-skills-app/README.md#data-and-network",
+  "network": {
+    "hosts": [
+      "registry.npmjs.org",
+      "pypi.org",
+      "files.pythonhosted.org",
+      "cdn.jsdelivr.net",
+      "raw.githubusercontent.com",
+      "www.apache.org",
+      "huggingface.co",
+      "api.github.com"
+    ]
+  },
   "skills": "./skills"
 }

@@ -1460,8 +1460,8 @@ claude plugin validate plugins/wjgoarxiv-skills-code
 
 ## 라이선스
 
-저장소 전체에 붙는 라이선스는 따로 없습니다. 대신 패밀리 플러그인마다 원래 파일이 따르던 라이선스를
-`plugins/<family>/LICENSE`에 담고, `plugin.json`에 밝혀 두었습니다. 모든 플러그인이 MIT이고, `design`은 Apache-2.0을,
+루트의 `LICENSE`(MIT)는 저장소 자체의 파일, 곧 스크립트와 테스트와 문서에 적용됩니다. 패밀리 플러그인은 원래 파일이
+따르던 라이선스를 `plugins/<family>/LICENSE`에 담고, `plugin.json`에 밝혀 두었습니다. 모든 플러그인이 MIT이고, `design`은 Apache-2.0을,
 `video-covers`는 OFL-1.1과 Apache-2.0을 더합니다.
 
 <details>

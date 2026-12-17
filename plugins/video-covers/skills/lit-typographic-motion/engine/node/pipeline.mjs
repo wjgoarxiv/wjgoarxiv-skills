@@ -642,7 +642,7 @@ function typeSoundAudit({ out, treatment, plan, ffmpeg, env }) {
   const durationSec = (plan.frameCount + cardFrames) / plan.fps;
   const audit = auditMuxed({ ffmpeg, ffprobe: findFfprobe(env), film, videoDurationSec: durationSec, mode: treatment.sound.mode });
   // The encoded film's own checks (film-qa.mjs) report next to the sound rules and never fail the gate.
-  const qa = existsSync(film) ? filmQa({ ffmpeg, film, fps: plan.fps, durationSec, boundaries: treatment.beats.map((b) => b.t0).filter((t) => t > 0), cardStartSec: cardFrames ? plan.frameCount / plan.fps : null, hasAudio: treatment.sound.mode !== "none" }) : [];
+  const qa = existsSync(film) ? filmQa({ ffmpeg, ffprobe: findFfprobe(env), film, fps: plan.fps, durationSec, boundaries: treatment.beats.map((b) => b.t0).filter((t) => t > 0), cardStartSec: cardFrames ? plan.frameCount / plan.fps : null, hasAudio: treatment.sound.mode !== "none", soundMode: treatment.sound.mode }) : [];
   return { rules: [...audit.rules, ...qa], exitCode: audit.exitCode };
 }
 

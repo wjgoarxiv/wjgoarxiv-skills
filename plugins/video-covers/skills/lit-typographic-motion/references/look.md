@@ -43,6 +43,8 @@ Answer all ten every round. Each answer names the frame it is about and what you
 7. Name one thing a skilled motion designer, given only the request, would have shown that this film
    does not: a part, a label, a layer, a camera move, a sound. If you can name one, add it and revise.
 8. Is any element on screen without a job in its beat?
+   The gate's `FILM-PACE` line lists the runs of 0.9 s or more where almost nothing changes and ranks the three
+   quietest 1.4 s windows next to the busiest: look at the stills from those times first, and give what is there a job or cut it.
 9. Could every copy line be pasted unchanged into a film about a different subject? If yes, rewrite
    the copy from `subject.specifics`.
 

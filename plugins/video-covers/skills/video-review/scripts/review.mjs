@@ -1,15 +1,21 @@
 #!/usr/bin/env node
-// video-review: checks and sheets for a finished video. It reads the user's file and never writes beside it.
+// video-review: checks, sheets and reference study for a finished video. It reads the user's file and never writes beside it.
 //   review.mjs check <file> [--out <dir>]
+//   review.mjs sheets <file> [--at <t>...] [--words <plan.json>] [--detail x,y] [--out <dir>]
+//   review.mjs study <file> [--every 2] [--span a,b] [--out <dir>]
 // A new subcommand is one entry in COMMANDS: { options (util.parseArgs spec), run({ positionals, values }) }.
 // Exit codes: 0 done, 12 no ffmpeg or ffprobe, 22 input missing or unreadable, 23 output folder exists, 2 usage.
 import { parseArgs } from "node:util";
 import { readFileSync } from "node:fs";
 import { check, checkOptions } from "../lib/check.mjs";
+import { sheets, sheetsOptions } from "../lib/sheets.mjs";
+import { study, studyOptions } from "../lib/study.mjs";
 import { EXIT, ExitError } from "../lib/session.mjs";
 
 const COMMANDS = {
   check: { usage: "check <file> [--out <dir>]", options: checkOptions, run: check },
+  sheets: { usage: "sheets <file> [--at <t>...] [--words <plan.json>] [--detail x,y] [--out <dir>]", options: sheetsOptions, run: sheets },
+  study: { usage: "study <file> [--every 2] [--span a,b] [--out <dir>]", options: studyOptions, run: study },
 };
 
 function usage() {

@@ -36,5 +36,5 @@ export function probeStream(tools, file) {
 /** Presentation times (s) of the video packets, ascending. */
 export function probePackets(tools, file) {
   const out = ffprobe(tools, ["-select_streams", "v:0", "-show_entries", "packet=pts_time", "-of", "csv=p=0", file]);
-  return out.split("\n").map((l) => Number(l.split(",")[0])).filter(Number.isFinite).sort((a, b) => a - b);
+  return out.split("\n").map((l) => l.split(",")[0].trim()).filter((v) => v !== "").map(Number).filter(Number.isFinite).sort((a, b) => a - b);
 }

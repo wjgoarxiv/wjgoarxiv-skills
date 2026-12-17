@@ -222,3 +222,182 @@ test('check writes report.json and report.txt into review-<slug> in the working 
   assert.equal(again.status, 23);
   assert.ok(!readdirSync(tmp).includes('review-my-clip'));
 });
+
+// ---- sheets and study ----
+
+const { decodePng } = await lib('png.mjs');
+const { firstLookFrames } = await lib('first-look.mjs');
+const { parseWordsPlan, wordsFrames } = await lib('words.mjs');
+const { overviewFrames, stripFrames } = await lib('sheets.mjs');
+const { skippedSpikes, spanFrames } = await lib('study.mjs');
+const SIG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+const png = (file) => {
+  const buf = readFileSync(file);
+  assert.ok(buf.subarray(0, 8).equals(SIG), `${file} has a PNG signature`);
+  return decodePng(buf);
+};
+const px = (img, x, y) => [...img.pixels.subarray((y * img.width + x) * img.channels, (y * img.width + x) * img.channels + 3)];
+// frame n is a flat grey of luma 3n, so a tile's grey says which frame it shows
+const level = (n) => Math.max(0, Math.min(255, Math.round(((3 * n - 16) * 255) / 219)));
+const ramp = (file, frames = 60) => ffmpeg('-f', 'lavfi', '-i', `color=c=black:s=320x180:r=30:d=${frames / 30}`, '-vf', "geq=lum='3*N':cb=128:cr=128,format=yuv420p", '-c:v', 'libx264', '-qp', '0', file);
+const entriesOf = (dir) => Object.fromEntries(JSON.parse(readFileSync(join(dir, 'report.json'), 'utf8')).entries.map((e) => [e.id, e]));
+
+test('first look: 16 mid-slot frames over the first 6 s, or the first third of a shorter film', () => {
+  const long = firstLookFrames({ duration: 20, fps: 60, count: 1200 });
+  assert.equal(long.length, 16);
+  assert.ok(long.every((f) => f.time < 6));
+  assert.ok(long.every((f, i) => i === 0 || f.frame > long[i - 1].frame), 'strictly increasing');
+  assert.equal(long[0].time, 0.1875); // the middle of the first 0.375 s slot
+  assert.equal(long[0].frame, 11);
+  assert.equal(long[15].frame, Math.floor(5.8125 * 60));
+  const mid = firstLookFrames({ duration: 12, fps: 30, count: 360 });
+  assert.equal(mid[15].time, 3.875); // window 4 s, slot 0.25 s
+  const short = firstLookFrames({ duration: 3, fps: 30, count: 90 });
+  assert.ok(short.every((f) => f.time < 1), 'the first third');
+});
+
+test('overview and strip frames: 36 evenly spaced; seven either side of the centre', () => {
+  const o = overviewFrames(600);
+  assert.equal(o.length, 36);
+  assert.deepEqual([o[0], o[35]], [0, 599]);
+  assert.ok(o.every((f, i) => i === 0 || f > o[i - 1]));
+  assert.deepEqual(overviewFrames(10), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+  assert.deepEqual(stripFrames(30, 60), Array.from({ length: 15 }, (_, i) => 23 + i));
+  assert.deepEqual(stripFrames(2, 60), [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+});
+
+test('a words plan: [{ line, from, to }], or a rehearsal object whose lines carry a text and a visible window', () => {
+  const plain = [{ line: 'one', from: 0.5, to: 1 }];
+  assert.deepEqual(parseWordsPlan(plain), [{ line: 'one', from: 0.5, to: 1 }]);
+  const rehearsal = { lines: [{ text: 'two', start: 1, end: 2.5 }, { copy: 'three', visible: [3, 4] }, { line: 'four', at: 5, duration: 1.5 }] };
+  assert.deepEqual(parseWordsPlan(rehearsal), [{ line: 'two', from: 1, to: 2.5 }, { line: 'three', from: 3, to: 4 }, { line: 'four', from: 5, to: 6.5 }]);
+  assert.throws(() => parseWordsPlan([{ line: 'x' }]), /line 1/u);
+  assert.throws(() => parseWordsPlan({ nothing: 1 }), /array/u);
+  assert.throws(() => parseWordsPlan([{ line: 'x', from: 2, to: 1 }]), /line 1/u);
+});
+
+test('five frames per line: just before, first, middle, last, just after', () => {
+  const times = Array.from({ length: 60 }, (_, i) => i / 30);
+  assert.deepEqual(wordsFrames(times, 0.5, 1), [14, 15, 22, 29, 30]);
+  assert.deepEqual(wordsFrames(times, 0, 0.1), [0, 0, 1, 2, 3]); // nothing before the first frame
+  assert.deepEqual(wordsFrames(times, 1.5, 2), [44, 45, 52, 59, 59]); // nothing after the last
+});
+
+test('study: the span is a half-open run of frames; an odd skipped frame is found, a sampled one is not', () => {
+  const times = Array.from({ length: 60 }, (_, i) => i / 30);
+  assert.deepEqual(spanFrames(times, 0.5, 1.5), { first: 15, last: 44, count: 30 });
+  const changes = new Float64Array(60).fill(0.3);
+  changes[15] = 60;
+  changes[16] = 60; // appears and vanishes at frame 15
+  assert.deepEqual(skippedSpikes(changes, new Set([0, 2, 4, 14, 16, 18]), 0, 59).map((s) => s.frame), [15]);
+  assert.deepEqual(skippedSpikes(changes, new Set([15]), 0, 59), []);
+  const steady = new Float64Array(60).fill(30); // a busy film: the neighbours change as much
+  assert.deepEqual(skippedSpikes(steady, new Set(), 0, 59), []);
+});
+
+test('sheets: the overview, a strip in frame order with its centre outlined, a words row and the detail files', needs, () => {
+  const clip = join(tmp, 'ramp.mp4');
+  ramp(clip);
+  const plan = join(tmp, 'plan.json');
+  writeFileSync(plan, JSON.stringify([{ line: 'one', from: 0.5, to: 1 }, { line: 'two', from: 1.5, to: 2 }]));
+  const out = join(tmp, 's');
+  const r = run(['sheets', clip, '--at', '1.0', '--words', plan, '--detail', '100,50', '--out', out]);
+  assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(readdirSync(out).sort(), ['crop-30.png', 'overview.png', 'report.json', 'report.txt', 'scanline-50.png', 'strip-30.png', 'words-1.png']);
+  const e = entriesOf(out);
+  assert.equal(e.overview.frames.length, 36);
+  assert.deepEqual(e['strip-30'].frames, [23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37]);
+  assert.deepEqual(e['words-1'].frames, [14, 15, 22, 29, 30, 44, 45, 52, 59, 59]);
+
+  // the strip image shows those frames in that order: 5 columns, tile centres read left to right, top to bottom
+  const strip = png(join(out, 'strip-30.png'));
+  const overview = png(join(out, 'overview.png'));
+  assert.equal(overview.width, 6 * 192);
+  assert.equal(overview.height, 6 * 108);
+  const cell = (img, cols, w, h, k) => ({ x: (k % cols) * w, y: Math.floor(k / cols) * h });
+  const tw = 192; const th = 108;
+  const greys = e['strip-30'].frames.map((_, k) => { const c = cell(strip, 5, tw, th, k); return px(strip, c.x + tw / 2, c.y + th / 2)[0]; });
+  greys.forEach((g, k) => assert.ok(Math.abs(g - level(23 + k)) <= 4, `strip tile ${k}: ${g} vs ${level(23 + k)}`));
+  const corner = (k) => { const c = cell(strip, 5, tw, th, k); return px(strip, c.x, c.y); };
+  assert.deepEqual(corner(7), [255, 64, 0], 'the centre tile is outlined');
+  assert.notDeepEqual(corner(6), [255, 64, 0]);
+
+  const words = png(join(out, 'words-1.png'));
+  const rowGreys = [14, 15, 22, 29, 30].map((f, k) => px(words, k * tw + tw / 2, th / 2)[0]);
+  rowGreys.forEach((g, k) => assert.ok(Math.abs(g - level([14, 15, 22, 29, 30][k])) <= 4, `words tile ${k}`));
+
+  const crop = png(join(out, 'crop-30.png'));
+  assert.deepEqual([crop.width, crop.height], [128, 128]); // native pixels, never scaled
+  assert.ok(Math.abs(px(crop, 64, 64)[0] - level(30)) <= 4);
+  const scan = png(join(out, 'scanline-50.png'));
+  assert.equal(scan.width, 320);
+  assert.equal(scan.height, e['scanline-50'].frames.length * 6);
+  assert.equal(scan.height, 15 * 6);
+  e['scanline-50'].frames.forEach((f, k) => { for (const dy of [0, 5]) assert.ok(Math.abs(px(scan, 10, k * 6 + dy)[0] - level(f)) <= 4); });
+});
+
+test('sheets: a time past the end exits 22 and writes nothing; so does a detail point outside the picture', needs, () => {
+  const clip = join(tmp, 'ramp.mp4');
+  const out = join(tmp, 's-late');
+  const r = run(['sheets', clip, '--at', '5', '--out', out]);
+  assert.equal(r.status, 22);
+  assert.match(r.stderr, /past the end/u);
+  assert.equal(existsSync(out), false);
+  assert.equal(run(['sheets', clip, '--at', '1', '--detail', '9999,5', '--out', join(tmp, 's-det')]).status, 22);
+  assert.equal(run(['sheets', clip, '--at', '1', '--detail', 'x', '--out', join(tmp, 's-det2')]).status, 2);
+  const late = join(tmp, 'plan-late.json');
+  writeFileSync(late, JSON.stringify([{ line: 'x', from: 9, to: 10 }]));
+  assert.equal(run(['sheets', clip, '--words', late, '--out', join(tmp, 's-words')]).status, 22);
+  assert.equal(run(['sheets', clip, '--at', '1', '--out', out, '--bogus']).status, 2);
+});
+
+test('study: tile count is ceil(span / every), tiles are stamped sheets, first-look is a 4 x 4 of mid-slot frames', needs, () => {
+  const clip = join(tmp, 'ramp.mp4');
+  const out = join(tmp, 't');
+  const r = run(['study', clip, '--every', '4', '--span', '0.5,1.5', '--out', out]);
+  assert.equal(r.status, 0, r.stderr);
+  const study = JSON.parse(readFileSync(join(out, 'study.json'), 'utf8'));
+  assert.equal(study.tiles.length, Math.ceil(30 / 4));
+  assert.deepEqual(study.tiles.map((t) => t.frame), [15, 19, 23, 27, 31, 35, 39, 43]);
+  assert.deepEqual(study.tiles.map((t) => t.sheet), Array(8).fill(1));
+  assert.ok(Math.abs(study.tiles[1].time - 19 / 30) < 1e-5);
+  assert.deepEqual(study.checks, []);
+  assert.equal(existsSync(join(out, 'study-checks.png')), false);
+  const sheet = png(join(out, 'study-1.png'));
+  assert.equal(sheet.width, 5 * 192);
+  const g = [0, 1, 2].map((k) => px(sheet, k * 192 + 96, 60)[0]);
+  g.forEach((v, k) => assert.ok(Math.abs(v - level(15 + 4 * k)) <= 4, `tile ${k}`));
+  const look = png(join(out, 'first-look.png'));
+  assert.equal(look.width % 4, 0);
+  assert.equal(look.height % 4, 0);
+  assert.equal(study.firstLook.frames.length, 16);
+  assert.deepEqual(study.firstLook.frames, firstLookFrames({ duration: study.frames / 30, fps: 30, count: study.frames }).map((f) => f.frame));
+  const lw = look.width / 4; const lh = look.height / 4;
+  study.firstLook.frames.forEach((f, k) => {
+    const got = px(look, Math.floor((k % 4) * lw + lw / 2), Math.floor(Math.floor(k / 4) * lh + lh / 2))[0];
+    assert.ok(Math.abs(got - level(f)) <= 4, `first look slot ${k}: frame ${f} got ${got} want ${level(f)}`);
+  });
+});
+
+test('study: a frame between samples that appears and vanishes is listed in study-checks.png', needs, () => {
+  const clip = join(tmp, 'odd.mp4');
+  ffmpeg('-f', 'lavfi', '-i', 'smptebars=s=192x108:r=30:d=2', '-vf', "drawbox=x=0:y=0:w=iw:h=ih:color=red:t=fill:enable='eq(n,15)',format=yuv420p", '-c:v', 'libx264', '-crf', '12', clip);
+  const out = join(tmp, 't-odd');
+  assert.equal(run(['study', clip, '--every', '2', '--out', out]).status, 0);
+  const study = JSON.parse(readFileSync(join(out, 'study.json'), 'utf8'));
+  assert.deepEqual(study.checks.map((c) => c.frame), [15]);
+  assert.ok(study.checks[0].in > 4 && study.checks[0].out > 4);
+  png(join(out, 'study-checks.png'));
+  assert.equal(entriesOf(out)['study-checks'].status, 'WARN');
+  const sampled = join(tmp, 't-sampled');
+  assert.equal(run(['study', clip, '--every', '1', '--out', sampled]).status, 0);
+  assert.deepEqual(JSON.parse(readFileSync(join(sampled, 'study.json'), 'utf8')).checks, []);
+});
+
+test('study: a bad --every or --span is a usage error, a span past the end is 22', needs, () => {
+  const clip = join(tmp, 'ramp.mp4');
+  assert.equal(run(['study', clip, '--every', '0', '--out', join(tmp, 't1')]).status, 2);
+  assert.equal(run(['study', clip, '--span', '2,1', '--out', join(tmp, 't2')]).status, 2);
+  assert.equal(run(['study', clip, '--span', '9,10', '--out', join(tmp, 't3')]).status, 22);
+  assert.equal(run(['study', clip, '--out', join(tmp, 't')]).status, 23);
+});

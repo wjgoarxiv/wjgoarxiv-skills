@@ -1,0 +1,14 @@
+lit-typographic-motion: methods credited after the move (video-covers plugin, wjgoarxiv-skills)
+
+These parts of the film skill were written in this repository. No file, function or passage was copied. They
+re-express methods from the work below, in this skill's own words and code:
+
+- Cinetic v3 by Leonxlnx (MIT License, https://github.com/Leonxlnx/cinetic, commit ba59853): rehearsing the copy on
+  its planned clock before the board (engine/node/rehearse.mjs), naming the slackest windows of the cut (FILM-PACE),
+  measuring where each event sound lands in the muxed film (SOUND-SYNC), reading the delivered file back for stream
+  and loudness facts (FILM-STREAM, SOUND-INTEGRATED), an opening-only first look (stills/first-look.png), an event
+  sound that pans with its object (pan, panPath), and the orderReveal, blockCut and seamSplit hand-offs in the stage
+  kit.
+
+That work is Copyright (c) 2026 Leonxlnx, under the MIT License in its repository. Since no code or text was
+copied from it, this file credits the methods and does not carry a copy of its licence.

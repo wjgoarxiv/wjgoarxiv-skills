@@ -1,0 +1,32 @@
+{
+  "id": "broadsheet",
+  "name": "Broadsheet",
+  "summary": "Type and geometry as the image: white sheet, black ink, one signal blue and one ochre block. Figures and words are set at poster scale and arranged as stepped blocks; no picture is needed.",
+  "use_when": ["data, finance, policy, reports, products whose proof is a number"],
+  "avoid_when": ["subjects that need to be seen: food, fashion, places"],
+  "keywords": ["broadsheet"],
+  "signature": [
+    "numbers and words at poster scale, arranged as stepped blocks of unequal height",
+    "one inverted block per view as the accent",
+    "a narrow index column at the left edge"
+  ],
+  "forbid": [
+    "decorative illustration and icons",
+    "equal-height card rows",
+    "soft shadows and rounded pills"
+  ],
+  "paper": "#ffffff",
+  "ink": "#0d0d0d",
+  "accent": "#1f4fd8",
+  "accent2": "#b5761a",
+  "display_max": 200,
+  "moment_max": 320,
+  "display_weight": 820,
+  "display_tracking": -0.055,
+  "radius": "sharp",
+  "shape": { "surface_line": "ink", "elevation": "flat" },
+  "mode": "persuade",
+  "effects": [],
+  "imagery": "composition as image: stepped type blocks",
+  "axes": { "style": "typographic, geometric, large type", "colour": "light, high contrast", "imagery": "composition" }
+}

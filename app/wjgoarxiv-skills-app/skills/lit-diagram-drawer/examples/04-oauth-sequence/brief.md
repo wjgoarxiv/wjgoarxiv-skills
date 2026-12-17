@@ -1,0 +1,21 @@
+# Diagram brief · Authorization code with PKCE
+
+- Type: sequence
+- Audience: engineers and reviewers
+- Purpose: The application sends a code challenge, the browser brings back a code, and the application trades code and verifier for tokens.
+- Theme: light
+- Canvas: 16:9 slide, editable SVG in HTML
+- Required facts:
+- Browser participates in the labeled relationships below.
+- Application participates in the labeled relationships below.
+- Identity provider participates in the labeled relationships below.
+- Required relationships:
+- Browser → Application (sign in)
+- Application → Browser (redirect + challenge)
+- Browser → Identity provider (authorize + challenge)
+- Identity provider → Browser (code + state)
+- Browser → Application (callback + code)
+- Application → Identity provider (code + verifier)
+- Identity provider → Application (tokens)
+- Application → Browser (session cookie)
+- Do not infer omitted systems or timing.

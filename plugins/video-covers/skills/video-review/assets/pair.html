@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two clips on one clock</title>
+<style>
+  :root { color-scheme: dark; --fg: #e8e8e8; --dim: #9a9a9a; --bg: #121212; --panel: #1c1c1c; --accent: #ff7a1a; --cool: #4aa3ff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  p.meta { margin: 0 0 16px; color: var(--dim); }
+  .pair { display: flex; flex-wrap: wrap; gap: 16px; }
+  figure { margin: 0; }
+  figcaption { color: var(--dim); font-size: 13px; min-height: 2.8em; }
+  canvas { display: block; background: #000; cursor: crosshair; max-width: 100%; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+  button { font: inherit; color: var(--fg); background: var(--panel); border: 1px solid #444; border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+  input[type="range"] { flex: 1 1 300px; }
+  .hold { color: var(--accent); font-weight: 600; }
+  .legend { color: var(--dim); font-size: 13px; }
+  .legend b.in { color: var(--accent); }
+  .legend b.out { color: var(--cool); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Two clips on one clock</h1>
+  <p class="meta" id="meta"></p>
+  <div class="pair">
+    <figure><canvas id="fa"></canvas><figcaption id="ca"></figcaption></figure>
+    <figure><canvas id="fb"></canvas><figcaption id="cb"></figcaption></figure>
+  </div>
+  <div class="row">
+    <button id="prev">Prev</button>
+    <button id="play">Play at quarter speed</button>
+    <button id="next">Next</button>
+    <input type="range" id="seek" min="0" max="0" value="0" aria-label="Step">
+    <span id="where"></span>
+  </div>
+  <p class="legend">Drag a box over either frame. Below, per clip: share of 6 px tiles that changed <b class="in">inside</b> the box and <b class="out">outside</b> it, step by step (grey: the whole frame, before a box is drawn). Click a graph to jump. Keys: left and right.</p>
+  <canvas id="ga" width="1000" height="110"></canvas>
+  <canvas id="gb" width="1000" height="110"></canvas>
+</main>
+<script>
+const DATA = __DATA__;
+(function () {
+  var D = DATA;
+  var $ = function (id) { return document.getElementById(id); };
+  var N = D.steps.length;
+  var names = ["A", "B"];
+  var keys = ["a", "b"];
+  var frames = [$("fa"), $("fb")];
+  var graphs = [$("ga"), $("gb")];
+  var images = D.sheet.files.map(function (f) { var im = new Image(); im.onload = draw; im.src = f; return im; });
+  var cur = 0;
+  var box = null;
+  var timer = null;
+  var series = [null, null];
+
+  function unpack(b64, bits) {
+    var out = new Uint8Array(bits);
+    if (!b64) return out;
+    var raw = atob(b64);
+    for (var t = 0; t < bits; t++) out[t] = (raw.charCodeAt(t >> 3) >> (t & 7)) & 1;
+    return out;
+  }
+  var masks = D.clips.map(function (c, k) {
+    return D.steps.map(function (s) { return unpack(s[keys[k]].mask, c.tw * c.th); });
+  });
+  var scale = D.clips.map(function (c) { return Math.max(1, Math.round(480 / c.tile.w)); });
+  frames.forEach(function (cv, k) {
+    cv.width = D.clips[k].tile.w * scale[k];
+    cv.height = D.clips[k].tile.h * scale[k];
+  });
+
+  function compute() {
+    series = D.clips.map(function (c, k) {
+      var inside = [];
+      var outside = [];
+      var all = [];
+      var inCount = 0;
+      var outCount = 0;
+      var member = new Uint8Array(c.tw * c.th);
+      if (box) {
+        for (var y = 0; y < c.th; y++) for (var x = 0; x < c.tw; x++) {
+          var cx = (x + 0.5) / c.tw;
+          var cy = (y + 0.5) / c.th;
+          if (cx >= box.x0 && cx <= box.x1 && cy >= box.y0 && cy <= box.y1) { member[y * c.tw + x] = 1; inCount++; } else outCount++;
+        }
+      }
+      for (var s = 0; s < N; s++) {
+        var m = masks[k][s];
+        var a = 0, i = 0, o = 0;
+        for (var t = 0; t < m.length; t++) if (m[t]) { a++; if (member[t]) i++; else o++; }
+        all.push(a / m.length);
+        inside.push(inCount ? i / inCount : 0);
+        outside.push(outCount ? o / outCount : 0);
+      }
+      return { all: all, inside: inside, outside: outside };
+    });
+  }
+
+  function drawFrame(k) {
+    var cv = frames[k];
+    var ctx = cv.getContext("2d");
+    ctx.imageSmoothingEnabled = false;
+    var s = D.steps[cur];
+    var im = images[s.sheet - 1];
+    var c = D.clips[k];
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0, 0, cv.width, cv.height);
+    if (im && im.complete && im.naturalWidth) {
+      ctx.drawImage(im, s.col * D.sheet.cellW + c.tile.ox, k * D.sheet.cellH + c.tile.oy, c.tile.w, c.tile.h, 0, 0, cv.width, cv.height);
+    }
+    if (box) {
+      ctx.strokeStyle = "#ff7a1a";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(box.x0 * cv.width, box.y0 * cv.height, (box.x1 - box.x0) * cv.width, (box.y1 - box.y0) * cv.height);
+    }
+  }
+
+  function drawGraph(k) {
+    var cv = graphs[k];
+    var ctx = cv.getContext("2d");
+    var W = cv.width, H = cv.height;
+    ctx.fillStyle = "#1c1c1c";
+    ctx.fillRect(0, 0, W, H);
+    var sr = series[k];
+    var top = 0.05;
+    var lists = box ? [sr.inside, sr.outside] : [sr.all];
+    lists.forEach(function (l) { l.forEach(function (v) { if (v > top) top = v; }); });
+    function line(list, color) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      list.forEach(function (v, s) {
+        var x = N > 1 ? (s / (N - 1)) * (W - 1) : 0;
+        var y = H - 4 - (v / top) * (H - 12);
+        if (s === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+    }
+    if (box) { line(sr.outside, "#4aa3ff"); line(sr.inside, "#ff7a1a"); } else line(sr.all, "#aaaaaa");
+    var mx = N > 1 ? (cur / (N - 1)) * (W - 1) : 0;
+    ctx.strokeStyle = "#ffffff";
+    ctx.beginPath(); ctx.moveTo(mx, 0); ctx.lineTo(mx, H); ctx.stroke();
+    ctx.fillStyle = "#9a9a9a";
+    ctx.font = "12px system-ui, sans-serif";
+    ctx.fillText(names[k] + "  top of graph " + (top * 100).toFixed(0) + "% of tiles", 6, 14);
+  }
+
+  function caption(k) {
+    var s = D.steps[cur];
+    var side = s[keys[k]];
+    var el = $(k ? "cb" : "ca");
+    el.textContent = "";
+    el.appendChild(document.createTextNode(names[k] + " " + D.clips[k].name + ": frame " + side.frame + ", " + (side.share * 100).toFixed(1) + "% of pixels changed, " + side.changedTiles + "/" + side.tiles + " tiles "));
+    if (side.hold) { var h = document.createElement("span"); h.className = "hold"; h.textContent = "HOLD"; el.appendChild(h); }
+  }
+
+  function draw() {
+    drawFrame(0); drawFrame(1); drawGraph(0); drawGraph(1); caption(0); caption(1);
+    $("seek").value = String(cur);
+    $("where").textContent = "step " + (cur + 1) + " / " + N + ", t = " + (D.steps[cur].t * 1000).toFixed(0) + " ms";
+  }
+  function go(i) { cur = Math.max(0, Math.min(N - 1, i)); draw(); }
+  function stopPlay() { if (timer) { clearTimeout(timer); timer = null; $("play").textContent = "Play at quarter speed"; } }
+  function step() {
+    if (cur >= N - 1) { stopPlay(); return; }
+    var dt = (D.steps[cur + 1].t - D.steps[cur].t) * 4000;
+    timer = setTimeout(function () { go(cur + 1); step(); }, Math.max(30, Math.min(400, dt)));
+  }
+
+  $("meta").textContent = D.clips[0].name + " at " + D.clips[0].at + " s and " + D.clips[1].name + " at " + D.clips[1].at + " s are time zero; " + N + " steps, one per packet time of either clip.";
+  $("seek").max = String(N - 1);
+  $("seek").addEventListener("input", function (e) { stopPlay(); go(Number(e.target.value)); });
+  $("prev").addEventListener("click", function () { stopPlay(); go(cur - 1); });
+  $("next").addEventListener("click", function () { stopPlay(); go(cur + 1); });
+  $("play").addEventListener("click", function () {
+    if (timer) { stopPlay(); return; }
+    $("play").textContent = "Stop";
+    if (cur >= N - 1) cur = 0;
+    step();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowLeft") { stopPlay(); go(cur - 1); }
+    if (e.key === "ArrowRight") { stopPlay(); go(cur + 1); }
+  });
+  frames.forEach(function (cv) {
+    var start = null;
+    function pos(e) {
+      var r = cv.getBoundingClientRect();
+      return { x: Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), y: Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)) };
+    }
+    cv.addEventListener("mousedown", function (e) { start = pos(e); box = null; compute(); draw(); e.preventDefault(); });
+    window.addEventListener("mousemove", function (e) {
+      if (!start) return;
+      var p = pos(e);
+      box = { x0: Math.min(start.x, p.x), y0: Math.min(start.y, p.y), x1: Math.max(start.x, p.x), y1: Math.max(start.y, p.y) };
+      compute(); draw();
+    });
+    window.addEventListener("mouseup", function () { start = null; });
+  });
+  graphs.forEach(function (cv) {
+    cv.addEventListener("click", function (e) {
+      var r = cv.getBoundingClientRect();
+      stopPlay();
+      go(Math.round(((e.clientX - r.left) / r.width) * (N - 1)));
+    });
+  });
+  compute();
+  draw();
+})();
+</script>
+</body>
+</html>

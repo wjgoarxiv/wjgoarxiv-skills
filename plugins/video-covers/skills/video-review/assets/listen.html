@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Listening page</title>
+<style>
+  :root { color-scheme: dark; --fg: #e8e8e8; --dim: #9a9a9a; --bg: #121212; --panel: #1c1c1c; --accent: #ff7a1a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; background: var(--bg); color: var(--fg); font: 15px/1.5 system-ui, sans-serif; }
+  main { max-width: 880px; margin: 0 auto; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  p.meta { margin: 0 0 16px; color: var(--dim); }
+  video { display: block; width: 100%; max-height: 50vh; background: #000; margin-bottom: 16px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 12px 0; }
+  button { font: inherit; color: var(--fg); background: var(--panel); border: 1px solid #444; border-radius: 6px; padding: 8px 14px; cursor: pointer; }
+  button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+  input[type="number"] { width: 6em; font: inherit; color: var(--fg); background: var(--panel); border: 1px solid #444; border-radius: 6px; padding: 6px; }
+  input[type="range"] { flex: 1 1 280px; }
+  table { border-collapse: collapse; width: 100%; margin-top: 16px; }
+  th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid #2a2a2a; }
+  th { color: var(--dim); font-weight: 500; }
+  .loss { font-variant-numeric: tabular-nums; }
+  .hint { color: var(--dim); font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Listening page</h1>
+  <p class="meta" id="meta"></p>
+  <video id="pic" muted playsinline hidden></video>
+  <div class="row" id="inputs" role="group" aria-label="Inputs"></div>
+  <div class="row">
+    <button id="play">Play</button>
+    <input type="range" id="seek" min="0" max="1000" value="0" aria-label="Position">
+    <span id="time">0.00 / 0.00 s</span>
+  </div>
+  <div class="row">
+    <button id="small" aria-pressed="false">Small speaker</button>
+    <button id="loop" aria-pressed="false">Loop</button>
+    <label>from <input type="number" id="from" min="0" step="0.1" value="0"></label>
+    <label>to <input type="number" id="to" min="0" step="0.1" value="0"></label>
+    <button id="setFrom">From here</button>
+    <button id="setTo">To here</button>
+    <button id="reveal">Reveal</button>
+  </div>
+  <p class="hint">Keys 1-8 switch inputs at the same time, space plays and pauses. Every input is level matched; "Small speaker" plays the mono copy band-limited to <span id="band"></span> Hz.</p>
+  <table>
+    <thead><tr><th>Input</th><th>Name</th><th>Matched</th><th>Worst 100 ms mono loss</th></tr></thead>
+    <tbody id="facts"></tbody>
+  </table>
+</main>
+<script>
+const DATA = __DATA__;
+(function () {
+  var D = DATA;
+  var letters = "ABCDEFGH";
+  var $ = function (id) { return document.getElementById(id); };
+  var audios = D.inputs.map(function (i) { var a = new Audio(); a.preload = "auto"; a.src = i.matched; a.volume = 0; return a; });
+  var pic = $("pic");
+  var state = { cur: 0, small: false, playing: false, revealed: false, loop: false, from: 0, to: D.duration };
+  if (D.picture) { pic.src = D.picture; pic.hidden = false; }
+  $("band").textContent = D.band[0] + "-" + D.band[1];
+  $("meta").textContent = D.inputs.length + " inputs, level matched to " + D.target.toFixed(1) + " LUFS, " + D.duration.toFixed(2) + " s.";
+  $("to").value = D.duration.toFixed(2);
+  $("to").max = D.duration;
+  $("from").max = D.duration;
+
+  function now() { return audios[state.cur].currentTime; }
+  function seekAll(t) {
+    audios.forEach(function (a) { a.currentTime = t; });
+    if (D.picture && isFinite(pic.duration)) pic.currentTime = Math.min(t, pic.duration);
+  }
+  function label(i) { return state.revealed ? letters[i] + ": " + D.inputs[i].name : letters[i]; }
+  function paint() {
+    var box = $("inputs");
+    box.textContent = "";
+    D.inputs.forEach(function (_, i) {
+      var b = document.createElement("button");
+      b.textContent = (i + 1) + "  " + label(i);
+      b.setAttribute("aria-pressed", i === state.cur ? "true" : "false");
+      b.addEventListener("click", function () { select(i); });
+      box.appendChild(b);
+    });
+    var rows = $("facts");
+    rows.textContent = "";
+    D.inputs.forEach(function (inp, i) {
+      var tr = document.createElement("tr");
+      var cells = [letters[i], state.revealed ? inp.name : "hidden", inp.lufs.toFixed(1) + " to " + D.target.toFixed(1) + " LUFS (" + (inp.gainDb >= 0 ? "+" : "") + inp.gainDb.toFixed(1) + " dB)", (Math.abs(inp.monoLossDb) < 0.05 ? 0 : inp.monoLossDb).toFixed(1) + " dB at " + inp.monoLossAt.toFixed(2) + " s"];
+      cells.forEach(function (c, n) { var td = document.createElement("td"); td.textContent = c; if (n === 3) td.className = "loss"; tr.appendChild(td); });
+      rows.appendChild(tr);
+    });
+  }
+  function select(i) {
+    var t = now();
+    audios[state.cur].volume = 0;
+    state.cur = i;
+    audios[i].currentTime = t;
+    audios[i].volume = 1;
+    paint();
+  }
+  function play() {
+    state.playing = true;
+    $("play").textContent = "Pause";
+    audios[state.cur].volume = 1;
+    audios.forEach(function (a) { a.play().catch(function () {}); });
+    if (D.picture) pic.play().catch(function () {});
+  }
+  function pause() {
+    state.playing = false;
+    $("play").textContent = "Play";
+    audios.forEach(function (a) { a.pause(); });
+    if (D.picture) pic.pause();
+  }
+  function setSource(small) {
+    state.small = small;
+    $("small").setAttribute("aria-pressed", small ? "true" : "false");
+    var t = now();
+    var was = state.playing;
+    audios.forEach(function (a, i) {
+      a.pause();
+      a.src = small ? D.inputs[i].small : D.inputs[i].matched;
+      a.addEventListener("loadedmetadata", function once() {
+        a.removeEventListener("loadedmetadata", once);
+        a.currentTime = t;
+        if (was) a.play().catch(function () {});
+      });
+      a.volume = i === state.cur ? 1 : 0;
+    });
+  }
+  function tick() {
+    var t = now();
+    if (state.loop && state.to > state.from && t >= state.to) { seekAll(state.from); t = state.from; }
+    if (state.playing) {
+      audios.forEach(function (a, i) { if (i !== state.cur && Math.abs(a.currentTime - t) > 0.06) a.currentTime = t; });
+      if (D.picture && isFinite(pic.duration) && Math.abs(pic.currentTime - t) > 0.12) pic.currentTime = Math.min(t, pic.duration);
+    }
+    $("seek").value = String(Math.round((t / D.duration) * 1000));
+    $("time").textContent = t.toFixed(2) + " / " + D.duration.toFixed(2) + " s";
+    requestAnimationFrame(tick);
+  }
+  $("play").addEventListener("click", function () { if (state.playing) pause(); else play(); });
+  $("seek").addEventListener("input", function (e) { seekAll((Number(e.target.value) / 1000) * D.duration); });
+  $("small").addEventListener("click", function () { setSource(!state.small); });
+  $("loop").addEventListener("click", function () {
+    state.loop = !state.loop;
+    $("loop").setAttribute("aria-pressed", state.loop ? "true" : "false");
+  });
+  $("from").addEventListener("change", function (e) { state.from = Number(e.target.value) || 0; });
+  $("to").addEventListener("change", function (e) { state.to = Number(e.target.value) || D.duration; });
+  $("setFrom").addEventListener("click", function () { state.from = now(); $("from").value = state.from.toFixed(2); });
+  $("setTo").addEventListener("click", function () { state.to = now(); $("to").value = state.to.toFixed(2); });
+  $("reveal").addEventListener("click", function () { state.revealed = true; paint(); });
+  document.addEventListener("keydown", function (e) {
+    if (e.target && e.target.tagName === "INPUT") return;
+    var n = Number(e.key);
+    if (n >= 1 && n <= D.inputs.length) select(n - 1);
+    else if (e.key === " ") { e.preventDefault(); if (state.playing) pause(); else play(); }
+  });
+  audios[0].volume = 1;
+  paint();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

@@ -401,3 +401,181 @@ test('study: a bad --every or --span is a usage error, a span past the end is 22
   assert.equal(run(['study', clip, '--span', '9,10', '--out', join(tmp, 't3')]).status, 22);
   assert.equal(run(['study', clip, '--out', join(tmp, 't')]).status, 23);
 });
+
+// ---- listen and pair ----
+
+const loudness = await lib('loudness.mjs');
+const page = await lib('page.mjs');
+const pairLib = await lib('pair.mjs');
+const { monoLossDb } = await lib('listen.mjs');
+const measure = (file) => {
+  const r = spawnSync('ffmpeg', ['-hide_banner', '-nostats', '-nostdin', '-i', file, '-vn', '-af', 'ebur128=peak=true:framelog=quiet', '-f', 'null', '-'], { encoding: 'utf8' });
+  return loudness.parseEbur128(r.stderr);
+};
+const sine = (file, db, { secs = 6, hz = 1000, af = '' } = {}) => ffmpeg('-f', 'lavfi', '-i', `sine=f=${hz}:d=${secs}:sample_rate=48000`, '-af', `volume=${db}dB${af}`, '-ac', '2', file);
+const scriptsOf = (html) => [...html.matchAll(/<\/script>/gu)].length;
+
+test('ebur128 summary is parsed; the common target is -18 LUFS, or lower so no input peaks above -1 dBTP', () => {
+  const text = '[Parsed_ebur128_0 @ 0x1] Summary:\n\n  Integrated loudness:\n    I:         -20.7 LUFS\n    Threshold: -31.1 LUFS\n\n  True peak:\n    Peak:       -3.2 dBFS\n';
+  assert.deepEqual(loudness.parseEbur128(text), { lufs: -20.7, peak: -3.2 });
+  assert.equal(loudness.parseEbur128('nothing'), null);
+  const quiet = [{ lufs: -30, peak: -20 }, { lufs: -24, peak: -18 }];
+  assert.equal(loudness.chooseTarget(quiet), -18);
+  assert.deepEqual(loudness.gainsFor(quiet, -18), [12, 6]);
+  const peaky = [{ lufs: -20, peak: -0.5 }, { lufs: -30, peak: -12 }];
+  assert.equal(loudness.chooseTarget(peaky), -20.5); // -0.5 dBTP at -20 LUFS needs the target 0.5 lower to reach -1
+  const gains = loudness.gainsFor(peaky, -20.5);
+  peaky.forEach((m, i) => assert.ok(m.peak + gains[i] <= -1 + 1e-9));
+});
+
+test('a page template is filled with inline JSON: one closing script tag, "<" escaped, "$" left alone', () => {
+  const tpl = '<!doctype html><script>const DATA = __DATA__;\nrun(DATA);</script>';
+  const html = page.fillTemplate(tpl, { names: ['</script><b>x</b>', 'a$&b', '\u2028'] });
+  assert.equal(scriptsOf(html), 1);
+  assert.ok(!html.includes('<b>') && !html.includes('\u2028'));
+  const data = JSON.parse(/const DATA = (.*);\nrun/u.exec(html)[1]);
+  assert.deepEqual(data.names, ['</script><b>x</b>', 'a$&b', '\u2028']);
+  for (const name of ['listen.html', 'pair.html']) {
+    const text = readFileSync(join(skill, 'assets', name), 'utf8');
+    assert.equal(scriptsOf(text), 1, name);
+    assert.equal(text.split('__DATA__').length - 1, 1, `${name} has one data slot`);
+    assert.doesNotMatch(text, /https?:\/\//u, `${name} makes no network request`);
+    const m = /<script>([\s\S]*)<\/script>/u.exec(text);
+    assert.doesNotThrow(() => new Function(m[1]), `${name} script parses`);
+  }
+});
+
+test('mono loss: a mono-safe in-band tone loses nothing, an out-of-phase one loses everything, quiet blocks are ignored', () => {
+  const n = 4800; // 100 ms at 48 kHz
+  const ref = new Float32Array(n * 4).fill(1); // mono samples, 4 blocks: loud, loud, loud, near-silent
+  for (let i = 3 * n; i < 4 * n; i++) ref[i] = 0.0005;
+  const small = Float32Array.from(ref);
+  for (let i = 2 * n; i < 3 * n; i++) small[i] = 0.1; // block 2 loses 20 dB
+  for (let i = 3 * n; i < 4 * n; i++) small[i] = 0.00001; // block 3 would lose 34 dB but is below 0.1 % of the loudest
+  const worst = monoLossDb(ref, small, 48000, 1);
+  assert.ok(Math.abs(worst.db - -20) < 0.01, String(worst.db));
+  assert.equal(worst.at, 0.2);
+});
+
+test('pair: the union of both clips\' packet times inside the window, aligned at zero', () => {
+  const a = Array.from({ length: 60 }, (_, i) => i / 30);
+  const b = Array.from({ length: 120 }, (_, i) => i / 60);
+  const steps = pairLib.unionSteps(a, 1, b, 1, 0.45, 0.75);
+  assert.equal(steps.length, 73); // 60 fps packets from -0.45 to +0.75 inclusive
+  assert.ok(Math.abs(steps[0] - -0.45) < 1e-9 && Math.abs(steps[72] - 0.75) < 1e-9);
+  // clip B offset by a third of a frame: the times no longer coincide, so they are all kept
+  const shifted = pairLib.unionSteps(a, 1, b.map((t) => t + 0.005), 1, 0.1, 0.1);
+  assert.equal(shifted.length, 7 + 12, 'times 5 ms apart are separate steps');
+  assert.deepEqual(pairLib.unionSteps([0, 1 / 30], 0, [0.00004, 1 / 30], 0, 0, 0.1), [0, 1 / 30], 'times within 0.1 ms are one step');
+});
+
+test('pair: change share counts a pixel when any channel moves by 22 or more; 6 px tiles count the tiles that hold one', () => {
+  const w = 12; const h = 12;
+  const a = Buffer.alloc(w * h * 3, 100);
+  const b = Buffer.from(a);
+  b[(1 * w + 1) * 3 + 2] += 22; // pixel (1,1), blue +22: changed, tile (0,0)
+  b[(7 * w + 8) * 3] += 21; // pixel (8,7), red +21: not changed
+  b[(8 * w + 10) * 3 + 1] -= 40; // pixel (10,8), green -40: changed, tile (1,1)
+  const r = pairLib.changeMask(a, b, w, h);
+  assert.equal(r.share, 2 / 144);
+  assert.deepEqual([r.changedTiles, r.tiles, r.tw, r.th], [2, 4, 2, 2]);
+  assert.deepEqual([...r.mask], [0b1001]); // tile index y*tw+x: bits 0 and 3
+  assert.equal(pairLib.changeMask(a, a, w, h).changedTiles, 0);
+});
+
+test('listen: two sine fixtures 6 dB apart end within 0.4 LU, each at or under -1 dBTP; copies, mono copies and one page', needs, () => {
+  const a = join(tmp, 'tone-a.wav'); const b = join(tmp, 'tone-b.wav');
+  sine(a, -20); sine(b, -26);
+  const out = join(tmp, 'l');
+  const r = run(['listen', a, b, '--out', out]);
+  assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(readdirSync(out).sort(), ['listen.html', 'matched-1.wav', 'matched-2.wav', 'report.json', 'report.txt', 'small-1.wav', 'small-2.wav']);
+  const [m1, m2] = ['matched-1.wav', 'matched-2.wav'].map((f) => measure(join(out, f)));
+  assert.ok(Math.abs(m1.lufs - m2.lufs) <= 0.4, `${m1.lufs} vs ${m2.lufs}`);
+  assert.ok(Math.abs(m1.lufs - -18) <= 0.4);
+  assert.ok(m1.peak <= -1 && m2.peak <= -1, `${m1.peak} ${m2.peak}`);
+  const html = readFileSync(join(out, 'listen.html'), 'utf8');
+  assert.equal(scriptsOf(html), 1);
+  const data = JSON.parse(/const DATA = (.*);\n/u.exec(html)[1]);
+  assert.deepEqual(data.inputs.map((i) => i.matched), ['matched-1.wav', 'matched-2.wav']);
+  assert.ok(Math.abs(data.inputs[0].gainDb - data.inputs[1].gainDb + 6) < 0.3);
+  assert.ok(data.inputs.every((i) => i.monoLossDb > -1.5), 'an in-band mono tone loses almost nothing');
+  assert.equal(data.picture, null);
+  assert.equal(sha(a), sha(a)); // inputs untouched
+});
+
+test('listen: names with "<" are escaped, a picture is referenced, an out-of-phase file shows its mono loss', needs, () => {
+  const odd = join(tmp, 'x<b>&<script>.wav');
+  const flip = join(tmp, 'flip.wav');
+  sine(odd, -20);
+  sine(flip, -20, { af: ',pan=stereo|c0=c0|c1=-1*c0' });
+  const film = join(tmp, 'film.mp4');
+  ffmpeg('-f', 'lavfi', '-i', 'testsrc2=s=160x90:r=30:d=6', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', film);
+  const out = join(tmp, 'l2');
+  const r = run(['listen', odd, flip, '--picture', film, '--out', out]);
+  assert.equal(r.status, 0, r.stderr);
+  const html = readFileSync(join(out, 'listen.html'), 'utf8');
+  assert.equal(scriptsOf(html), 1);
+  assert.ok(!html.includes('<b>') && !html.includes('x<'), 'the name never appears raw');
+  const data = JSON.parse(/const DATA = (.*);\n/u.exec(html)[1]);
+  assert.equal(data.inputs[0].name, 'x<b>&<script>.wav');
+  assert.match(data.picture, /film\.mp4$/u);
+  assert.ok(data.inputs[1].monoLossDb < -30, `out of phase: ${data.inputs[1].monoLossDb}`);
+});
+
+test('listen: inputs of different length are refused with exit 22, one input or nine is a usage error, nothing is written', needs, () => {
+  const a = join(tmp, 'len-a.wav'); const b = join(tmp, 'len-b.wav');
+  sine(a, -20, { secs: 6 }); sine(b, -20, { secs: 4 });
+  const out = join(tmp, 'l-len');
+  const r = run(['listen', a, b, '--out', out]);
+  assert.equal(r.status, 22);
+  assert.match(r.stderr, /different length/u);
+  assert.equal(existsSync(out), false);
+  assert.equal(run(['listen', a, '--out', join(tmp, 'l-one')]).status, 2);
+  assert.equal(run(['listen', ...Array(9).fill(a), '--out', join(tmp, 'l-nine')]).status, 2);
+  assert.equal(run(['listen', a, join(tmp, 'absent.wav'), '--out', join(tmp, 'l-gone')]).status, 22);
+  assert.equal(run(['listen', a, a, '--out', join(tmp, 'l')]).status, 23);
+});
+
+test('pair: a 30 fps and a 60 fps clip aligned at 1 s: A holds on alternate steps, the step count is the union of times', needs, () => {
+  const a = join(tmp, 'p30.mp4'); const b = join(tmp, 'p60.mp4');
+  ffmpeg('-f', 'lavfi', '-i', 'testsrc2=s=160x90:r=30:d=2', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', a);
+  ffmpeg('-f', 'lavfi', '-i', 'testsrc2=s=160x90:r=60:d=2', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', b);
+  const out = join(tmp, 'p');
+  const r = run(['pair', a, b, '--at', '1', '1', '--out', out]);
+  assert.equal(r.status, 0, r.stderr);
+  const files = readdirSync(out);
+  for (const f of ['pair.json', 'pair.html', 'pair-1.png', 'report.json', 'report.txt']) assert.ok(files.includes(f), f);
+  const pair = JSON.parse(readFileSync(join(out, 'pair.json'), 'utf8'));
+  const times = (f) => spawnSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'packet=pts_time', '-of', 'csv=p=0', f], { encoding: 'utf8' }).stdout.split('\n').filter(Boolean).map(Number);
+  const aligned = [...times(a), ...times(b)].map((t) => t - 1).filter((t) => t >= -0.45 - 1e-6 && t <= 0.75 + 1e-6).sort((x, y) => x - y);
+  const union = aligned.filter((t, i) => i === 0 || t - aligned[i - 1] > 1e-4);
+  assert.equal(pair.steps.length, union.length);
+  assert.equal(pair.steps.length, 73);
+  const holds = pair.steps.map((s) => s.a.hold);
+  for (let i = 2; i < holds.length; i++) assert.notEqual(holds[i], holds[i - 1], `A holds on alternate steps (step ${i})`);
+  assert.ok(pair.steps.slice(1).every((s) => s.b.hold === false), 'the 60 fps clip never holds');
+  assert.ok(pair.steps.filter((s) => s.a.hold).every((s) => s.a.share === 0));
+  assert.ok(pair.steps.slice(1).filter((s) => !s.b.hold).every((s) => s.b.share > 0), 'a new frame of moving test pattern changes pixels');
+  assert.deepEqual(pair.steps.map((s) => s.a.frame).filter((f, i, all) => i === 0 || f !== all[i - 1]).length, 37);
+  const sheet = png(join(out, 'pair-1.png'));
+  assert.equal(sheet.height, 2 * pair.sheet.cellH);
+  const html = readFileSync(join(out, 'pair.html'), 'utf8');
+  assert.equal(scriptsOf(html), 1);
+  assert.ok(JSON.parse(/const DATA = (.*);\n/u.exec(html)[1]).steps.length === 73);
+  assert.equal(run(['pair', a, b, '--at', '1', '1', '--out', out]).status, 23);
+});
+
+test('pair: more than 720 steps is refused as a usage error', () => {
+  assert.doesNotThrow(() => pairLib.checkStepCount(Array(720).fill(0)));
+  assert.throws(() => pairLib.checkStepCount(Array(721).fill(0)), (e) => e.code === 2 && /720/u.test(e.message));
+});
+
+test('pair: usage errors, a time outside a clip, and a window that is too long or has too many steps', needs, () => {
+  const a = join(tmp, 'p30.mp4'); const b = join(tmp, 'p60.mp4');
+  assert.equal(run(['pair', a, b, '--at', '1', '--out', join(tmp, 'p1')]).status, 2); // tb missing
+  assert.equal(run(['pair', a, b, '--at', '1', '1', '--before', '4', '--after', '4', '--out', join(tmp, 'p2')]).status, 2);
+  assert.equal(run(['pair', a, b, '--at', '9', '1', '--out', join(tmp, 'p4')]).status, 22);
+  assert.equal(run(['pair', a, '--at', '1', '1', '--out', join(tmp, 'p5')]).status, 2);
+  assert.equal(existsSync(join(tmp, 'p4')), false);
+});

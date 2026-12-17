@@ -123,7 +123,7 @@ export async function pair({ positionals, values }) {
   if (before + after > PAIR.maxWindow) throw usage(`the window is ${(before + after).toFixed(2)} s; the limit is ${PAIR.maxWindow} s`);
   const fileA = resolveInput(positionals[0]);
   const fileB = resolveInput(positionals[1]);
-  const dir = planOutput(fileA, values.out);
+  const dir = planOutput([fileA, fileB], values.out);
   const tools = requireTools();
   const clips = [fileA, fileB].map((file) => {
     const stream = probeStream(tools, file);

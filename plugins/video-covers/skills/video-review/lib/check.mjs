@@ -39,7 +39,7 @@ export async function check({ positionals, values }) {
   const changes = changesOf(proxy);
 
   const cadence = cadenceEntry({ times, fps, changes, at });
-  const repeatRanges = cadence.frames ?? [];
+  const repeatRanges = cadence.allRanges ?? cadence.frames ?? [];
   const entries = [
     judgeColorTags({ bitstream: readBitstream(tools, file), container: fromProbe(stream.container) }),
     cadence,

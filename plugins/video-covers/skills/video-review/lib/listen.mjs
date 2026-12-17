@@ -1,7 +1,7 @@
 // `listen <a> <b> [...up to 8] [--picture <film>] [--out <dir>]`: level-matched copies and a blind listening page.
 import { spawnSync } from "node:child_process";
-import { realpathSync, rmSync, writeFileSync } from "node:fs";
-import { basename, dirname, join, relative, sep } from "node:path";
+import { rmSync, writeFileSync } from "node:fs";
+import { basename, join, relative, sep } from "node:path";
 import { LISTEN, chooseTarget, gainsFor, measureLoudness } from "./loudness.mjs";
 import { fillTemplate, loadTemplate } from "./page.mjs";
 import { writeReport } from "./report.mjs";
@@ -78,10 +78,7 @@ export async function listen({ positionals, values }) {
   if (positionals.length > LISTEN.maxInputs) throw usage(`listen takes up to ${LISTEN.maxInputs} inputs, got ${positionals.length}`);
   const files = positionals.map(resolveInput);
   const picture = values.picture ? resolveInput(values.picture) : null;
-  const dir = planOutput(files[0], values.out);
-  if (!values.out) {
-    for (const f of files) if (realpathSync(dirname(dir)) === realpathSync(dirname(f))) throw usage("the working directory is an input's folder; pass --out <dir>");
-  }
+  const dir = planOutput(picture ? [...files, picture] : files, values.out);
   const tools = requireTools();
 
   const lengths = files.map((f) => durationOf(tools, f));

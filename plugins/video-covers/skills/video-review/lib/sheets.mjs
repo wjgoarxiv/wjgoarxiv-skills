@@ -18,6 +18,7 @@ export const SHEETS = Object.freeze({
   tileMax: [192, 108], // portrait films use [108, 192]
   crop: 128, // native pixels, centred on --detail x,y
   scanRows: 6, // each scanline row is repeated this many pixels high
+  maxScanFrames: 2000, // a longer scanline is refused: name --at times to narrow it
 });
 
 export const sheetsOptions = {
@@ -88,6 +89,7 @@ export async function sheets({ positionals, values }) {
   const strips = centres.map((c) => ({ centre: c, frames: stripFrames(c, count) }));
   const words = plan.map((l) => ({ ...l, frames: wordsFrames(times, l.from, l.to) }));
   const scanFrames = detail ? (strips.length ? [...new Set(strips.flatMap((s) => s.frames))].sort((a, b) => a - b) : Array.from({ length: count }, (_, i) => i)) : [];
+  if (scanFrames.length > SHEETS.maxScanFrames) throw usage(`--detail would stack ${scanFrames.length} frames into one scanline (limit ${SHEETS.maxScanFrames}); name --at times to narrow it`);
   const cropSize = { w: Math.min(SHEETS.crop, stream.width), h: Math.min(SHEETS.crop, stream.height) };
   const want = new Map();
   const add = (i, spec) => want.set(i, [...(want.get(i) ?? []), spec]);

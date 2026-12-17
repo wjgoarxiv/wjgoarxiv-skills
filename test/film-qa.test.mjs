@@ -206,6 +206,9 @@ test('one decode of a real film with a 2 s still in the middle names the slack w
     assert.match(rules['FILM-PACE'].detail, /from 1\.[0-2]\d? s/u);
     assert.equal(rules['FILM-STREAM'].status, 'PASS', rules['FILM-STREAM'].detail);
     assert.match(rules['SOUND-INTEGRATED'].detail, /LUFS/u);
+    // A caller that found no ffprobe passes null: the checks still run, with the one beside ffmpeg.
+    const noProbe = byId(filmQa({ ffmpeg: 'ffmpeg', ffprobe: null, film, fps: 30, durationSec: 4, hasAudio: true }));
+    assert.equal(noProbe['FILM-STREAM'].status, 'PASS', noProbe['FILM-STREAM'].detail);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -343,6 +346,8 @@ test('a scored film yields exactly one SOUND-SYNC rule and its measured deltas l
     assert.equal(written.find((c) => c.kind === 'hit').delta, 0, 'a non-event cue keeps its planned delta');
     // No stem, no rule: a supplied track has none.
     assert.equal(filmQa({ ffmpeg: 'ffmpeg', film, fps: 30, durationSec: 4, hasAudio: true, cuesFile, eventsStem: join(dir, 'none.wav') }).filter((r) => r.id === 'SOUND-SYNC').length, 0);
+    // A stem left over from an earlier score is not measured once the film uses a supplied track.
+    assert.equal(filmQa({ ffmpeg: 'ffmpeg', film, fps: 30, durationSec: 4, hasAudio: true, soundMode: 'supplied', cuesFile, eventsStem: stemFile }).filter((r) => r.id === 'SOUND-SYNC').length, 0);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

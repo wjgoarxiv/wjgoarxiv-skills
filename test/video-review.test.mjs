@@ -501,7 +501,6 @@ test('listen: two sine fixtures 6 dB apart end within 0.4 LU, each at or under -
   assert.ok(Math.abs(data.inputs[0].gainDb - data.inputs[1].gainDb + 6) < 0.3);
   assert.ok(data.inputs.every((i) => i.monoLossDb > -1.5), 'an in-band mono tone loses almost nothing');
   assert.equal(data.picture, null);
-  assert.equal(sha(a), sha(a)); // inputs untouched
 });
 
 test('listen: names with "<" are escaped, a picture is referenced, an out-of-phase file shows its mono loss', needs, () => {
@@ -578,4 +577,28 @@ test('pair: usage errors, a time outside a clip, and a window that is too long o
   assert.equal(run(['pair', a, b, '--at', '9', '1', '--out', join(tmp, 'p4')]).status, 22);
   assert.equal(run(['pair', a, '--at', '1', '1', '--out', join(tmp, 'p5')]).status, 2);
   assert.equal(existsSync(join(tmp, 'p4')), false);
+});
+
+test('the default review folder refuses any input folder, and keeps a Korean file name in its slug', async () => {
+  const { planOutput, slugOf } = await lib('session.mjs');
+  const a = join(tmp, 'plan-a'), b = join(tmp, 'plan-b');
+  mkdirSync(a, { recursive: true });
+  mkdirSync(b, { recursive: true });
+  writeFileSync(join(a, 'a.mp4'), '');
+  writeFileSync(join(b, 'b.mp4'), '');
+  assert.throws(() => planOutput([join(a, 'a.mp4'), join(b, 'b.mp4')], undefined, b), (e) => e.code === 2);
+  assert.throws(() => planOutput(join(b, 'b.mp4'), undefined, b), (e) => e.code === 2);
+  assert.equal(planOutput([join(a, 'a.mp4'), join(b, 'b.mp4')], undefined, tmp), join(tmp, 'review-a'));
+  assert.equal(slugOf('/x/영상 01.mp4'), '영상-01');
+});
+
+test('a scanline over more frames than the limit is refused before anything is written', needs, async () => {
+  const { SHEETS } = await lib('sheets.mjs');
+  const long = join(tmp, 'long.mp4');
+  ffmpeg('-f', 'lavfi', '-i', `testsrc2=size=64x36:rate=60:duration=${Math.ceil((SHEETS.maxScanFrames + 60) / 60)}`, '-pix_fmt', 'yuv420p', long);
+  const out = join(tmp, 'review-long-scan');
+  const r = run(['sheets', long, '--detail', '10,10', '--out', out]);
+  assert.equal(r.status, 2, r.stderr);
+  assert.match(r.stderr, /--at/u);
+  assert.equal(existsSync(out), false);
 });

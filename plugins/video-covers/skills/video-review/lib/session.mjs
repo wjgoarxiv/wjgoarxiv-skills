@@ -23,7 +23,7 @@ export function requireTools(env = process.env) {
 }
 
 export function slugOf(file) {
-  const slug = basename(file, extname(file)).toLowerCase().replace(/[^a-z0-9]+/gu, "-").replace(/^-+|-+$/gu, "");
+  const slug = basename(file, extname(file)).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/gu, "");
   return slug || "video";
 }
 
@@ -40,10 +40,11 @@ export function resolveInput(arg) {
  * Without --out the default never lands in the input file's own folder; point --out there to want that.
  */
 export function planOutput(file, out, cwd = process.cwd()) {
-  const dir = out ? resolve(out) : join(cwd, `review-${slugOf(file)}`);
+  const inputs = [].concat(file);
+  const dir = out ? resolve(out) : join(cwd, `review-${slugOf(inputs[0])}`);
   if (existsSync(dir)) throw new ExitError(EXIT.OUT_EXISTS, `output folder already exists, not overwriting: ${dir}`);
-  if (!out && realpathSync(dirname(dir)) === realpathSync(dirname(file))) {
-    throw new ExitError(EXIT.USAGE, `the working directory is the input file's folder; pass --out <dir> to write the review there or elsewhere`);
+  if (!out && inputs.some((f) => realpathSync(dirname(dir)) === realpathSync(dirname(f)))) {
+    throw new ExitError(EXIT.USAGE, `the working directory is an input file's folder; pass --out <dir> to write the review there or elsewhere`);
   }
   return dir;
 }

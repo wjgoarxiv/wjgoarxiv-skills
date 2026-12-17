@@ -93,5 +93,7 @@ export function cadenceEntry({ times, fps, changes, at }) {
   if (!parts.length) return { id: "CADENCE", status: "PASS", detail: `${times.length} frames, steps even at one frame period, no repeat pattern found.` };
   const entry = { id: "CADENCE", status: "WARN", detail: parts.join(". ") + "." };
   if (ranges.length) entry.frames = ranges.slice(0, CADENCE.cap).map((r) => [r.from, r.to]);
+  // every range, not only the listed ones, so `check` can keep all of them out of the spike search
+  Object.defineProperty(entry, "allRanges", { value: ranges.map((r) => [r.from, r.to]), enumerable: false });
   return entry;
 }

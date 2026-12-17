@@ -1,5 +1,5 @@
 // The first-look frame selection (the opening-only contact sheet): 16 frames, one from the middle of each equal slot
-// across the first 6 s, or across the first third of a film shorter than 18 s. Pure, so the film skill can mirror it.
+// across the first 6 s, or across the first third of a film shorter than 18 s. Pure. The film skill picks the same slots; its frame can differ by one, since it rounds where this takes the frame shown.
 export const FIRST_LOOK = Object.freeze({ slots: 16, maxWindowSec: 6, cols: 4, tileMax: [240, 135] });
 
 /** The window the slots divide, in seconds: the first 6 s, or the first third of a shorter film. */

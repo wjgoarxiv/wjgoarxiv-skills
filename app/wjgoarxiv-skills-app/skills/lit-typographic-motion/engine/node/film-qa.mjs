@@ -181,8 +181,9 @@ export function parseStreamProbe(json) {
 
 /** Read the muxed film back with ffprobe; null when it cannot be read. */
 export function probeStreamFacts({ ffprobe, film }) {
+  if (!ffprobe) return null;
   const r = spawnSync(ffprobe, ["-v", "error", "-count_packets", "-show_entries", "stream=codec_type,nb_read_packets,avg_frame_rate,start_time,duration,sample_rate,channels", "-of", "json", film], { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
-  if (!ffprobe || r.status !== 0) return null;
+  if (r.status !== 0) return null;
   try { return parseStreamProbe(JSON.parse(r.stdout)); } catch { return null; }
 }
 
@@ -390,6 +391,7 @@ const siblingProbe = (ffmpeg) => (/ffmpeg(\.exe)?$/u.test(String(ffmpeg)) ? Stri
 
 /** Decode the encoded film once and return its rules. A decode that fails is one WARN, never a FAIL. */
 export function filmQa({ ffmpeg, ffprobe = siblingProbe(ffmpeg), film, fps, durationSec, boundaries = [], cardStartSec = null, hasAudio, grain = 0, soundMode, cuesFile = null, eventsStem = null }) {
+  ffprobe ||= siblingProbe(ffmpeg); // a caller may pass null when no ffprobe was found
   const v = `[0:v]scdet=threshold=${FILM_QA.cutScore},freezedetect=n=${FILM_QA.freezeNoiseDb}dB:d=${Math.min(FILM_QA.freezeSec, 1)},blackdetect=d=${FILM_QA.blackSec}:pix_th=${FILM_QA.blackPixel}[v]`;
   const a = "[0:a:0]ebur128=peak=true:framelog=info,astats=measure_overall=DC_offset+Number_of_NaNs:measure_perchannel=none[a]";
   const args = ["-hide_banner", "-nostats", "-i", film, "-filter_complex", hasAudio ? `${v};${a}` : v, "-map", "[v]", ...(hasAudio ? ["-map", "[a]"] : []), "-f", "null", "-"];
@@ -400,7 +402,7 @@ export function filmQa({ ffmpeg, ffprobe = siblingProbe(ffmpeg), film, fps, dura
   m.stream = probeStreamFacts({ ffprobe, film });
   if (hasAudio) m.tailPeakDb = probeTailPeak({ ffmpeg, film, endSec: m.stream?.audio?.duration ?? durationSec }) ?? undefined;
   // SOUND-SYNC only for a score: its events stem is on disk. Each cue's measured delta is written back to `cuesFile`.
-  if (hasAudio && cuesFile && eventsStem && existsSync(eventsStem)) {
+  if (hasAudio && (soundMode === undefined || soundMode === "score") && cuesFile && eventsStem && existsSync(eventsStem)) {
     const sync = measureSync({ ffmpeg, film, cuesFile, eventsStem });
     if (sync === null || sync.length) m.sync = sync;
     if (sync?.length) recordSync(cuesFile, sync);

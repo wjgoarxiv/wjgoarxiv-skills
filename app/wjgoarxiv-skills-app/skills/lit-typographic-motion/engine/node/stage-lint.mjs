@@ -15,9 +15,9 @@
 //              read: a p that changes between two captures of one frame fails the determinism replay (exit 18)
 //   blur       blur(<n>px) literals in CSS and strings (a selector list or a loop counts as several layers),
 //              blur(${...}px) as computed per layer, and createDof() with the fstop passed to its render
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
 import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { fileURLToPath } from "node:url";
 
 await import("../stage/stage-kit.js");
 const KIT = globalThis.LitStage;
@@ -234,7 +234,7 @@ export function formatReport(page, { findings }) {
   return [`stage-lint: ${page} (information only; it gates nothing)`, ...lines].join("\n");
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+if (process.argv[1] && realpathSync(fileURLToPath(import.meta.url)) === realpathSync(path.resolve(process.argv[1]))) {
   const [target, ...flags] = process.argv.slice(2);
   if (!target || !existsSync(target)) {
     process.stderr.write(`usage: node ${path.relative(process.cwd(), fileURLToPath(import.meta.url))} <stage/index.html | stage folder> [--json]\n`);

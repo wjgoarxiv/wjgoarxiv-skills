@@ -1206,6 +1206,10 @@ throw away every cache already on disk.
 - `engine/node/pipeline.mjs` and `engine/node/stage.mjs` (edited after the move): pass ffprobe, the sound mode, the cue
   file and the events stem to the film checks. `references/look.md` and `skills/lit-typographic-motion/references/sound.md` (edited after the move):
   questions 6 and 8 and the sound notes point at those lines.
+- `skills/lit-typographic-motion/engine/node/rehearse.mjs` (written here) and `skills/lit-typographic-motion/scripts/motion.mjs`
+  (edited after the move): `motion.mjs rehearse` lays the copy on its planned clock before the board, flags lines under
+  their reading floor and writes a words-only page. `engine/node/look.mjs` and `SKILL.md` (edited after the move):
+  round 1 of the look needs that rehearsal.
 
 `video-covers` 0.1.22:
 - `skills/lit-typographic-motion/fonts/licences/Apache-2.0.txt` (new, written here): the Apache-2.0 text for the Meslo

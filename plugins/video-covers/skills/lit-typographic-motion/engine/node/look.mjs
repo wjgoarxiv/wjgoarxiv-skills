@@ -4,7 +4,7 @@
 // stills index it looked at and of every frame it lists, so the done-check can tell a look at the
 // final render from a look at an earlier one.
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { COVER, EXIT } from "../core/constants.mjs";
 import { BlockedError } from "./chrome.mjs";
@@ -132,6 +132,14 @@ function checkCritic(c, { required, inSet }) {
   return out;
 }
 
+/** Round 1 of a film names the words rehearsal (`motion.mjs rehearse`) it ran before the board: a file of the run folder. */
+function checkRehearsal(value, out) {
+  if (typeof value !== "string" || !value.trim()) refuse("round 1 needs the rehearsal: run motion.mjs rehearse --out <dir> before the board and give its file as rehearsal: \"<path>\" (look.md)");
+  const file = path.resolve(out, value);
+  if (!existsSync(file) || !statSync(file).isFile()) refuse(`rehearsal ${JSON.stringify(value)} is not a file; run motion.mjs rehearse --out ${out}`);
+  return value.trim();
+}
+
 /** Validate an answers document against the current stills set; returns the round record. */
 export function checkAnswers(doc, { round, stills, out }) {
   if (!doc || typeof doc !== "object") refuse("the answers file must be a JSON object");
@@ -165,14 +173,16 @@ export function checkAnswers(doc, { round, stills, out }) {
   if (missing.length) refuse(`questions ${missing.join(", ")} are not answered`);
   const observed = answers.map((a) => a.observed.toLowerCase());
   if (new Set(observed).size !== observed.length) refuse("each answer needs its own observation; the same sentence is used twice");
+  let rehearsal = null;
   if (round === 1) {
+    if (!cover) rehearsal = checkRehearsal(doc.rehearsal, out);
     if (!cover && !Number.isInteger(doc.weakestBeat)) refuse("round 1 must name the weakest beat (weakestBeat: its index)");
     if (typeof doc.change !== "string" || doc.change.trim().length < 12 || PLACEHOLDER.test(doc.change)) refuse("round 1 must say the change made (change)");
   }
   answers.sort((a, b) => a.q - b.q);
   const defects = checkDefects(doc.defects, { cover, stills, inSet });
   const critic = cover ? null : checkCritic(doc.critic, { required: registerOf(out) === "cinematic", inSet });
-  return { answers, viewed: [...new Set(doc.viewed)], weakestBeat: doc.weakestBeat ?? null, change: doc.change ?? null, aids: Array.isArray(doc.aids) ? doc.aids.map(String) : [], ...(cover || defects.length ? { defects } : {}), ...(critic ? { critic } : {}) };
+  return { answers, viewed: [...new Set(doc.viewed)], ...(rehearsal ? { rehearsal } : {}), weakestBeat: doc.weakestBeat ?? null, change: doc.change ?? null, aids: Array.isArray(doc.aids) ? doc.aids.map(String) : [], ...(cover || defects.length ? { defects } : {}), ...(critic ? { critic } : {}) };
 }
 
 /**

@@ -66,6 +66,7 @@ node "$SKILL_ROOT/scripts/motion.mjs" stage --out <dir> --round <N> [--stills-on
 node "$SKILL_ROOT/scripts/motion.mjs" make <brief.json> --out <dir> --round <N> [--stills-only]
 node "$SKILL_ROOT/scripts/motion.mjs" sound --out <dir>
 node "$SKILL_ROOT/scripts/motion.mjs" blender --out <dir> [--final]
+node "$SKILL_ROOT/scripts/motion.mjs" rehearse --out <dir> [--html]
 node "$SKILL_ROOT/scripts/motion.mjs" look --out <dir> --round <N> --answers <file>
 node "$SKILL_ROOT/scripts/motion.mjs" gate <dir>
 node "$SKILL_ROOT/scripts/motion.mjs" cover --out <dir> --round <N>
@@ -80,7 +81,7 @@ The user has the right to choose the look. Before `treatment.json`, call `AskUse
 1. **Treatment.** Load `references/treatment.md`; a product link runs `assets` first (real logo, images, words; unreachable: ask the user). Write `<dir>/treatment.json`: story and turn, protagonist, the arc's beats as shots, subject, devices, product, type, a score with events, copy; `style`, `format`, `durationSec`, `genre`, `fps` by its rules. Maximal by default (`register: rich`, a layered `world`); minimal only when asked; cinematic for a character or cinematic film (a numeric shot sheet, a character, a blind critic each round; `studio.md`, Cinematic).
 2. **Studio and path.** Load `references/studio.md` (styles, shots, scaffold, board, house file). Stage path: `references/stage.md` (a 3D subject: `references/depth.md`). Type path: `references/brief-schema.md`, `references/style-bibles.md`, `references/type-craft.md`, `references/craft-loop.md` (`references/engine-contract.md`, `references/runtime.md` for internals). Both: `references/look.md`, `references/sound.md`.
 3. **Build.** Stage path: run `scaffold`, then draw each shot's subject in its `DRAW` function. Type path: write `brief.json` without a `style` (the treatment's style decides).
-4. **Round 1: the board.** Render with `--round 1 --stills-only`. Exit 13 `BOARD_CHECK_FAIL` names the failed rules: fix the page and render the board again. Open the board (`board.png` in `stills/`), every beat still, every strip and the sheet with Read, answer the look questions, name the weakest beat and the change, record `look --round 1`, make the change. A preview stops here.
+4. **Round 1: the board.** First `rehearse --out <dir>` (`--html` for the words page) and fix any `short` line; the answers file carries its `rehearsal` path. Then render with `--round 1 --stills-only`. Exit 13 `BOARD_CHECK_FAIL` names the failed rules: fix the page and render the board again. Open the board (`board.png` in `stills/`), every beat still, every strip and the sheet with Read, answer the look questions, name the weakest beat and the change, record `look --round 1`, make the change. A preview stops here.
 5. **Full render.** `--round 2` without `--stills-only`, with a timeout of at least 600000 ms; never shorten the film to save time. Read `gate-report.txt`, open every still (board, poster, sheet, beats, strips), record `look --round 2`.
 6. **Round 3** when the gate or a look answer asks for it. After round 3, deliver with the open items stated plainly.
 7. **Reply.** See `#contract.output_channels`.

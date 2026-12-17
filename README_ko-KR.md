@@ -1185,6 +1185,9 @@ grok plugin install "<path to your wjgoarxiv-skills clone>/variants/litgrok/lit-
 - `engine/node/pipeline.mjs`, `engine/node/stage.mjs`(옮긴 뒤 고침): ffprobe, 소리 모드, 큐 파일, 이벤트 스템을 영상
   검사에 넘깁니다. `references/look.md`, `skills/lit-typographic-motion/references/sound.md`(옮긴 뒤 고침): 6번, 8번 질문과 소리 설명이 그 줄을
   가리킵니다.
+- `skills/lit-typographic-motion/engine/node/rehearse.mjs`(여기서 씀), `skills/lit-typographic-motion/scripts/motion.mjs`
+  (옮긴 뒤 고침): `motion.mjs rehearse`가 보드 전에 문구를 계획된 시각에 놓아 보고, 읽기 하한보다 짧은 줄을 짚고, 글자만
+  나오는 페이지를 씁니다. `engine/node/look.mjs`, `SKILL.md`(옮긴 뒤 고침): 룩 1라운드에 그 리허설이 있어야 합니다.
 
 `video-covers` 0.1.22:
 - `skills/lit-typographic-motion/fonts/licences/Apache-2.0.txt`(새 파일, 여기서 씀): Meslo 폰트에 딸린 Apache-2.0

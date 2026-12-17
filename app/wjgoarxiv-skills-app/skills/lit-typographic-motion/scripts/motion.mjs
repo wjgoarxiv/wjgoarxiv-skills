@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // lit-typographic-motion render CLI. Every render starts from <out>/treatment.json. The type path is
 // `make` (with the stills/sheet/video/perf stages and `gate`); the stage path is `stage`; `sound`
-// builds the generated bed and `look` records a look round. Exit codes: 0 OK, 10 no Chrome, 11 no
+// builds the generated bed, `rehearse` lays the copy on its planned clock before the board, and `look`
+// records a look round. Exit codes: 0 OK, 10 no Chrome, 11 no
 // WebGL2, 12 no ffmpeg for video, 13 QA gate FAIL, 14 runtime not pre-warmed, 15 font missing or
 // hash-mismatched, 16 treatment invalid, 17 stage contract, 18 stage nondeterministic, 19 stage
 // network request, 20 sound invalid (2 = usage).
@@ -28,7 +29,11 @@ usage:
   motion.mjs blender --out <dir> [--final]                        the offline Blender rung (render3d: blender): preview stills of
                                                                   <dir>/stage/scene.py, then with --final the plate in <dir>/stage/plate/
   motion.mjs sound --out <dir>                                    builds <dir>/sound/bed.wav from the treatment
-  motion.mjs look  --out <dir> --round N --answers <file>         records one look round in <dir>/look.json
+  motion.mjs rehearse --out <dir> [--html]                        lays every copy line on its planned clock from <dir>/treatment.json
+                                                                  (no render): <dir>/rehearsal.json, one REHEARSE line per line, with
+                                                                  --html <dir>/rehearsal.html, the words alone at their planned times
+  motion.mjs look  --out <dir> --round N --answers <file>         records one look round in <dir>/look.json (round 1 needs
+                   rehearsal: "<path>" in the answers)
                    (--blocked no-vision-tool when no image tool can be reached)
   motion.mjs gate  <dir>                                          reruns the full type-path gate on a render
   motion.mjs stills|sheet|video|perf <brief.json> --out <dir>     one type-path stage alone
@@ -52,7 +57,7 @@ function parse(argv) {
   const args = { _: [] };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    if (["--stills-only", "--word-timing", "--help", "-h", "--foreground", "--worker", "--strict", "--json", "--cover", "--final"].includes(a)) args[a.replace(/^-+/u, "")] = true;
+    if (["--stills-only", "--word-timing", "--help", "-h", "--foreground", "--worker", "--strict", "--json", "--cover", "--final", "--html"].includes(a)) args[a.replace(/^-+/u, "")] = true;
     else if (a.startsWith("--")) {
       args[a.slice(2)] = argv[i + 1];
       i += 1;
@@ -73,7 +78,7 @@ export async function main(argv, { env = process.env, stdout = process.stdout, s
   const pipeline = await import("../engine/node/pipeline.mjs");
   try {
     let result;
-    if (["stage", "cover", "sound", "look", "scaffold", "styles", "assets", "blender"].includes(mode)) {
+    if (["stage", "cover", "sound", "look", "scaffold", "styles", "assets", "blender", "rehearse"].includes(mode)) {
       if (!args.out) throw new BlockedError(EXIT.USAGE, `${mode} needs --out <dir>`);
       const out = path.resolve(args.out);
       if (mode === "assets") {
@@ -127,6 +132,9 @@ export async function main(argv, { env = process.env, stdout = process.stdout, s
           result = await renderStageDetached({ out, round: 1, cli: fileURLToPath(import.meta.url), mode: "blender", env, log });
           if (result.blocked) throw new BlockedError(result.code, result.message);
         }
+      } else if (mode === "rehearse") {
+        const { rehearseCommand } = await import("../engine/node/rehearse.mjs");
+        result = rehearseCommand({ out, html: Boolean(args.html) });
       } else if (mode === "sound") {
         const { soundCommand } = await import("../engine/node/sound-cli.mjs");
         result = await soundCommand({ out, env, log });

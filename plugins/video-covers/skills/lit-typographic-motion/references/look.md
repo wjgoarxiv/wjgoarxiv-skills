@@ -66,6 +66,7 @@ The values below are placeholders; `look` refuses them.
 ```json
 {
   "viewed": ["stills/sheet.png", "stills/beat-01.png", "stills/strip-01.png"],
+  "rehearsal": "<path to rehearsal.json from motion.mjs rehearse; round 1>",
   "weakestBeat": "<beat index; round 1>",
   "change": "<what you changed after round 1>",
   "aids": ["<optional notes that are not looking>"],
@@ -125,6 +126,9 @@ an open item the reply names.
 
 Rounds share one counter with the renders, 1 to 3.
 
+- **Rehearse first.** Before the board, run `motion.mjs rehearse --out <dir> [--html]`: it lays every copy line on its planned
+  clock and prints a `REHEARSE` line each, `short` when a line's planned window is under its reading floor. Fix the shorts, then
+  record the file as `rehearsal` in the round 1 answers; `look` refuses round 1 without it.
 - **Round 1** is always the board round: render with `--stills-only`, fix any board-check failure,
   look at the board and the stills, and record `weakestBeat` and `change`, then make that change before
   the full render. A preview (`preview: true`) is done here.

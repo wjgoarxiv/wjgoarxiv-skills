@@ -19,6 +19,7 @@ const SUPPORT_FOLDERS = { figures: ['lit-humanizer'], design: ['browser-drive', 
 // Files a plugin writes itself rather than copies: they carry no receipt row.
 const NATIVE_FILES = { 'video-covers': ['plugins/video-covers/hooks/hooks.json', 'plugins/video-covers/hooks/motion-hook.mjs',
   'plugins/video-covers/skills/lit-typographic-motion/engine/node/film-qa.mjs',
+  'plugins/video-covers/skills/lit-typographic-motion/engine/node/rehearse.mjs',
   'plugins/video-covers/skills/lit-typographic-motion/engine/node/blend.mjs',
   'plugins/video-covers/skills/lit-typographic-motion/engine/node/film-post.mjs',
   'plugins/video-covers/skills/lit-typographic-motion/engine/node/stage-lint.mjs',

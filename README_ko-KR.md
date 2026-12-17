@@ -25,8 +25,9 @@
 
 이 저장소에는 LitFamily용 콘텐츠 스킬 열 개가 들어 있습니다. LitFamily는 계획, 루프, 목표, 리뷰로 이어지는 같은 작업
 방식을 일곱 코딩 에이전트에 붙여 주는, 제가 만든 애드온 묶음입니다. 발표자료, 문서, 엑셀 통합 문서, 그림, 화면, 영상, README를 만들고, 필요한 것만
-골라 설치하며, LitFamily 제품 없이도 하나씩 따로 쓸 수 있습니다. Claude Code에는 전용 스킬이 다섯 개 더
-있습니다. 화면용 `ui-direction`과 `design-critique`, 영상용 `video`, `lit-strobe-reel`, `agentvfx`입니다.
+골라 설치하며, LitFamily 제품 없이도 하나씩 따로 쓸 수 있습니다. Claude에는 다른 에이전트에 없는 스킬이
+다섯 개 더 있습니다. 화면용 `ui-direction`과 `design-critique`(Claude Code와 Claude 앱), 영상용 `video`, `lit-strobe-reel`,
+`agentvfx`(Claude Code 전용)입니다.
 
 > [!TIP]
 > **한눈에 보기**
@@ -145,10 +146,10 @@ claude plugin install sheets@wjgoarxiv-skills
 | 측정 데이터 플롯 | `lit-scientific-visualization` (`figures`) | 논문용 플롯 |
 | 아이디어나 시스템 다이어그램 | `lit-diagram-drawer` (`figures`) | HTML/SVG, PNG, Office 호환 SVG |
 | 실제 장비 도면 | `lit-schematic` (`figures`) | 밀리미터 단위 SVG, 600 dpi 렌더 |
-| 화면을 만들기 전의 컨셉 | `ui-direction` (`design`, Claude Code 전용) | 고를 수 있는 방향 계약서 셋, 고른 방향을 고정한 world |
+| 화면을 만들기 전의 컨셉 | `ui-direction` (`design`, Claude Code와 Claude 앱) | 고를 수 있는 방향 계약서 셋, 고른 방향을 고정한 world |
 | 화면 | `frontend-ui-ux` (`design`) | 완성된 화면 |
 | 완성된 화면 점검 | `visual-qa` (`design`) | 스크린샷, 증거 목록, QA 보고서 |
-| 완성된 화면이 좋은지에 대한 판정 | `design-critique` (`design`, Claude Code 전용) | 근거가 달린 노트 최대 다섯 개, 이전 라운드와의 맹검 비교 |
+| 완성된 화면이 좋은지에 대한 판정 | `design-critique` (`design`, Claude Code와 Claude 앱) | 근거가 달린 노트 최대 다섯 개, 이전 라운드와의 맹검 비교 |
 | 영상인데 어떤 스킬인지 모를 때 | `video` (`video-covers`, Claude Code 전용) | 아래 네 스킬 가운데 맞는 하나를 골라 실행 |
 | 짧은 영상이나 커버 루프 | `lit-typographic-motion` (`video-covers`) | 영상이나 소리 없는 커버 루프 |
 | 분위기, 음악, 점멸 릴 | `lit-strobe-reel` (`video-covers`, Claude Code 전용) | 룩 다섯 가지(poster, dawn, nightglass, blueprint, acidscan) 가운데 하나로 만든, 소리까지 붙은 16:9 릴 |
@@ -591,6 +592,9 @@ Claude 앱(claude.ai와 데스크톱 앱)도 같은 마켓플레이스에서 플
   불려 옵니다.
 - **업데이트:** 동기화를 켜려면 Claude GitHub 앱에 저장소 접근 권한을 줘야 합니다. 권한 없이는 업데이트 확인을 씁니다.
 - **채팅마다 샌드박스가 새로 만들어집니다.** 채팅에서 처음 영상을 만들 때는 영상 런타임부터 그 자리에서 설치합니다.
+- **`wjgoarxiv-skills-app`에는 `video`, `lit-strobe-reel`, `agentvfx`가 없습니다.** 이 셋은 Blender나 agentvfx npm 엔진이
+  필요한데, 채팅 샌드박스에는 둘 다 없습니다. 앱에서 영상은 `lit-typographic-motion`이 만듭니다. `video-covers` 패밀리를
+  따로 설치하면 셋도 함께 들어오지만, 앱에서는 시험하지 않았습니다.
 - 앱에서 lit-xlsx, lit-docx, lit-pptx, lit-scientific-visualization, lit-schematic(P&ID와 컷어웨이), frontend-ui-ux,
   lit-typographic-motion이 파일을 만들고 자체 검사를 통과했습니다.
 - **스킬 이름이나 파일 형식을 함께 적으세요.** 앱에는 슬라이드(Claude Slides), 워드 파일(기본 `docx` 스킬), 페이지(Claude

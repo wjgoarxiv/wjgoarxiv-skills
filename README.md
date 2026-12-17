@@ -25,9 +25,9 @@ Claude marketplace carries the same name, so the install lines below use it.
 
 This repository holds ten content skills for LitFamily, my set of add-ons that brings one way of working (plans,
 loops, goals, reviews) to seven coding agents. They make decks, documents, Excel workbooks, figures, interfaces, films
-and READMEs, and you install only the ones you need. Each one also works without any LitFamily product. Claude Code
-also gets five skills of its own: `ui-direction` and `design-critique` for interfaces, and `video`, `lit-strobe-reel`
-and `agentvfx` for films.
+and READMEs, and you install only the ones you need. Each one also works without any LitFamily product. Claude also
+gets five skills the other agents lack: `ui-direction` and `design-critique` for interfaces (Claude Code and the Claude
+app), and `video`, `lit-strobe-reel` and `agentvfx` for films (Claude Code only).
 
 > [!TIP]
 > **In short**
@@ -146,10 +146,10 @@ skill's own `SKILL.md` names the handoff; the dashed one is just a pairing that 
 | A plot of measured data | `lit-scientific-visualization` (`figures`) | A publication plot |
 | A diagram of an idea or system | `lit-diagram-drawer` (`figures`) | HTML/SVG, PNG and Office-safe SVG |
 | A drawing of real equipment | `lit-schematic` (`figures`) | Millimetre-sized SVG and a 600 dpi render |
-| A concept for a page before it is built | `ui-direction` (`design`, Claude Code only) | Three direction contracts to pick from, and the pick as a locked world |
+| A concept for a page before it is built | `ui-direction` (`design`, Claude Code and the Claude app) | Three direction contracts to pick from, and the pick as a locked world |
 | An interface | `frontend-ui-ux` (`design`) | A built interface |
 | A check of a built page | `visual-qa` (`design`) | Screenshots, an evidence manifest, a QA report |
-| A verdict on whether a built page is good | `design-critique` (`design`, Claude Code only) | At most five notes with evidence, and a blind comparison with the round before |
+| A verdict on whether a built page is good | `design-critique` (`design`, Claude Code and the Claude app) | At most five notes with evidence, and a blind comparison with the round before |
 | Any video, when you are not sure which skill | `video` (`video-covers`, Claude Code only) | The right one of the four below, picked and loaded |
 | A short film or cover loop | `lit-typographic-motion` (`video-covers`) | A film or a silent cover loop |
 | A mood, music or strobe reel | `lit-strobe-reel` (`video-covers`, Claude Code only) | A 16:9 reel with sound in one of five looks (poster, dawn, nightglass, blueprint, acidscan) |
@@ -603,6 +603,9 @@ redrawn.</sub></p>
   skill twice.
 - **Updates:** sync asks for the Claude GitHub app's access to the repository; without it, use Check for updates.
 - **Each chat has a fresh sandbox.** The first film in a chat installs the film runtime there first.
+- **`wjgoarxiv-skills-app` leaves out `video`, `lit-strobe-reel` and `agentvfx`.** They need Blender or the agentvfx
+  npm engine, which the chat sandbox does not have. Films in the app come from `lit-typographic-motion`. A
+  `video-covers` family install still carries the three, and they were not tested in the app.
 - In the app, lit-xlsx, lit-docx, lit-pptx, lit-scientific-visualization, lit-schematic (a P&ID and a cutaway),
   frontend-ui-ux and lit-typographic-motion made their files and passed their own checks.
 - **Name the skill or the file type.** The app has its own tools for slides (Claude Slides), Word files (a built-in

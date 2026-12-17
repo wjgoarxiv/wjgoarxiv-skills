@@ -14,6 +14,8 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const BUNDLE = 'wjgoarxiv-skills-code';
 // The one path two families carry with different bytes; the decks copy names both lit-pptx and lit-docx.
 const PICK = { 'lib/office-runtime.mjs': 'decks' };
+// Skills the bundle leaves out: they need Blender or the agentvfx npm engine, which the app's chat sandbox lacks.
+export const APP_LEAVES_OUT = ['video', 'lit-strobe-reel', 'agentvfx'];
 
 const git = (args) => {
   const r = spawnSync('git', ['-C', root, ...args], { encoding: 'utf8', maxBuffer: 1 << 26 });
@@ -100,7 +102,8 @@ export function bundlePlugin() {
   const { families, files } = planBundle();
   const all = manifest(BUNDLE);
   const licenses = [...new Set(families.flatMap((f) => manifest(f).license.split(' AND ')))];
-  return [new Map([...files].map(([p, f]) => [p, join(root, 'plugins', f, p)])),
+  const kept = [...files].filter(([p]) => !APP_LEAVES_OUT.some((id) => p.startsWith(`skills/${id}/`)));
+  return [new Map(kept.map(([p, f]) => [p, join(root, 'plugins', f, p)])),
     { name: 'wjgoarxiv-skills-app', description: all.description, version: bundleVersion(), author: all.author, license: licenses.join(' AND '), keywords: all.keywords, skills: './skills' }];
 }
 

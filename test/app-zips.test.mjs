@@ -51,3 +51,13 @@ test('app/wjgoarxiv-skills-app is the current bundle: same files, same bytes, sa
   }
   assert.deepEqual(JSON.parse(readFileSync(join(dir, '.claude-plugin/plugin.json'), 'utf8')), plugin);
 });
+
+// video, lit-strobe-reel and agentvfx need Blender or the agentvfx npm engine, which the app's chat sandbox lacks.
+test('the app bundle leaves out the skills the app sandbox cannot run, and keeps every other skill', () => {
+  const [files] = bundlePlugin();
+  const ids = new Set([...files.keys()].filter((p) => /^skills\/[^/]+\/SKILL\.md$/u.test(p)).map((p) => p.split('/')[1]));
+  for (const id of ['video', 'lit-strobe-reel', 'agentvfx']) {
+    assert.ok(![...files.keys()].some((p) => p.startsWith(`skills/${id}/`)), `${id} is not in the app bundle`);
+  }
+  for (const id of ['ui-direction', 'design-critique', 'lit-typographic-motion', 'readme-studio']) assert.ok(ids.has(id), `${id} stays`);
+});

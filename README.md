@@ -1210,6 +1210,10 @@ throw away every cache already on disk.
   (edited after the move): `motion.mjs rehearse` lays the copy on its planned clock before the board, flags lines under
   their reading floor and writes a words-only page. `engine/node/look.mjs` and `SKILL.md` (edited after the move):
   round 1 of the look needs that rehearsal.
+- `skills/lit-typographic-motion/engine/node/stills.mjs` (edited after the move): the board and final renders also write
+  `stills/first-look.png`, 16 frames from the opening only. `engine/node/look.mjs`, `references/look.md`,
+  `references/studio.md` and `SKILL.md` (edited after the move): round 1 of the look records `firstLook`, the sentence a
+  blind reader gives from that sheet alone.
 
 `video-covers` 0.1.22:
 - `skills/lit-typographic-motion/fonts/licences/Apache-2.0.txt` (new, written here): the Apache-2.0 text for the Meslo

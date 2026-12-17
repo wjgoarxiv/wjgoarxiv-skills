@@ -1,6 +1,7 @@
 // The stills set both renderers write, the thing the look rounds are about: one full-size still per
 // beat midpoint, one transition strip per cut (the frames 6 before, at and 6 after the cut, side by
-// side at half size), a 12-frame contact sheet, and `stills/index.json` listing every file with its
+// side at half size), a 12-frame contact sheet, the opening-only first look (16 frames from the first 6 s, 4 x 4
+// with no labels), and `stills/index.json` listing every file with its
 // frames and SHA-256. The index's own SHA-256 is the "stills manifest" a look round is stamped with.
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -12,23 +13,38 @@ export const STILLS_DIR = "stills";
 export const INDEX_FILE = "index.json";
 export const STRIP_OFFSETS = Object.freeze([-6, 0, 6]);
 export const SHEET_FRAMES = 12;
+// The first look: one frame from the middle of each of `frames` equal slots across the first `spanSec` seconds
+// (the first third of a film shorter than 3 x spanSec), so a cold read judges the opening alone.
+export const FIRST_LOOK = Object.freeze({ frames: 16, spanSec: 6 });
 const GAP = 12;
 const GROUND = 30;
 
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const clampFrame = (f, count) => Math.max(0, Math.min(count - 1, f));
 
+/** The frames of the first look, strictly increasing and inside the film (pure). */
+export function firstLookFrames({ fps, frameCount }) {
+  const span = Math.min(FIRST_LOOK.spanSec, frameCount / fps / 3);
+  const out = [];
+  for (let k = 0; k < FIRST_LOOK.frames; k++) {
+    const f = Math.round(((k + 0.5) * span * fps) / FIRST_LOOK.frames);
+    out.push(Math.min(Math.max(f, k === 0 ? 0 : out[k - 1] + 1), Math.max(0, frameCount - 1)));
+  }
+  return out;
+}
+
 /**
  * Which frames the stills set needs. `beats` are { t0, t1 } in seconds; `cuts` are cut frames.
- * Returns { beats: [frame], strips: [[f-6, f, f+6]], sheet: [12 frames], poster, reduced, all: Set }.
+ * Returns { beats: [frame], strips: [[f-6, f, f+6]], sheet: [12 frames], firstLook: [16 frames], poster, reduced, all: Set }.
  */
 export function stillsPlan({ beats, fps, frameCount, cuts, posterBeat = null }) {
   const mids = beats.map((b) => clampFrame(Math.round(((b.t0 + b.t1) / 2) * fps), frameCount));
   const strips = cuts.map((c) => STRIP_OFFSETS.map((o) => clampFrame(c + o, frameCount)));
   const sheet = Array.from({ length: SHEET_FRAMES }, (_, k) => Math.round((k * (frameCount - 1)) / (SHEET_FRAMES - 1)));
   const pick = Number.isInteger(posterBeat) && posterBeat >= 0 && posterBeat < mids.length ? posterBeat : Math.floor(mids.length / 2);
-  const all = new Set([...mids, ...strips.flat(), ...sheet]);
-  return { beats: mids, strips, sheet, poster: mids[pick], reduced: mids[mids.length - 1], all };
+  const firstLook = firstLookFrames({ fps, frameCount });
+  const all = new Set([...mids, ...strips.flat(), ...sheet, ...firstLook]);
+  return { beats: mids, strips, sheet, firstLook, poster: mids[pick], reduced: mids[mids.length - 1], all };
 }
 
 /** Cut frames of a stage film: every beat boundary after the first, inside the film. */
@@ -64,6 +80,10 @@ export function sheetPng(frames, width, height) {
   const landscape = width >= height;
   return composeGrid(frames, width, height, landscape ? { cols: 4, tw: 480, th: 270 } : { cols: 6, tw: 270, th: 480 });
 }
+/** The first look: 4 x 4 tiles, the sheet's tile size, no labels. */
+export function firstLookPng(frames, width, height) {
+  return composeGrid(frames, width, height, width >= height ? { cols: 4, tw: 480, th: 270 } : { cols: 4, tw: 270, th: 480 });
+}
 export const stillPng = (rgba, width, height) => encodePng(rgbaToRgb(rgba, width, height), width, height, 3, { level: 6 });
 
 /**
@@ -82,6 +102,7 @@ export function writeStills({ out, plan, frames, width, height, fps, frameCount,
   plan.beats.forEach((f, i) => put(`beat-${String(i + 1).padStart(2, "0")}.png`, stillPng(frames.get(f), width, height), { kind: "beat", beat: i, frames: [f] }));
   plan.strips.forEach((fs, i) => put(`strip-${String(i + 1).padStart(2, "0")}.png`, stripPng(fs.map((f) => frames.get(f)), width, height), { kind: "strip", cut: i, frames: fs }));
   put("sheet.png", sheetPng(plan.sheet.map((f) => frames.get(f)), width, height), { kind: "sheet", frames: plan.sheet });
+  put("first-look.png", firstLookPng(plan.firstLook.map((f) => frames.get(f)), width, height), { kind: "first-look", frames: plan.firstLook });
   if (posterFile) entries.push({ file: path.relative(out, posterFile), sha256: sha256(readFileSync(posterFile)), kind: "poster", frames: [plan.poster] });
   const index = { schema: "litclaude.motion-stills/v1", path: renderPath, round, stillsOnly, width, height, fps, frameCount, files: entries };
   const bytes = Buffer.from(`${JSON.stringify(index, null, 2)}\n`);

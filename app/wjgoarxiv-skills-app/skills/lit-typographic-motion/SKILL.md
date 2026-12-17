@@ -93,7 +93,7 @@ The user has the right to choose the look. Before `treatment.json`, call `AskUse
 | `film.mp4` | H.264, BT.709 tags, `tv` range; 1920x1080 or 1080x1920; AAC 256k unless the treatment says none |
 | `preview.webp` / `.gif`, `poster.png`, `reduced-motion.png` | <= 3 MB loop; <= 1 MB poster; the settled final state |
 | `board.png` in `stills/` | The storyboard: one keyframe per shot with its time, layout, hand-off and hero move |
-| `stills/` | Beat stills, a strip per cut, a 12-frame sheet, `check.json` (board check), `index.json` |
+| `stills/` | Beat stills, a strip per cut, a 12-frame sheet, `first-look.png` (16 opening frames, 4 x 4, no labels), `check.json` (board check), `index.json` |
 | `treatment.json`, `look.json` | The plan, and every look round with the frames viewed |
 | `sound/`, `sound-cues.json` | The score, its stems or the track, and every cue against its cut |
 | `manifest.json`, `render.jsonl`, `gate-report.txt` | Run manifest, per-frame log, QA gate report |

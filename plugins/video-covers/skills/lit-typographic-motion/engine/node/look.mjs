@@ -140,6 +140,14 @@ function checkRehearsal(value, out) {
   return value.trim();
 }
 
+/** Round 1 of a film records the stranger's sentence from `stills/first-look.png` alone: { sentence, by: blind | self }. */
+function checkFirstLook(f) {
+  if (f === undefined || f === null || typeof f !== "object") refuse("round 1 needs firstLook: { sentence, by }, the sentence a stranger gives from stills/first-look.png alone, before the sheet (look.md, question 1)");
+  if (!["blind", "self"].includes(f.by)) refuse("firstLook.by must be blind (a fresh subagent that saw only first-look.png) or self");
+  if (typeof f.sentence !== "string" || !f.sentence.trim() || PLACEHOLDER.test(f.sentence)) refuse("firstLook.sentence must be the stranger's sentence from first-look.png, verbatim");
+  return { sentence: f.sentence.trim(), by: f.by };
+}
+
 /** Validate an answers document against the current stills set; returns the round record. */
 export function checkAnswers(doc, { round, stills, out }) {
   if (!doc || typeof doc !== "object") refuse("the answers file must be a JSON object");
@@ -174,15 +182,17 @@ export function checkAnswers(doc, { round, stills, out }) {
   const observed = answers.map((a) => a.observed.toLowerCase());
   if (new Set(observed).size !== observed.length) refuse("each answer needs its own observation; the same sentence is used twice");
   let rehearsal = null;
+  let firstLook = null;
   if (round === 1) {
     if (!cover) rehearsal = checkRehearsal(doc.rehearsal, out);
+    if (!cover) firstLook = checkFirstLook(doc.firstLook);
     if (!cover && !Number.isInteger(doc.weakestBeat)) refuse("round 1 must name the weakest beat (weakestBeat: its index)");
     if (typeof doc.change !== "string" || doc.change.trim().length < 12 || PLACEHOLDER.test(doc.change)) refuse("round 1 must say the change made (change)");
   }
   answers.sort((a, b) => a.q - b.q);
   const defects = checkDefects(doc.defects, { cover, stills, inSet });
   const critic = cover ? null : checkCritic(doc.critic, { required: registerOf(out) === "cinematic", inSet });
-  return { answers, viewed: [...new Set(doc.viewed)], ...(rehearsal ? { rehearsal } : {}), weakestBeat: doc.weakestBeat ?? null, change: doc.change ?? null, aids: Array.isArray(doc.aids) ? doc.aids.map(String) : [], ...(cover || defects.length ? { defects } : {}), ...(critic ? { critic } : {}) };
+  return { answers, viewed: [...new Set(doc.viewed)], ...(rehearsal ? { rehearsal } : {}), ...(firstLook ? { firstLook } : {}), weakestBeat: doc.weakestBeat ?? null, change: doc.change ?? null, aids: Array.isArray(doc.aids) ? doc.aids.map(String) : [], ...(cover || defects.length ? { defects } : {}), ...(critic ? { critic } : {}) };
 }
 
 /**

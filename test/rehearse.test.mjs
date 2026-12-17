@@ -157,7 +157,7 @@ function withBoard(fn) {
     rmSync(out, { recursive: true, force: true });
   }
 }
-const round1 = (extra = {}) => ({ viewed: FILES, answers: answers(), weakestBeat: 1, change: 'Moved the hop onto the beat.', ...extra });
+const round1 = (extra = {}) => ({ viewed: FILES, answers: answers(), weakestBeat: 1, change: 'Moved the hop onto the beat.', firstLook: { sentence: 'A lamp warms up in a dark room.', by: 'blind' }, ...extra });
 
 test('look refuses round 1 without a rehearsal, with a missing one, and records it when present', () => withBoard((check, out) => {
   assert.throws(() => check(round1()), /LOOK_REFUSED: round 1 needs the rehearsal/u);

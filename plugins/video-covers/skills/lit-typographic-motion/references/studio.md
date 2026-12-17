@@ -206,6 +206,8 @@ keyframe per shot with its number, time, layout and hand-off under it and its he
 shot's type zone dashed over the frame, and a header with the style, palette and the film's format,
 length and bed. On the stage path the same render runs the board check, the gate's text and style
 rules on the board frames, writes `stills/check.json` and prints the verdict on the board.
+Beside the board it writes `stills/first-look.png`: 16 frames, one from the middle of each equal slot across the
+first 6 s (the first third of a film under 18 s), tiled 4 x 4 with no labels, for a cold read of the opening alone.
 
 - Exit 0: open the board and every still with Read, record round 1 with its change, and render the
   film.

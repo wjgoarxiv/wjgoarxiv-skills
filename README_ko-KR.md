@@ -1188,6 +1188,9 @@ grok plugin install "<path to your wjgoarxiv-skills clone>/variants/litgrok/lit-
 - `skills/lit-typographic-motion/engine/node/rehearse.mjs`(여기서 씀), `skills/lit-typographic-motion/scripts/motion.mjs`
   (옮긴 뒤 고침): `motion.mjs rehearse`가 보드 전에 문구를 계획된 시각에 놓아 보고, 읽기 하한보다 짧은 줄을 짚고, 글자만
   나오는 페이지를 씁니다. `engine/node/look.mjs`, `SKILL.md`(옮긴 뒤 고침): 룩 1라운드에 그 리허설이 있어야 합니다.
+- `skills/lit-typographic-motion/engine/node/stills.mjs`(옮긴 뒤 고침): 보드와 최종 렌더가 도입부만 담은 16프레임짜리
+  `stills/first-look.png`도 씁니다. `engine/node/look.mjs`, `references/look.md`, `references/studio.md`, `SKILL.md`(옮긴 뒤
+  고침): 룩 1라운드가 그 시트만 본 맹검 독자의 한 문장을 `firstLook`으로 남깁니다.
 
 `video-covers` 0.1.22:
 - `skills/lit-typographic-motion/fonts/licences/Apache-2.0.txt`(새 파일, 여기서 씀): Meslo 폰트에 딸린 Apache-2.0

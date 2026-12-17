@@ -29,6 +29,10 @@ Answer all ten every round. Each answer names the frame it is about and what you
 1. A stranger would say this film is for: `<…>`. Ask a fresh subagent (the Agent tool) with only the
    contact sheet and the beat stills, never the request or the treatment, and record its sentence
    verbatim with `by: blind`. If no subagent can run, answer it yourself with `by: self`.
+   In round 1 ask it first with `stills/first-look.png` alone (16 frames from the opening, no labels),
+   before it sees the sheet, and record that sentence as `firstLook: { sentence, by }`; `look` refuses
+   round 1 without it. In round 2 compare it with the whole-film sentence and name a mismatch in subject
+   in `observed`.
 2. Does every beat show its `onScreen` plan?
 3. Is it rich enough? When the user gave reference frames, open them with Read and put the contact
    sheet beside them: the comparison is against those frames, never against a film you imagine. With
@@ -67,6 +71,7 @@ The values below are placeholders; `look` refuses them.
 {
   "viewed": ["stills/sheet.png", "stills/beat-01.png", "stills/strip-01.png"],
   "rehearsal": "<path to rehearsal.json from motion.mjs rehearse; round 1>",
+  "firstLook": { "sentence": "<the stranger's sentence from first-look.png alone; round 1>", "by": "<blind or self>" },
   "weakestBeat": "<beat index; round 1>",
   "change": "<what you changed after round 1>",
   "aids": ["<optional notes that are not looking>"],

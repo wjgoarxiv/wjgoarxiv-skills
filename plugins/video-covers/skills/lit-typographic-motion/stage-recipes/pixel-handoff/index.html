@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- Stage recipe: a hand-off through blocks. The day picture coarsens into blocks that double in size, swaps once to the
+     night picture at the peak, and that picture sharpens back. Read it with recipe.md; the treatment.json beside it is its film. -->
+<link rel="stylesheet" href="/lit/fonts.css">
+<link rel="stylesheet" href="/lit/style.css">
+<script src="/lit/style.js"></script>
+<script src="/lit/stage-kit.js"></script>
+<style>
+  html, body { width: 1920px; height: 1080px; }
+  #pic { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; image-rendering: pixelated; }
+  .shot { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; visibility: hidden; }
+  .type { display: flex; flex-direction: column; justify-content: center; }
+</style>
+</head>
+<body>
+<canvas id="pic" width="960" height="540"></canvas>
+<section class="shot" data-shot="0"><div class="type" data-zone="type"><p class="lit-headline lit-ink" data-copy="0"></p></div></section>
+<section class="shot" data-shot="1"><div class="type" data-zone="type"><p class="lit-headline lit-ink" data-copy="1"></p></div></section>
+<section class="shot" data-shot="2"><div class="type" data-zone="type"><p class="lit-headline lit-ink" data-copy="2"></p></div></section>
+<script>
+  const COPY = ["Warm hours, one picture.", "The cut is made of squares.", "Cold hours, another."];
+  const { define, shot, place, text, ease, at, rand, blockCut } = LitStage;
+  const BEATS = LitTimeline.beats;
+  const SHOTS = [...document.querySelectorAll(".shot")];
+  SHOTS.forEach((el, i) => place(el.querySelector(".type"), BEATS[i].layout, "type"));
+  for (const el of document.querySelectorAll("[data-copy]")) { el.textContent = COPY[Number(el.dataset.copy)]; text(el); }
+
+  // Two pictures at half size (the page scales them up with hard edges), each redrawn from t alone. Both end in the
+  // same paper strip, so the copy sits on the same ground before, during and after the hand-off.
+  const W = 960, H = 540, HORIZON = 390;
+  const layer = () => { const c = document.createElement("canvas"); c.width = W; c.height = H; return c; };
+  const day = layer(), night = layer(), pic = document.getElementById("pic");
+  const stars = (() => { const r = rand(5); return Array.from({ length: 46 }, () => [r() * W, r() * 300, 1 + r() * 2]); })();
+  const ridge = (g, color, base, amp, phase, shift) => {
+    g.fillStyle = color; g.beginPath(); g.moveTo(0, HORIZON);
+    for (let x = 0; x <= W; x += 16) g.lineTo(x, base + amp * Math.sin((x + shift) / 120 + phase));
+    g.lineTo(W, HORIZON); g.closePath(); g.fill();
+  };
+  const strip = (g) => { g.fillStyle = "#f1e6d2"; g.fillRect(0, HORIZON, W, H - HORIZON); };
+  function drawDay(t) {
+    const g = day.getContext("2d");
+    g.fillStyle = "#f3d9b1"; g.fillRect(0, 0, W, HORIZON);
+    g.fillStyle = "#c8502d"; g.beginPath(); g.arc(300 + 12 * t, 190 + 6 * t, 74, 0, Math.PI * 2); g.fill();
+    ridge(g, "#b88a5a", 330, 22, 0.4, 14 * t); ridge(g, "#8f6a44", 365, 16, 1.7, 30 * t);
+    strip(g);
+  }
+  function drawNight(t) {
+    const g = night.getContext("2d");
+    g.fillStyle = "#16254a"; g.fillRect(0, 0, W, HORIZON);
+    g.fillStyle = "#f4f1ea"; for (const [x, y, s] of stars) g.fillRect(Math.round(x), Math.round(y), s, s);
+    g.beginPath(); g.arc(640 - 8 * t, 150 + 4 * t, 52, 0, Math.PI * 2); g.fill();
+    ridge(g, "#0e1730", 335, 20, 0.9, 14 * t); ridge(g, "#0a1124", 368, 14, 2.4, 30 * t);
+    strip(g);
+  }
+
+  define({ width: 1920, height: 1080, fps: 60, duration: 9, render(t) {
+    const s = shot(t);
+    SHOTS.forEach((el, i) => { el.style.visibility = i === s.index ? "visible" : "hidden"; });
+    const type = SHOTS[s.index].querySelector(".type");
+    const e = s.enter(0.15);
+    type.style.opacity = String(s.index === SHOTS.length - 1 ? e : e * (1 - s.exit(0.3)));
+    type.style.transform = `translateY(${(1 - e) * 24}px)`;
+
+    drawDay(t); drawNight(t);
+    // One eased value drives the whole cut: day at p = 0, night at p = 1, the swap at the peak (half way).
+    const p = at(t, 3.4, 1.2, ease.inOutSine);
+    blockCut(day, night, p, { cell: 32, peak: 0.5, into: pic });
+  } });
+</script>
+</body>
+</html>

@@ -6,6 +6,7 @@
 // grid for every style, named per shot and mapped per format, so a story re-lays itself per format
 // instead of being cropped. The three styles with a `typePreset` mean the same on the type path.
 import { readFileSync } from "node:fs";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { matchesKeyword } from "../core/presets.mjs";
 import { contrastRatio, relativeLuminance } from "../core/util.mjs";
@@ -210,4 +211,87 @@ export function styleScript(style, format, treatment) {
     motion: style.motion, transitions: style.transitions, ground: style.ground, zones: zonesPx(format),
   };
   return `window.LitStyle = Object.freeze(${JSON.stringify(data)});\nwindow.LitTimeline = Object.freeze(${JSON.stringify(timeline)});\n`;
+}
+
+// ---- the hand-off board: `motion.mjs styles --out <dir> --transitions` ----
+// stills/transitions.png: orderReveal, blockCut and seamSplit (one row each) at p = 0, 0.25, 0.5, 0.75 and 1 between the
+// same two demo pictures, so a person can see what each does before using it. A tile is exactly the outgoing picture at
+// p = 0 and the incoming one at p = 1; the p value is written under each tile.
+export const TRANSITIONS_BOARD = Object.freeze({
+  rows: Object.freeze(["orderReveal", "blockCut", "seamSplit"]),
+  ps: Object.freeze([0, 0.25, 0.5, 0.75, 1]),
+  tile: Object.freeze([320, 180]),
+  gap: 12,
+  label: 18,
+});
+
+/**
+ * Run `expression` in a headless page that has the stage kit loaded and return its JSON value. The page holds nothing
+ * else and reaches nothing outside the machine. Throws a BlockedError (exit 10) when Chrome cannot start.
+ */
+export async function evaluateInKit(expression, { env = process.env } = {}) {
+  const { mkdtempSync, rmSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const { APP_ORIGIN, findChrome, launchWithLadder } = await import("./chrome.mjs");
+  const kit = fileURLToPath(new URL("../stage/stage-kit.js", import.meta.url));
+  const page = '<!doctype html><html><head><meta charset="utf-8"><script src="/lit/stage-kit.js"></script></head><body></body></html>';
+  const routes = (pathname) => (pathname === "/kit/index.html" ? { body: page, type: "text/html; charset=utf-8" } : pathname === "/lit/stage-kit.js" ? kit : null);
+  const profileRoot = mkdtempSync(path.join(tmpdir(), "lit-kit-"));
+  let session = null;
+  try {
+    ({ session } = await launchWithLadder({ chrome: findChrome(env), profileRoot, routes, softwareOnly: true }));
+    await session.navigate(`${APP_ORIGIN}/kit/index.html`);
+    for (let i = 0; i < 100; i++) {
+      if (await session.evaluate("Boolean(window.LitStage)").catch(() => false)) break;
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    return await session.evaluate(expression);
+  } finally {
+    await session?.close();
+    rmSync(profileRoot, { recursive: true, force: true });
+  }
+}
+
+const BOARD_PAGE = (b) => `(() => {
+  const [TW, TH] = ${JSON.stringify(b.tile)}, GAP = ${b.gap}, LABEL = ${b.label}, PS = ${JSON.stringify(b.ps)}, ROWS = ${JSON.stringify(b.rows)};
+  const layer = (draw) => { const c = document.createElement("canvas"); c.width = TW; c.height = TH; draw(c.getContext("2d")); return c; };
+  // The outgoing picture: warm paper, a ring and rising bars. The incoming one: deep teal, a grid of squares and a dot.
+  const out = layer((g) => {
+    g.fillStyle = "#f1e6d2"; g.fillRect(0, 0, TW, TH);
+    g.strokeStyle = "#b8452a"; g.lineWidth = 14; g.beginPath(); g.arc(TW * 0.5, TH * 0.5, 54, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = "#2b2b2b"; for (let i = 0; i < 6; i++) g.fillRect(24 + i * 20, TH - 20 - (14 + i * 9), 12, 14 + i * 9);
+  });
+  const inc = layer((g) => {
+    g.fillStyle = "#0e3b43"; g.fillRect(0, 0, TW, TH);
+    g.fillStyle = "#4cc3b4"; for (let y = 0; y < 5; y++) for (let x = 0; x < 9; x++) g.fillRect(22 + x * 30, 18 + y * 30, 18, 18);
+    g.fillStyle = "#f4f1ea"; g.beginPath(); g.arc(TW * 0.5, TH * 0.5, 16, 0, Math.PI * 2); g.fill();
+  });
+  const scratch = document.createElement("canvas"); scratch.width = TW; scratch.height = TH;
+  const el = document.createElement("canvas"); el.width = TW; el.height = TH;
+  const tiles = {
+    orderReveal: (p) => { const g = scratch.getContext("2d"); g.clearRect(0, 0, TW, TH); g.drawImage(out, 0, 0); LitStage.orderReveal(el, p, { source: inc, order: { box: { x: TW * 0.5 - 14, y: TH * 0.5 - 14, w: 28, h: 28 } }, softness: 0.25, rim: 1, rimColor: "#f4f1ea", cell: 4 }); g.drawImage(el, 0, 0); return scratch; },
+    blockCut: (p) => LitStage.blockCut(out, inc, p, { cell: 32, peak: 0.5 }),
+    seamSplit: (p) => LitStage.seamSplit(out, inc, p, { axis: "x", pivot: 0.5 }),
+  };
+  const board = document.createElement("canvas");
+  board.width = PS.length * TW + (PS.length + 1) * GAP; board.height = ROWS.length * (TH + LABEL) + (ROWS.length + 1) * GAP;
+  const g = board.getContext("2d");
+  g.fillStyle = "#1e1e1e"; g.fillRect(0, 0, board.width, board.height);
+  g.fillStyle = "#d8d4cc"; g.font = "12px sans-serif"; g.textBaseline = "top";
+  ROWS.forEach((name, r) => PS.forEach((p, c) => {
+    const x = GAP + c * (TW + GAP), y = GAP + r * (TH + GAP + LABEL);
+    g.drawImage(tiles[name](p), x, y);
+    g.fillText(name + "  p = " + p, x, y + TH + 4);
+  }));
+  return board.toDataURL("image/png").split(",")[1];
+})()`;
+
+/** Render the hand-off board to `<out>/stills/transitions.png`. Returns { file }. */
+export async function transitionsBoard({ out, env = process.env }) {
+  const { mkdirSync, writeFileSync } = await import("node:fs");
+  const base64 = await evaluateInKit(BOARD_PAGE(TRANSITIONS_BOARD), { env });
+  const file = path.join(out, "stills", "transitions.png");
+  mkdirSync(path.dirname(file), { recursive: true });
+  writeFileSync(file, Buffer.from(base64, "base64"));
+  return { file };
 }

@@ -15,6 +15,8 @@ export const USAGE = `lit-typographic-motion render CLI (LitClaude)
 
 usage:
   motion.mjs styles --out <dir> [--format 16:9|9:16]              the house-style gallery: one demo board per style
+  motion.mjs styles --out <dir> --transitions                     the stage kit's three hand-offs (orderReveal, blockCut, seamSplit)
+                                                                  at p = 0, 0.25, 0.5, 0.75, 1: <dir>/stills/transitions.png
   motion.mjs assets --out <dir> --url <link> [--cover]            a named product's real logo, README images and words:
                                                                   <dir>/stage/assets/ (cover/assets/), <dir>/product/, <dir>/product.json
   motion.mjs scaffold --out <dir>                                 writes <dir>/stage/index.html from the treatment
@@ -57,7 +59,7 @@ function parse(argv) {
   const args = { _: [] };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    if (["--stills-only", "--word-timing", "--help", "-h", "--foreground", "--worker", "--strict", "--json", "--cover", "--final", "--html"].includes(a)) args[a.replace(/^-+/u, "")] = true;
+    if (["--stills-only", "--word-timing", "--help", "-h", "--foreground", "--worker", "--strict", "--json", "--cover", "--final", "--html", "--transitions"].includes(a)) args[a.replace(/^-+/u, "")] = true;
     else if (a.startsWith("--")) {
       args[a.slice(2)] = argv[i + 1];
       i += 1;
@@ -91,7 +93,7 @@ export async function main(argv, { env = process.env, stdout = process.stdout, s
         result = asBlocked(() => scaffoldCommand({ out }));
       } else if (mode === "styles") {
         const { stylesCommand } = await import("../engine/node/gallery.mjs");
-        result = await stylesCommand({ out, format: args.format ?? "16:9", env, log });
+        result = await stylesCommand({ out, format: args.format ?? "16:9", transitions: Boolean(args.transitions), env, log });
       } else if (mode === "cover") {
         const cover = await import("../engine/node/cover.mjs");
         const round = Number(args.round ?? 1);

@@ -10,7 +10,7 @@ import { decodePng } from "./png.mjs";
 import { scaffoldHtml } from "./scaffold.mjs";
 import { renderStage } from "./stage.mjs";
 import { composeGrid } from "./stills.mjs";
-import { STYLE_IDS, readStyle } from "./styles.mjs";
+import { STYLE_IDS, readStyle, transitionsBoard } from "./styles.mjs";
 
 const COPY = ["작게 시작해서 끝까지", "One clock for every frame", "한 화면에 한 가지 생각", "Same house, every film"];
 
@@ -82,8 +82,14 @@ export function demoPage(treatment) {
 }
 
 /** Render the gallery: a board round per style, then one sheet of the four boards. */
-export async function stylesCommand({ out, format = "16:9", env = process.env, log = () => {} }) {
+export async function stylesCommand({ out, format = "16:9", transitions = false, env = process.env, log = () => {} }) {
   if (!["16:9", "9:16"].includes(format)) return { code: EXIT.USAGE, message: "--format is 16:9 or 9:16" };
+  // --transitions: the hand-off board of the stage kit (orderReveal, blockCut, seamSplit), not the style boards.
+  if (transitions) {
+    log("styles: rendering the hand-off board");
+    const { file } = await transitionsBoard({ out, env });
+    return { code: EXIT.OK, message: `TRANSITIONS: ${file}` };
+  }
   mkdirSync(out, { recursive: true });
   const boards = [];
   const verdicts = [];

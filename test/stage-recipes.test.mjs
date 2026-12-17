@@ -16,8 +16,8 @@ const read = (name, file) => readFileSync(join(recipesDir, name, file), 'utf8');
 const lint = (name) => lintStage(readPage(join(recipesDir, name, 'index.html')).text);
 const status = (result, rule) => result.findings.filter((f) => f.rule === rule).map((f) => f.status);
 
-test('the four recipes ship, each with a page, a treatment and a recipe note', () => {
-  assert.deepEqual(recipes, ['cut-paper', 'depth-field', 'line-write', 'type-in-scene']);
+test('the five recipes ship, each with a page, a treatment and a recipe note', () => {
+  assert.deepEqual(recipes, ['cut-paper', 'depth-field', 'line-write', 'pixel-handoff', 'type-in-scene']);
   for (const name of recipes) {
     const note = read(name, 'recipe.md');
     assert.ok(note.trim().split('\n').length <= 30, `${name}/recipe.md stays a few lines`);
@@ -62,7 +62,9 @@ for (const name of recipes) {
   });
 }
 
-test('each recipe shows its own language to the lint: eased stagger, a fade that adds to 1, blur from the depth kit', () => {
+test('each recipe shows its own language to the lint: eased stagger, a fade that adds to 1, blur from the depth kit, a hand-off driven by t', () => {
+  assert.deepEqual(status(lint('pixel-handoff'), 'handoff'), ['ok']);
+  assert.match(lint('pixel-handoff').findings.find((f) => f.rule === 'handoff').detail, /blockCut p from at\(t, 3\.4, 1\.2, ease\.inOutSine\)/u);
   assert.deepEqual(status(lint('line-write'), 'stagger'), ['ok']);
   assert.match(lint('line-write').findings[0].detail, /steps 0\.11 to 0\.39 s/u);
   assert.deepEqual(status(lint('cut-paper'), 'crossfade'), ['ok']);

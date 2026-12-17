@@ -1,5 +1,5 @@
 // stage-lint: reads a stage page's source and reports, as information only, three faults that first films
-// share: stagger steps that are all the same, a cross-fade whose two opacities add to more than 1, and one blur
+// share (and which hand-off helper it calls, with the source of its p): stagger steps that are all the same, a cross-fade whose two opacities add to more than 1, and one blur
 // value over every layer. Pure Node, no browser. It gates nothing: the exit code is 0 for any page it could open.
 //
 //   node stage-lint.mjs <stage/index.html | the stage folder> [--json]
@@ -10,6 +10,9 @@
 //              with a literal count; `const delay = <arithmetic in i>`
 //   crossfade  two neighbouring `X.style.opacity = <arithmetic in one variable>` (or setAttribute("opacity", ...))
 //              lines, one rising and one falling with that variable, evaluated across 0..1 with the kit's eases
+//   handoff    a call of orderReveal, blockCut or seamSplit (stage-kit.js): the helper and where its p comes from. It is "ok"
+//              when that expression reads the clock t (inline, or the const it names), "check" when it does not or cannot be
+//              read: a p that changes between two captures of one frame fails the determinism replay (exit 18)
 //   blur       blur(<n>px) literals in CSS and strings (a selector list or a loop counts as several layers),
 //              blur(${...}px) as computed per layer, and createDof() with the fstop passed to its render
 import { existsSync, readFileSync, statSync } from "node:fs";
@@ -116,6 +119,33 @@ function stagger(src) {
   return out.length ? out : [finding("stagger", "not readable", "no delay or start array, stagger() call or delay expression found")];
 }
 
+// The p argument of each hand-off helper call (orderReveal(el, p, ...), blockCut(out, inc, p, ...), seamSplit(out, inc, p, ...)).
+const HANDOFF_P = { orderReveal: 1, blockCut: 2, seamSplit: 2 };
+function topLevelArgs(src, open) {
+  const args = [];
+  let depth = 0, start = open + 1;
+  for (let i = open; i < src.length; i++) {
+    const ch = src[i];
+    if ("([{".includes(ch)) depth++;
+    else if (")]}".includes(ch)) { depth--; if (depth === 0) { args.push(src.slice(start, i).trim()); break; } } else if (ch === "," && depth === 1) { args.push(src.slice(start, i).trim()); start = i + 1; }
+  }
+  return args;
+}
+function handoff(src) {
+  const out = [];
+  for (const m of src.matchAll(/(?<![\w$.])(?:LitStage\.)?(orderReveal|blockCut|seamSplit)\s*\(/gu)) {
+    if (/\bfunction\s+$/u.test(src.slice(Math.max(0, m.index - 12), m.index))) continue;
+    const arg = topLevelArgs(src, m.index + m[0].length - 1)[HANDOFF_P[m[1]]];
+    if (arg === undefined) { out.push(finding("handoff", "check", `${m[1]}: no p argument found in the call`, lineOf(src, m.index))); continue; }
+    const named = /^[A-Za-z_$][\w$]*$/u.test(arg) ? new RegExp(`\\b(?:const|let|var)\\s+${arg.replace(/\$/gu, "\\$")}\\s*=\\s*([^;\\n]+)`, "u").exec(src) : null;
+    const expr = named ? named[1].trim() : arg;
+    out.push(/\bt\b/u.test(expr)
+      ? finding("handoff", "ok", `${m[1]} p from ${expr}`, lineOf(src, m.index))
+      : finding("handoff", "check", `${m[1]} p is ${expr}, not driven by t: the same frame must give the same p, so draw it from the clock (at(t, ...))`, lineOf(src, m.index)));
+  }
+  return out;
+}
+
 function crossfade(src) {
   const writes = [];
   for (const m of src.matchAll(/([A-Za-z_$][\w$.[\]]*)\.style\.opacity\s*=\s*([^;\n]+)/gu)) writes.push({ at: m.index, target: m[1], expr: m[2] });
@@ -184,7 +214,7 @@ export function lintStage(source) {
   const src = stripComments(String(source));
   const scripts = [...src.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/giu)];
   const readable = scripts.some((m) => m[1].trim().length > 0) || /<style/iu.test(src);
-  const findings = readable ? [...stagger(src), ...crossfade(src), ...blur(src)] : [finding("all", "not readable", "no inline script or style: the page keeps its code somewhere the lint does not read")];
+  const findings = readable ? [...stagger(src), ...crossfade(src), ...blur(src), ...handoff(src)] : [finding("all", "not readable", "no inline script or style: the page keeps its code somewhere the lint does not read")];
   return { readable, findings };
 }
 

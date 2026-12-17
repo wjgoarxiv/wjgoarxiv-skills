@@ -677,6 +677,129 @@
   }
   const wipe = (el, p, opts) => clipRect(el, p, opts);
 
+  // ---- hand-offs between two layers ----
+  // Three cuts between an outgoing and an incoming layer. The layers are same-size 2D canvases the page has already
+  // drawn for this frame, holding opaque pixels. Each is a pure function of p: exactly the outgoing picture at p = 0,
+  // exactly the incoming one at p = 1, and the same pixels for the same p, so a sub-frame capture repeats. Drive p
+  // from the clock (at(t, ...)), never from anything that changes between captures. blockCut and seamSplit paint into
+  // `into` (a canvas the page shows) or a canvas the kit keeps for that layer, and return it; orderReveal masks the
+  // incoming layer `el`, which sits over the outgoing one.
+  const ctx2d = (canvas) => canvas.getContext("2d", { willReadFrequently: true });
+  const keep = { block: new WeakMap(), seam: new WeakMap() };
+  function target(kind, layer, into) {
+    if (into) return into;
+    let c = keep[kind].get(layer);
+    if (!c) { c = document.createElement("canvas"); keep[kind].set(layer, c); }
+    if (c.width !== layer.width || c.height !== layer.height) { c.width = layer.width; c.height = layer.height; }
+    return c;
+  }
+  // The block averages of one layer at one block size, the grid anchored at (0, 0).
+  function blockAverage(data, w, h, size) {
+    const out = new Float32Array(data.length);
+    if (size === 1) { out.set(data); return out; }
+    for (let by = 0; by < h; by += size) {
+      for (let bx = 0; bx < w; bx += size) {
+        const x1 = Math.min(w, bx + size), y1 = Math.min(h, by + size);
+        const sum = [0, 0, 0, 0];
+        for (let y = by; y < y1; y++) for (let x = bx; x < x1; x++) { const o = (y * w + x) * 4; sum[0] += data[o]; sum[1] += data[o + 1]; sum[2] += data[o + 2]; sum[3] += data[o + 3]; }
+        const n = (x1 - bx) * (y1 - by);
+        for (let y = by; y < y1; y++) for (let x = bx; x < x1; x++) { const o = (y * w + x) * 4; out[o] = sum[0] / n; out[o + 1] = sum[1] / n; out[o + 2] = sum[2] / n; out[o + 3] = sum[3] / n; }
+      }
+    }
+    return out;
+  }
+  // blockCut(out, inc, p, { cell, peak, into }): the outgoing layer coarsens into blocks whose side doubles (1, 2, 4 ... cell),
+  // swaps to the incoming layer once, at p = peak, and that layer sharpens back. Between two sizes only those two sizes of the
+  // same layer mix; the grid origin stays at the top left.
+  function blockCut(out, inc, p, { cell = 64, peak = 0.5, into } = {}) {
+    if (!(peak > 0 && peak < 1)) throw new Error(`blockCut: peak must be between 0 and 1 (got ${peak})`);
+    const w = out.width, h = out.height;
+    const top = Math.max(1, Math.round(Math.log2(Math.max(2, cell))));
+    const q = clamp(p);
+    const layer = q < peak ? out : inc;
+    const l = (q < peak ? q / peak : 1 - (q - peak) / (1 - peak)) * top;
+    const lo = Math.min(top, Math.floor(l)), f = l - lo;
+    const data = ctx2d(layer).getImageData(0, 0, w, h).data;
+    const a = blockAverage(data, w, h, 2 ** lo);
+    const b = f > 0 && lo < top ? blockAverage(data, w, h, 2 ** (lo + 1)) : null;
+    const px = new Uint8ClampedArray(data.length);
+    for (let i = 0; i < px.length; i++) px[i] = Math.round(b ? a[i] + (b[i] - a[i]) * f : a[i]);
+    const dest = target("block", inc, into);
+    dest.getContext("2d").putImageData(new ImageData(px, w, h), 0, 0);
+    return dest;
+  }
+  // seamSplit(out, inc, p, { axis, pivot, into }): the outgoing layer parts along a line at `pivot` (a fraction of the width for
+  // axis "x", of the height for "y"), each half sliding out of the frame, and uncovers the incoming layer at its own scale.
+  function seamSplit(out, inc, p, { axis = "x", pivot = 0.5, into } = {}) {
+    if (axis !== "x" && axis !== "y") throw new Error(`seamSplit: axis must be x or y (got ${axis})`);
+    const w = out.width, h = out.height;
+    const dest = target("seam", inc, into);
+    const g = dest.getContext("2d");
+    g.imageSmoothingEnabled = false;
+    g.clearRect(0, 0, w, h);
+    g.drawImage(inc, 0, 0);
+    const q = clamp(p), at0 = clamp(pivot);
+    if (axis === "x") {
+      const x = Math.round(at0 * w), a = Math.round(q * x), b = Math.round(q * (w - x));
+      if (x > 0) g.drawImage(out, 0, 0, x, h, -a, 0, x, h);
+      if (w - x > 0) g.drawImage(out, x, 0, w - x, h, x + b, 0, w - x, h);
+    } else {
+      const y = Math.round(at0 * h), a = Math.round(q * y), b = Math.round(q * (h - y));
+      if (y > 0) g.drawImage(out, 0, 0, w, y, 0, -a, w, y);
+      if (h - y > 0) g.drawImage(out, 0, y, w, h - y, 0, y + b, w, h - y);
+    }
+    return dest;
+  }
+  const boxOf = (box, el) => {
+    if (typeof box.getBoundingClientRect !== "function") return { x: box.x, y: box.y, w: box.w, h: box.h };
+    const r = box.getBoundingClientRect(), e = el.getBoundingClientRect();
+    const sx = el.width / (e.width || el.width), sy = el.height / (e.height || el.height);
+    return { x: (r.left - e.left) * sx, y: (r.top - e.top) * sy, w: r.width * sx, h: r.height * sy };
+  };
+  // orderReveal(el, p, { source, order, softness, rim, rimColor, cell }): the incoming layer appears cell by cell where a per-cell
+  // arrival value falls below a moving threshold. `order` is { canvas } (its luminance is the arrival: dark arrives first), { box }
+  // (an element or { x, y, w, h }: cells arrive by distance from it) or omitted (left to right). `softness` is the share of the
+  // arrival range over which a cell fades in; `rim` (0..1) tints the cells that are arriving toward `rimColor`, and vanishes at
+  // p = 0 and p = 1. `source` is the unmasked incoming layer; without it `el` is its own source and the page redraws it first.
+  function orderReveal(el, p, { source, order, softness = 0.15, rim = 0, rimColor = "#ffffff", cell = 4 } = {}) {
+    const w = el.width, h = el.height;
+    const src = ctx2d(source ?? el).getImageData(0, 0, w, h).data;
+    const cols = Math.ceil(w / cell), rows = Math.ceil(h / cell);
+    const arrive = new Float32Array(cols * rows);
+    const map = order && typeof order.getContext === "function" ? { canvas: order } : order ?? {};
+    const lum = map.canvas ? ctx2d(map.canvas).getImageData(0, 0, map.canvas.width, map.canvas.height) : null;
+    const box = map.box ? boxOf(map.box, el) : null;
+    for (let cy = 0; cy < rows; cy++) {
+      for (let cx = 0; cx < cols; cx++) {
+        const x = Math.min(w - 1, cx * cell + cell / 2), y = Math.min(h - 1, cy * cell + cell / 2);
+        let v;
+        if (lum) {
+          const o = (Math.min(lum.height - 1, Math.floor((y / h) * lum.height)) * lum.width + Math.min(lum.width - 1, Math.floor((x / w) * lum.width))) * 4;
+          v = (0.2126 * lum.data[o] + 0.7152 * lum.data[o + 1] + 0.0722 * lum.data[o + 2]) / 255;
+        } else if (box) v = Math.hypot(Math.max(box.x - x, 0, x - (box.x + box.w)), Math.max(box.y - y, 0, y - (box.y + box.h)));
+        else v = x / w;
+        arrive[cy * cols + cx] = v;
+      }
+    }
+    let lo = Infinity, hi = -Infinity;
+    for (const v of arrive) { if (v < lo) lo = v; if (v > hi) hi = v; }
+    for (let i = 0; i < arrive.length; i++) arrive[i] = hi > lo ? (arrive[i] - lo) / (hi - lo) : 0;
+    const soft = Math.max(softness, 1e-4);
+    const q = clamp(p), theta = q * (1 + soft);
+    const tint = (() => { const c = document.createElement("canvas"); c.width = c.height = 1; const g = c.getContext("2d"); g.fillStyle = rimColor; g.fillRect(0, 0, 1, 1); return g.getImageData(0, 0, 1, 1).data; })();
+    const px = new Uint8ClampedArray(src.length);
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const a = q <= 0 ? 0 : q >= 1 ? 1 : clamp((theta - arrive[Math.floor(y / cell) * cols + Math.floor(x / cell)]) / soft);
+        const bump = rim * 4 * a * (1 - a), o = (y * w + x) * 4;
+        for (let k = 0; k < 3; k++) px[o + k] = Math.round(src[o + k] + (tint[k] - src[o + k]) * bump);
+        px[o + 3] = Math.round(src[o + 3] * a);
+      }
+    }
+    ctx2d(el).putImageData(new ImageData(px, w, h), 0, 0);
+    return el;
+  }
+
   // ---- the house style and the shot timeline ----
   // The renderer serves both as /lit/style.js (window.LitStyle, window.LitTimeline), written from the
   // treatment, so the page and the gate read one timeline and one set of zones. Read lazily: the page
@@ -816,6 +939,7 @@
     ease, cubicBezier, spring, kf, stagger, seq, at, rand,
     splitText, drawPath, morph,
     clipRect, clipCircle, maskLinear, wipe,
+    orderReveal, blockCut, seamSplit,
     mix, rgba,
     clamp, lerp, invLerp, remap, smoothstep,
     shot, zone, place, tokens, plate, clip,

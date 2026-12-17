@@ -1217,6 +1217,10 @@ throw away every cache already on disk.
 - `skills/lit-typographic-motion/engine/node/score.mjs`, `skills/lit-typographic-motion/engine/node/sound.mjs`,
   `engine/node/treatment.mjs`, `references/sound.md` and `references/treatment.md` (edited after the move): an event may
   carry `pan: [[t, x], ...]` and its sound then follows the object across the frame; `sound-cues.json` records `panPath`.
+- `skills/lit-typographic-motion/engine/stage/stage-kit.js`, `skills/lit-typographic-motion/engine/node/gallery.mjs`,
+  `engine/node/styles.mjs`, `scripts/motion.mjs` and `references/stage.md` (edited after the move): three hand-offs
+  between two layers, `orderReveal`, `blockCut` and `seamSplit`, and a `motion.mjs styles --transitions` board.
+  `engine/node/stage-lint.mjs` (written here) lists each one a page calls; `stage-recipes/pixel-handoff/` uses `blockCut`.
 
 `video-covers` 0.1.22:
 - `skills/lit-typographic-motion/fonts/licences/Apache-2.0.txt` (new, written here): the Apache-2.0 text for the Meslo

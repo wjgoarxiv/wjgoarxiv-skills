@@ -88,6 +88,8 @@ Every primitive is a pure function of its inputs. `LitStage` holds them all.
   `wipe(el, p, { from })` is the same reveal.
 - `clipCircle(el, p, { x, y })` opens an iris from `x`% `y`%.
 - `maskLinear(el, p, { angle, feather })` makes a soft-edged reveal along an angle.
+- Hand-offs between two layers (below): `orderReveal(el, p, { order, softness, rim })`,
+  `blockCut(out, inc, p, { cell, peak })` and `seamSplit(out, inc, p, { axis, pivot })`.
 - `mix(a, b, t, { space })` blends two colours in oklab (default) or sRGB:
   `el.style.background = mix(<colour a>, <colour b>, p);`. `rgba(colour, alpha)` sets alpha.
 - `clamp`, `lerp`, `invLerp`, `remap(x, a, b, c, d)` and `smoothstep(a, b, x)` for arithmetic.
@@ -229,9 +231,34 @@ The QA replay reads DOM text in a separate browser and never touches the master 
   on macOS) and is held to the same determinism replay; when the GPU rung cannot start or has no
   WebGL, the render falls back to the software rung and the report and manifest say so (`depth.md`).
 
+## Hand-offs between two layers
+
+`orderReveal`, `blockCut` and `seamSplit` cut from an outgoing picture to an incoming one when the two are
+canvases you draw yourself (same size, opaque pixels, redrawn from `t` each frame). Each is exactly the
+outgoing picture at `p = 0`, exactly the incoming one at `p = 1`, and a pure function of `p`, so a sub-frame
+capture repeats; drive `p` from the clock (`at(t, 3.4, 1.2, ease.inOutSine)`), never from state that changes
+between captures (the determinism replay exits 18 on that). They use the page's canvas and no network.
+
+- `blockCut(out, inc, p, { cell, peak, into })`: the outgoing layer coarsens into blocks whose side doubles up
+  to `cell`, swaps to the incoming layer once at `p = peak`, and that layer sharpens back. Only neighbouring
+  block sizes of the same layer mix, and the grid origin stays at the top left. Paints into `into` (or a canvas
+  the kit keeps) and returns it. `stage-recipes/pixel-handoff` uses it.
+- `seamSplit(out, inc, p, { axis, pivot, into })`: the outgoing layer parts along a line at `pivot` (a fraction
+  of the width for `x`, of the height for `y`), each half sliding out of the frame, and uncovers the incoming
+  layer at its own scale.
+- `orderReveal(el, p, { source, order, softness, rim, rimColor, cell })`: the incoming layer `el` (over the
+  outgoing one) appears cell by cell where a per-cell arrival value falls below a moving threshold. `order` is
+  `{ canvas }` (luminance: dark arrives first), `{ box }` (an element or `{ x, y, w, h }`: cells arrive by
+  distance from it) or nothing (left to right). `softness` is the share of the arrival range a cell fades in
+  over, `rim` (0 to 1) tints the arriving edge toward `rimColor`. Pass the unmasked layer as `source`;
+  without it `el` is its own source and must be redrawn before each call.
+
+`motion.mjs styles --out <dir> --transitions` writes `stills/transitions.png`: each helper at p = 0, 0.25, 0.5, 0.75
+and 1, one row each. `stage-lint` lists each helper a page calls and where its `p` comes from (`handoff`).
+
 ## Recipes and the lint
 
-Before drawing a first film, read the one worked page that matches its language in `stage-recipes/`: `line-write` (a drawn line that writes on, with eased and varied stagger), `cut-paper` (flat shapes that overlap and hide one another, and a cross-dissolve whose two opacities add to 1), `depth-field` (a 2.5D scene on the depth kit, blur growing with distance from the focal plane) and `type-in-scene` (words occluded by and lit with the scene). Each folder holds `index.html`, the `treatment.json` it is a film of and a `recipe.md` with the numbers that make it work. `node "$SKILL_ROOT/engine/node/stage-lint.mjs" <dir>/stage` reads a page and reports, as information only, equal stagger steps across four or more elements, a cross-fade whose opacities add to more than 1.05 at the midpoint, and one blur value over every layer; it says "not readable" for a page written another way and gates nothing.
+Before drawing a first film, read the one worked page that matches its language in `stage-recipes/`: `line-write` (a drawn line that writes on, with eased and varied stagger), `cut-paper` (flat shapes that overlap and hide one another, and a cross-dissolve whose two opacities add to 1), `depth-field` (a 2.5D scene on the depth kit, blur growing with distance from the focal plane), `pixel-handoff` (one picture handing off to another through `blockCut`) and `type-in-scene` (words occluded by and lit with the scene). Each folder holds `index.html`, the `treatment.json` it is a film of and a `recipe.md` with the numbers that make it work. `node "$SKILL_ROOT/engine/node/stage-lint.mjs" <dir>/stage` reads a page and reports, as information only, equal stagger steps across four or more elements, a cross-fade whose opacities add to more than 1.05 at the midpoint, and one blur value over every layer, and lists each hand-off helper a page calls with where its `p` comes from; it says "not readable" for a page written another way and gates nothing.
 
 ## Commands
 

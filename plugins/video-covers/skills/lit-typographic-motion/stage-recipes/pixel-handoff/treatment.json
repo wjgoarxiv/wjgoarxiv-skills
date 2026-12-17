@@ -1,0 +1,165 @@
+{
+  "request": "A quiet, simple film in paper style, 9 seconds: a sunlit landscape that hands off to the same hills in the dark, through chunky pixels.",
+  "genre": "other",
+  "path": "stage",
+  "pathReason": "The film hands one drawn picture off to another through blocks, which needs a canvas the type engine does not have.",
+  "style": "paper",
+  "idea": "Warm hills crumble into growing squares and rebuild under a night sky.",
+  "audience": "People who like crisp, digital-meets-paper motion",
+  "channel": "A project page, watched on a laptop with sound",
+  "format": "16:9",
+  "formatReason": "A project page plays wide.",
+  "durationSec": 9,
+  "fps": 60,
+  "register": "minimal",
+  "beats": [
+    {
+      "t0": 0,
+      "t1": 3,
+      "purpose": "Set up: the morning landscape",
+      "onScreen": "A terracotta sun over two drifting paper ridges above a cream strip of paper",
+      "motion": "The sun and ridges drift slowly",
+      "sound": "A soft pad opens",
+      "layout": "stage",
+      "hero": "The sun drifts above the ridges",
+      "transition": "cut",
+      "lines": [
+        0
+      ]
+    },
+    {
+      "t0": 3,
+      "t1": 6,
+      "purpose": "Turn: the picture changes through blocks",
+      "onScreen": "The morning picture breaks into growing blocks, then the night picture appears in coarse blocks and sharpens",
+      "motion": "One eased value runs the blocks up to 32 px and back down; the swap happens once, at the peak",
+      "sound": "A tap as the blocks swap",
+      "layout": "hero",
+      "hero": "The picture breaks into growing blocks and resolves as night",
+      "transition": "cut",
+      "lines": [
+        1
+      ]
+    },
+    {
+      "t0": 6,
+      "t1": 9,
+      "purpose": "Payoff: the night landscape",
+      "onScreen": "A pale moon and stars over the same two ridges in dark tones above the same cream strip",
+      "motion": "The moon and ridges drift slowly",
+      "sound": "The pad settles on its last chord",
+      "layout": "stage",
+      "hero": "The moon drifts above the dark ridges",
+      "transition": "end",
+      "lines": [
+        2
+      ]
+    }
+  ],
+  "story": {
+    "expect": "The viewer expects a fade or a wipe from the warm picture to the dark one.",
+    "turn": "The picture itself breaks into growing blocks and resolves as another picture, with no frame holding both.",
+    "beat": 1,
+    "payoff": "The same hills sit under a night sky."
+  },
+  "protagonist": {
+    "name": "The hills",
+    "kind": "object",
+    "look": "Two layers of flat coloured paper above a cream strip, filling the upper two thirds of the frame",
+    "acts": [
+      {
+        "beat": 0,
+        "action": "Drift under the sun in day colours"
+      },
+      {
+        "beat": 1,
+        "action": "Break into growing blocks and resolve in night colours"
+      },
+      {
+        "beat": 2,
+        "action": "Keep drifting under a moon and stars"
+      }
+    ]
+  },
+  "motif": {
+    "image": "A square block of pixels that doubles in size",
+    "why": "The doubling block is the cut itself, so the change reads as a thing that happens to the picture, not a fade laid over it"
+  },
+  "subject": {
+    "name": "A landscape that changes pictures through blocks",
+    "source": "invented",
+    "specifics": [
+      "Block sides double 1, 2, 4, 8, 16, 32 px and back",
+      "One swap, at the peak, with no frame holding both pictures",
+      "The same ridges and paper strip before and after"
+    ]
+  },
+  "visualDevices": [
+    {
+      "kind": "shape",
+      "role": "subject",
+      "beats": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "kind": "illustration",
+      "role": "support",
+      "beats": [
+        0,
+        1,
+        2
+      ]
+    }
+  ],
+  "typePlan": {
+    "faces": [
+      "Pretendard"
+    ],
+    "hierarchy": "Pretendard headline on a paper strip, one short line per shot",
+    "maxWordsOnScreen": 6
+  },
+  "sound": {
+    "mode": "generated",
+    "plan": "A soft-keys bed under the drift, a tap when the blocks swap.",
+    "palette": {
+      "timbre": "soft-keys",
+      "key": "F",
+      "mode": "major",
+      "tempo": 96
+    },
+    "events": [
+      {
+        "t": 3.9,
+        "on": "the blocks swap from the morning picture to the night picture",
+        "kind": "tap"
+      },
+      {
+        "t": 5.6,
+        "on": "the moon settles above the ridge",
+        "kind": "chime"
+      },
+      {
+        "t": 7.4,
+        "on": "a star blinks near the moon",
+        "kind": "tap"
+      }
+    ]
+  },
+  "copy": {
+    "source": "invented",
+    "lines": [
+      "Warm hours, one picture.",
+      "The cut is made of squares.",
+      "Cold hours, another."
+    ]
+  },
+  "inventions": [
+    "A landscape that changes pictures through blocks (the two pictures)",
+    "The three copy lines"
+  ],
+  "ambition": "The cut is one eased value through blocks that double and halve, so it reads as the picture itself changing and never as a fade.",
+  "seed": 13
+}

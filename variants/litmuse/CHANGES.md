@@ -262,3 +262,10 @@ hands a `lit` route over to the copy. LitMuse's installer, updates and uninstall
   OUTLINE_TEXT_COLLISION and two SEQUENCE_UNANSWERED.
 - lit-schematic is unchanged. This edition's kit is an earlier, smaller generation whose drawings carry no port or
   part markers, and the four new checks read those markers; porting them means porting the newer kit first.
+
+## 2026-12-17: sequence rule in lit-diagram-drawer
+
+- lit-diagram-drawer: `SKILL.md` now states the rules this edition's checker already applies: every sequence request
+  gets a later reply on the same pair of lifelines (SEQUENCE_UNANSWERED) unless marked `data-async="true"`, and text
+  keeps 4 px from a boundary stroke (OUTLINE_TEXT_COLLISION). Both codes are in the failure-code list with their fix.
+- Checked: `grep` finds both codes in `scripts/visual-quality.mjs`, the checker this skill runs.

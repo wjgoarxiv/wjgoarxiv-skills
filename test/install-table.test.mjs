@@ -87,6 +87,26 @@ test('the per-harness notes carry every stub line block, word for word, for lit-
   }
 });
 
+// A product user reads the product's own command first; the hand lines follow, folded, for use without the product.
+test('each harness with a product command shows it before its folded hand lines', () => {
+  for (const f of READMES) {
+    const md = read(f).toString('utf8');
+    for (const h of HARNESSES.filter((x) => lines[x].cli)) {
+      const start = md.indexOf(`\n### ${h}\n`);
+      assert.ok(start >= 0, `${f}: ${h} section`);
+      const body = start + h.length + 6;
+      const end = md.slice(body).search(/^##{1,2} /mu);
+      const section = md.slice(start, end < 0 ? undefined : body + end);
+      const at = section.indexOf('```bash\n' + fill(lines[h].cli, 'lit-pptx', 'decks').join('\n') + '\n```');
+      assert.ok(at >= 0, `${f}: ${h} has its product command block`);
+      const details = section.indexOf('<details>');
+      assert.ok(details < 0 || at < details, `${f}: ${h} product command comes before the first <details>`);
+      const hand = section.indexOf('```bash\n' + fill(lines[h].install, 'lit-pptx', 'decks').join('\n') + '\n');
+      assert.ok(hand > at && section.lastIndexOf('<details>', hand) > at, `${f}: ${h} hand lines sit in a <details> after it`);
+    }
+  }
+});
+
 test('every folder the lines name exists here for every moved skill', () => {
   for (const [family, id] of moved) {
     for (const h of HARNESSES) {

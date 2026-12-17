@@ -34,8 +34,9 @@
 > - **스킬이 실제 파일을 만듭니다.** `.pptx`, `.docx`, PNG/SVG/PDF, HTML, WebP/MP4, `.xlsx`를 만들고, 넘기기 전에 직접
 >   검사합니다. [사용 예](#사용-예)에서 결과를 볼 수 있습니다.
 > - **Claude Code:** [빠른 시작](#빠른-시작)에서 패밀리 하나를 설치합니다. **Claude 앱:** [Claude 앱](#claude-앱)에서
->   플러그인 하나를 설치합니다. **다른 에이전트:** 한 번 클론하고 폴더 하나만 복사합니다.
->   [하네스별로 스킬 하나 설치하기](#하네스별로-스킬-하나-설치하기)를 보세요.
+>   플러그인 하나를 설치합니다. **다른 에이전트:** 쓰고 있는 LitFamily 제품이 명령 한 줄로 설치합니다.
+>   [이미 LitFamily 제품을 쓰고 있다면](#이미-litfamily-제품을-쓰고-있다면)을 보세요. 제품이 없으면 한 번 클론하고 폴더
+>   하나만 복사합니다. [하네스별로 스킬 하나 설치하기](#하네스별로-스킬-하나-설치하기)를 보세요.
 
 ## 어디서 시작할까
 
@@ -43,12 +44,45 @@
 | --- | --- | --- |
 | 스킬마다 무엇을 만드는지 보기 | 스킬 표와 패밀리 그림 보기 | [만들 수 있는 것](#만들-수-있는-것) |
 | 실제 결과부터 보기 | P&ID, 설비 컷어웨이, 그래프와 각각을 만든 요청 | [사용 예](#사용-예) |
+| 쓰고 있는 LitFamily 제품으로 설치 | 제품의 `extensions install` 명령 실행 | [이미 LitFamily 제품을 쓰고 있다면](#이미-litfamily-제품을-쓰고-있다면) |
 | Claude Code에 설치 | 마켓플레이스 추가, 패밀리 하나 설치 | [빠른 시작](#빠른-시작) |
 | Claude 앱(claude.ai, 데스크톱)에 설치 | 사용자 지정에서 마켓플레이스 추가, 플러그인 하나 설치 | [Claude 앱](#claude-앱) |
-| 다른 하네스에 설치 | 한 번 클론, 폴더 하나 복사 | [하네스별로 스킬 하나 설치하기](#하네스별로-스킬-하나-설치하기) |
-| 복사본 업데이트·제거 | 같은 줄을 다시 돌리거나 옆으로 옮기기 | [업데이트와 제거](#업데이트와-제거) |
+| 제품 없이 다른 하네스에 설치 | 한 번 클론, 폴더 하나 복사 | [하네스별로 스킬 하나 설치하기](#하네스별로-스킬-하나-설치하기) |
+| 복사본 업데이트·제거 | 제품의 `update`나 `remove` 실행, 또는 같은 줄을 다시 돌리기 | [업데이트와 제거](#업데이트와-제거) |
 | 에디션의 출처 알기 | 원본 커밋과 바뀐 점 보기 | [동작 방식](#동작-방식) |
 | 이 저장소 관리 | 구성, 고친 파일, 규칙, 검사 | [참고 자료](#참고-자료) |
+
+## 이미 LitFamily 제품을 쓰고 있다면
+
+LitFamily 제품에는 모두 `extensions` 명령이 있어서, 이 스킬들을 그 제품의 에이전트에 설치해 줍니다. 제품이 이 저장소를
+따로 받아 두고, 같은 이름의 스킬이 있는지 먼저 살피고, 옛 복사본은 덮어쓰지 않고 옆으로 옮긴 뒤 설치 기록을 남깁니다.
+그래서 직접 클론하거나 복사할 것이 없습니다. 무언가를 바꾸는 명령은 `--yes`를 붙이기 전까지 할 일만 보여 줍니다.
+
+| 제품 | 에이전트 | 명령 | 설치되는 것 |
+| --- | --- | --- | --- |
+| LitClaude | Claude Code | `npx @litfamily/litclaude extensions` | 스킬이 든 패밀리 플러그인(`claude plugin install`로) |
+| LitCodex | Codex CLI | `npx @litfamily/litcodex extensions` | `variants/litcodex/<id>/`를 Codex의 skills 폴더에 |
+| LitOpenCode | OpenCode | `npx @litfamily/litopencode extensions` | `variants/litopencode/<id>/`를 포인터 폴더 자리에 |
+| LitGrok | Grok Build | `npx @litfamily/litgrok extensions` | `variants/litgrok/<id>/`를 Grok 플러그인으로 |
+| LitMuse | Muse Code | `npx @litfamily/litmuse extensions` | `variants/litmuse/<id>/`를 `muse skills install`로 |
+| LitGravity | Antigravity CLI | `npx @litfamily/litgravity extensions` | `variants/litgravity/<id>/`를 agy 사용자 스킬에(`--project`면 이 작업 공간에) |
+| LitHermes | Hermes Agent | `npx @litfamily/lithermes extensions` | `variants/lithermes/<id>/`를 Hermes 프로필의 skills에 |
+
+`litcodex` 자리에 쓰는 제품의 이름을 넣습니다.
+
+```bash
+npx @litfamily/litcodex extensions install lit-pptx --yes
+npx @litfamily/litcodex extensions install --family figures --yes
+npx @litfamily/litcodex extensions install --all --yes
+npx @litfamily/litcodex extensions list
+```
+
+위에서부터 스킬 하나, 패밀리 하나, 열 개 전부를 설치하고, 마지막 줄은 설치된 것을 보여 줍니다. 먼저 할 일을 보려면
+`--yes`를 빼고 실행합니다. 2026-12-17에 각 제품 1.1.0으로 임시 홈 폴더에서 설치, 업데이트, 제거를 돌려 확인했습니다.
+제품이 받아 둔 저장소 대신 내 클론에서 설치하려면 `--from <path to your wjgoarxiv-skills clone>`을 붙입니다. Claude
+전용 스킬 다섯 개(`ui-direction`, `design-critique`, `video`, `lit-strobe-reel`, `agentvfx`)는 이 열 개에 들어 있지
+않고, Claude Code에서는 각자의 패밀리 플러그인과 함께 설치됩니다. 업데이트와 제거는
+[업데이트와 제거](#업데이트와-제거)에 있습니다.
 
 ## 빠른 시작
 
@@ -484,7 +518,9 @@ OpenCode에서는 복사본이 같은 이름의 LitOpenCode 안내 폴더 자리
 ### Claude Code
 
 Claude Code에서는 패밀리를 이 마켓플레이스의 플러그인으로 받으므로, 쓰는 패밀리만 골라 설치하면 됩니다. 확인 명령과
-설치 명령은 [빠른 시작](#빠른-시작)에 있습니다.
+설치 명령은 [빠른 시작](#빠른-시작)에 있습니다. LitClaude가 있으면
+`npx @litfamily/litclaude extensions install lit-pptx --yes`가 필요할 때 마켓플레이스를 추가하고, 스킬이 든 패밀리
+플러그인(여기서는 `decks`)을 `claude plugin install`로 설치합니다.
 
 <details>
 <summary>단계마다 하는 일과 바뀌는 것</summary>
@@ -587,6 +623,17 @@ Codex는 자기 `skills` 폴더와 `~/.agents/skills`, 그리고 프로젝트의
 같은 이름의 스킬은 그 이름을 가진 폴더마다 한 번씩 목록에 올리고, 스킬 폴더 안에 중첩된 `SKILL.md`도 올리기 때문에,
 복사는 이미 차 있는 폴더에는 절대 들어가지 않습니다.
 
+LitCodex가 있으면 아무 폴더에서나 아래 두 줄을 실행합니다. 첫 줄은 할 일을 보여 주기만 하고 아무것도 바꾸지 않습니다. 둘째 줄은 위의 네 곳을 살피고, 옛 복사본을
+`extension-backups/`로 옮긴 뒤 에디션을 복사하고 영수증을 씁니다. 그다음 Codex 세션을 새로 시작합니다.
+
+```bash
+npx @litfamily/litcodex extensions install lit-pptx
+npx @litfamily/litcodex extensions install lit-pptx --yes
+```
+
+<details>
+<summary>제품 없이: 폴더를 직접 복사</summary>
+
 <details>
 <summary>단계마다 하는 일과 바뀌는 것</summary>
 
@@ -619,11 +666,24 @@ cx="${CODEX_HOME:-$HOME/.codex}"; [ -f "$cx/skills/lit-pptx/SKILL.md" ] && print
 
 </details>
 
+</details>
+
 ### OpenCode
 
 OpenCode는 `~/.config/opencode/skills`, `~/.agents/skills`, `~/.claude/skills`와 프로젝트의 `.opencode/`, `.agents/`,
 `.claude/` 스킬을 읽고, 이름 하나에 스킬 하나만 둡니다. 그래서 확장은 같은 이름의 LitOpenCode 안내 폴더 자리에
 들어갑니다.
+
+LitOpenCode가 있으면 아무 폴더에서나 아래 두 줄을 실행합니다. 첫 줄은 할 일을 보여 주기만 하고 아무것도 바꾸지 않습니다. 둘째 줄은 포인터 폴더를 `extension-backups/`로 옮긴 뒤
+에디션을 복사하고 영수증을 씁니다. 그다음 세션을 새로 시작합니다.
+
+```bash
+npx @litfamily/litopencode extensions install lit-pptx
+npx @litfamily/litopencode extensions install lit-pptx --yes
+```
+
+<details>
+<summary>제품 없이: 폴더를 직접 복사</summary>
 
 <details>
 <summary>단계마다 하는 일과 바뀌는 것</summary>
@@ -651,10 +711,23 @@ printf '{"id":"%s","source":"%s","variant":"litopencode","installed_at":"%s"}\n'
 > [!NOTE]
 > `XDG_CONFIG_HOME`을 쓰고 있다면 `~/.config/opencode/` 대신 `$XDG_CONFIG_HOME/opencode/`를 넣으세요.
 
+</details>
+
 ### Grok Build
 
 Grok Build는 에디션을 스킬 하나짜리 플러그인으로 자기 플러그인 저장소에 설치하고, 어디서 왔는지도 거기 기록합니다. 그래서
 이 명령은 영수증을 따로 쓰지 않습니다.
+
+LitGrok이 있으면 아래 두 줄을 실행합니다. 첫 줄은 할 일을 보여 주기만 하고 아무것도 바꾸지 않습니다. 둘째 줄은 LitGrok이 따로 받아 둔 이 저장소에서 에디션 폴더를 `grok plugin
+install`로 설치합니다. 그다음 세션을 새로 시작하거나 Plugins 탭에서 r을 누릅니다.
+
+```bash
+npx @litfamily/litgrok extensions install lit-pptx
+npx @litfamily/litgrok extensions install lit-pptx --yes
+```
+
+<details>
+<summary>제품 없이: 폴더를 직접 복사</summary>
 
 <details>
 <summary>단계마다 하는 일과 바뀌는 것</summary>
@@ -687,11 +760,24 @@ mkdir -p ~/.grok/extension-backups && mv "<that folder>" "$(mktemp -d ~/.grok/ex
 **설치 뒤:** 복사본은 Grok 플러그인 저장소에 있고, `grok plugin update`는 로컬 폴더를 다시 복사하지 않습니다.
 [업데이트와 제거](#업데이트와-제거)를 보세요.
 
+</details>
+
 ### Muse Code
 
 Muse는 Muse 사용자 스킬, Muse가 함께 읽는 `~/.claude/skills`와 `~/.codex/skills`, 프로젝트의 `.agents/skills`와
 `.claude/skills`에서 `lit-pptx`를 불러올 수 있습니다. 이미 있는 폴더 위에는 설치를 거부하고, `--force`를 쓰면 새 파일을 옛
 파일에 섞어 버리므로, 명령은 차 있는 폴더를 먼저 옆으로 옮깁니다.
+
+LitMuse가 있으면 아래 두 줄을 실행합니다. 첫 줄은 할 일을 보여 주기만 하고 아무것도 바꾸지 않습니다. 둘째 줄은 이미 있는 폴더를 옆으로 옮긴 뒤 `muse skills install`을 실행하고,
+Muse의 lock이 영수증이 됩니다. 새 Muse 세션에서 바로 보입니다.
+
+```bash
+npx @litfamily/litmuse extensions install lit-pptx
+npx @litfamily/litmuse extensions install lit-pptx --yes
+```
+
+<details>
+<summary>제품 없이: 폴더를 직접 복사</summary>
 
 <details>
 <summary>단계마다 하는 일과 바뀌는 것</summary>
@@ -720,11 +806,25 @@ muse skills install <path to your wjgoarxiv-skills clone>/variants/litmuse/lit-p
 > 프로젝트의 `.agents/skills`나 `.claude/skills` 복사본은 그 프로젝트 안에서 확장보다 앞섭니다. 거기서 확장을 쓰려면 그
 > 복사본을 옮기거나 이름을 바꾸세요.
 
+</details>
+
 ### Antigravity CLI
 
 agy는 작업 공간의 `.agents/skills`와 `_agents/skills`, 그다음 `~/.gemini/config/skills`와 `~/.gemini/skills`에서 스킬을
 불러오고, 이름이 같은 스킬은 아무 말 없이 하나만 남깁니다. 스킬 폴더 안에 남긴 백업이 진짜 복사본을 이기기도 해서, 백업은
 agy가 절대 읽지 않는 `~/.gemini/extension-backups/`로 보냅니다.
+
+LitGravity가 있으면 아래 두 줄을 실행합니다. 첫 줄은 할 일을 보여 주기만 하고 아무것도 바꾸지 않습니다. 둘째 줄은 agy가 읽는 폴더를 살피고, 옛 복사본을
+`~/.gemini/extension-backups/`로 옮긴 뒤 에디션을 `~/.gemini/config/skills`에 복사하고 영수증을 씁니다. 이 작업 공간의 `.agents/skills`에만 설치하려면
+`--project`를 붙입니다. 그다음 대화를 새로 시작하거나 `/skills reload`를 입력합니다.
+
+```bash
+npx @litfamily/litgravity extensions install lit-pptx
+npx @litfamily/litgravity extensions install lit-pptx --yes
+```
+
+<details>
+<summary>제품 없이: 폴더를 직접 복사</summary>
 
 <details>
 <summary>단계마다 하는 일과 바뀌는 것</summary>
@@ -762,10 +862,23 @@ printf '{"id":"%s","source":"%s","variant":"litgravity","installed_at":"%s"}\n' 
 
 </details>
 
+</details>
+
 ### Hermes Agent
 
 Hermes는 프로필의 `skills/` 폴더(그 안의 카테고리 폴더 포함), 신뢰한 프로젝트의 `.hermes/skills`와 `.agents/skills`,
 그리고 설정한 `external_dirs`에서 스킬을 읽습니다.
+
+LitHermes가 있으면 아래 두 줄을 실행합니다. 첫 줄은 할 일을 보여 주기만 하고 아무것도 바꾸지 않습니다. 둘째 줄은 옛 복사본을 프로필의 `extension-backups/`로 옮긴 뒤 에디션을
+`skills/`에 복사하고 영수증을 씁니다. Hermes가 설치되어 있어야 합니다(`~/.hermes`, 다른 프로필은 `--hermes-home`으로 지정). 그다음 Hermes 세션을 새로 시작합니다.
+
+```bash
+npx @litfamily/lithermes extensions install lit-pptx
+npx @litfamily/lithermes extensions install lit-pptx --yes
+```
+
+<details>
+<summary>제품 없이: 폴더를 직접 복사</summary>
 
 <details>
 <summary>단계마다 하는 일과 바뀌는 것</summary>
@@ -794,6 +907,8 @@ printf '{"id":"%s","source":"%s","variant":"lithermes","installed_at":"%s"}\n' "
 
 > [!WARNING]
 > `skills/` 아래에 같은 이름의 서로 다른 복사본이 둘 있으면 비겨서 Hermes는 둘 다 불러오지 않습니다.
+
+</details>
 
 ## 동작 방식
 
@@ -892,7 +1007,19 @@ lit-xlsx는 나중에 이 저장소에서 왔습니다. 제품마다 복사본�
 
 ## 업데이트와 제거
 
-업데이트는 같은 줄을 다시 돌리면 되고, 복사본을 없앨 때는 대개 옆으로 옮기므로 없앤 복사본은 백업 폴더에 남아 있습니다.
+LitFamily 제품이 있으면 제품의 명령으로 업데이트하고 제거합니다(`litcodex` 자리에 쓰는 제품의 이름을 넣습니다).
+
+```bash
+npx @litfamily/litcodex extensions update --all --yes
+npx @litfamily/litcodex extensions remove lit-pptx --yes
+```
+
+`update`는 설치된 스킬 가운데 파일이 바뀐 것을 다시 설치합니다. LitOpenCode와 LitGravity에서는 `--all`을 뺍니다.
+LitOpenCode의 `--all`은 설치하지 않은 스킬이 하나라도 있으면 멈추기 때문입니다. `remove`는 복사본을 하네스의
+`extension-backups/`로 옮길 뿐 아무것도 지우지 않습니다. LitClaude에서는 패밀리 플러그인에 `claude plugin uninstall`을
+실행합니다.
+
+제품이 없으면 업데이트는 같은 줄을 다시 돌리면 되고, 복사본을 없앨 때는 대개 옆으로 옮기므로 없앤 복사본은 백업 폴더에 남아 있습니다.
 Claude Code와 Grok Build는 각자의 명령으로 업데이트하고, Hermes Agent는 한 줄을 더 돌려 제거합니다. 세 가지 모두 표 아래에
 있습니다.
 

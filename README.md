@@ -35,8 +35,9 @@ and `agentvfx` for films.
 > - **A skill makes the real file** (`.pptx`, `.docx`, PNG/SVG/PDF, HTML, WebP/MP4, `.xlsx`) and checks it before
 >   handing it over. See [Examples](#examples).
 > - **Claude Code:** [Quick start](#quick-start) installs one family. **Claude app:** [Claude app](#claude-app) installs
->   one plugin. **Other agents:** clone once and copy one folder, see
->   [Pick one skill for one harness](#pick-one-skill-for-one-harness).
+>   one plugin. **Other agents:** your LitFamily product installs any skill with one command, see
+>   [Already using a LitFamily product?](#already-using-a-litfamily-product); without a product, clone once and copy
+>   one folder, see [Pick one skill for one harness](#pick-one-skill-for-one-harness).
 
 ## Pick your path
 
@@ -44,12 +45,46 @@ and `agentvfx` for films.
 | --- | --- | --- |
 | See what each skill makes | Read the skill table and family pictures | [What you can make](#what-you-can-make) |
 | See real results first | A P&ID, an equipment cutaway and a plot, each with the request that made it | [Examples](#examples) |
+| Install with a LitFamily product I already use | Run its `extensions install` command | [Already using a LitFamily product?](#already-using-a-litfamily-product) |
 | Install on Claude Code | Add the marketplace, install one family | [Quick start](#quick-start) |
 | Install in the Claude app (claude.ai, desktop) | Add the marketplace in Customize, install one plugin | [Claude app](#claude-app) |
-| Install on another harness | Clone once, copy one folder | [Pick one skill for one harness](#pick-one-skill-for-one-harness) |
-| Update or remove a copy | Rerun the lines, or move the copy aside | [Update and remove](#update-and-remove) |
+| Install on another harness without a product | Clone once, copy one folder | [Pick one skill for one harness](#pick-one-skill-for-one-harness) |
+| Update or remove a copy | Run the product's `update` or `remove`, or rerun the lines | [Update and remove](#update-and-remove) |
 | Know where the editions came from | Read the source commits and changes | [How it works](#how-it-works) |
 | Maintain this repository | Layout, edited files, rules, checks | [Reference](#reference) |
+
+## Already using a LitFamily product?
+
+Every LitFamily product has an `extensions` command that installs these skills for its own agent. It keeps its own
+clone of this repository, looks for same-name skills first, moves an old copy aside instead of overwriting it, and
+records the install, so you clone and copy nothing yourself. Each command that writes only prints its plan until you
+add `--yes`.
+
+| Product | Agent | Command | What it installs |
+| --- | --- | --- | --- |
+| LitClaude | Claude Code | `npx @litfamily/litclaude extensions` | The family plugin that holds the skill, through `claude plugin install` |
+| LitCodex | Codex CLI | `npx @litfamily/litcodex extensions` | `variants/litcodex/<id>/` into Codex's skills folder |
+| LitOpenCode | OpenCode | `npx @litfamily/litopencode extensions` | `variants/litopencode/<id>/` in place of the pointer folder |
+| LitGrok | Grok Build | `npx @litfamily/litgrok extensions` | `variants/litgrok/<id>/` as a Grok plugin |
+| LitMuse | Muse Code | `npx @litfamily/litmuse extensions` | `variants/litmuse/<id>/` through `muse skills install` |
+| LitGravity | Antigravity CLI | `npx @litfamily/litgravity extensions` | `variants/litgravity/<id>/` into agy's user skills (`--project`: this workspace) |
+| LitHermes | Hermes Agent | `npx @litfamily/lithermes extensions` | `variants/lithermes/<id>/` into the Hermes profile's skills |
+
+Put your product's name where `litcodex` stands:
+
+```bash
+npx @litfamily/litcodex extensions install lit-pptx --yes
+npx @litfamily/litcodex extensions install --family figures --yes
+npx @litfamily/litcodex extensions install --all --yes
+npx @litfamily/litcodex extensions list
+```
+
+The lines install one skill, one family and all ten, then list what is installed. Leave out `--yes` to see the plan
+first. Each product was checked at version 1.1.0 on 2026-12-17, installing, updating and removing in a throwaway home
+folder. Add `--from <path to your wjgoarxiv-skills clone>` to install from your own clone instead of the product's.
+The five Claude-only skills (`ui-direction`, `design-critique`, `video`, `lit-strobe-reel`, `agentvfx`) are not among
+the ten; on Claude Code they come with their family plugin. Updating and removing are under
+[Update and remove](#update-and-remove).
 
 ## Quick start
 
@@ -494,7 +529,9 @@ lines.
 ### Claude Code
 
 Claude Code takes each family as a plugin from this marketplace, so you only install the families you actually use. The
-check and install lines are in [Quick start](#quick-start).
+check and install lines are in [Quick start](#quick-start). With LitClaude,
+`npx @litfamily/litclaude extensions install lit-pptx --yes` adds the marketplace if needed and installs the family
+plugin that holds the skill (`decks` here) through `claude plugin install`.
 
 <details>
 <summary>What each step does, and what it changes</summary>
@@ -598,6 +635,18 @@ Codex reads skills from its own `skills` folder, from `~/.agents/skills`, and fr
 `.codex/skills`. It lists a same-name skill once for every folder that holds it, and it also lists a `SKILL.md` nested
 inside another skill folder, which is why the copy never goes into an occupied folder.
 
+With LitCodex, run these two lines from any folder. The first prints what it would do and changes nothing; the second
+looks in the four places above, moves an old copy aside into `extension-backups/`, copies the edition and writes the
+receipt. Start a new Codex session afterwards.
+
+```bash
+npx @litfamily/litcodex extensions install lit-pptx
+npx @litfamily/litcodex extensions install lit-pptx --yes
+```
+
+<details>
+<summary>Without the product: copy the folder by hand</summary>
+
 <details>
 <summary>What each step does, and what it changes</summary>
 
@@ -630,11 +679,25 @@ cx="${CODEX_HOME:-$HOME/.codex}"; [ -f "$cx/skills/lit-pptx/SKILL.md" ] && print
 
 </details>
 
+</details>
+
 ### OpenCode
 
 OpenCode reads `~/.config/opencode/skills`, `~/.agents/skills` and `~/.claude/skills`, plus a project's `.opencode/`,
 `.agents/` and `.claude/` skills, and keeps one skill per name. The extension therefore takes the place of
 LitOpenCode's pointer folder of the same name.
+
+With LitOpenCode, run these two lines from any folder. The first prints what it would do and changes nothing; the
+second moves the pointer folder aside into `extension-backups/`, copies the edition and writes the receipt. Start a
+new session afterwards.
+
+```bash
+npx @litfamily/litopencode extensions install lit-pptx
+npx @litfamily/litopencode extensions install lit-pptx --yes
+```
+
+<details>
+<summary>Without the product: copy the folder by hand</summary>
 
 <details>
 <summary>What each step does, and what it changes</summary>
@@ -662,10 +725,24 @@ printf '{"id":"%s","source":"%s","variant":"litopencode","installed_at":"%s"}\n'
 > [!NOTE]
 > With `XDG_CONFIG_HOME` set, use `$XDG_CONFIG_HOME/opencode/` in place of `~/.config/opencode/`.
 
+</details>
+
 ### Grok Build
 
 Grok Build installs each edition as a one-skill plugin into its own plugin store and records there where it came from,
 so these lines write no receipt.
+
+With LitGrok, run these two lines. The first prints what it would do and changes nothing; the second installs the
+edition folder with `grok plugin install` from LitGrok's own clone of this repository. Start a new session, or press r
+in the Plugins tab.
+
+```bash
+npx @litfamily/litgrok extensions install lit-pptx
+npx @litfamily/litgrok extensions install lit-pptx --yes
+```
+
+<details>
+<summary>Without the product: copy the folder by hand</summary>
 
 <details>
 <summary>What each step does, and what it changes</summary>
@@ -698,11 +775,24 @@ mkdir -p ~/.grok/extension-backups && mv "<that folder>" "$(mktemp -d ~/.grok/ex
 **After install:** Grok's plugin store holds the copy, and `grok plugin update` does not copy a local folder again; see
 [Update and remove](#update-and-remove).
 
+</details>
+
 ### Muse Code
 
 Muse can load `lit-pptx` from your Muse user skills, from `~/.claude/skills` and `~/.codex/skills` (Muse loads those
 too), and from a project's `.agents/skills` and `.claude/skills`. It refuses to install over a folder that is already
 there, and its `--force` merges new files into the old ones, so the lines move an occupied folder aside first.
+
+With LitMuse, run these two lines. The first prints what it would do and changes nothing; the second moves an occupied
+folder aside and runs `muse skills install`, whose lock is the receipt. A new Muse session picks it up.
+
+```bash
+npx @litfamily/litmuse extensions install lit-pptx
+npx @litfamily/litmuse extensions install lit-pptx --yes
+```
+
+<details>
+<summary>Without the product: copy the folder by hand</summary>
 
 <details>
 <summary>What each step does, and what it changes</summary>
@@ -731,11 +821,26 @@ muse skills install <path to your wjgoarxiv-skills clone>/variants/litmuse/lit-p
 > A project copy in `.agents/skills` or `.claude/skills` ranks above the extension inside that project, so move or
 > rename that one to use the extension there.
 
+</details>
+
 ### Antigravity CLI
 
 agy loads skills from the workspace's `.agents/skills` and `_agents/skills`, then `~/.gemini/config/skills` and
 `~/.gemini/skills`, and keeps one same-name skill without a word. A backup left inside a skills folder can even win over
 the real copy, so backups go to `~/.gemini/extension-backups/`, which agy never loads.
+
+With LitGravity, run these two lines. The first prints what it would do and changes nothing; the second checks the
+folders agy loads, moves an old copy into `~/.gemini/extension-backups/`, copies the edition into
+`~/.gemini/config/skills` and writes the receipt. Add `--project` to install into this workspace's `.agents/skills`
+instead. Start a new conversation, or type `/skills reload`.
+
+```bash
+npx @litfamily/litgravity extensions install lit-pptx
+npx @litfamily/litgravity extensions install lit-pptx --yes
+```
+
+<details>
+<summary>Without the product: copy the folder by hand</summary>
 
 <details>
 <summary>What each step does, and what it changes</summary>
@@ -773,10 +878,24 @@ printf '{"id":"%s","source":"%s","variant":"litgravity","installed_at":"%s"}\n' 
 
 </details>
 
+</details>
+
 ### Hermes Agent
 
 Hermes reads skills from the profile's `skills/` folder (category folders inside it included), from a trusted project's
 `.hermes/skills` and `.agents/skills`, and from any `external_dirs` you set.
+
+With LitHermes, run these two lines. The first prints what it would do and changes nothing; the second moves an old
+copy into the profile's `extension-backups/`, copies the edition into `skills/` and writes the receipt. It needs
+Hermes installed (`~/.hermes`, or name the profile with `--hermes-home`). Start a new Hermes session afterwards.
+
+```bash
+npx @litfamily/lithermes extensions install lit-pptx
+npx @litfamily/lithermes extensions install lit-pptx --yes
+```
+
+<details>
+<summary>Without the product: copy the folder by hand</summary>
 
 <details>
 <summary>What each step does, and what it changes</summary>
@@ -805,6 +924,8 @@ printf '{"id":"%s","source":"%s","variant":"lithermes","installed_at":"%s"}\n' "
 
 > [!WARNING]
 > Two different copies of one name under `skills/` tie, and Hermes then loads neither.
+
+</details>
 
 ## How it works
 
@@ -905,7 +1026,18 @@ lit-xlsx came later and from this repository: each product's copy has its own re
 
 ## Update and remove
 
-Updating means running the same lines again, and removing a copy usually means moving it aside, so a removed copy
+With a LitFamily product, its own command updates and removes (put your product's name where `litcodex` stands):
+
+```bash
+npx @litfamily/litcodex extensions update --all --yes
+npx @litfamily/litcodex extensions remove lit-pptx --yes
+```
+
+`update` reinstalls each installed skill whose files changed; on LitOpenCode and LitGravity leave out `--all`, since
+LitOpenCode's `--all` stops on a skill that is not installed. `remove` moves the copy into the harness's
+`extension-backups/` and deletes nothing; on LitClaude it runs `claude plugin uninstall` for the family plugin.
+
+Without a product, updating means running the same lines again, and removing a copy usually means moving it aside, so a removed copy
 waits in its backups folder. Claude Code and Grok Build update through their own commands, and Hermes Agent removes
 with one more line; all three sit under the table.
 

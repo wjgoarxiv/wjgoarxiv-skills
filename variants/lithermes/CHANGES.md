@@ -227,3 +227,11 @@ names its scripts through that token. Reference files are not substituted; they 
   keeps 4 px from a boundary stroke (OUTLINE_TEXT_COLLISION).
 - Checked: both examples build from this folder and print `QA PASS` with no warnings. The previous P&ID example
   printed two `no straight run long enough for its number` warnings; the Shell leader now crosses no shell-inlet part.
+
+## 2026-12-17: README leads with the product command
+
+- Install lines: both READMEs now open this harness's section with LitHermes's own command,
+  `npx @litfamily/lithermes extensions install <id>` (the plan, nothing changed), then the same with `--yes`. It was
+  run at 1.1.0 in a throwaway home folder: install of one skill and of `--family figures`, a second install without
+  `--yes`, update and remove. The hand lines stay word for word, folded under "Without the product: copy the folder
+  by hand", and `test/stub-install-lines.json` pins the new lines as a `cli` block. No file in this edition changed.

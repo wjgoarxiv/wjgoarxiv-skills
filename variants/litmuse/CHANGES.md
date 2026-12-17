@@ -288,3 +288,11 @@ hands a `lit` route over to the copy. LitMuse's installer, updates and uninstall
 - Checked from a folder copied alone: the doctor prints `DOCTOR PASS` (Chrome, bundled Pretendard, ffmpeg, img2webp).
   The three examples build and print `QA PASS`, and their PNG renders were opened and read. With FIC-101's two pump
   signals removed, the P&ID example fails with LOOP.FINAL. No file reaches outside the folder.
+
+## 2026-12-17: README leads with the product command
+
+- Install lines: both READMEs now open this harness's section with LitMuse's own command,
+  `npx @litfamily/litmuse extensions install <id>` (the plan, nothing changed), then the same with `--yes`. It was
+  run at 1.1.0 in a throwaway home folder: install of one skill and of `--family figures`, a second install without
+  `--yes`, update and remove. The hand lines stay word for word, folded under "Without the product: copy the folder
+  by hand", and `test/stub-install-lines.json` pins the new lines as a `cli` block. No file in this edition changed.

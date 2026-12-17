@@ -1179,7 +1179,7 @@ grok plugin install "<path to your wjgoarxiv-skills clone>/variants/litgrok/lit-
   쪽을 `pair`로 기록합니다. 둘 다 선택 항목이고 모든 영상에 쓸 수 있습니다. critic이 새 라운드를 고르지 않았거나 마지막
   판정이 rebuild 또는 recapture이면 답변에 남는 미해결 항목이 되고, 끝난 영상을 붙잡지는 않습니다.
 
-`video-covers` 다음 릴리스(아직 내지 않음; 기법 출처는 여기서 쓴 `skills/video-review/NOTICE`와
+`video-covers` 0.1.23(기법 출처는 여기서 쓴 `skills/video-review/NOTICE`와
 `skills/lit-typographic-motion/NOTICE-methods`):
 - `skills/lit-typographic-motion/engine/node/film-qa.mjs`(여기서 씀): `FILM-STREAM`, `SOUND-INTEGRATED`, `FILM-PACE`,
   `SOUND-SYNC`가 완성 파일을 다시 읽어 확인합니다. 넷 모두 경고만 합니다.

@@ -1200,7 +1200,7 @@ throw away every cache already on disk.
   two unlabelled renders the critic preferred. Both are optional and apply to any film. A round the critic did not
   prefer, and a last verdict of rebuild or recapture, are open items in the reply; neither holds a finished film.
 
-`video-covers`, next release (unreleased; techniques credited in `skills/video-review/NOTICE` and
+`video-covers` 0.1.23 (techniques credited in `skills/video-review/NOTICE` and
 `skills/lit-typographic-motion/NOTICE-methods`, both written here):
 - `skills/lit-typographic-motion/engine/node/film-qa.mjs` (written here): `FILM-STREAM`, `SOUND-INTEGRATED`,
   `FILM-PACE` and `SOUND-SYNC` read the muxed film back. All four only warn.

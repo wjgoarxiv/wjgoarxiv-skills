@@ -103,7 +103,7 @@ Send these elsewhere:
 
 5. Build. Piping: `createSheet`, `sheet.add`, `sheet.pipe` and `signal` through the orthogonal
    router, `sheet.inline` for valves on a line, `line.tap` for branches, `sheet.equipmentInfo`
-   for the header. Journal: `createFigure`, `panel.canvas()` for 2D panels, `panel.iso(view)`
+   for the header, `zone(box, name, { fill })` for an enclosure drawn as a tinted area behind the lines. Journal: `createFigure`, `panel.canvas()` for 2D panels, `panel.iso(view)`
    for 3D panels, `fig.key` for the key. Isometric: `createIsoView`, turned parts, flat parts,
    pipe routes, cut windows for internals, `callout({ part })`, `group` on every part so a page
    or film moves it. A build meeting an unroutable line throws with the reason; move a symbol or
@@ -113,7 +113,11 @@ Send these elsewhere:
    FAIL in the build and rebuild. List every check with the `--codes` flag; find each fix in
    `references/verification.md`. The gate covers title-block fields, legend coverage of drawn
    symbols, ISA tag letter order, line-number grammar, line weights by role, arrow placement in
-   open pipe, hop arcs at crossings, leader spacing at print size, and label clearance.
+   open pipe, hop arcs at crossings, leader spacing at print size, and label clearance. It also
+   reads what the drawing means: `LOOP.FINAL` fails a controller whose output reaches no valve,
+   pump or drive; `LOOP.SPARE` fails a loop that drives one machine of a duty/standby pair and not
+   the other; `NOZZLE.PAIRS` fails a fluid with an inlet and no outlet; `FLOW.PANELS` fails a unit
+   fed from the top in one panel and from the bottom in another.
 
 7. Render and look. Render the SVG to PNG at 600 dpi and to PDF at the drawing size, plus a
    close-up sweep for dense sheets. Open the PNG and the sweep and read them in the order of
@@ -127,14 +131,16 @@ Send these elsewhere:
    focusable buttons, reduced motion, state in the URL hash. Motion words (animation, motion,
    video, MP4, GIF, loop) add a motion loop (MP4, animated WebP, GIF). A bare request stays
    static and asks a question with a user present. Read `references/cutaway-outputs.md` before
-   building either. Open a piping set with the legend sheet from `createLegendSheet`.
+   building either. The interactive page comes from `renderInteractive`
+   (`scripts/lib/interactive.mjs`). Open a piping set with the legend sheet from `createLegendSheet`.
 
 9. Report. The reply names the files, the mode, the sheet or column size, and every invented
    value. A piping reply also lists open engineering questions the drawing exposed (a relief
    path awaiting a destination, a loop awaiting its final element). Verifier output lives in
    task evidence.
 
-Run the doctor script to report Node, Chrome, fonts, motion encoders, and write access.
+Run the doctor script to report Node, Chrome, fonts, motion encoders, and write access. Hangul
+labels render in Pretendard, bundled in `assets/fonts/` with its licence and provenance.
 Installation stays a user step; the doctor prints the setup line.
 
 Symbol craft notes (summary; the audit lives in `references/pid-symbols.md`): process, utility,

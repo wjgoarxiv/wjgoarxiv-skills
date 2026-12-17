@@ -269,3 +269,22 @@ hands a `lit` route over to the copy. LitMuse's installer, updates and uninstall
   gets a later reply on the same pair of lifelines (SEQUENCE_UNANSWERED) unless marked `data-async="true"`, and text
   keeps 4 px from a boundary stroke (OUTLINE_TEXT_COLLISION). Both codes are in the failure-code list with their fix.
 - Checked: `grep` finds both codes in `scripts/visual-quality.mjs`, the checker this skill runs.
+
+## 2026-12-17: lit-schematic kit to figures 0.1.4
+
+- lit-schematic: the kit is now the `figures` 0.1.4 generation from this repository's plugin. This replaces the
+  earlier, smaller kit that the 2026-12-15 entry left in place. It adds `scripts/lib/{fonts,geom,interactive,pid,png,route}.mjs`,
+  port and part markers, and the four checks on what a drawing means: LOOP.FINAL, LOOP.SPARE, NOZZLE.PAIRS and
+  FLOW.PANELS. The scripts, examples and references come from the plugin, with the same self-containment edits as the
+  Codex edition. `fonts.mjs` reads the bundled `assets/fonts/`; `sheet.mjs`, `svg.mjs`, `motion.mjs` and `render.mjs`
+  carry no product mark or file tag; `render.mjs` starts Chrome directly; `scaffold.mjs` refuses to write inside this
+  skill folder.
+- This edition keeps `lib/host-process.mjs`. `scripts/motion.mjs` looks programs up with `findOnPath`, which honours
+  PATHEXT on Windows. `scripts/render.mjs` falls back to `findOnPath` for Chrome and Chromium and reads Chrome's error
+  with `firstLine`. `scripts/doctor.mjs` reaches both through `findTool` and `findChrome`. `assets/fonts/` is
+  unchanged.
+- `SKILL.md` keeps this edition's wording and Muse tools section. It adds the four checks, `zone(box, name, { fill })`,
+  `renderInteractive` and the bundled Pretendard.
+- Checked from a folder copied alone: the doctor prints `DOCTOR PASS` (Chrome, bundled Pretendard, ffmpeg, img2webp).
+  The three examples build and print `QA PASS`, and their PNG renders were opened and read. With FIC-101's two pump
+  signals removed, the P&ID example fails with LOOP.FINAL. No file reaches outside the folder.

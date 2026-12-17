@@ -1,73 +1,60 @@
-import { writeFileSync, mkdirSync } from 'node:fs';
-import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+#!/usr/bin/env node
+// Starts a drawing from the closest worked example.
+//
+//   node scaffold.mjs pid <dir>        P&ID on an A3 sheet (examples/pid-dosing-skid)
+//   node scaffold.mjs journal <dir>    two-panel journal figure (examples/journal-adsorption-rig)
+//   node scaffold.mjs iso <dir>        isometric cutaway (examples/iso-heat-exchanger)
+//
+// It writes <dir>/build.mjs (and every other module of the example, such as the iso scene.mjs)
+// with the kit imports pointing at this installed skill, never overwrites an existing file, and
+// never writes inside this installed skill folder.
 
-const KIT = join(dirname(fileURLToPath(import.meta.url)), 'lib');
+import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { join, resolve, sep } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
-function pidBuild() {
-  return `import { writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { createSheet } from '${join(KIT, 'sheet.mjs')}';
+const SKILL_ROOT = resolve(fileURLToPath(new URL("..", import.meta.url)));
+export const TEMPLATES = Object.freeze({
+  pid: "pid-dosing-skid",
+  journal: "journal-adsorption-rig",
+  iso: "iso-heat-exchanger",
+});
 
-const out = process.argv[2] ?? '.';
-const sheet = createSheet({ plant: 'DEMO', unit: 'DOSING', sheetNo: '01-001', rev: '0' });
-sheet.equipmentInfo('TK-101', 'Dosing tank, 2 m3');
-sheet.add('tank', 'TK-101', 80, 120, 'TK-101');
-sheet.add('pump', 'P-101', 180, 120, 'P-101');
-sheet.pipe([[80, 120], [180, 120]], { cls: 'process', number: '2-P-101' });
-sheet.valve('gate', 'hand', 'XV-101', 130, 120, 'FC');
-sheet.instrument('FIC-101', 130, 80);
-sheet.signal([[130, 84], [130, 116]]);
-sheet.arrow(155, 120, true);
-sheet.callout('TK-101', 80, 112);
-sheet.legend();
-writeFileSync(join(out, 'drawing.svg'), sheet.toSVG());
-console.log('wrote drawing.svg');
-`;
+export function scaffold(kind, dir) {
+  const example = TEMPLATES[kind];
+  if (!example) throw new Error(`kind must be one of ${Object.keys(TEMPLATES).join(", ")}`);
+  const target = resolve(dir);
+  const installedRoot = realpathSync(SKILL_ROOT);
+  mkdirSync(target, { recursive: true });
+  const real = realpathSync(target);
+  if (real === installedRoot || real.startsWith(installedRoot + sep)) throw new Error("refusing to write inside the installed lit-schematic skill folder; pick a directory in your project");
+  const modules = readdirSync(join(SKILL_ROOT, "examples", example)).filter((f) => f.endsWith(".mjs"));
+  for (const name of modules) {
+    if (existsSync(join(target, name))) throw new Error(`${join(target, name)} already exists; move it or pick another directory`);
+  }
+  const lib = pathToFileURL(join(SKILL_ROOT, "scripts", "lib")).href;
+  for (const name of modules) {
+    const source = readFileSync(join(SKILL_ROOT, "examples", example, name), "utf8")
+      .replaceAll('"../../scripts/lib/', `"${lib}/`)
+      .replaceAll('"../../scripts/', `"${pathToFileURL(join(SKILL_ROOT, "scripts")).href}/`);
+    writeFileSync(join(target, name), source);
+  }
+  return join(target, "build.mjs");
 }
 
-function journalBuild() {
-  return `import { writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { createFigure } from '${join(KIT, 'figure.mjs')}';
-
-const out = process.argv[2] ?? '.';
-const fig = createFigure({ width: 85 });
-const panel = fig.canvas('a');
-panel.box(10, 20, 40, 30, 'cell');
-panel.stream('sample in', 0, 35, 10, 35);
-panel.stream('waste', 50, 35, 75, 35);
-panel.label('(a) Adsorption rig', 10, 12);
-panel.commit();
-fig.key(['sample in', 'waste'], 10, 60);
-writeFileSync(join(out, 'drawing.svg'), fig.toSVG());
-console.log('wrote drawing.svg');
-`;
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+  const [kind, dir] = process.argv.slice(2);
+  if (!kind || !dir) {
+    console.error("Usage: node scaffold.mjs pid|journal|iso <dir>");
+    process.exitCode = 2;
+  } else {
+    try {
+      const file = scaffold(kind, dir);
+      console.log(`SCAFFOLD ${file}`);
+      console.log(`next: edit it, then node ${file} ${resolve(dir)} && node ${join(SKILL_ROOT, "scripts", "qa.mjs")} <svg>`);
+    } catch (error) {
+      console.error(`SCAFFOLD_REFUSED ${error.message}`);
+      process.exitCode = 1;
+    }
+  }
 }
-
-function isoBuild() {
-  return `import { writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { createIsoView } from '${join(KIT, 'iso.mjs')}';
-
-const out = process.argv[2] ?? '.';
-const view = createIsoView({ plant: 'SHOP', sheetNo: 'ISO-001' });
-view.box(60, 8, 40, [0, 0, 0], 'concrete');
-view.vessel('E-101', 30, 20, 12, 40, 'stainless');
-view.pipe([[30, 20, 44], [30, 20, 60], [60, 20, 60]], 1, 'painted-steel');
-view.callout('shell', 30, 20);
-view.callout('saddle', 8, 8);
-writeFileSync(join(out, 'drawing.svg'), view.toSVG());
-console.log('wrote drawing.svg');
-`;
-}
-
-const TEMPLATES = { pid: pidBuild, journal: journalBuild, iso: isoBuild };
-const [mode, dir] = process.argv.slice(2);
-if (!TEMPLATES[mode] || !dir) {
-  console.error('usage: scaffold.mjs pid|journal|iso <dir>');
-  process.exit(2);
-}
-mkdirSync(dir, { recursive: true });
-writeFileSync(join(dir, 'build.mjs'), TEMPLATES[mode]());
-console.log(`scaffolded ${mode} build in ${dir}`);

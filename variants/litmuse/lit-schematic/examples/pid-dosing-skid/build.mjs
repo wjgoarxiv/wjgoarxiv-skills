@@ -1,81 +1,104 @@
-import { writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { createSheet } from '../../scripts/lib/sheet.mjs';
+// Worked example: P&ID of a chemical dosing skid on an A3 sheet.
+// node build.mjs [out-dir]  ->  pid-dosing-skid.svg (then run scripts/qa.mjs and scripts/render.mjs)
 
-const out = process.argv[2] ?? '.';
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import * as S from "../../scripts/lib/pid.mjs";
+import { createSheet } from "../../scripts/lib/sheet.mjs";
+
+const out = resolve(process.argv[2] ?? ".");
+
 const sheet = createSheet({
-  plant: 'DEMO', unit: 'DOSING', sheetNo: '01-001', rev: 'A',
-  title: 'Sodium hypochlorite dosing skid',
-  subTitle: 'Piping and instrumentation diagram',
-  drawingNo: 'EX-PID-001', project: 'Worked example', owner: 'lit-schematic',
-  date: '2026-10-26', scale: 'NTS', sheet: '1 of 1',
+  size: "A3",
+  title: "Sodium hypochlorite dosing skid",
+  subtitle: "Piping and instrumentation diagram",
+  number: "EX-PID-001",
+  rev: "B",
+  date: "2026-12-15",
+  project: "Worked example",
+  owner: "lit-schematic",
+  drawn: "LS",
+  notes: [
+    "Line numbers read size - fluid code - sequence - piping class.",
+    "Pumps P-101A/B are duty and standby; one runs at a time. FIC-101 trims the stroke of the running pump.",
+    "Each pump has suction and discharge isolation valves for maintenance with the other running.",
+    "PSV-101 relieves pump discharge back to TK-101 above the liquid level.",
+    "PCV-104 holds back pressure so the pumps cannot siphon into the injection point.",
+  ],
 });
-sheet.equipmentInfo('TK-101', 'Hypochlorite tank, 2.5 m3, HDPE, atmospheric');
-sheet.equipmentInfo('P-101A', 'Dosing pump, 0-40 L/h at 6 barg, duty');
-sheet.equipmentInfo('P-101B', 'Dosing pump, 0-40 L/h at 6 barg, standby');
-sheet.notes([
-  'Line numbers read size-fluid-sequence.',
-  'Pumps P-101A/B: duty and standby; one runs.',
-  'PSV-101, set 8 barg, spills back to suction.',
-]);
 
-// Feed from unloading into the tank. The off-page box sits clear of the
-// level instruments; each bubble carries its own tag, so none is printed beside it.
-sheet.offpage('FROM UNLOADING', 12, 110, 'out', 64);
-sheet.pipe([[76, 110], [121, 110]], { cls: 'process', number: '2-NAOCL-100', at: 0.52 });
-sheet.tank('TK-101', 143, 126, 'right'); // tag beside the shell, clear of the outlet and the PSV
-sheet.vent(143, 80); // leg starts on the roof nozzle
-sheet.instrument('LT-101', 78, 140);
-sheet.signal([[91, 140], [121, 140]], 'electric');
-sheet.instrument('LIA-101', 78, 80, { dcs: true });
-sheet.signal([[78, 93], [78, 127]], 'electric');
+// Equipment: storage tank on the left, duty/standby metering pumps stacked to its right,
+// calibration column on the suction manifold.
+const tank = sheet.add(S.tank({ x: 92, y: 150, w: 40, h: 50, tag: "TK-101", name: "Hypochlorite tank" }));
+const pumpA = sheet.add(S.pump({ x: 190, y: 125, type: "metering", tag: "P-101A", name: "Dosing pump" }));
+const pumpB = sheet.add(S.pump({ x: 190, y: 200, type: "metering", tag: "P-101B", name: "Dosing pump" }));
+const calib = sheet.add(S.vessel({ x: 136, y: 108, w: 8, h: 20, tag: "V-102", name: "Calibration column" }));
+sheet.equipmentInfo(tank, ["2.5 m3, HDPE", "Atmospheric"]);
+sheet.equipmentInfo(calib, ["1 L, PVC-U, graduated", "Atmospheric"]);
+sheet.equipmentInfo(pumpA, ["0-40 L/h at 6 barg", "Duty"]);
+sheet.equipmentInfo(pumpB, ["0-40 L/h at 6 barg", "Standby"]);
 
-sheet.pipe([[143, 152], [143, 182]], { cls: 'process' });
-sheet.pipe([[40, 182], [250, 182]], { cls: 'process', number: '2-NAOCL-101', at: 0.24 });
-sheet.drain(60, 182);
-sheet.valve('gate', 'hand', 'FV-101', 120, 182, 'FC');
-sheet.strainer('STR-101', 157, 182);
-sheet.arrow(96, 182, true);
+// Fill, vent and drain on the tank.
+const fill = sheet.add(S.offPage({ x: 30, y: 60, text: "FROM UNLOADING" }));
+const fillLine = sheet.pipe({ from: fill.port("out"), to: tank.port("top-left"), kind: "process-minor", number: '1"-NAOCL-101-P1' });
+sheet.inline(fillLine, S.valve, { type: "ball", at: 0.6 });
+const vent = sheet.add(S.vent({ x: 92, y: 100 }));
+sheet.pipe({ from: tank.port("top"), to: vent.port("in"), kind: "process-minor", arrows: false });
+const drain = sheet.add(S.drain({ x: 82, y: 222 }));
+const drainLine = sheet.pipe({ from: tank.port("bottom", 0.3), to: drain.port("in"), kind: "process-minor", arrows: false });
+sheet.inline(drainLine, S.valve, { type: "gate" });
 
-// Duty and standby pump branches, far enough apart that the standby tag clears
-// the duty pump's circle. Pump tags sit beside the circles: a vertical
-// drop through a centered tag would strike it. The check valves on the vertical
-// discharge drops take their tags beside the pipe, to the right, clear of the drop.
-sheet.pipe([[188, 182], [188, 190]], { cls: 'process' });
-sheet.pump('P-101A', 188, 200, 'left');
-sheet.pipe([[188, 210], [188, 232]], { cls: 'process' });
-sheet.valve('check', 'auto', 'XV-101A', 188, 219, 'FC', 'v', 'right');
-sheet.pipe([[240, 182], [240, 190]], { cls: 'process' });
-sheet.pump('P-101B', 240, 200, 'left');
-sheet.pipe([[240, 210], [240, 232]], { cls: 'process' });
-sheet.valve('check', 'auto', 'XV-101B', 240, 219, 'FC', 'v', 'right');
+// Suction: one main from the tank up a vertical manifold to P-101A, a branch down to P-101B.
+// Each pump gets its own isolation valve and strainer.
+const suction = sheet.pipe({ from: tank.port("right", 0.9), to: pumpA.port("suction"), via: [[150, 171], [150, 125]], number: '1"-NAOCL-102-P1' });
+sheet.inline(suction, S.valve, { type: "ball", at: 0.12 });
+sheet.inline(suction, S.valve, { type: "ball", at: [160, 125] });
+sheet.inline(suction, S.filter, { at: [173, 125] });
+const branchB = sheet.pipe({ from: suction.tap([140, 171]), to: pumpB.port("suction"), kind: "process-minor", number: '1"-NAOCL-104-P1' });
+sheet.inline(branchB, S.valve, { type: "ball", at: [160, 200] });
+sheet.inline(branchB, S.filter, { at: [173, 200] });
 
-// Discharge header to the injection riser. The globe sits west of the duty
-// branch with its fail tag clear of the drop; the line number rides between the
-// two pump drops, under the duty check valve's tag. The riser runs east of the
-// standby tag, and its flow arrow points up.
-sheet.pipe([[128, 232], [284, 232]], { cls: 'process', number: '2-NAOCL-102', at: 0.532 });
-sheet.valve('globe', 'pneumatic', 'FV-102', 140, 232, 'FO');
-sheet.pipe([[284, 232], [284, 100]], { cls: 'process' });
-sheet.arrow(284, 186, true, 'up');
-sheet.orifice('FE-101', 284, 140);
-sheet.instrument('FT-101', 266, 165);
-sheet.signal([[266, 151.8], [266, 140], [281, 140]], 'electric');
-sheet.instrument('PI-101', 268, 200);
-sheet.pipe([[281.2, 200], [284, 200]], { cls: 'utility' });
-sheet.instrument('FIC-101', 198, 96, { dcs: true });
-sheet.signal([[198, 109], [198, 165], [252.8, 165]], 'electric'); // FIC reads FT-101
-sheet.offpage('TO INJECTOR', 284, 100, 'out');
+// Calibration column: filled from the tank through the manifold, drawn down by the running pump.
+const calibLine = sheet.pipe({ from: suction.tap([150, 145]).flip(), to: calib.port("bottom"), kind: "process-minor", arrows: false });
+sheet.inline(calibLine, S.valve, { type: "ball" });
+const calibVent = sheet.add(S.vent({ x: 136, y: 86 }));
+sheet.pipe({ from: calib.port("top"), to: calibVent.port("in"), kind: "process-minor", arrows: false });
 
-// PSV spillback, between the two headers west of the globe valve: the angle body
-// takes its inlet from the discharge header below and spills right, then up into
-// the suction header, so no line crosses a pump. The tag sits opposite the outlet;
-// the set pressure rides in note 3.
-sheet.pipe([[128, 232], [128, 224]], { cls: 'process' });
-sheet.psv('PSV-101', 128, 214, null, { outlet: 'right' });
-sheet.pipe([[138, 214], [138, 182]], { cls: 'process' });
-sheet.arrow(138, 196, true, 'up');
+// Discharge: check and isolation valve on each pump into a common header that rises to the
+// injection point through a Coriolis meter and a back-pressure valve.
+const injection = sheet.add(S.offPage({ x: 300, y: 95, text: "TO INJECTION POINT" }));
+const header = sheet.pipe({ from: pumpB.port("discharge"), to: injection.port("in"), via: [[226, 195], [226, 95]], number: '1/2"-NAOCL-103-P2' });
+sheet.inline(header, S.valve, { type: "check", at: [205, 195] });
+sheet.inline(header, S.valve, { type: "ball", at: [216, 195] });
+const flowEl = sheet.inline(header, S.flowElement, { type: "coriolis", at: [268, 95], tag: "FE-101" });
+sheet.inline(header, S.regulator, { backPressure: true, at: [289, 95], tag: "PCV-104" });
+const dischargeA = sheet.pipe({ from: pumpA.port("discharge"), to: header.tap([226, 150]).flip(), via: [[220, 120], [220, 150]], kind: "process-minor", number: '1/2"-NAOCL-105-P2' });
+sheet.inline(dischargeA, S.valve, { type: "check", at: [203, 120] });
+sheet.inline(dischargeA, S.valve, { type: "ball", at: [212, 120] });
 
-sheet.legend();
-writeFileSync(join(out, 'drawing.svg'), sheet.toSVG());
-console.log('wrote drawing.svg');
+// Relief: PSV above the header, discharge back into the tank side above the liquid.
+const psv = sheet.add(S.safetyValve({ x: 240, y: 76, outlet: "left", tag: "PSV-101", setPressure: "SET 8 barg" }));
+sheet.pipe({ from: header.tap([240, 95]).flip(), to: psv.port("inlet"), kind: "process-minor", arrows: false });
+sheet.pipe({ from: psv.port("outlet"), to: tank.port("right", 0.1), kind: "process-minor", number: '1/2"-NAOCL-106-P2' });
+
+// Instruments: tank level to the DCS, local discharge pressure, flow loop on both pump strokes.
+const levelNozzle = tank.port("left", 0.8);
+const lt = sheet.add(S.instrument({ x: 44, y: levelNozzle.y, tag: "LT-101" }));
+sheet.connect({ from: levelNozzle, to: lt.port("right") });
+const lia = sheet.add(S.instrument({ x: 44, y: 140, tag: "LIA-101", location: "dcs" }));
+sheet.signal({ from: lt.port("top"), to: lia.port("bottom") });
+const pi = sheet.add(S.instrument({ x: 254, y: 116, tag: "PI-102" }));
+sheet.connect({ from: header.tap([254, 95]), to: pi.port("top") });
+const ftX = flowEl.port("b").x + 4;
+const ft = sheet.add(S.instrument({ x: ftX, y: 116, tag: "FT-101" }));
+sheet.connect({ from: header.tap([ftX, 95]), to: ft.port("top") });
+const fic = sheet.add(S.instrument({ x: ftX, y: 165, tag: "FIC-101", location: "dcs" }));
+sheet.signal({ from: ft.port("bottom"), to: fic.port("top") });
+const stroke = sheet.signal({ from: fic.port("bottom"), to: pumpB.port("signal") });
+sheet.signal({ from: fic.port("left"), to: pumpA.port("signal"), via: [[193, 165]] });
+
+mkdirSync(out, { recursive: true });
+const file = join(out, "pid-dosing-skid.svg");
+writeFileSync(file, sheet.render({ desc: "A3 P&ID of a hypochlorite dosing skid: tank, calibration column, duty and standby metering pumps with isolation, relief, back-pressure valve and flow control on both pumps." }));
+for (const warning of sheet.warnings) console.warn(`WARN ${warning}`);
+console.log(file);

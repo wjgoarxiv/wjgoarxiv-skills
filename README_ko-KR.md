@@ -1191,6 +1191,9 @@ grok plugin install "<path to your wjgoarxiv-skills clone>/variants/litgrok/lit-
 - `skills/lit-typographic-motion/engine/node/stills.mjs`(옮긴 뒤 고침): 보드와 최종 렌더가 도입부만 담은 16프레임짜리
   `stills/first-look.png`도 씁니다. `engine/node/look.mjs`, `references/look.md`, `references/studio.md`, `SKILL.md`(옮긴 뒤
   고침): 룩 1라운드가 그 시트만 본 맹검 독자의 한 문장을 `firstLook`으로 남깁니다.
+- `skills/lit-typographic-motion/engine/node/score.mjs`, `skills/lit-typographic-motion/engine/node/sound.mjs`,
+  `engine/node/treatment.mjs`, `references/sound.md`, `references/treatment.md`(옮긴 뒤 고침): 이벤트에 `pan: [[t, x], ...]`를
+  달면 그 소리가 화면 속 물체를 따라 좌우로 움직이고, `sound-cues.json`에 `panPath`가 남습니다.
 
 `video-covers` 0.1.22:
 - `skills/lit-typographic-motion/fonts/licences/Apache-2.0.txt`(새 파일, 여기서 씀): Meslo 폰트에 딸린 Apache-2.0

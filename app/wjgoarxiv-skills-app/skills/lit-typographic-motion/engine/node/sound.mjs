@@ -142,7 +142,7 @@ export function planCues({ beats = [], durationSec, cutTimes = [], events = [] }
     if (!EVENT_SOUNDS.includes(e?.kind) || !(e.t >= 0 && e.t < durationSec)) continue;
     const beatIndex = Math.max(0, beats.findIndex((b) => e.t >= Number(b.t0) && e.t < Number(b.t1)));
     const cut = nearest(cutTimes, e.t, Infinity);
-    cues.push({ kind: "event", sound: e.kind, t: round4(e.t), beatIndex, target: round4(e.t), delta: 0, on: String(e.on ?? ""), fromCut: cut === null ? null : round4(Math.abs(e.t - cut)) });
+    cues.push({ kind: "event", sound: e.kind, t: round4(e.t), beatIndex, target: round4(e.t), delta: 0, on: String(e.on ?? ""), fromCut: cut === null ? null : round4(Math.abs(e.t - cut)), ...(Array.isArray(e.pan) ? { panPath: e.pan.map(([t, x]) => [round4(t), round4(x)]) } : {}) });
   }
   cues.sort((a, b) => a.t - b.t || a.beatIndex - b.beatIndex);
   return cues;

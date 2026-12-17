@@ -251,3 +251,8 @@ see, not a mood. A beat's `sound` field is where accents are asked for: a hit on
 a change, a closing cadence. Never downgrade to pass: shortening the film, dropping a beat or the
 subject device, switching the sound to `none` or the path from stage to type is recorded by the
 done-check and has to be said in the reply.
+
+A `sound.events[]` entry may add `pan: [[t, x], ...]` when its object moves across the frame: `t` is film time in
+seconds and `x` the object's horizontal place as a fraction of the frame width (0 left, 1 right). Keys run strictly
+forward in `t`, `x` stays within 0 to 1, and a path has at most 32 keys; a malformed path exits 16
+(`BLOCKED_TREATMENT_INVALID`) naming the key. The score pans that event's sound with it (`sound.md`, Events).

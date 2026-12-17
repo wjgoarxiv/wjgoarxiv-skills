@@ -124,6 +124,12 @@ After the film is muxed, the gate's `SOUND-SYNC` line searches each event's soun
 the film's own audio within ±85 ms of its `t`, writes the measured landing to that cue's `delta` (seconds, positive
 is late) and `sync` in `sound-cues.json`, and warns on a match more than a frame off or a cue it cannot place.
 
+An event whose object crosses the frame may add `pan: [[t, x], ...]`, where `x` is the object's horizontal place as a
+fraction of the frame width (0 left, 1 right) at film time `t`. The score renders that event's sound with a balance of
+`(2x − 1) × 0.65`, interpolated linearly in time and held at the first and last keys, through the same equal-power law
+as the stems, so it is as loud as the centred event; `sound-cues.json` records the path as `panPath`. An event without
+`pan` keeps its voice's own place, and the stems keep their fixed pan.
+
 ## Loudness and limits
 
 - 48 kHz, 16-bit, stereo WAV of exactly `round(frameCount × 48000 / fps)` samples.

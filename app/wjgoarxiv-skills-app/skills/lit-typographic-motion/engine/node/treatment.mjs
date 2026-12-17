@@ -625,6 +625,18 @@ function checkSound(t) {
   if ((s.mode === "supplied" || s.mode === "authored") && !isText(s.file)) fail("sound.file", `a ${s.mode} track needs its file path`);
 }
 
+/** An event's optional pan path: [[t, x], ...], x the object's horizontal place as a fraction of the frame width. */
+const PAN_KEYS_MAX = 32;
+function checkPan(pan, f) {
+  if (!Array.isArray(pan) || !pan.length) fail(f, "pan must be [[t, x], ...]: the second and the object's horizontal place (0 left, 1 right) at it");
+  if (pan.length > PAN_KEYS_MAX) fail(f, `at most ${PAN_KEYS_MAX} keys (${pan.length} given)`);
+  pan.forEach((k, i) => {
+    if (!Array.isArray(k) || k.length !== 2 || !k.every((v) => typeof v === "number" && Number.isFinite(v))) fail(`${f}[${i}]`, "a key is [t, x]: two numbers, the second and the horizontal place");
+    if (!(k[1] >= 0 && k[1] <= 1)) fail(`${f}[${i}]`, `x must be 0 to 1, the fraction of the frame width (${k[1]} given)`);
+    if (i > 0 && !(k[0] > pan[i - 1][0])) fail(`${f}[${i}]`, `t must be strictly increasing (${k[0]} s does not follow ${pan[i - 1][0]} s)`);
+  });
+}
+
 function checkEvents(t, events) {
   if (!Array.isArray(events) || events.length < 2) fail("sound.events", "at least 2 on-screen events that make a sound: [{ t, on, kind }]");
   const cuts = t.beats.slice(1).map((b) => b.t0);
@@ -634,6 +646,7 @@ function checkEvents(t, events) {
     if (typeof e?.t !== "number" || !(e.t > 0 && e.t < t.durationSec)) fail(`${f}.t`, `the second the event happens on screen, inside the film (0-${t.durationSec})`);
     if (!isText(e.on) || PLACEHOLDER.test(e.on)) fail(`${f}.on`, "what happens on screen at that moment, as a viewer would see it");
     if (!EVENT_SOUNDS.includes(e.kind)) fail(`${f}.kind`, `must be one of ${EVENT_SOUNDS.join(", ")}`);
+    if ("pan" in e) checkPan(e.pan, `${f}.pan`);
     if (cuts.every((c) => Math.abs(c - e.t) >= EVENT_OFF_CUT_SEC - 1e-9)) offCut += 1;
   });
   if (offCut * 2 < events.length) fail("sound.events", `${events.length - offCut} of ${events.length} events sit on a cut; at least half sync to something moving inside a shot`);

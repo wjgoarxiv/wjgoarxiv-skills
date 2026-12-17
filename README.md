@@ -1214,6 +1214,9 @@ throw away every cache already on disk.
   `stills/first-look.png`, 16 frames from the opening only. `engine/node/look.mjs`, `references/look.md`,
   `references/studio.md` and `SKILL.md` (edited after the move): round 1 of the look records `firstLook`, the sentence a
   blind reader gives from that sheet alone.
+- `skills/lit-typographic-motion/engine/node/score.mjs`, `skills/lit-typographic-motion/engine/node/sound.mjs`,
+  `engine/node/treatment.mjs`, `references/sound.md` and `references/treatment.md` (edited after the move): an event may
+  carry `pan: [[t, x], ...]` and its sound then follows the object across the frame; `sound-cues.json` records `panPath`.
 
 `video-covers` 0.1.22:
 - `skills/lit-typographic-motion/fonts/licences/Apache-2.0.txt` (new, written here): the Apache-2.0 text for the Meslo

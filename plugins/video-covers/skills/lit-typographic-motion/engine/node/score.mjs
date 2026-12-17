@@ -50,6 +50,24 @@ const chordName = ([offset, quality]) => {
   return `${minorish ? r.toLowerCase() : r}${quality.replace(/^(?:maj|min)$/u, "").replace(/^min/u, "").replace(/^maj(?=\d)/u, "maj")}`;
 };
 
+// A panned event: balance (2x - 1) x maxBalance for x, the object's horizontal place as a fraction of the frame width.
+export const PAN = Object.freeze({ maxBalance: 0.65 });
+
+/** The balance (-1..1) of a pan path [[t, x], ...] at film time t: linear between keys, held at the first and last. */
+export function panBalance(path, t) {
+  let x = path[path.length - 1][1];
+  if (t <= path[0][0]) x = path[0][1];
+  else {
+    for (let i = 1; i < path.length; i++) {
+      if (t <= path[i][0]) {
+        x = path[i - 1][1] + ((t - path[i - 1][0]) / (path[i][0] - path[i - 1][0])) * (path[i][1] - path[i - 1][1]);
+        break;
+      }
+    }
+  }
+  return (2 * x - 1) * PAN.maxBalance;
+}
+
 /** The stems in mix order with their gain, pan, high-pass and sidechain depth. */
 const MIX = Object.freeze({
   kick: { gain: 1.0, pan: 0, hp: 0, duck: 0, reverb: 0, delay: 0 },
@@ -166,7 +184,7 @@ function filter(x, { b, a }) {
   return x;
 }
 
-class Stem {
+export class Stem {
   constructor(n) {
     this.L = new Float64Array(n);
     this.R = new Float64Array(n);
@@ -180,6 +198,16 @@ class Stem {
     for (let s = Math.max(0, s0); s < end; s++) {
       this.L[s] += gl * mono[s - s0];
       this.R[s] += gr * mono[s - s0];
+    }
+  }
+
+  /** Add a mono buffer whose balance follows a pan path [[t, x], ...] in film time, by the same equal-power law per sample. */
+  addPanned(s0, mono, path, gain = 1) {
+    const end = Math.min(this.L.length, s0 + mono.length);
+    for (let s = Math.max(0, s0); s < end; s++) {
+      const pan = panBalance(path, s / SR);
+      this.L[s] += Math.cos(((pan + 1) * Math.PI) / 4) * Math.SQRT2 * gain * mono[s - s0];
+      this.R[s] += Math.sin(((pan + 1) * Math.PI) / 4) * Math.SQRT2 * gain * mono[s - s0];
     }
   }
 }
@@ -400,11 +428,13 @@ export function buildScore({ treatment, frameCount, fps, cutTimes = [] }) {
     if (cue.kind === "hit") stems.fx.add(at(cue.t), toneVoice(55, 0.5, 0.18, { partials: [1, 0.4] }), 0, 0.7);
     else if (cue.kind === "cadence") stems.chords.add(at(cue.t), tableVoice(SAW, voicing(plan, [0, plan.mode === "major" ? "maj9" : "min9"], 60), 1.2, { attack: 0.01, decay: 0.8, cutoff: 3200, cutoffEnd: 800 }), 0, 0.7);
     else if (cue.kind === "event") {
+      // An event with a pan path follows its object across the frame; one without keeps its voice's own place.
+      const put = (s0, buf, pan, gain) => (cue.panPath ? stems.events.addPanned(s0, buf, cue.panPath, gain) : stems.events.add(s0, buf, pan, gain));
       if (cue.sound === "tap") {
         const tone = toneVoice(midiHz(tonicMidi + 12 + (plan.mode === "major" ? 7 : 3)), 0.3, 0.07);
         const click = noiseVoice(rand, 0.03, 0.006, { hp: 2500 });
         for (let i = 0; i < click.length; i++) tone[i] += 1.4 * click[i];
-        stems.events.add(at(cue.t), tone, 0.1, 1);
+        put(at(cue.t), tone, 0.1, 1);
       } else if (cue.sound === "whoosh") {
         const len = at(0.4);
         const b = new Float64Array(len + at(0.08));
@@ -414,15 +444,15 @@ export function buildScore({ treatment, frameCount, fps, cutTimes = [] }) {
           lp += onePole(300 + 3200 * u) * (rand() * 2 - 1 - lp);
           b[i] = 0.7 * u * u * lp;
         }
-        stems.events.add(at(cue.t) - len, b, 0, 1);
+        put(at(cue.t) - len, b, 0, 1);
       } else if (cue.sound === "chime") {
-        stems.events.add(at(cue.t), toneVoice(midiHz(tonicMidi + 12), 1.4, 0.5, { partials: [1, 0, 0.2] }), -0.2, 0.5);
-        stems.events.add(at(cue.t + 0.09), toneVoice(midiHz(tonicMidi + 19), 1.4, 0.5, { partials: [1, 0, 0.2] }), 0.2, 0.45);
+        put(at(cue.t), toneVoice(midiHz(tonicMidi + 12), 1.4, 0.5, { partials: [1, 0, 0.2] }), -0.2, 0.5);
+        put(at(cue.t + 0.09), toneVoice(midiHz(tonicMidi + 19), 1.4, 0.5, { partials: [1, 0, 0.2] }), 0.2, 0.45);
       } else {
         const boom = toneVoice(50, 0.6, 0.2, { attack: 0.001 });
         const snap = noiseVoice(rand, 0.4, 0.1, { hp: 1200 });
         for (let i = 0; i < boom.length; i++) boom[i] = 0.8 * boom[i] + 0.6 * (snap[i] ?? 0);
-        stems.events.add(at(cue.t), boom, 0, 1);
+        put(at(cue.t), boom, 0, 1);
       }
     }
   }

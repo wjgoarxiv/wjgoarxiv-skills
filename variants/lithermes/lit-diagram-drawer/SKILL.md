@@ -138,7 +138,7 @@ For every connection:
 - Do not route through an unrelated node, along a boundary edge for 12px or more within 4px of its outline, collinearly beside another route for 12px or more, or through another route without redesigning the crossing.
 - Avoid opposed arrowheads. A destination arrow tip meets the target edge within 2px. Use head length at least `max(12 × viewBox.width / 1080, 5 × stroke-width)`. Keep the arrow body and head outside the target’s interior.
 
-For decisions, mark the node as a decision, declare its complete set of outcomes, and give every outcome its own outgoing route label. The verifier reports missing and undeclared outcomes. For sequences, keep participant nodes, dashed lifelines, message endpoints, and top-to-bottom message order aligned; messages end on lifelines and lifelines reach below the final message.
+For decisions, mark the node as a decision, declare its complete set of outcomes, and give every outcome its own outgoing route label. The verifier reports missing and undeclared outcomes. For sequences, keep participant nodes, dashed lifelines, message endpoints, and top-to-bottom message order aligned; messages end on lifelines and lifelines reach below the final message. Every request gets a later reply on the same pair of lifelines (`SEQUENCE_UNANSWERED`) unless it is marked `data-async="true"`, and text keeps at least 4px from a boundary stroke (`OUTLINE_TEXT_COLLISION`).
 
 Name trust boundaries and groups visibly. Keep their labels at or above the route-label size floor with 4.5:1 contrast. Do not let text cross an outline. Use the boundary membership checklist from step 2 and run the brief verifier; a labeled rectangle alone does not prove membership.
 
@@ -288,6 +288,8 @@ After changing a file in this skill folder, run `python3 scripts/verify-all.py` 
 `BOUNDARY_MEMBERSHIP_*`, `BOUNDARY_NODE_*`, and `BOUNDARY_COUNT` require the diagram and brief to agree on the one boundary and every node’s inside/outside status. Do not remove a member from the list to make geometry pass.
 
 `SEQUENCE_LIFELINE_*`, `SEQUENCE_MESSAGE_OFF_LIFELINE`, and `SEQUENCE_MESSAGE_ORDER` mean the sequence is not geometrically faithful to participants or order. Adjust participant centers, line endpoints, or message ordering.
+
+`SEQUENCE_UNANSWERED` means a request has no later reply on the same pair of lifelines. Draw the reply, or mark a genuinely one-way message `data-async="true"`. `OUTLINE_TEXT_COLLISION` means text sits within 4px of a boundary stroke; move the label or widen the boundary.
 
 `VISIBLE_TEXT_BLOCK` comes from the bundled visible-text rules. Rephrase accidental process residue; preserve valid source citations and factual labels. If a warning remains on a necessary term, review it and explain the choice in the local audit record.
 

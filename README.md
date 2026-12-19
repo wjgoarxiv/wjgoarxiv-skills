@@ -599,12 +599,14 @@ redrawn.</sub></p>
 | Only some families | Install each family | Install each family, and leave out `wjgoarxiv-skills-app` |
 | Skill names | `<family>:<id>`, for example `sheets:lit-xlsx` | `wjgoarxiv-skills-app:<id>`, or `<family>:<id>` for a family install |
 | New versions | `claude plugin marketplace update`, then `claude plugin update <plugin>@wjgoarxiv-skills` | Check for updates in the marketplace menu, or turn on sync |
-| Without the marketplace | `claude plugin marketplace add <path to your wjgoarxiv-skills clone>` | Upload a zip from `node scripts/app-zips.mjs` (Customize, Plugins, Upload plugin) |
+| Without the marketplace | `claude plugin marketplace add <path to your wjgoarxiv-skills clone>` | Download [`wjgoarxiv-skills-app.zip`](https://github.com/wjgoarxiv/wjgoarxiv-skills/releases/latest/download/wjgoarxiv-skills-app.zip), then Customize, Plugins, Upload plugin |
 
 - **Do not install `wjgoarxiv-skills-code` in the app.** The app does not follow `dependencies`, so it adds no skills
   there.
 - **Pick one way.** The bundle, the families and the zips each load the same skills; installing two of them loads every
   skill twice.
+- **The zip does not update itself.** The marketplace is the better way when you can add it. With the zip, download the
+  latest release and upload it again for a new version.
 - **Updates:** sync asks for the Claude GitHub app's access to the repository; without it, use Check for updates.
 - **Each chat has a fresh sandbox.** The first film in a chat installs the film runtime there first.
 - **`wjgoarxiv-skills-app` leaves out `video`, `lit-strobe-reel`, `agentvfx` and `video-review`.** The first three need Blender or the agentvfx

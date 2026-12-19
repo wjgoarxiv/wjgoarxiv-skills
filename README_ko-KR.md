@@ -588,12 +588,14 @@ Claude 앱(claude.ai와 데스크톱 앱)도 같은 마켓플레이스에서 플
 | 일부 패밀리만 | 패밀리를 하나씩 설치 | 패밀리를 하나씩 설치하고 `wjgoarxiv-skills-app`은 빼기 |
 | 스킬 이름 | `<family>:<id>`, 예: `sheets:lit-xlsx` | `wjgoarxiv-skills-app:<id>`, 패밀리로 설치하면 `<family>:<id>` |
 | 새 버전 | `claude plugin marketplace update` 뒤 `claude plugin update <plugin>@wjgoarxiv-skills` | 마켓플레이스 메뉴의 업데이트 확인, 또는 동기화 |
-| 마켓플레이스 없이 | `claude plugin marketplace add <path to your wjgoarxiv-skills clone>` | `node scripts/app-zips.mjs`로 만든 zip을 사용자 지정, 플러그인, 플러그인 업로드로 올리기 |
+| 마켓플레이스 없이 | `claude plugin marketplace add <path to your wjgoarxiv-skills clone>` | [`wjgoarxiv-skills-app.zip`](https://github.com/wjgoarxiv/wjgoarxiv-skills/releases/latest/download/wjgoarxiv-skills-app.zip)을 받아 사용자 지정, 플러그인, 플러그인 업로드로 올리기 |
 
 - **앱에서는 `wjgoarxiv-skills-code`를 설치하지 마세요.** 앱은 `dependencies`를 따라 설치하지 않아서 이것만으로는 스킬이
   생기지 않습니다.
 - **한 가지 방법만 쓰세요.** 묶음, 패밀리, zip은 같은 스킬을 불러오므로, 두 가지를 함께 설치하면 모든 스킬이 두 번
   불려 옵니다.
+- **zip은 저절로 업데이트되지 않습니다.** 마켓플레이스를 추가할 수 있다면 그쪽이 낫습니다. zip으로 설치했다면 새 버전이
+  나올 때 최신 릴리스를 받아 다시 올리세요.
 - **업데이트:** 동기화를 켜려면 Claude GitHub 앱에 저장소 접근 권한을 줘야 합니다. 권한 없이는 업데이트 확인을 씁니다.
 - **채팅마다 샌드박스가 새로 만들어집니다.** 채팅에서 처음 영상을 만들 때는 영상 런타임부터 그 자리에서 설치합니다.
 - **`wjgoarxiv-skills-app`에는 `video`, `lit-strobe-reel`, `agentvfx`, `video-review`가 없습니다.** 앞의 셋은 Blender나 agentvfx npm 엔진이

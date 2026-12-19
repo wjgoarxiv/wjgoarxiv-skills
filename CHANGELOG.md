@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Claude app: the whole bundle is also a release download, `wjgoarxiv-skills-app.zip`, for people who cannot add the
+  marketplace. Both READMEs link the latest one, so nobody has to build the zip from a clone.
 - `sheets` 0.1.0 (new plugin, Claude Code only): `lit-xlsx` builds Excel workbooks with live formulas (models with
   cases and a sensitivity grid, budgets against actuals, report tables, KPI dashboards) from one template generator and
   a small build kit, with a calm default look and a `dashboard` preset. `recalc.py` computes every formula in

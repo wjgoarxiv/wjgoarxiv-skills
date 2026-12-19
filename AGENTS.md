@@ -36,4 +36,7 @@ product release.
 - When a product stub's install lines change, update `test/stub-install-lines.json`, the README pick-one table and
   the per-harness notes (both languages) and the matching `variants/<product>/CHANGES.md` in the same commit.
 - No push, publish, tag or remote creation without the maintainer's explicit yes.
+- The README links the latest release's `wjgoarxiv-skills-app.zip`. When the bundle version changes, run
+  `node scripts/app-zips.mjs`, copy `dist/app/wjgoarxiv-skills-app-<version>.zip` to that fixed name and attach it to a
+  new `app-v<version>` release marked latest. A release needs the maintainer's yes.
 - Harness editions under `variants/` follow `variants/AGENTS.md`.

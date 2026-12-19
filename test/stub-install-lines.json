@@ -1,6 +1,6 @@
 {
   "_about": "The install lines each LitFamily product stub gives for one extension, as of the products' ext/a-safe-install commits. {id} is the skill id and {family} its family plugin. README.md and README_ko-KR.md show them for lit-pptx.",
-  "_cli_about": "cli: the product's own command for the same install, from `npx @litfamily/<product> extensions` 1.1.0. The first line prints the plan and changes nothing; the second runs it (look, move aside, copy or install, receipt). Each was run in a throwaway HOME on 2026-12-17. The README shows it before that harness's folded hand lines.",
+  "_cli_about": "cli: the product's own command for the same install. In a terminal it prints the plan, asks Install now? [y/N] and runs the plan on y (look, move aside, copy or install, receipt); --yes skips the question. Each was run in a throwaway HOME on 2026-12-19. The README shows it before that harness's folded hand lines.",
   "Claude Code": {
     "check": [
       "ls -d ~/.claude/skills/{id} .claude/skills/{id} 2>/dev/null",
@@ -18,8 +18,7 @@
   },
   "Codex CLI": {
     "cli": [
-      "npx @litfamily/litcodex extensions install {id}",
-      "npx @litfamily/litcodex extensions install {id} --yes"
+      "npx @litfamily/litcodex extensions install {id}"
     ],
     "install": [
       "cx=\"${CODEX_HOME:-$HOME/.codex}\"; p=\"$(git rev-parse --show-toplevel 2>/dev/null || pwd)\"; for d in \"$cx/skills\" \"$HOME/.agents/skills\" \"$p/.agents/skills\" \"$p/.codex/skills\"; do [ -e \"$d/{id}\" ] && echo \"found: $d/{id}\"; done; echo \"check done\"",
@@ -30,8 +29,7 @@
   },
   "OpenCode": {
     "cli": [
-      "npx @litfamily/litopencode extensions install {id}",
-      "npx @litfamily/litopencode extensions install {id} --yes"
+      "npx @litfamily/litopencode extensions install {id}"
     ],
     "install": [
       "ls -d ~/.config/opencode/skills/{id} ~/.agents/skills/{id} ~/.claude/skills/{id} 2>/dev/null",
@@ -42,8 +40,7 @@
   },
   "Grok Build": {
     "cli": [
-      "npx @litfamily/litgrok extensions install {id}",
-      "npx @litfamily/litgrok extensions install {id} --yes"
+      "npx @litfamily/litgrok extensions install {id}"
     ],
     "install": [
       "git clone https://github.com/wjgoarxiv/wjgoarxiv-skills",
@@ -62,8 +59,7 @@
   },
   "Muse Code": {
     "cli": [
-      "npx @litfamily/litmuse extensions install {id}",
-      "npx @litfamily/litmuse extensions install {id} --yes"
+      "npx @litfamily/litmuse extensions install {id}"
     ],
     "install": [
       "command ls -d \"${XDG_CONFIG_HOME:-$HOME/.config}/muse/skills/{id}\" \"$HOME/.claude/skills/{id}\" \"$HOME/.codex/skills/{id}\" .agents/skills/{id} .claude/skills/{id} 2>/dev/null",
@@ -76,8 +72,7 @@
   },
   "Antigravity CLI": {
     "cli": [
-      "npx @litfamily/litgravity extensions install {id}",
-      "npx @litfamily/litgravity extensions install {id} --yes"
+      "npx @litfamily/litgravity extensions install {id}"
     ],
     "install": [
       "find .agents/skills _agents/skills ~/.gemini/config/skills ~/.gemini/skills -maxdepth 2 -name SKILL.md -exec grep -l -E '^name: *\"?{id}\"? *$' {} + 2>/dev/null",
@@ -93,8 +88,7 @@
   },
   "Hermes Agent": {
     "cli": [
-      "npx @litfamily/lithermes extensions install {id}",
-      "npx @litfamily/lithermes extensions install {id} --yes"
+      "npx @litfamily/lithermes extensions install {id}"
     ],
     "install": [
       "H=\"${HERMES_HOME:-$HOME/.hermes}\"; ID={id}; SRC=\"<path to your wjgoarxiv-skills clone>/variants/lithermes/{id}\"",

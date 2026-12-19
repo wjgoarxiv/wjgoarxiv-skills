@@ -57,7 +57,11 @@
 
 LitFamily 제품에는 모두 `extensions` 명령이 있어서, 이 스킬들을 그 제품의 에이전트에 설치해 줍니다. 제품이 이 저장소를
 따로 받아 두고, 같은 이름의 스킬이 있는지 먼저 살피고, 옛 복사본은 덮어쓰지 않고 옆으로 옮긴 뒤 설치 기록을 남깁니다.
-그래서 직접 클론하거나 복사할 것이 없습니다. 무언가를 바꾸는 명령은 `--yes`를 붙이기 전까지 할 일만 보여 줍니다.
+그래서 직접 클론하거나 복사할 것이 없습니다. 명령 한 줄을 실행해 할 일을 읽어 보고 `y`라고 답하면 됩니다. Enter는
+"아니요"이며 아무것도 바뀌지 않습니다.
+
+명령이 아예 필요 없을 때도 많습니다. 터미널에서 제품을 설치하거나 업데이트하면 끝에 스킬 전부를 설치할지 y/N으로 한 번
+묻고, 거절하면 기억해 둡니다. 에이전트에게 파일을 부탁했는데 그 스킬이 없으면 에이전트가 한 번 묻고, 좋다고 답하면 설치까지 대신합니다.
 
 | 제품 | 에이전트 | 명령 | 설치되는 것 |
 | --- | --- | --- | --- |
@@ -72,14 +76,16 @@ LitFamily 제품에는 모두 `extensions` 명령이 있어서, 이 스킬들을
 `litcodex` 자리에 쓰는 제품의 이름을 넣습니다.
 
 ```bash
-npx @litfamily/litcodex extensions install lit-pptx --yes
-npx @litfamily/litcodex extensions install --family figures --yes
-npx @litfamily/litcodex extensions install --all --yes
+npx @litfamily/litcodex extensions install --all
+npx @litfamily/litcodex extensions install --family figures
+npx @litfamily/litcodex extensions install lit-pptx
 npx @litfamily/litcodex extensions list
 ```
 
-위에서부터 스킬 하나, 패밀리 하나, 열 개 전부를 설치하고, 마지막 줄은 설치된 것을 보여 줍니다. 먼저 할 일을 보려면
-`--yes`를 빼고 실행합니다. 2026-12-17에 각 제품 1.1.0으로 임시 홈 폴더에서 설치, 업데이트, 제거를 돌려 확인했습니다.
+첫 세 줄 가운데 하나를 고릅니다. 위에서부터 열 개 전부, 패밀리 하나, 스킬 하나입니다. 마지막 줄은 설치된 것을 보여
+줍니다. 스크립트에서는 `--yes`를 붙이면 묻지 않습니다. 할 일만 보여 주고 묻지 않은 채 끝난다면 제품이 예전 버전이니,
+제품을 업데이트하거나 `--yes`를 붙이세요. 2026-12-19에 임시 홈 폴더에서 일곱 제품 모두 `y` 한 번으로 `lit-pptx`가
+설치되는 것을 확인했습니다.
 제품이 받아 둔 저장소 대신 내 클론에서 설치하려면 `--from <path to your wjgoarxiv-skills clone>`을 붙입니다. Claude
 전용 스킬 여섯 개(`ui-direction`, `design-critique`, `video`, `lit-strobe-reel`, `agentvfx`, `video-review`)는 이 열 개에 들어 있지
 않고, Claude Code에서는 각자의 패밀리 플러그인과 함께 설치됩니다. 업데이트와 제거는
@@ -524,7 +530,7 @@ OpenCode에서는 복사본이 같은 이름의 LitOpenCode 안내 폴더 자리
 
 Claude Code에서는 패밀리를 이 마켓플레이스의 플러그인으로 받으므로, 쓰는 패밀리만 골라 설치하면 됩니다. 확인 명령과
 설치 명령은 [빠른 시작](#빠른-시작)에 있습니다. LitClaude가 있으면
-`npx @litfamily/litclaude extensions install lit-pptx --yes`가 필요할 때 마켓플레이스를 추가하고, 스킬이 든 패밀리
+`npx @litfamily/litclaude extensions install lit-pptx`가 y/N으로 물은 뒤 필요할 때 마켓플레이스를 추가하고, 스킬이 든 패밀리
 플러그인(여기서는 `decks`)을 `claude plugin install`로 설치합니다.
 
 <details>
@@ -633,12 +639,11 @@ Codex는 자기 `skills` 폴더와 `~/.agents/skills`, 그리고 프로젝트의
 같은 이름의 스킬은 그 이름을 가진 폴더마다 한 번씩 목록에 올리고, 스킬 폴더 안에 중첩된 `SKILL.md`도 올리기 때문에,
 복사는 이미 차 있는 폴더에는 절대 들어가지 않습니다.
 
-LitCodex가 있으면 아무 폴더에서나 아래 두 줄을 실행합니다. 첫 줄은 할 일을 보여 주기만 하고 아무것도 바꾸지 않습니다. 둘째 줄은 위의 네 곳을 살피고, 옛 복사본을
+LitCodex가 있으면 아무 폴더에서나 아래 한 줄을 실행합니다. 할 일을 보여 주고 `Install now? [y/N]`로 묻습니다. `y`라고 답하면 위의 네 곳을 살피고, 옛 복사본을
 `extension-backups/`로 옮긴 뒤 에디션을 복사하고 영수증을 씁니다. 그다음 Codex 세션을 새로 시작합니다.
 
 ```bash
 npx @litfamily/litcodex extensions install lit-pptx
-npx @litfamily/litcodex extensions install lit-pptx --yes
 ```
 
 <details>
@@ -684,12 +689,11 @@ OpenCode는 `~/.config/opencode/skills`, `~/.agents/skills`, `~/.claude/skills`�
 `.claude/` 스킬을 읽고, 이름 하나에 스킬 하나만 둡니다. 그래서 확장은 같은 이름의 LitOpenCode 안내 폴더 자리에
 들어갑니다.
 
-LitOpenCode가 있으면 아무 폴더에서나 아래 두 줄을 실행합니다. 첫 줄은 할 일을 보여 주기만 하고 아무것도 바꾸지 않습니다. 둘째 줄은 포인터 폴더를 `extension-backups/`로 옮긴 뒤
+LitOpenCode가 있으면 아무 폴더에서나 아래 한 줄을 실행합니다. 할 일을 보여 주고 `Install now? [y/N]`로 묻습니다. `y`라고 답하면 포인터 폴더를 `extension-backups/`로 옮긴 뒤
 에디션을 복사하고 영수증을 씁니다. 그다음 세션을 새로 시작합니다.
 
 ```bash
 npx @litfamily/litopencode extensions install lit-pptx
-npx @litfamily/litopencode extensions install lit-pptx --yes
 ```
 
 <details>
@@ -728,12 +732,11 @@ printf '{"id":"%s","source":"%s","variant":"litopencode","installed_at":"%s"}\n'
 Grok Build는 에디션을 스킬 하나짜리 플러그인으로 자기 플러그인 저장소에 설치하고, 어디서 왔는지도 거기 기록합니다. 그래서
 이 명령은 영수증을 따로 쓰지 않습니다.
 
-LitGrok이 있으면 아래 두 줄을 실행합니다. 첫 줄은 할 일을 보여 주기만 하고 아무것도 바꾸지 않습니다. 둘째 줄은 LitGrok이 따로 받아 둔 이 저장소에서 에디션 폴더를 `grok plugin
-install`로 설치합니다. 그다음 세션을 새로 시작하거나 Plugins 탭에서 r을 누릅니다.
+LitGrok이 있으면 아래 한 줄을 실행합니다. 할 일을 보여 주고 `Install now? [y/N]`로 묻습니다. `y`라고 답하면 LitGrok이 따로 받아 둔 이 저장소에서 에디션 폴더를
+`grok plugin install --trust`로 설치합니다. `--trust`는 Grok Build가 이 스킬의 코드를 신뢰한다는 뜻입니다. 그다음 세션을 새로 시작하거나 Plugins 탭에서 r을 누릅니다.
 
 ```bash
 npx @litfamily/litgrok extensions install lit-pptx
-npx @litfamily/litgrok extensions install lit-pptx --yes
 ```
 
 <details>
@@ -778,12 +781,11 @@ Muse는 Muse 사용자 스킬, Muse가 함께 읽는 `~/.claude/skills`와 `~/.c
 `.claude/skills`에서 `lit-pptx`를 불러올 수 있습니다. 이미 있는 폴더 위에는 설치를 거부하고, `--force`를 쓰면 새 파일을 옛
 파일에 섞어 버리므로, 명령은 차 있는 폴더를 먼저 옆으로 옮깁니다.
 
-LitMuse가 있으면 아래 두 줄을 실행합니다. 첫 줄은 할 일을 보여 주기만 하고 아무것도 바꾸지 않습니다. 둘째 줄은 이미 있는 폴더를 옆으로 옮긴 뒤 `muse skills install`을 실행하고,
+LitMuse가 있으면 아래 한 줄을 실행합니다. 할 일을 보여 주고 `Install now? [y/N]`로 묻습니다. `y`라고 답하면 이미 있는 폴더를 옆으로 옮긴 뒤 `muse skills install`을 실행하고,
 Muse의 lock이 영수증이 됩니다. 새 Muse 세션에서 바로 보입니다.
 
 ```bash
 npx @litfamily/litmuse extensions install lit-pptx
-npx @litfamily/litmuse extensions install lit-pptx --yes
 ```
 
 <details>
@@ -824,13 +826,12 @@ agy는 작업 공간의 `.agents/skills`와 `_agents/skills`, 그다음 `~/.gemi
 불러오고, 이름이 같은 스킬은 아무 말 없이 하나만 남깁니다. 스킬 폴더 안에 남긴 백업이 진짜 복사본을 이기기도 해서, 백업은
 agy가 절대 읽지 않는 `~/.gemini/extension-backups/`로 보냅니다.
 
-LitGravity가 있으면 아래 두 줄을 실행합니다. 첫 줄은 할 일을 보여 주기만 하고 아무것도 바꾸지 않습니다. 둘째 줄은 agy가 읽는 폴더를 살피고, 옛 복사본을
+LitGravity가 있으면 아래 한 줄을 실행합니다. 할 일을 보여 주고 `Install now? [y/N]`로 묻습니다. `y`라고 답하면 agy가 읽는 폴더를 살피고, 옛 복사본을
 `~/.gemini/extension-backups/`로 옮긴 뒤 에디션을 `~/.gemini/config/skills`에 복사하고 영수증을 씁니다. 이 작업 공간의 `.agents/skills`에만 설치하려면
 `--project`를 붙입니다. 그다음 대화를 새로 시작하거나 `/skills reload`를 입력합니다.
 
 ```bash
 npx @litfamily/litgravity extensions install lit-pptx
-npx @litfamily/litgravity extensions install lit-pptx --yes
 ```
 
 <details>
@@ -879,12 +880,11 @@ printf '{"id":"%s","source":"%s","variant":"litgravity","installed_at":"%s"}\n' 
 Hermes는 프로필의 `skills/` 폴더(그 안의 카테고리 폴더 포함), 신뢰한 프로젝트의 `.hermes/skills`와 `.agents/skills`,
 그리고 설정한 `external_dirs`에서 스킬을 읽습니다.
 
-LitHermes가 있으면 아래 두 줄을 실행합니다. 첫 줄은 할 일을 보여 주기만 하고 아무것도 바꾸지 않습니다. 둘째 줄은 옛 복사본을 프로필의 `extension-backups/`로 옮긴 뒤 에디션을
+LitHermes가 있으면 아래 한 줄을 실행합니다. 할 일을 보여 주고 `Install now? [y/N]`로 묻습니다. `y`라고 답하면 옛 복사본을 프로필의 `extension-backups/`로 옮긴 뒤 에디션을
 `skills/`에 복사하고 영수증을 씁니다. Hermes가 설치되어 있어야 합니다(`~/.hermes`, 다른 프로필은 `--hermes-home`으로 지정). 그다음 Hermes 세션을 새로 시작합니다.
 
 ```bash
 npx @litfamily/lithermes extensions install lit-pptx
-npx @litfamily/lithermes extensions install lit-pptx --yes
 ```
 
 <details>
@@ -1020,10 +1020,11 @@ lit-xlsx는 나중에 이 저장소에서 왔습니다. 제품마다 복사본�
 LitFamily 제품이 있으면 제품의 명령으로 업데이트하고 제거합니다(`litcodex` 자리에 쓰는 제품의 이름을 넣습니다).
 
 ```bash
-npx @litfamily/litcodex extensions update --all --yes
-npx @litfamily/litcodex extensions remove lit-pptx --yes
+npx @litfamily/litcodex extensions update --all
+npx @litfamily/litcodex extensions remove lit-pptx
 ```
 
+둘 다 할 일을 보여 주고 y/N으로 물은 뒤에만 바꿉니다.
 `update`는 설치된 스킬 가운데 파일이 바뀐 것을 다시 설치합니다. LitOpenCode와 LitGravity에서는 `--all`을 뺍니다.
 LitOpenCode의 `--all`은 설치하지 않은 스킬이 하나라도 있으면 멈추기 때문입니다. `remove`는 복사본을 하네스의
 `extension-backups/`로 옮길 뿐 아무것도 지우지 않습니다. LitClaude에서는 패밀리 플러그인에 `claude plugin uninstall`을

@@ -231,3 +231,9 @@ folder smaller.
   run at 1.1.0 in a throwaway home folder: install of one skill and of `--family figures`, a second install without
   `--yes`, update and remove. The hand lines stay word for word, folded under "Without the product: copy the folder
   by hand", and `test/stub-install-lines.json` pins the new lines as a `cli` block. No file in this edition changed.
+
+## 2026-12-19: one command and a y/N answer
+
+The README now gives one line, `npx @litfamily/litcodex extensions install <id>`. In a terminal it prints its plan, asks
+`Install now? [y/N]` and installs on `y`. `--yes` still skips the question for scripts. The hand lines stay, folded, for
+use without the product. No file in the skill folders changed.

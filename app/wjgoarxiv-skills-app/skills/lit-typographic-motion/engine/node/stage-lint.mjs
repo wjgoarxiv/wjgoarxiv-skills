@@ -13,6 +13,9 @@
 //   handoff    a call of orderReveal, blockCut or seamSplit (stage-kit.js): the helper and where its p comes from. It is "ok"
 //              when that expression reads the clock t (inline, or the const it names), "check" when it does not or cannot be
 //              read: a p that changes between two captures of one frame fails the determinism replay (exit 18)
+//   tune       the page's live-tuning block (window.litTune, references/stage.md, Tune): how many groups and params
+//              tune.mjs would show ("check" for a block with no param). A page without a block gets no finding; the CLI says so
+//              on a line of its own (result.tune is null), so older pages and the recipes read as before
 //   blur       blur(<n>px) literals in CSS and strings (a selector list or a loop counts as several layers),
 //              blur(${...}px) as computed per layer, and createDof() with the fstop passed to its render
 import { existsSync, readFileSync, realpathSync, statSync } from "node:fs";
@@ -209,13 +212,32 @@ function blur(src) {
   return [finding("blur", "ok", `${distinct.length} different blur values (${distinct.map((v) => `${v}px`).join(", ")})`, values[0].line)];
 }
 
+/** The live-tuning block: groups and params of the `const TUNE = [...]` the page hands to window.litTune. */
+function tune(src) {
+  if (!/\bwindow\.litTune\s*=/u.test(src)) return [];
+  const start = /\b(?:const|let|var)\s+TUNE\s*=\s*\[/u.exec(src);
+  if (!start) return [finding("tune", "ok", "window.litTune is set; its groups are not in a `const TUNE = [...]` the lint can read", lineOf(src, src.search(/\bwindow\.litTune\s*=/u)))];
+  let depth = 0;
+  let end = src.length;
+  for (let i = start.index + start[0].length - 1; i < src.length; i++) {
+    if (src[i] === "[") depth++;
+    else if (src[i] === "]" && --depth === 0) { end = i; break; }
+  }
+  const block = src.slice(start.index, end);
+  const params = (block.match(/\bkey\s*:\s*["']/gu) ?? []).length;
+  const groups = (block.match(/\bname\s*:\s*["']/gu) ?? []).length;
+  return [params
+    ? finding("tune", "ok", `${params} live control(s) in ${groups} group(s)`, lineOf(src, start.index))
+    : finding("tune", "check", "window.litTune is set but TUNE lists no param: the panel would be empty", lineOf(src, start.index))];
+}
+
 /** Lint a page's source text. Returns { readable, findings: [{ rule, status: ok | check | fault | not readable, detail, line? }] }. */
 export function lintStage(source) {
   const src = stripComments(String(source));
   const scripts = [...src.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/giu)];
   const readable = scripts.some((m) => m[1].trim().length > 0) || /<style/iu.test(src);
-  const findings = readable ? [...stagger(src), ...crossfade(src), ...blur(src), ...handoff(src)] : [finding("all", "not readable", "no inline script or style: the page keeps its code somewhere the lint does not read")];
-  return { readable, findings };
+  const findings = readable ? [...stagger(src), ...crossfade(src), ...blur(src), ...handoff(src), ...tune(src)] : [finding("all", "not readable", "no inline script or style: the page keeps its code somewhere the lint does not read")];
+  return { readable, findings, tune: readable && /\bwindow\.litTune\s*=/u.test(src) ? findings.find((f) => f.rule === "tune") : null };
 }
 
 /** The page's own source plus the local scripts it names (a /lit/ route or an absolute URL is the renderer's, not read). */
@@ -229,8 +251,9 @@ export function readPage(file) {
   return { page, text };
 }
 
-export function formatReport(page, { findings }) {
+export function formatReport(page, { findings, readable, tune }) {
   const lines = findings.map((f) => `  ${f.rule.padEnd(10)} ${f.status.padEnd(12)} ${f.detail}${f.line ? ` (line ${f.line})` : ""}`);
+  if (readable && !tune) lines.push(`  ${"tune".padEnd(10)} ${"none".padEnd(12)} no window.litTune block: tune.mjs would show no live controls for this page (references/stage.md, Tune)`);
   return [`stage-lint: ${page} (information only; it gates nothing)`, ...lines].join("\n");
 }
 

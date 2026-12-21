@@ -154,6 +154,33 @@ ${scriptOpen}  // The film's words: every copy line of treatment.json, verbatim.
 
   const { define, shot, place, tokens, text, clamp, clipRect, clipCircle } = LitStage;
   const T = tokens();
+
+  // Live tuning (references/stage.md, Tune): the numbers the look rounds adjust. \`tune.mjs\` shows them as a
+  // panel; the renderer never loads the panel, so a film renders from these defaults. Bake a tuned look by
+  // editing the defaults. Add a param here for every number you would otherwise re-prompt about.
+  const TUNE = [
+    { name: "Timing", params: [
+      { key: "typeDelay", label: "Type delay", min: 0, max: 1.5, step: 0.05, value: 0.1, unit: "s" },
+      { key: "typeDur", label: "Type entrance", min: 0.1, max: 2, step: 0.05, value: T.dur.hero, unit: "s" },
+      { key: "handoff", label: "Hand-off length", min: 0.4, max: 2, step: 0.05, value: 1, unit: "x" },
+    ] },
+    { name: "Easing", params: [
+      { key: "typeEase", label: "Type entrance", type: "select", options: ["style", "outCubic", "inOutSine", "outBack", "emphasized", "decelerate"], value: "style" },
+    ] },
+    { name: "Type", params: [
+      { key: "typeScale", label: "Type scale", min: 0.6, max: 1.4, step: 0.01, value: 1, unit: "x" },
+      { key: "typeRise", label: "Type rise", min: 0, max: 120, step: 1, value: 24, unit: "px" },
+    ] },
+    { name: "Colour", params: [
+      { key: "ground", label: "Ground", type: "color", value: LitStyle.palette.ground },
+      { key: "ink", label: "Ink", type: "color", value: LitStyle.palette.ink },
+      { key: "signal", label: "Signal", type: "color", value: LitStyle.palette.signal },
+    ] },
+  ];
+  const V = {};
+  for (const g of TUNE) for (const p of g.params) V[p.key] = p.value;
+  window.litTune = { title: "Film", storageKey: "lit-tune-${treatment.style}", groups: TUNE, values: V };
+
   const BEATS = LitTimeline.beats;
   const SHOTS = [...document.querySelectorAll(".shot")];
   SHOTS.forEach((el, i) => {
@@ -173,7 +200,7 @@ ${draws}
   ];
 
   // How a shot hands off to the next, over the style's exit duration before the cut.
-  const HANDOFF = T.dur.exit;
+  const handoffLen = () => T.dur.exit * V.handoff;
   const handoff = { wipe: (el, p) => clipRect(el, p, { from: "left" }), iris: (el, p) => clipCircle(el, p, { x: 50, y: 50 }), dissolve: (el, p) => { el.style.opacity = String(p); } };
 
   function paint(i, s, t) {
@@ -181,19 +208,21 @@ ${draws}
     el.style.visibility = "visible";
     const type = el.querySelector('[data-zone="type"]');
     if (type) {
-      const e = s.enter(0.1);
+      const e = V.typeEase === "style" ? s.enter(V.typeDelay, V.typeDur) : LitStage.ease[V.typeEase](LitStage.at(t, s.beat.t0 + V.typeDelay, V.typeDur));
       type.style.opacity = String(e);
-      type.style.transform = \`translateY(\${(1 - e) * 24}px)\`;
+      type.style.transform = \`translateY(\${(1 - e) * V.typeRise}px)\${V.typeScale === 1 ? "" : \` scale(\${V.typeScale})\`}\`;
+      type.style.transformOrigin = "0 50%";
     }
     DRAW[i](s, el.querySelector('[data-zone="subject"]'), t);
   }
 ${world3d}
   define({ width: ${width}, height: ${height}, fps: ${treatment.fps ?? 60}, duration: ${treatment.durationSec}, render(t) {
+    for (const [role, c] of Object.entries({ ground: V.ground, ink: V.ink, signal: V.signal })) document.documentElement.style.setProperty("--lit-" + role, c);
     for (const el of SHOTS) Object.assign(el.style, { visibility: "hidden", opacity: "", clipPath: "", transform: "", zIndex: "" });
     const s = shot(t);
     paint(s.index, s, t);${solid ? "\n    drawWorld(s, t);" : ""}
     const next = SHOTS[s.index + 1];
-    const into = clamp((t - (s.beat.t1 - HANDOFF)) / HANDOFF);
+    const into = clamp((t - (s.beat.t1 - handoffLen())) / handoffLen());
     if (next && into > 0) {
       const p = T.ease.move(into);
       const kind = s.beat.transition;

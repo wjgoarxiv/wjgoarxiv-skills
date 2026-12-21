@@ -6,6 +6,8 @@
 //   node qa.mjs drawing.svg --png d.png --pdf d.pdf [--dpi 600]
 //                                                 also checks the exports are whole, the PNG
 //                                                 says its resolution and the PDF has the SVG's size
+//   node qa.mjs page.html --page                  the interactive cutaway page: fetches nothing; a tuning copy has a whole panel
+//   node qa.mjs page.html --page --final          the page you hand over: also fails (exit 5) on any trace of the live control panel
 //   node qa.mjs --codes                           list every check code and what it means
 //
 // Options: --mode pid|pfd|journal|iso|figure (default: the root's data-schematic-mode),
@@ -15,6 +17,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { CODES, check, formatReport } from "./lib/qa-core.mjs";
+import { PAGE_CODES, checkPage, formatPageReport } from "./lib/page-check.mjs";
 import { pngInfo } from "./lib/png.mjs";
 import { svgSize } from "./render.mjs";
 
@@ -62,13 +65,20 @@ function main(argv) {
     console.log(`${"PNG.DPI".padEnd(20)} The PNG does not declare the required resolution or is the wrong pixel width.`);
     console.log(`${"PDF.CLOSED".padEnd(20)} The PDF lacks its header or end-of-file marker.`);
     console.log(`${"PDF.SIZE".padEnd(20)} The PDF page size differs from the drawing size.`);
+    for (const [code, meaning] of Object.entries(PAGE_CODES)) console.log(`${code.padEnd(20)} ${meaning}`);
     return 0;
   }
   const flagged = new Set(["--mode", "--min-pt", "--min-stroke-mm", "--png", "--pdf", "--dpi"]);
   const input = args.find((a, i) => !a.startsWith("--") && !flagged.has(args[i - 1]));
   if (!input) {
-    console.error("Usage: node qa.mjs drawing.svg [--json] [--mode pid|pfd|journal|iso|figure] [--min-pt 6] [--png file --pdf file --dpi 600] | --codes");
+    console.error("Usage: node qa.mjs drawing.svg|page.html [--json] [--page [--final]] [--mode pid|pfd|journal|iso|figure] [--min-pt 6] [--png file --pdf file --dpi 600] | --codes");
     return 2;
+  }
+  if (args.includes("--page")) {
+    const page = checkPage(readFileSync(resolve(input), "utf8"), { final: args.includes("--final") });
+    console.log(args.includes("--json") ? JSON.stringify({ file: input, ...page }, null, 2) : formatPageReport(page, input));
+    if (page.findings.some((f) => f.code === "PAGE.FINAL")) return 5; // a trace of the panel in a page to hand over
+    return page.verdict === "PASS" ? 0 : 1;
   }
   const svg = readFileSync(resolve(input), "utf8");
   const result = check(svg, {

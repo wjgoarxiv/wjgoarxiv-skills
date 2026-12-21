@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- Live control panel while the work is tuned, never in what is delivered (`design` 0.3.5, `video-covers` 0.1.25,
+  `figures` 0.1.6). Making skills whose output runs in a browser put the main parameters on a panel in the work copy:
+  grouped sliders, presets (save, load, export), a before/after toggle (`B`) and hide (`H`). One dependency-free
+  module, byte-identical in every place that uses it. Before delivery a freeze step writes the chosen values into the
+  page and removes the panel; a final check fails any delivered folder that still carries a trace of it, and
+  screenshots and captures never show it.
+  - `frontend-ui-ux`: the work copy needs the panel (probe LC-001, opt-out only by brief or for a static deliverable,
+    a change inside a shipped product included); `scripts/freeze-controls.mjs` freezes; `interface-probe.mjs --final`
+    runs LC-002 on the delivered page. `visual-qa`: a panel in frame voids a capture.
+  - `agentvfx`: the panel on live pages (`web-bindings/live-panel.js`), `web-bindings/freeze.mjs`,
+    `check-panel.mjs --final`.
+  - `lit-typographic-motion`: the stage path tunes live through `scripts/tune.mjs`; the renderer never loads the
+    panel, so films carry none of it.
+  - `lit-schematic`: the interactive cutaway page is panel-free; `tune: true` writes a tuning copy and `tuned` sets the
+    chosen values; `qa.mjs --page --final` checks the delivered page.
+
 - Claude app: the whole bundle is also a release download, `wjgoarxiv-skills-app.zip`, for people who cannot add the
   marketplace. Both READMEs link the latest one, so nobody has to build the zip from a clone.
 - `sheets` 0.1.0 (new plugin, Claude Code only): `lit-xlsx` builds Excel workbooks with live formulas (models with

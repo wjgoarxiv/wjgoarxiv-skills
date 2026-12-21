@@ -62,6 +62,7 @@ The UserPromptSubmit hook activates it for a prompt starting with `lit-typograph
 node "$SKILL_ROOT/scripts/motion.mjs" assets --out <dir> --url <link> [--cover]
 node "$SKILL_ROOT/scripts/motion.mjs" styles --out <dir> [--format 9:16]
 node "$SKILL_ROOT/scripts/motion.mjs" scaffold --out <dir>
+node "$SKILL_ROOT/scripts/tune.mjs" --out <dir>
 node "$SKILL_ROOT/scripts/motion.mjs" stage --out <dir> --round <N> [--stills-only]
 node "$SKILL_ROOT/scripts/motion.mjs" make <brief.json> --out <dir> --round <N> [--stills-only]
 node "$SKILL_ROOT/scripts/motion.mjs" sound --out <dir>
@@ -72,6 +73,8 @@ node "$SKILL_ROOT/scripts/motion.mjs" gate <dir>
 node "$SKILL_ROOT/scripts/motion.mjs" cover --out <dir> --round <N>
 ```
 
+`tune.mjs` is the live look page of the stage path (below); it is not a renderer and writes nothing.
+
 Every frame and track passes through these renderers. A film encoded by hand with ffmpeg, Python, a raster flipbook or a screen recording is not the deliverable. Cover mode replaces steps 1-6 with `references/cover.md`.
 
 ### Choose the design first
@@ -80,8 +83,9 @@ The user has the right to choose the look. Before `treatment.json`, call `AskUse
 
 1. **Treatment.** Load `references/treatment.md`; a product link runs `assets` first (real logo, images, words; unreachable: ask the user). Write `<dir>/treatment.json`: story and turn, protagonist, the arc's beats as shots, subject, devices, product, type, a score with events, copy; `style`, `format`, `durationSec`, `genre`, `fps` by its rules. Maximal by default (`register: rich`, a layered `world`); minimal only when asked; cinematic for a character or cinematic film (a numeric shot sheet, a character, a blind critic each round; `studio.md`, Cinematic).
 2. **Studio and path.** Load `references/studio.md` (styles, shots, scaffold, board, house file). Stage path: `references/stage.md` (a 3D subject: `references/depth.md`). Type path: `references/brief-schema.md`, `references/style-bibles.md`, `references/type-craft.md`, `references/craft-loop.md` (`references/engine-contract.md`, `references/runtime.md` for internals). Both: `references/look.md`, `references/sound.md`.
-3. **Build.** Stage path: run `scaffold`, then draw each shot's subject in its `DRAW` function. Type path: write `brief.json` without a `style` (the treatment's style decides).
+3. **Build.** Stage path: run `scaffold`, then draw each shot's subject in its `DRAW` function. The scaffold also writes the page's `TUNE` block (timing, easing, type scale and rise, ground, ink and signal colours, hand-off length); add a param to it for every other number the user could plausibly ask to change (subject scale, stagger, a drawing's accent, density), read from `V` in the drawing, and draw with `var(--lit-signal)` rather than a hex so the colour controls reach it. Type path: write `brief.json` without a `style` (the treatment's style decides).
 4. **Round 1: the board.** First `rehearse --out <dir>` (`--html` for the words page) and fix any `short` line; the answers file carries its `rehearsal` path. Then render with `--round 1 --stills-only`. Exit 13 `BOARD_CHECK_FAIL` names the failed rules: fix the page and render the board again. Open the board (`board.png` in `stills/`), every beat still, every strip and the sheet with Read, answer the look questions, name the weakest beat and the change, record `look --round 1`, make the change. A preview stops here.
+   **Tune live (stage path, the default).** A look round is also where the user tunes the page without a re-prompt: start `node "$SKILL_ROOT/scripts/tune.mjs" --out <dir>` in the background and give the user the printed address. It plays the page in real time with the shared control panel (groups of sliders, selects and colour pickers for the `TUNE` block, double-click reset, saved presets, JSON export and import, a before/after toggle on `B`, a scrubber). Bake what they settle on by copying the values into the `TUNE` defaults of `stage/index.html`, then render. The renderer never loads the panel, so the captured frames, the determinism replay and every QA check see the page exactly as before; `H` hides the panel and `?controls=0` starts it hidden. Grain, halation and chromatic aberration are the treatment's `post` kit, applied at render, so they are not on the panel: change them in `treatment.json` and read the next board. Skip the server when the user says "no controls" / "컨트롤 빼줘" or nobody can open a page (`claude -p`, an unattended `lit`); the `TUNE` block stays, and the reply says tuning is available.
 5. **Full render.** `--round 2` without `--stills-only`, with a timeout of at least 600000 ms; never shorten the film to save time. Read `gate-report.txt`, open every still (board, poster, sheet, beats, strips), record `look --round 2`.
 6. **Round 3** when the gate or a look answer asks for it. After round 3, deliver with the open items stated plainly.
 7. **Reply.** See `#contract.output_channels`.
@@ -108,7 +112,7 @@ artifact_genre: client_deliverable
 limitations_channel: reply
 ```
 
-Reader mode is the default. The film carries its own copy only: no request text, file name, internal term, credit or watermark on screen. Below the activation line, no second banner and no emoji. In plain words: the style chosen, by name; a label on every invention and on generated sound; one line on what was checked; where the storyboard and copy live and the one command that re-renders; any downgraded or open item. Technical and audit detail appears only when asked; gate output, render receipts and evidence paths stay internal. A material failure or risk stays visible in the reply.
+Reader mode is the default. The film carries its own copy only: no request text, file name, internal term, credit or watermark on screen. Below the activation line, no second banner and no emoji. In plain words: the style chosen, by name; a label on every invention and on generated sound; one line on what was checked; where the storyboard and copy live and the one command that re-renders; on the stage path, the live controls offered, as groups and parameters in one short line (or that none were); any downgraded or open item. Technical and audit detail appears only when asked; gate output, render receipts and evidence paths stay internal. A material failure or risk stays visible in the reply.
 
 ## #contract.evidence
 
@@ -142,6 +146,7 @@ Never raise a gate number, never weaken the flash audit, never ship a withheld e
 - Shortening the film, dropping a beat or the subject, locking the camera, switching sound to none or stage to type to pass a check.
 - Claiming done from an exit code alone, or looking at frames without recording the look round.
 - Asking questions under a bare `lit`, or leaving the user with a stills-only run that was not a preview.
+- A control panel inside the page the renderer captures, or a page whose look can only be changed by editing code: the panel belongs to `tune.mjs`, the numbers to `TUNE`.
 - Third-party libraries, downloads or network use in the page (except the vendored three.js build the stage serves; see references/depth.md).
 - Invented screens for a real product; an arc with no turn; adjacent shots on one layout.
 - Outlined or haloed type, fake Hangul condensing, tracking or width motion on Hangul, glitch as texture.

@@ -26,10 +26,16 @@ const NATIVE_FILES = { 'video-covers': ['plugins/video-covers/README.md', 'plugi
   'plugins/video-covers/skills/lit-typographic-motion/engine/node/stage-lint.mjs',
   'plugins/video-covers/skills/lit-typographic-motion/engine/stage/depth-kit.js',
   'plugins/video-covers/skills/lit-typographic-motion/engine/stage/depth-math.js',
-  'plugins/video-covers/skills/lit-typographic-motion/fonts/licences/Apache-2.0.txt'],
-  documents: ['plugins/documents/README.md'], figures: ['plugins/figures/README.md'],
+  'plugins/video-covers/skills/lit-typographic-motion/fonts/licences/Apache-2.0.txt',
+  'plugins/video-covers/skills/lit-typographic-motion/scripts/tune.mjs',
+  'plugins/video-covers/skills/lit-typographic-motion/scripts/tune/tune-driver.js',
+  'plugins/video-covers/skills/lit-typographic-motion/scripts/tune/live-controls.js'],
+  documents: ['plugins/documents/README.md'], figures: ['plugins/figures/README.md', 'plugins/figures/skills/lit-schematic/scripts/lib/live-controls.js',
+    'plugins/figures/skills/lit-schematic/scripts/lib/page-check.mjs'],
   decks: ['plugins/decks/README.md', 'plugins/decks/skills/lit-pptx/scripts/poster_checks.py', 'plugins/decks/skills/lit-pptx/scripts/lib/poster-scrim.js'],
-  design: ['plugins/design/README.md', 'plugins/design/skills/frontend-ui-ux/scripts/ref-compare.mjs', 'plugins/design/skills/frontend-ui-ux/references/reference-compare.md'] };
+  design: ['plugins/design/README.md', 'plugins/design/skills/frontend-ui-ux/scripts/ref-compare.mjs', 'plugins/design/skills/frontend-ui-ux/references/reference-compare.md',
+    'plugins/design/skills/frontend-ui-ux/scripts/interface-probe-live.mjs', 'plugins/design/skills/frontend-ui-ux/references/live-controls.md',
+    'plugins/design/skills/frontend-ui-ux/kit/live-controls.js', 'plugins/design/skills/frontend-ui-ux/scripts/freeze-controls.mjs'] };
 // Skill folders written here: nothing inside them carries a receipt row.
 const NATIVE_DIRS = ['plugins/video-covers/skills/lit-strobe-reel/', 'plugins/video-covers/skills/video/', 'plugins/video-covers/skills/video-review/',
   'plugins/design/skills/ui-direction/', 'plugins/design/skills/design-critique/',
@@ -217,7 +223,8 @@ test('the film runtime names its own script as the fix, from a plugin folder wit
 
 test('video-covers carries agentvfx unchanged from agentvfx-plugin, with its Apache licence beside it', () => {
   const dir = 'plugins/video-covers/skills/agentvfx', rows = read('receipts/video-covers.sha256').toString('utf8');
-  for (const f of ['SKILL.md', 'LICENSE', 'NOTICE']) assert.match(rows, new RegExp(`  wjgoarxiv/agentvfx-plugin@9377e19/(skills/agentvfx/)?${f}  ${dir}/${f}\\n`), f);
+  // SKILL.md was edited after the move (live control panel), so its row may carry an edited-from field.
+  for (const f of ['SKILL.md', 'LICENSE', 'NOTICE']) assert.match(rows, new RegExp(`  wjgoarxiv/agentvfx-plugin@9377e19/(skills/agentvfx/)?${f}  ${dir}/${f}${f === 'SKILL.md' ? '(  edited-from:[0-9a-f]{64})?' : ''}\\n`), f);
   assert.match(read(`${dir}/LICENSE`).toString('utf8'), /Apache License\s+Version 2\.0/);
   assert.match(json('plugins/video-covers/.claude-plugin/plugin.json').license, /Apache-2\.0/);
 });

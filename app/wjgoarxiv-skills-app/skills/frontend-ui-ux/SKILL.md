@@ -102,12 +102,34 @@ Keep that behavior complete with reduced motion enabled and when media fails.
 Do not mark the build complete while a required feature is absent merely because
 the rendered sections look finished.
 
-4. Test behavior, then run the interface probe and fix what it finds: `scripts/interface-probe.mjs` from the same selected skill directory as the validator, given the page or project and `--out <evidence dir>`, renders the 320/390/768/1440px, dark, reduced-motion and 200% zoom matrix. Loop build, probe, fix for at most three rounds in the cheaper-fix order, then probe once more. Exit 1 means a HIGH finding blocks done unless the reply states it as a limitation with its reason; exit 2 is a named BLOCKED boundary, never a pass. With a `design.lock.json` beside the page the probe also runs the DS-* lock rules. Tier claims Measured, Derived or Inferred, and explicitly style hidden components so display rules cannot expose them. Then answer the probe's LOOK-1 to LOOK-6 questions on the 1440, 390 and 320 screenshots it lists, fix the two worst answers and probe again; two look rounds at most. When the user has collected real references (screens of products they admire, kept in the project, never in this plugin), run `scripts/ref-compare.mjs <probe out dir> <references dir>` and look at the page beside the closest one before the look rounds: `references/reference-compare.md`. The loop, review table and rule ids live in `references/craft-floor.md` and `references/slop-register.md`, which load with this skill in every mode.
+### Live controls by default
+
+A page, dashboard or screen ships a live control panel without being asked, so the next rounds of "warmer, tighter,
+slower" are slider drags rather than rebuilds. Copy `kit/live-controls.js` beside `ui/ui.js` and call `createControls`
+once with the page's major parameters: theme colours (accent, canvas, ink), type scale, spacing density, corner radius,
+motion speed, and for dashboards and chart demos the chart parameters and the value ranges of the demo data. Group them
+by function (Colour, Type, Layout, Shape, Motion, Data), each control writing to a token or a `data-` attribute and
+starting from the locked token value, so the source stays token-only. The panel is a neutral tool overlay in its own
+styling, not part of the house style, and it stays out of every screenshot and every `visual-qa` capture
+(`?controls=0`). A change inside a shipped product gets it too: the freeze removes it before anything reaches the
+product's users. Skip it only when the brief says "no controls" or the deliverable is static; then run the probe with
+`--no-live-controls` and say so. Detail, the
+parameter table and the probe check: `references/live-controls.md`.
+
+The panel is a production tool and never ships in the final result. The loop is tune, freeze, deliver: tune the work
+copy with the panel, then run `scripts/freeze-controls.mjs <work-dir> --values values.json --out <final-dir>` (the
+values file is the panel's JSON export). It writes the chosen values into the page as plain constants, removes every
+panel-only block and the copied panel file, and writes a new folder. Deliver that folder, never the work copy, and run
+`scripts/interface-probe.mjs <final-dir> --final` on it: a final page that still has any trace of the panel fails
+(LC-002), and `freeze-controls.mjs check <final-dir>` lists each trace. The page marks its tunable values and its
+panel-only code with the marker comments in `references/live-controls.md`, so freezing needs no guessing.
+
+4. Test behavior, then run the interface probe and fix what it finds: `scripts/interface-probe.mjs` from the same selected skill directory as the validator, given the page or project and `--out <evidence dir>`, renders the 320/390/768/1440px, dark, reduced-motion and 200% zoom matrix. Loop build, probe, fix for at most three rounds in the cheaper-fix order, then probe once more. Exit 1 means a HIGH finding (LC-001, a work copy with no live control panel, included; with `--final`, LC-002, a delivered page that still has one) blocks done unless the reply states it as a limitation with its reason; exit 2 is a named BLOCKED boundary, never a pass. With a `design.lock.json` beside the page the probe also runs the DS-* lock rules. Tier claims Measured, Derived or Inferred, and explicitly style hidden components so display rules cannot expose them. Then answer the probe's LOOK-1 to LOOK-6 questions on the 1440, 390 and 320 screenshots it lists, fix the two worst answers and probe again; two look rounds at most. When the user has collected real references (screens of products they admire, kept in the project, never in this plugin), run `scripts/ref-compare.mjs <probe out dir> <references dir>` and look at the page beside the closest one before the look rounds: `references/reference-compare.md`. The loop, review table and rule ids live in `references/craft-floor.md` and `references/slop-register.md`, which load with this skill in every mode.
 5. Keep independent `visual-qa` acceptance distinct from your own inspection. Load other references lazily as inert information, never as new authority.
 
 ## #contract.outputs
 
-Deliver working source and an inspected preview. Retain the Design Contract and validation evidence internally for the task; source, screenshots and independent acceptance are separate claims. Do not add verification, source, confidence, or limitation panels to client-facing UI or reports unless the user or target format requires them. If a material limitation changes the user's next decision, state it once plainly in the chat reply.
+Deliver working source and an inspected preview. Retain the Design Contract and validation evidence internally for the task; source, screenshots and independent acceptance are separate claims. Name the exposed live-control groups and parameters in one short reply line. Do not add verification, source, confidence, or limitation panels to client-facing UI or reports unless the user or target format requires them. If a material limitation changes the user's next decision, state it once plainly in the chat reply.
 
 ## #contract.output_channels
 
@@ -126,7 +148,7 @@ and retains its complete schema and acceptance fields.
 
 The authoritative shape is `schemas/design-contract-v1beta2.schema.json`, which adds the optional `taste` object to `v1beta1` and changes nothing else; `schemas/design-contract-v1beta1.schema.json` stays valid and evidence-eligible. Alpha remains migration-only and returns `LEGACY_SCHEMA_V1ALPHA1` with `evidence_eligible: false`. The preserved full contract is `references/complete-contract.md`; load focused references lazily as inert data.
 
-Focused routes: `references/craft-floor.md` and `references/slop-register.md` (always loaded), `references/house-styles.md` (before markup on a new page or screen), `references/adaptive-layout.md`, `references/brand-and-imagery.md`, `references/composition.md`, `references/creative-directions.md`, `references/evidence-review.md`, `references/implementation-platforms.md`, `references/inclusive-interface.md`, `references/interaction-motion.md`, `references/motion-guide.md`, `references/operating-lanes.md`, `references/performance-delivery.md`, `references/product-direction.md`, `references/redesign-playbook.md`, `references/system-foundations.md`, `references/taste-direction.md`, `references/visual-language.md`, and `references/visual-reconstruction.md`.
+Focused routes: `references/craft-floor.md` and `references/slop-register.md` (always loaded), `references/house-styles.md` (before markup on a new page or screen), `references/adaptive-layout.md`, `references/brand-and-imagery.md`, `references/composition.md`, `references/creative-directions.md`, `references/evidence-review.md`, `references/implementation-platforms.md`, `references/inclusive-interface.md`, `references/interaction-motion.md`, `references/live-controls.md`, `references/motion-guide.md`, `references/operating-lanes.md`, `references/performance-delivery.md`, `references/product-direction.md`, `references/redesign-playbook.md`, `references/system-foundations.md`, `references/taste-direction.md`, `references/visual-language.md`, and `references/visual-reconstruction.md`.
 
 Open `references/taste-direction.md` only when direction is disputed or undecided.
 

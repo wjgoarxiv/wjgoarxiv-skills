@@ -260,6 +260,40 @@ and 1, one row each. `stage-lint` lists each helper a page calls and where its `
 
 Before drawing a first film, read the one worked page that matches its language in `stage-recipes/`: `line-write` (a drawn line that writes on, with eased and varied stagger), `cut-paper` (flat shapes that overlap and hide one another, and a cross-dissolve whose two opacities add to 1), `depth-field` (a 2.5D scene on the depth kit, blur growing with distance from the focal plane), `pixel-handoff` (one picture handing off to another through `blockCut`) and `type-in-scene` (words occluded by and lit with the scene). Each folder holds `index.html`, the `treatment.json` it is a film of and a `recipe.md` with the numbers that make it work. `node "$SKILL_ROOT/engine/node/stage-lint.mjs" <dir>/stage` reads a page and reports, as information only, equal stagger steps across four or more elements, a cross-fade whose opacities add to more than 1.05 at the midpoint, and one blur value over every layer, and lists each hand-off helper a page calls with where its `p` comes from; it says "not readable" for a page written another way and gates nothing.
 
+## Tune
+
+Every stage page declares the numbers a look round would change as a `TUNE` block and hands it to the page as `window.litTune`.
+`scaffold` writes one; extend it. `tune.mjs` serves the page on `127.0.0.1` through the renderer's own router and adds the shared
+control panel and a real-time player, so the user drags a slider and sees the frame at the current time redraw.
+
+```js
+const TUNE = [
+  { name: "Timing", params: [{ key: "typeDelay", label: "Type delay", min: 0, max: 1.5, step: 0.05, value: 0.1, unit: "s" }] },
+  { name: "Easing", params: [{ key: "typeEase", label: "Type entrance", type: "select", options: ["style", "outCubic"], value: "style" }] },
+  { name: "Colour", params: [{ key: "signal", label: "Signal", type: "color", value: LitStyle.palette.signal }] },
+];
+const V = {};
+for (const g of TUNE) for (const p of g.params) V[p.key] = p.value;
+window.litTune = { title: "Film", storageKey: "lit-tune-<style>", groups: TUNE, values: V };
+```
+
+- `render(t)` reads every tuned number from `V`, at call time, and stays a pure function of `t` and `V`. `V` holds the defaults in
+  every capture, so nothing about a render changes; the panel replaces values in `V` only inside `tune.mjs`.
+- A param is a number (`min`, `max`, `step`, `unit`), a `select` (`options`), a `toggle` or a `color`. Group by function (Timing,
+  Easing, Type, Colour, Subject), one group per concern; the panel gives each group a reset, each control a double-click reset,
+  presets (saved in the browser under the run folder's name), JSON export and import, and before/after on `B`.
+- The renderer serves neither `/lit/tune.js` nor `/lit/live-controls.js`, so captured frames, stills and the QA replay never
+  contain the panel. Do not import or copy either file into `stage/`.
+- Tuned values are a look, not a pass: bake them into the defaults and render, because the style rules (`TEXT-ON-STYLE`,
+  `TEXT-ZONE`, contrast) still judge the result. A colour off the style's palette fails `TEXT-ON-STYLE`.
+- `stage-lint` reports the page's `TUNE` groups and params (`tune`), as information only.
+
+```bash
+node "$SKILL_ROOT/scripts/tune.mjs" --out <dir> [--port N]
+```
+
+It prints the address and serves until stopped. Without the installed fonts it still runs, with a fallback face.
+
 ## Commands
 
 `SKILL_ROOT` is the skill's directory; run the installed commands by absolute path.

@@ -77,3 +77,51 @@ own option does). `attach` returns `{ values(), refresh(), destroy() }`. `mix(a,
   params that change coverage or brightness smoothly, keep ranges modest, and look at the effect while scrolling, not only at rest.
 - Params the template reads from audio (`kickPush`, `tearShear`, `jitter` on the lattice) only act on audio events; driven
   from the pointer without a track they show nothing.
+
+## Live control panel
+
+`live-panel.js` (with `live-controls.js`, the shared panel it builds on) puts a control panel on a live effect: every input of
+the template as a slider, select, toggle, colour picker or X / Y pair, grouped by function (Colour, Motion, Audio response,
+Glitch / FX, Post, Layout), with the template's own presets, saved presets, JSON export and import, and a before/after switch
+on `B`. Copy both files next to `agentvfx.js` and call it after `mount`:
+
+```js
+import { mountPanel } from "./live-panel.js";
+mountPanel(fx, { templates, template: "lattice", preset: "cobalt-fine" });
+```
+
+`?controls=0` starts it hidden and `H` hides it. It changes params through `fx.set`, so the runtime's flash guard still
+watches every frame. A param that `attach()` drives from the pointer or scroll is moved by both; keep one of them for that
+param. `node check-panel.mjs <page.html | folder>` passes when the page calls `mountPanel(` and the two modules sit beside it.
+Rendered clips and loops never show the panel.
+
+### Tune, freeze, deliver
+
+The panel is for tuning. The page you hand over does not carry it. Build the work page in this shape, so a program can take
+the panel out:
+
+```js
+const TUNED = /* live-controls:values */ {} /* live-controls:values-end */;
+const fx = await AgentVfx.mount(canvas, { templates, template: "lattice", preset: "cobalt-fine", params: TUNED });
+/* live-controls:start */
+import { mountPanel } from "./live-panel.js";
+mountPanel(fx, { templates, template: "lattice", preset: "cobalt-fine", params: TUNED });
+/* live-controls:end */
+```
+
+1. Tune with the panel, then press Export and save the JSON (`{ "values": { ... } }`, or the values object alone) as `values.json`.
+2. Freeze into a new folder (the work folder is never edited):
+
+       node freeze.mjs <work-dir> --values values.json --out <final-dir>
+
+   Each panel value becomes the template param it sets and is written into `TUNED`; every `live-controls:start` to
+   `live-controls:end` block goes (in HTML outside a script the markers are `<!-- live-controls:start -->` and
+   `<!-- live-controls:end -->`); `live-panel.js` and `live-controls.js` are not copied. `--template` names the template when
+   the page has no `mountPanel` call to read it from. Exit 2 for a key the template has no control for (named), a page with no
+   `TUNED` marker, or a final folder that already holds files; exit 5 if a trace of the panel is left, and the folder is
+   removed.
+3. Check what you deliver: `node check-panel.mjs <final-dir> --final` (or `node freeze.mjs check <final-dir>`). It prints one
+   line per trace (`createControls(`, `mountPanel(`, `data-live-controls`, `live-controls.js`, `live-panel.js`, a
+   `live-controls:start` marker, `__liveControls`) and exits 5 when any file in the folder has one.
+
+The frozen page behaves as the work copy does with the panel open at the chosen values.

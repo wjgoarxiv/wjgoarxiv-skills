@@ -9,8 +9,28 @@
 //
 // State can be set from the URL hash for checks and screenshots:
 //   #view=<id>&explode=1&hide=<group>,<group>&select=<callout id>
+//
+// The page you hand over has no control panel. `tune: true` writes a tuning copy that also carries the shared live control
+// panel (live-controls.js, inlined so the file stays self-contained): view, explode distance, speed and stagger, a toggle per
+// layer, callout label size, leaders, accent colour and highlight strength, figure width; with presets, JSON export and
+// import, and a before/after switch (B). `?controls=0` opens the tuning copy without it. Freeze: take the panel's values
+// (Export, the "values" object) and build again without `tune`, passing them as `tuned`; they become one constant in the page,
+// applied at start, and the panel, its CSS and its module are not written. The static SVG, PDF and PNG never carry the panel.
+// Panel-only code sits between live-controls:start and live-controls:end markers; the chosen values sit between
+// live-controls:values and live-controls:values-end. Geometry (rotation, cutaway depth) is baked into each view's drawing,
+// so the page covers it with preset views.
 
+import { readFileSync } from "node:fs";
 import { esc } from "./svg.mjs";
+
+// The shared panel as a classic script: its own scope (the page script uses the global CSS object), one global, no export.
+const liveControlsScript = () => `(function(){\n${readFileSync(new URL("./live-controls.js", import.meta.url), "utf8").replace(/^export /gmu, "")}\n})();`;
+
+// Only the tuning copy carries these rules.
+const TUNE_CSS = `
+@media print{#live-controls{display:none!important}}
+@media (min-width:900px){body:has(#live-controls:not([hidden])) main{margin:0 296px 0 0;max-width:none}}
+`;
 
 const CSS = `
 :root{--paper:#ffffff;--ink:#1d1d20;--muted:#5d5d64;--line:#d9d9de;--accent:#0072b2;--accent-soft:rgba(0,114,178,.14);--focus:#0072b2;color-scheme:light}
@@ -37,6 +57,7 @@ circle[data-leader-dot].on{fill:var(--accent)}
 .stage.exploded [data-leader],.stage.exploded [data-leader-dot]{opacity:.55}
 .hint{margin:10px 0 0;font-size:13px;color:var(--muted)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.stage.no-leaders path[data-leader],.stage.no-leaders circle[data-leader-dot]{display:none!important}
 @media (max-width:640px){h1{font-size:19px}button{padding:6px 9px}}
 `;
 
@@ -44,6 +65,8 @@ circle[data-leader-dot].on{fill:var(--accent)}
 const SCRIPT = `
 (() => {
   const data = JSON.parse(document.getElementById("lit-data").textContent);
+  // The values a tuning session settled on, applied at start by the page itself.
+  const TUNED = /* live-controls:values */ "@@TUNED@@" /* live-controls:values-end */;
   const stage = document.querySelector(".stage");
   const live = document.getElementById("live");
   const still = matchMedia("(prefers-reduced-motion: reduce)");
@@ -52,6 +75,15 @@ const SCRIPT = `
   const target = Object.fromEntries(data.order.map((g) => [g, 0]));
   const starts = {};
   let frame = 0;
+  let pace = 1;
+  let stagger = data.stagger;
+  let sync = () => {};
+  /* live-controls:start */
+  let panel = null;
+  let syncing = false;
+  // Move the panel's control to a value the page itself changed (a button, a key); the panel's own change is not echoed back.
+  sync = (key, value) => { if (!panel) return; syncing = true; try { panel.set(key, value); } finally { syncing = false; } };
+  /* live-controls:end */
 
   const svgOf = (id) => stage.querySelector('.view[data-view="' + id + '"] svg');
   const active = () => svgOf(state.view);
@@ -135,7 +167,7 @@ const SCRIPT = `
     for (const g of data.order) {
       const s = starts[g];
       if (!s) continue;
-      const t = Math.min(1, Math.max(0, (now - s.at) / data.duration));
+      const t = Math.min(1, Math.max(0, (now - s.at) / (data.duration / pace)));
       progress[g] = s.from + (target[g] - s.from) * ease(t);
       if (t < 1) moving = true; else delete starts[g];
     }
@@ -153,11 +185,21 @@ const SCRIPT = `
     order.forEach((g, i) => {
       target[g] = on ? 1 : 0;
       if (still.matches) { progress[g] = target[g]; delete starts[g]; }
-      else starts[g] = { from: progress[g], at: now + i * data.stagger };
+      else starts[g] = { from: progress[g], at: now + i * stagger };
     });
     if (still.matches) place(state.view);
     else if (!frame) frame = requestAnimationFrame(tick);
     if (announce) say(on ? data.text.exploded : data.text.assembled);
+    sync("explode", on ? 100 : 0);
+  }
+
+  // Dragging the distance control: every group at once, no easing, so the part follows the pointer.
+  function scrub(amount) {
+    for (const g of data.order) { progress[g] = amount; target[g] = amount; delete starts[g]; }
+    state.explode = amount > 0 ? 1 : 0;
+    stage.classList.toggle("exploded", amount > 0);
+    document.getElementById("explode").setAttribute("aria-pressed", String(amount > 0));
+    place(state.view);
   }
 
   function setView(id, announce = true) {
@@ -166,6 +208,7 @@ const SCRIPT = `
     for (const b of document.querySelectorAll("[data-view-button]")) b.setAttribute("aria-pressed", String(b.dataset.viewButton === id));
     place(id);
     if (announce) say(viewData(id).label);
+    sync("view", viewData(id).label);
   }
 
   function select(id, announce = true) {
@@ -180,6 +223,7 @@ const SCRIPT = `
     if (box.checked) state.hidden.delete(box.dataset.layer); else state.hidden.add(box.dataset.layer);
     place(state.view);
     say((box.checked ? data.text.shown : data.text.hidden) + " " + box.dataset.label);
+    sync("layer:" + box.dataset.layer, box.checked);
   }));
   stage.addEventListener("click", (e) => {
     const label = e.target.closest("[data-for-leader]");
@@ -209,7 +253,7 @@ const SCRIPT = `
   document.addEventListener("keydown", (e) => {
     // A held key repeats; a toggle should flip once per press.
     if (e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
-    if (e.target.closest && e.target.closest("input,button")) { if (e.key !== "Escape") return; }
+    if (e.target.closest && e.target.closest("input,button,select,textarea")) { if (e.key !== "Escape") return; }
     if (e.key === "Escape") { state.select = null; highlight(state.view); }
     if (e.key === "e" || e.key === "E") setExplode(!state.explode);
     const n = Number(e.key);
@@ -225,6 +269,33 @@ const SCRIPT = `
     return null;
   }
 
+  // The page's main knobs, grouped by what they change. The tuning panel drives these; TUNED applies them at start.
+  const hexToRgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(",");
+  for (const label of stage.querySelectorAll("[data-for-leader]")) label.dataset.fs0 = label.getAttribute("font-size") || "";
+  let highlight0 = 0.14;
+  let accent0 = "#0072b2";
+  const apply = {
+    view: (v) => setView(data.views.find((x) => x.label === v).id, false),
+    explode: (v) => scrub(v / 100),
+    speed: (v) => { pace = v; },
+    stagger: (v) => { stagger = v; },
+    labelScale: (v) => { for (const label of stage.querySelectorAll("[data-for-leader]")) if (label.dataset.fs0) label.style.fontSize = (Number(label.dataset.fs0) * v).toFixed(3) + "px"; },
+    leaders: (v) => stage.classList.toggle("no-leaders", !v),
+    accent: (v) => { accent0 = v; for (const name of ["--accent", "--focus"]) document.documentElement.style.setProperty(name, v); document.documentElement.style.setProperty("--accent-soft", "rgba(" + hexToRgb(v) + "," + highlight0 + ")"); },
+    highlight: (v) => { highlight0 = v; document.documentElement.style.setProperty("--accent-soft", "rgba(" + hexToRgb(accent0) + "," + v + ")"); },
+    figure: (v) => { stage.style.maxWidth = v + "%"; stage.style.margin = "0 auto"; },
+  };
+  const applyKey = (key, v) => {
+    if (key.startsWith("layer:")) {
+      const g = key.slice(6);
+      if (v) state.hidden.delete(g); else state.hidden.add(g);
+      const box = document.querySelector('[data-layer="' + g + '"]');
+      if (box) box.checked = !!v;
+      place(state.view);
+    } else if (apply[key]) apply[key](v);
+  };
+  for (const [key, v] of Object.entries(TUNED)) applyKey(key, v);
+
   // Initial state, optionally from the hash.
   const hash = new URLSearchParams(location.hash.slice(1));
   for (const g of (hash.get("hide") || "").split(",").filter(Boolean)) {
@@ -236,17 +307,80 @@ const SCRIPT = `
   if (hash.get("explode") === "1") { for (const g of data.order) { progress[g] = 1; target[g] = 1; } state.explode = 1; stage.classList.add("exploded"); document.getElementById("explode").setAttribute("aria-pressed", "true"); }
   if (hash.get("select")) state.select = hash.get("select");
   place(state.view);
+
+  /* live-controls:start */
+  // The tuning panel opens on the values the page itself shows (TUNED, or the hash state).
+  if (window.LiveControls) {
+    const labelOf = (id) => viewData(id).label;
+    const tv = (key, fallback) => (key in TUNED ? TUNED[key] : fallback);
+    panel = window.LiveControls.createControls({
+      title: data.title,
+      storageKey: data.storageKey,
+      groups: [
+        { name: "Camera", params: [{ key: "view", label: "View", type: "select", options: data.views.map((v) => v.label), value: labelOf(state.view) }] },
+        { name: "Explode", params: [
+          { key: "explode", label: "Distance", min: 0, max: 100, step: 1, value: Math.round((progress[data.order[0]] || 0) * 100), unit: "%" },
+          { key: "speed", label: "Speed", min: 0.25, max: 3, step: 0.05, value: pace, unit: "x" },
+          { key: "stagger", label: "Stagger", min: 0, max: 400, step: 10, value: stagger, unit: "ms" },
+        ] },
+        ...(data.layers.length ? [{ name: "Layers", params: data.layers.map((l) => ({ key: "layer:" + l.group, label: l.label, type: "toggle", value: !state.hidden.has(l.group) })) }] : []),
+        { name: "Callouts", params: [
+          { key: "labelScale", label: "Label size", min: 0.6, max: 2, step: 0.05, value: tv("labelScale", 1), unit: "x" },
+          { key: "leaders", label: "Leaders and dots", type: "toggle", value: tv("leaders", true) },
+          { key: "accent", label: "Accent", type: "color", value: accent0 },
+          { key: "highlight", label: "Highlight fill", min: 0.04, max: 0.5, step: 0.01, value: highlight0 },
+        ] },
+        { name: "Page", params: [{ key: "figure", label: "Figure width", min: 40, max: 100, step: 1, value: tv("figure", 100), unit: "%" }] },
+      ],
+      onChange(values, key) {
+        if (syncing) return;
+        applyKey(key, values[key]);
+      },
+    });
+  }
+  /* live-controls:end */
   document.documentElement.dataset.ready = "1";
 })();
 `;
 
+// Take every panel-only block out of a page's text: /* ... */ markers in script and style, <!-- ... --> markers in HTML.
+export function stripPanel(text) {
+  return text
+    .replace(/[ \t]*\/\* live-controls:start \*\/[\s\S]*?\/\* live-controls:end \*\/[ \t]*\n?/gu, "")
+    .replace(/<!-- live-controls:start -->[\s\S]*?<!-- live-controls:end -->\n?/gu, "");
+}
+
+const TUNED_CHECKS = {
+  view: (v, views) => views.some((x) => x.label === v),
+  explode: (v) => Number.isFinite(v) && v >= 0 && v <= 100,
+  speed: (v) => Number.isFinite(v) && v > 0,
+  stagger: (v) => Number.isFinite(v) && v >= 0,
+  labelScale: (v) => Number.isFinite(v) && v > 0,
+  leaders: (v) => typeof v === "boolean",
+  accent: (v) => /^#[0-9a-f]{6}$/iu.test(v),
+  highlight: (v) => Number.isFinite(v) && v >= 0 && v <= 1,
+  figure: (v) => Number.isFinite(v) && v >= 10 && v <= 100,
+};
+
+function checkTuned(tuned, views, layers) {
+  const bad = [];
+  for (const [key, value] of Object.entries(tuned)) {
+    const layer = key.startsWith("layer:");
+    const ok = layer ? layers.some((l) => `layer:${l.group}` === key) && typeof value === "boolean" : TUNED_CHECKS[key]?.(value, views);
+    if (!ok) bad.push(layer || !TUNED_CHECKS[key] ? `${key} (unknown key)` : `${key} (value ${JSON.stringify(value)} is not allowed)`);
+  }
+  if (bad.length) throw new Error(`renderInteractive: tuned has ${bad.join(", ")}`);
+}
+
 export function renderInteractive({
   title, description = "", lang = "en", views, layers = [], order = null,
   duration = 700, stagger = 90, hint = null,
-  text = {},
+  text = {}, tune = false, tuned = {},
 } = {}) {
   if (!title) throw new Error("renderInteractive: title is required");
   if (!views?.length) throw new Error("renderInteractive: give at least one view { id, label, svg, explode }");
+  if (tuned && typeof tuned === "object" && !Array.isArray(tuned)) checkTuned(tuned, views, layers);
+  else throw new Error("renderInteractive: tuned is an object of panel key to value");
   const groups = order ?? [...new Set(views.flatMap((v) => Object.keys(v.explode ?? {})))];
   const words = {
     views: "View", layers: "Layers", explode: "Exploded view", exploded: "Exploded view", assembled: "Assembled",
@@ -257,19 +391,23 @@ export function renderInteractive({
   const data = {
     views: views.map((v) => ({ id: v.id, label: v.label, explode: v.explode ?? {} })),
     order: groups, duration, stagger,
+    title,
+    ...(tune ? { storageKey: "lit-schematic-" + title.toLowerCase().replace(/[^a-z0-9]+/gu, "-").replace(/^-|-$/gu, "") + "-v1" } : {}),
+    layers: layers.map((l) => ({ group: l.group, label: l.label })),
     text: { exploded: words.exploded, assembled: words.assembled, shown: words.shown, hidden: words.hidden },
   };
   const stripProlog = (svg) => svg.replace(/^\s*<\?xml[^>]*>\s*/u, "");
   const viewButtons = views.map((v, i) => `<button type="button" data-view-button="${esc(v.id)}" aria-pressed="${i === 0}" aria-keyshortcuts="${i + 1}">${esc(v.label)}</button>`).join("");
   const layerBoxes = layers.map((l) => `<label class="toggle"><input type="checkbox" checked data-layer="${esc(l.group)}" data-label="${esc(l.label)}">${esc(l.label)}</label>`).join("");
   const stages = views.map((v, i) => `<div class="view" data-view="${esc(v.id)}"${i ? " hidden" : ""}>${stripProlog(v.svg)}</div>`).join("");
-  return `<!doctype html>
+  const TUNE_CSS_BLOCK = `/* live-controls:start */${TUNE_CSS}/* live-controls:end */`;
+  const html = `<!doctype html>
 <html lang="${esc(lang)}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
-<style>${CSS}</style>
+<style>${CSS}${TUNE_CSS_BLOCK}</style>
 </head>
 <body>
 <main>
@@ -285,8 +423,12 @@ ${layers.length ? `<fieldset class="group"><legend>${esc(words.layers)}</legend>
 <p id="live" class="sr" aria-live="polite"></p>
 </main>
 <script type="application/json" id="lit-data">${JSON.stringify(data).replace(/</gu, "\\u003c")}</script>
-<script>${SCRIPT}</script>
+<!-- live-controls:start -->
+<script>${liveControlsScript()}</script>
+<!-- live-controls:end -->
+<script>${SCRIPT.replace('"@@TUNED@@"', () => JSON.stringify(tuned).replace(/</gu, "\\u003c"))}</script>
 </body>
 </html>
 `;
+  return tune ? html : stripPanel(html);
 }

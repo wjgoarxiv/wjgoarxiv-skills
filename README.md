@@ -1463,6 +1463,36 @@ throw away every cache already on disk.
 and its `status` runs from the plugin. The editions under `variants/` were already made to run on their own (see each
 `CHANGES.md`); none of them names a command its product removed.
 
+`design` 0.3.5 (changes made here: a live control panel while the work is tuned, never in the delivered page):
+- `skills/frontend-ui-ux/SKILL.md`: the work copy of a page or dashboard carries a live control panel (main tokens as
+  grouped sliders, presets, a before/after toggle) unless the brief opts out or the deliverable is static; a change
+  inside a shipped product gets it too. Before delivery `scripts/freeze-controls.mjs` writes the chosen values into the page
+  and removes the panel. Detail in `references/live-controls.md` and the module `kit/live-controls.js` (all three
+  written here, no receipt row).
+- `skills/frontend-ui-ux/scripts/interface-probe.mjs`: opens every page with `?controls=0`, so the panel is in no
+  screenshot. On the work copy it runs LC-001 (a page with no panel fails unless run with `--no-live-controls` or
+  marked off); with `--final` it runs LC-002 instead, which fails a delivered page that still carries any trace of the
+  panel (`scripts/interface-probe-live.mjs`, written here, no receipt row).
+- `skills/visual-qa/references/capture-playbook.md`: a live control panel in frame voids a web capture.
+
+`video-covers` 0.1.25 (changes made here: a live control panel while the work is tuned, never in the deliverable):
+- `skills/agentvfx/SKILL.md`: the work copy of a live page gets the shared control panel, grouped by function
+  (`web-bindings/live-panel.js`, written here, no receipt row); `web-bindings/freeze.mjs` writes the chosen values in
+  and removes it before delivery, and `web-bindings/check-panel.mjs --final` fails a delivered folder with any trace
+  left. Rendered clips never show it.
+- `skills/lit-typographic-motion/SKILL.md`, `skills/lit-typographic-motion/references/stage.md` and
+  `skills/lit-typographic-motion/engine/node/scaffold.mjs`: the stage path tunes live. The scaffold writes a `TUNE`
+  block, and `scripts/tune.mjs` (written here, no receipt row) serves the page with the panel; the renderer never
+  loads it, so the film carries none of it. `engine/node/stage-lint.mjs` (written here) reports the TUNE groups.
+
+`figures` 0.1.6 (changes made here: a live control panel for tuning, never in the delivered page):
+- `skills/lit-schematic/SKILL.md`, `skills/lit-schematic/references/cutaway-outputs.md`,
+  `skills/lit-schematic/references/kit-api.md` and `skills/lit-schematic/scripts/lib/interactive.mjs`: the interactive
+  cutaway page is written without a panel; `tune: true` writes a tuning copy that carries the shared control panel
+  (`scripts/lib/live-controls.js`, written here, no receipt row), and `tuned` sets the chosen values in either.
+- `skills/lit-schematic/scripts/qa.mjs`: `--page` checks the page (`scripts/lib/page-check.mjs`, written here, no
+  receipt row), and `--page --final` fails a delivered page with any trace of the panel.
+
 </details>
 
 ### Check

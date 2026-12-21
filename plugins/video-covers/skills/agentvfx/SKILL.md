@@ -83,11 +83,44 @@ Plays the clip forward then backward (no seam, no audio track) and flash-audits 
 
 Writes a self-contained runtime, the chosen templates and a demo page. Respects `prefers-reduced-motion`. See [web.md](https://github.com/wjgoarxiv/agentvfx/blob/v0.3.6/skills/agentvfx/references/web.md).
 
+### Live controls (tune with the panel, deliver without it)
+
+A live page you build for tuning carries the shared control panel, without being asked, unless the user opts out ("no controls", "컨트롤 빼줘"). The panel is a production tool: the page handed to the user is the frozen copy with no panel in it (see Freeze below). The export has no parameter UI of its own, so add it to the work copy:
+
+    cp <path to your wjgoarxiv-skills clone>/plugins/video-covers/skills/agentvfx/web-bindings/live-panel.js <path to your wjgoarxiv-skills clone>/plugins/video-covers/skills/agentvfx/web-bindings/live-controls.js out/web/
+
+```js
+const TUNED = /* live-controls:values */ {} /* live-controls:values-end */;
+const fx = await AgentVfx.mount(canvas, { templates, template: "lattice", preset: "cobalt-fine", params: TUNED });
+/* live-controls:start */
+import { mountPanel } from "./live-panel.js";
+mountPanel(fx, { templates, template: "lattice", preset: "cobalt-fine", params: TUNED });   // the same preset and params as mount
+/* live-controls:end */
+```
+
+Keep this shape: the starting values are one `TUNED` constant between the `live-controls:values` markers, and everything the panel needs (the import, the `mountPanel` call, any helper only it uses) sits between `live-controls:start` and `live-controls:end` (in HTML outside a script, `<!-- live-controls:start -->` and `<!-- live-controls:end -->`). Freeze reads those markers.
+
+Put that into `demo.html` and into any page you build around the effect. `mountPanel` reads the template's own `INPUTS` and lists every parameter a person can set, as a slider (with its range and value), a select, a toggle, a colour picker or an X / Y pair, in groups by function: Colour, Motion, Audio response (the template's `audioBind` parameters and the level, frequency and release controls), Glitch / FX, Post (bloom, blur, vignette, feedback, blend) and Layout (size, pitch, counts, modes). Each group collapses and resets, and double-clicking a control resets it. The template's presets are listed under Presets next to the user's own saves (save, load, delete, JSON export and import, stored under `agentvfx-<template>-v1`). `B` swaps to the values the page opened with and back, "Pin as before" moves that snapshot, `H` hides the panel and `?controls=0` starts it hidden.
+
+- Controls change the effect live with `fx.set`; the runtime's flash guard keeps watching every frame, so a slider cannot push the page past the flash limits: when it trips, press `B` and say so. A param that a binding in `bindings.js` also drives is moved by both: leave that param to the binding and say so.
+- The panel is for live pages only. A rendered clip (step 4), a silent loop (step 7) and any still never show it, and a clip is never rendered from the panel: to render what the user settled on, copy the values from the panel's Export into the score's `params` (a point `center.x` / `center.y` becomes `"center": [x, y]`).
+- Check the work copy: `node <path to your wjgoarxiv-skills clone>/plugins/video-covers/skills/agentvfx/web-bindings/check-panel.mjs out/web` passes when the page calls `mountPanel(` and the two modules sit beside it. Open the page and read `window.__liveControls` (`groups`, `params`, `presets`, `compare`) once before calling it done.
+- In the reply, list the groups and how many parameters each carries, in one short line.
+
+#### Freeze (tune, freeze, deliver)
+
+The panel never ships in what the user receives. When the user has settled on values, press Export in the panel, save the JSON as `values.json`, and freeze into a new folder:
+
+    node <path to your wjgoarxiv-skills clone>/plugins/video-covers/skills/agentvfx/web-bindings/freeze.mjs out/web --values values.json --out out/web-final
+
+Freeze turns each panel value into the template param it sets, writes them into `TUNED`, removes every `live-controls:start` to `live-controls:end` block, leaves `live-panel.js` and `live-controls.js` out, and never edits the work folder. It refuses (exit 2, naming them) keys the template has no control for, and a page without the markers. Then run `node <path to your wjgoarxiv-skills clone>/plugins/video-covers/skills/agentvfx/web-bindings/check-panel.mjs out/web-final --final`: it passes only when no file in the folder carries a trace of the panel (`createControls(`, `mountPanel(`, `data-live-controls`, `live-controls.js`, `live-panel.js`, a `live-controls:start` marker, `__liveControls`) and exits 5 otherwise. Deliver `out/web-final`, not the work folder; a deliverable that fails the final check is not done. Keep the work folder to tune again.
+
 ## Rules
 
 - Never ship or commit music you do not have the rights to redistribute. A render's motion may come from a track while the published loop stays silent.
 - References inspire; they are not copied. Do not reproduce a frame, logo, mark or font file from someone else's work.
 - Do not bundle font files. Name installed fonts; they fall back when absent.
+- A work copy for tuning without the control panel (unless the user opted out) is wrong; so is a panel in anything delivered: a rendered clip, a still, or the frozen page. The delivered folder passes `check-panel.mjs --final`.
 
 ## More
 

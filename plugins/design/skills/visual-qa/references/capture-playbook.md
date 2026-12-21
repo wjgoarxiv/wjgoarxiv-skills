@@ -20,7 +20,7 @@ Capture declared routes at declared widths, in each declared state, after the pa
 
 - Capture: full-page and region artifacts per route, plus loading, empty, error, disabled, and
   recovery states; one per inventory entry.
-- Invalid when: fonts or async data had not settled; an overlay or inspector panel is in frame; the
+- Invalid when: fonts or async data had not settled; an overlay or inspector panel is in frame (a live-controls panel counts: open the page with `?controls=0`); the
   crop excludes the defect; reused after a source, fixture, or viewport change.
 - Blocked as: `BLOCKED_RENDERER_UNAVAILABLE` when no approved renderer is callable this session. Static
   markup review never converts into a capture.

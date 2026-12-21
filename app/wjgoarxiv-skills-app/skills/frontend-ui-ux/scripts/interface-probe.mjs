@@ -22,24 +22,27 @@ import { probeBrowserDriver, runBrowserCommand } from "../../browser-drive/scrip
 import { measureLock } from "./interface-probe-lock.mjs";
 import { measureInterface, readHover } from "./interface-probe-page.mjs";
 import { BLOCKED_REASON, EXIT, LIMITS, MATRIX, RULES, SEVERITY_ORDER } from "./interface-probe-rules.mjs";
-import { staticProbe } from "./interface-probe-static.mjs";
+import { listSourceFiles, staticProbe } from "./interface-probe-static.mjs";
+import { FINAL_RULE, LIVE_RULE, decideFinalControls, decideLiveControls, liveSourceFiles, readLiveControls, scanFinal, staticLiveControls, walkFiles, withControlsOff } from "./interface-probe-live.mjs";
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const COMMAND_TIMEOUT_MS = 30_000;
 
 export function parseArgs(argv) {
-  const options = { target: null, out: null, static: false, json: false, viewports: null, lock: null };
+  const options = { target: null, out: null, static: false, json: false, viewports: null, lock: null, noLiveControls: false, final: false };
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === "--out") options.out = argv[++index];
     else if (arg === "--static") options.static = true;
     else if (arg === "--json") options.json = true;
     else if (arg === "--lock") options.lock = argv[++index];
+    else if (arg === "--no-live-controls") options.noLiveControls = true;
+    else if (arg === "--final") options.final = true;
     else if (arg === "--viewports") options.viewports = argv[++index]?.split(",").map((value) => value.trim()).filter(Boolean);
     else if (!arg.startsWith("--") && options.target === null) options.target = arg;
     else throw new Error(`unknown argument ${arg}`);
   }
-  if (!options.target) throw new Error("usage: interface-probe.mjs <page.html | directory | URL> [--out <dir>] [--static] [--viewports ids] [--lock design.lock.json] [--json]");
+  if (!options.target) throw new Error("usage: interface-probe.mjs <page.html | directory | URL> [--out <dir>] [--static] [--viewports ids] [--lock design.lock.json] [--no-live-controls] [--final] [--json]");
   return options;
 }
 
@@ -122,7 +125,8 @@ function probeViewport(command, url, viewport, outDir, lock) {
   const steps = [
     ["set", "viewport", String(viewport.width), String(viewport.height), ...(viewport.scale ? [String(viewport.scale)] : [])],
     ["set", "media", viewport.media ?? "light", ...(viewport.reducedMotion ? ["reduced-motion"] : [])],
-    ["open", url],
+    // The live panel starts hidden (?controls=0) so it is in no screenshot and no measurement.
+    ["open", withControlsOff(url)],
     ["wait", String(LIMITS.settleMs)],
   ];
   try {
@@ -150,6 +154,7 @@ function probeViewport(command, url, viewport, outDir, lock) {
         measured.value.notVerified.push(...locked.value.notVerified);
       }
     }
+    const live = viewport.id === "1440" ? evaluate(command, session, readLiveControls) : null;
     const path = join(outDir, "screenshots", `${viewport.id}.png`);
     const shot = browser(command, session, ["screenshot", path]);
     const findings = measured.value.findings.map((finding) => ({ ...finding, viewport: viewport.id }));
@@ -167,6 +172,7 @@ function probeViewport(command, url, viewport, outDir, lock) {
     return {
       viewport: viewport.id,
       screenshot: shot.ok && existsSync(path) ? { viewport: viewport.id, path, bytes: statSync(path).size } : null,
+      live: live?.value ?? null,
       findings,
       notVerified,
     };
@@ -207,7 +213,7 @@ export function renderTable(report) {
     ...sorted.map((row) => {
       const where = row.viewport === "static" ? row.selector : `${row.selector ?? "page"} @ ${row.viewports.join(", ")}`;
       const measured = `${row.value ?? ""}${row.threshold ? ` (want ${row.threshold})` : ""} [${row.tier}]${row.note ? ` ${row.note}` : ""}`;
-      return `| ${row.severity} | ${row.rule} | ${cell(where)} | ${cell(measured)} | ${cell(RULES[row.rule]?.fix)} |`;
+      return `| ${row.severity} | ${row.rule} | ${cell(where)} | ${cell(measured)} | ${cell((RULES[row.rule] ?? [LIVE_RULE, FINAL_RULE].find((rule) => rule.id === row.rule))?.fix)} |`;
     }),
   ];
   if (sorted.length === 0) lines.push("| — | — | — | no findings | — |");
@@ -260,7 +266,10 @@ export async function runProbe(options) {
     exit_code: EXIT.blocked,
     blocked_reason: null,
     design_lock: null,
+    live_controls: null,
+    mode: options.final ? "final" : "work",
   };
+  let liveRead = null;
   const findings = [];
   const lockState = findLock(target, options.lock);
   if (lockState.lock) manifest.design_lock = { path: lockState.path, style: lockState.lock.style, family: lockState.lock.family ?? null };
@@ -299,6 +308,7 @@ export async function runProbe(options) {
         findings.push(...result.findings);
         manifest.not_verified.push(...result.notVerified);
         if (result.screenshot) manifest.screenshots.push(result.screenshot);
+        if (result.live) liveRead = result.live;
       }
     } finally {
       server?.stop();
@@ -325,6 +335,23 @@ export async function runProbe(options) {
     } else {
       manifest.not_verified.push(...Object.keys(RULES).map((rule) => ({ rule, reason: "nothing could be read or rendered" })));
     }
+  }
+
+  // Live controls. Work mode: a page ships the panel unless the brief opted out (--no-live-controls or a
+  // <meta name="live-controls" content="off">); source and rendered reads must both pass when both ran.
+  // Final mode (--final): the opposite; any trace of the panel fails (LC-002) and LC-001 is not run.
+  if (!target.missing && options.final) {
+    const files = !target.sourceRoot ? null : statSync(target.sourceRoot).isDirectory() ? walkFiles(target.sourceRoot, [outDir]) : liveSourceFiles(target, listSourceFiles);
+    const live = decideFinalControls({ source: files ? scanFinal(files, target.root ?? target.sourceRoot) : null, rendered: liveRead });
+    manifest.live_controls = { status: live.status, rule: FINAL_RULE.id, ...(live.reason ? { reason: live.reason } : {}) };
+    if (live.finding) findings.push(live.finding);
+    if (live.status === "not-verified") manifest.not_verified.push({ rule: FINAL_RULE.id, reason: live.reason });
+  } else if (!target.missing) {
+    const source = target.sourceRoot || target.root ? staticLiveControls(liveSourceFiles(target, listSourceFiles), target.root ?? target.sourceRoot) : null;
+    const live = decideLiveControls({ optOut: options.noLiveControls ? "flag" : null, source, rendered: liveRead });
+    manifest.live_controls = { status: live.status, ...(live.groups ? { groups: live.groups, params: live.params } : {}), ...(live.reason ? { reason: live.reason } : {}) };
+    if (live.finding) findings.push(live.finding);
+    if (live.status === "not-verified") manifest.not_verified.push({ rule: LIVE_RULE.id, reason: live.reason });
   }
 
   const skipped = MATRIX.map(({ id }) => id).filter((id) => !manifest.viewports_run.includes(id));

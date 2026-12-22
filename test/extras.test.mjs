@@ -42,7 +42,7 @@ const NATIVE_DIRS = ['plugins/video-covers/skills/lit-strobe-reel/', 'plugins/vi
   'plugins/video-covers/skills/agentvfx/web-bindings/', 'plugins/video-covers/skills/readme-studio/compositions/',
   'plugins/video-covers/skills/lit-typographic-motion/stage-recipes/'];
 // Plugins written here from the start: no file was copied, so they have no receipt file at all.
-const NATIVE_PLUGINS = ['sheets', 'wjgoarxiv-skills-code'];
+const NATIVE_PLUGINS = ['sheets', '3dscenes', 'wjgoarxiv-skills-code'];
 // The bundle entry carries no skills: installing it pulls in every family as a dependency.
 const BUNDLE = 'wjgoarxiv-skills-code';
 

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>3dscenes fixture: never-ready</title>
+<style>html,body{margin:0;height:100%;background:#000}canvas{display:block}</style>
+<script type="importmap">{ "imports": { "three": "/vendor/three/build/three.webgpu.js", "three/webgpu": "/vendor/three/build/three.webgpu.js", "three/tsl": "/vendor/three/build/three.tsl.js", "three/addons/": "/vendor/three/examples/jsm/", "three/examples/jsm/": "/vendor/three/examples/jsm/", "three-mesh-bvh": "/vendor/three-mesh-bvh/src/index.js", "three-mesh-bvh/webgpu": "/vendor/three-mesh-bvh/src/webgpu/index.js", "three-gpu-pathtracer/webgpu": "/vendor/three-gpu-pathtracer/src/webgpu/index.js", "three-gpu-pathtracer": "/vendor/three-gpu-pathtracer/src/index.js" } }</script>
+</head><body><script type="module">
+import * as THREE from 'three';
+import { installHooks } from '/kit/hooks.js';
+const renderer = new THREE.WebGPURenderer({ antialias: true });
+renderer.setPixelRatio(1);
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.AgXToneMapping;
+document.body.appendChild(renderer.domElement);
+await renderer.init();
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x202020);
+const camera = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, 0.1, 50);
+camera.position.set(0, 0.6, 3.2);
+camera.lookAt(0, 0, 0);
+const sun = new THREE.DirectionalLight(0xffffff, Number(new URLSearchParams(location.search).get('light') ?? 3));
+sun.position.set(2, 3, 2);
+scene.add(sun, new THREE.AmbientLight(0xffffff, 0.3));
+scene.add(new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial()));
+const render = () => renderer.render(scene, camera);
+installHooks({ renderer, scene, camera, render });
+renderer.setAnimationLoop(render);
+// never calls markReady(): the harness must time out
+</script></body></html>

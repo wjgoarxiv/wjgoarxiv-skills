@@ -1,0 +1,566 @@
+{
+  "schema": "3dscenes.plant.v1",
+  "source": {
+    "kind": "picture",
+    "file": "journal-adsorption-rig.png",
+    "sha256": "6501c90d615faac0daf3e8e08c8ce18bed95ed54c06790be42492e358ba9ec87",
+    "title": "Breakthrough adsorption apparatus, panel (a) flow schematic",
+    "read_by": "model, picture procedure of references/drawing-to-graph.md; panel (b) is a cutaway of the column and adds no line; the oven region and the dashed sensing line of the back-pressure regulator are not read"
+  },
+  "units": {
+    "sheet": "px"
+  },
+  "sheet": {
+    "x": 0,
+    "y": 0,
+    "w": 2103,
+    "h": 994
+  },
+  "equipment": [
+    {
+      "id": "GC-101",
+      "kind": "gas.cylinder",
+      "tag": "GC-101",
+      "box": [
+        40,
+        425,
+        126,
+        722
+      ],
+      "ports": {
+        "outlet": {
+          "at": [
+            83,
+            425
+          ],
+          "dir": [
+            0,
+            -1
+          ]
+        }
+      },
+      "name": "CO2/N2 cylinder",
+      "info": [
+        "CO2/N2 feed gas"
+      ]
+    },
+    {
+      "id": "GC-102",
+      "kind": "gas.cylinder",
+      "tag": "GC-102",
+      "box": [
+        170,
+        425,
+        256,
+        722
+      ],
+      "ports": {
+        "outlet": {
+          "at": [
+            213,
+            425
+          ],
+          "dir": [
+            0,
+            -1
+          ]
+        }
+      },
+      "name": "He cylinder",
+      "info": [
+        "He carrier gas"
+      ]
+    },
+    {
+      "id": "C-101",
+      "kind": "vessel.column",
+      "tag": "C-101",
+      "box": [
+        656,
+        270,
+        763,
+        676
+      ],
+      "ports": {
+        "top": {
+          "at": [
+            709,
+            270
+          ],
+          "dir": [
+            0,
+            -1
+          ]
+        },
+        "bottom": {
+          "at": [
+            709,
+            676
+          ],
+          "dir": [
+            0,
+            1
+          ]
+        }
+      },
+      "name": "Packed adsorption column",
+      "info": [
+        "26 mm ID, packed adsorbent bed",
+        "glass wool plug, 3 thermocouples",
+        "held in an oven (oven not modelled)"
+      ],
+      "confidence": 0.8
+    },
+    {
+      "id": "MS-101",
+      "kind": "package.unit",
+      "tag": "MS-101",
+      "box": [
+        1050,
+        293,
+        1218,
+        415
+      ],
+      "ports": {
+        "in": {
+          "at": [
+            1050,
+            354
+          ],
+          "dir": [
+            -1,
+            0
+          ]
+        },
+        "vent": {
+          "at": [
+            1159,
+            293
+          ],
+          "dir": [
+            0,
+            -1
+          ]
+        }
+      },
+      "name": "MS",
+      "info": [
+        "mass spectrometer, analyser"
+      ]
+    }
+  ],
+  "inline": [
+    {
+      "id": "MFC-101",
+      "kind": "flow.mfc",
+      "tag": "MFC-101",
+      "box": [
+        318,
+        135,
+        462,
+        219
+      ],
+      "ports": {
+        "a": {
+          "at": [
+            318,
+            177
+          ],
+          "dir": [
+            -1,
+            0
+          ]
+        },
+        "b": {
+          "at": [
+            462,
+            177
+          ],
+          "dir": [
+            1,
+            0
+          ]
+        },
+        "signal": {
+          "at": [
+            390,
+            135
+          ],
+          "dir": [
+            0,
+            -1
+          ]
+        }
+      }
+    },
+    {
+      "id": "MFC-102",
+      "kind": "flow.mfc",
+      "tag": "MFC-102",
+      "box": [
+        318,
+        300,
+        462,
+        385
+      ],
+      "ports": {
+        "a": {
+          "at": [
+            318,
+            342
+          ],
+          "dir": [
+            -1,
+            0
+          ]
+        },
+        "b": {
+          "at": [
+            462,
+            342
+          ],
+          "dir": [
+            1,
+            0
+          ]
+        },
+        "signal": {
+          "at": [
+            390,
+            300
+          ],
+          "dir": [
+            0,
+            -1
+          ]
+        }
+      }
+    },
+    {
+      "id": "I1",
+      "kind": "valve.backpressure",
+      "box": [
+        918,
+        455,
+        972,
+        540
+      ],
+      "ports": {
+        "a": {
+          "at": [
+            945,
+            540
+          ],
+          "dir": [
+            0,
+            1
+          ]
+        },
+        "b": {
+          "at": [
+            945,
+            455
+          ],
+          "dir": [
+            0,
+            -1
+          ]
+        }
+      },
+      "confidence": 0.8
+    }
+  ],
+  "instruments": [
+    {
+      "id": "PT-101",
+      "kind": "instrument.discrete-field",
+      "tag": "PT-101",
+      "box": [
+        1004,
+        578,
+        1122,
+        697
+      ],
+      "ports": {
+        "top": {
+          "at": [
+            1063,
+            578
+          ],
+          "dir": [
+            0,
+            -1
+          ]
+        },
+        "bottom": {
+          "at": [
+            1063,
+            697
+          ],
+          "dir": [
+            0,
+            1
+          ]
+        },
+        "left": {
+          "at": [
+            1004,
+            637
+          ],
+          "dir": [
+            -1,
+            0
+          ]
+        },
+        "right": {
+          "at": [
+            1122,
+            637
+          ],
+          "dir": [
+            1,
+            0
+          ]
+        }
+      },
+      "text": [
+        "PT",
+        "101"
+      ]
+    }
+  ],
+  "terminals": [
+    {
+      "id": "T1",
+      "kind": "terminal.vent",
+      "box": [
+        1157,
+        128,
+        1210,
+        200
+      ],
+      "ports": {
+        "in": {
+          "at": [
+            1159,
+            200
+          ],
+          "dir": [
+            0,
+            1
+          ]
+        }
+      },
+      "text": [
+        "Vent"
+      ],
+      "confidence": 0.8
+    }
+  ],
+  "lines": [
+    {
+      "id": "L1",
+      "kind": "process-minor",
+      "from": {
+        "ref": "GC-101",
+        "port": "outlet"
+      },
+      "to": {
+        "ref": "C-101",
+        "port": "top"
+      },
+      "items": [
+        "MFC-101"
+      ],
+      "path": [
+        [
+          [
+            83,
+            425
+          ],
+          [
+            83,
+            177
+          ],
+          [
+            318,
+            177
+          ]
+        ],
+        [
+          [
+            462,
+            177
+          ],
+          [
+            709,
+            177
+          ],
+          [
+            709,
+            270
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "L2",
+      "kind": "process-minor",
+      "from": {
+        "ref": "GC-102",
+        "port": "outlet"
+      },
+      "to": {
+        "ref": "tap:L1",
+        "at": [
+          472,
+          177
+        ]
+      },
+      "items": [
+        "MFC-102"
+      ],
+      "path": [
+        [
+          [
+            213,
+            425
+          ],
+          [
+            213,
+            342
+          ],
+          [
+            318,
+            342
+          ]
+        ],
+        [
+          [
+            462,
+            342
+          ],
+          [
+            497,
+            342
+          ],
+          [
+            497,
+            237
+          ],
+          [
+            472,
+            237
+          ],
+          [
+            472,
+            177
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "L3",
+      "kind": "process-minor",
+      "from": {
+        "ref": "C-101",
+        "port": "bottom"
+      },
+      "to": {
+        "ref": "MS-101",
+        "port": "in"
+      },
+      "items": [
+        "I1"
+      ],
+      "path": [
+        [
+          [
+            709,
+            676
+          ],
+          [
+            709,
+            802
+          ],
+          [
+            945,
+            802
+          ],
+          [
+            945,
+            540
+          ]
+        ],
+        [
+          [
+            945,
+            455
+          ],
+          [
+            945,
+            354
+          ],
+          [
+            1050,
+            354
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "L4",
+      "kind": "connection",
+      "from": {
+        "ref": "tap:L3",
+        "at": [
+          945,
+          637
+        ]
+      },
+      "to": {
+        "ref": "PT-101",
+        "port": "left"
+      },
+      "items": [],
+      "path": [
+        [
+          [
+            945,
+            637
+          ],
+          [
+            1004,
+            637
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "L5",
+      "kind": "process-minor",
+      "from": {
+        "ref": "MS-101",
+        "port": "vent"
+      },
+      "to": {
+        "ref": "T1",
+        "port": "in"
+      },
+      "items": [],
+      "path": [
+        [
+          [
+            1159,
+            293
+          ],
+          [
+            1159,
+            200
+          ]
+        ]
+      ],
+      "confidence": 0.8
+    }
+  ]
+}

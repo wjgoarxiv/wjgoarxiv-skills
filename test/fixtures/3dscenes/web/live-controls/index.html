@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>3dscenes fixture: live-controls</title>
+<style>html,body{margin:0;height:100%;background:#000}canvas{display:block;width:100%;height:100%}</style>
+</head><body><canvas id="c" width="640" height="400"></canvas><script type="module">
+// A page with no three.js: a flat canvas, the hooks contract with a stand-in renderer, and the live control panel.
+import { installHooks } from '/kit/hooks.js';
+import { createControls } from '/kit/live-controls.js';
+const canvas = document.getElementById('c');
+const g = canvas.getContext('2d');
+const calls = [];
+const draw = (v) => { g.fillStyle = v.tint; g.fillRect(0, 0, 640, 400); g.fillStyle = '#fff'; g.globalAlpha = v.glow; g.fillRect(40, 40, 400, 300); g.globalAlpha = 1; };
+const panel = createControls({
+  title: 'Fixture',
+  storageKey: 'live-controls-fixture',
+  groups: [
+    { name: 'Light', params: [
+      { key: 'glow', label: 'Glow', min: 0, max: 1, step: 0.05, value: 0.5, unit: 'x' },
+      { key: 'mode', label: 'Mode', type: 'select', options: ['soft', 'hard'], value: 'soft' },
+    ] },
+    { name: 'Look', params: [
+      { key: 'tint', label: 'Tint', type: 'color', value: '#203040' },
+      { key: 'grain', label: 'Grain', type: 'toggle', value: false },
+    ] },
+  ],
+  onChange(values, key) { calls.push([key, values[key]]); draw(values); },
+});
+draw(panel.values);
+window.panel = panel;
+window.calls = calls;
+const renderer = { toneMapping: 6, toneMappingExposure: 1, outputColorSpace: 'srgb', info: {} };
+const hooks = installHooks({ renderer, scene: { getObjectByName: () => null }, camera: {}, render: () => draw(panel.values) });
+await hooks.frame();
+hooks.markReady();
+</script></body></html>

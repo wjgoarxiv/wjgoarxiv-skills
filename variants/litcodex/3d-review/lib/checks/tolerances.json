@@ -1,0 +1,17 @@
+{
+  "_": "Tolerances for the scene checks, in metres and degrees. A brief may override any of them under its own `tolerances` key.",
+  "contact_m": 0.005,
+  "on_gap_m": 0.02,
+  "on_margin_m": 0.01,
+  "beside_max_gap_m": 0.6,
+  "facing_deg": 20,
+  "aligned_m": 0.02,
+  "between_offset_m": 0.15,
+  "apart_by_rel": 0.1,
+  "symmetric_m": 0.03,
+  "repeated_rel": 0.05,
+  "size_rel": 0.1,
+  "scale_unapplied": 0.0001,
+  "miniature_subject_m": 3,
+  "miniature_ratio": 0.75
+}

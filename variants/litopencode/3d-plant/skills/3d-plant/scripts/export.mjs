@@ -1,0 +1,173 @@
+#!/usr/bin/env node
+// CAD deliverables from an assembly folder.
+//
+//   export.mjs <assembly dir> --out <dir> [--name plant] [--assumptions assumptions.md]
+//   export.mjs --verify <file.step> <manifest.json>
+//
+// <assembly dir> is what route.mjs wrote (assembly.json, assembly.step). Writes into <dir>:
+//   <name>.step    STEP AP242, product tree plant > equipment | lines | skid; one product per tag and per line number
+//                  (`L4 1"-NAOCL-102-P1`), each solid a leaf named `<owner>.<nn> <material>` and coloured by material (XCAF)
+//   stl/*.stl      one STL per equipment tag and per line
+//   <name>.glb     one glTF (metres, as glTF requires) with the same names, for rendering and the web viewer
+//   manifest.json  every product with its solid count, box, volume and materials
+//   assumptions.md the sizing ledger, when one is given or found beside the assembly
+//   README.md      for the engineer: units, origin and axes, how to open it, what is assumed, what is not provided
+// then re-imports the STEP and checks it against what was written (parts, names, order, solids, boxes, volumes, validity,
+// colours, names in the file's text) and validates the glTF with 3d-web's validator. A native .prt is not written: it is a
+// closed format; the STEP opens in NX, Creo, SolidWorks and FreeCAD.
+//
+// Exit codes: 0 ok, 2 usage or unreadable input, 3 job error, 4 timeout, 5 a check rejected the export (nothing is
+// reported as delivered, no README is written).
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync, copyFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { runCad } from '../../../lib/cad/cad.mjs';
+import { readGltfJson } from '../../3d-web/scripts/gltf.mjs';
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const JOB = join(HERE, '..', 'parts', 'jobs', 'export_cad.py');
+const GLTF = join(HERE, '..', '..', '3d-web', 'scripts', 'gltf.mjs');
+const norm = (s) => s.replaceAll('/', '_');
+const mb = (f) => `${(statSync(f).size / 1e6).toFixed(1)} MB`;
+const cell = (v) => String(v ?? '').replaceAll('|', '/').replaceAll('\n', ' ');
+
+/** Re-imports `stepPath` and checks it against the manifest it was written with. Resolves to { ok, problems, warnings, tree, counts }. */
+export async function verifyStep(stepPath, manifestPath, { timeoutS = 600 } = {}) {
+  const r = await runCad(JOB, ['verify', stepPath, manifestPath], { timeoutS });
+  if (!r.result) throw Object.assign(new Error(`verify job failed (exit ${r.code}): ${r.stderr.slice(-600)}`), { code: r.code === 0 ? 3 : r.code });
+  return { warnings: [], tree: [], counts: {}, ...r.result };
+}
+
+/** Validates a glb with 3d-web's validator and checks that its nodes carry the product names. Resolves to { ok, line, missing }. */
+export function checkGltf(glb, manifest) {
+  const v = spawnSync(process.execPath, [GLTF, 'validate', glb], { encoding: 'utf8' });
+  const names = new Set(readGltfJson(glb).nodes.map((n) => n.name));
+  const want = [manifest.name, ...Object.keys(manifest.groups), ...manifest.nodes.map((n) => n.name), ...manifest.nodes.flatMap((n) => n.children ?? [])];
+  const missing = want.filter((n) => !names.has(n) && !names.has(norm(n)));
+  return { ok: v.status === 0 && !missing.length, line: (v.stdout || v.stderr).trim().split('\n').pop(), missing, nodes: names.size };
+}
+
+const FRAME_TEXT = (f) => {
+  if (!f) return 'The frame is not recorded.';
+  if (f.kind === 'skid') {
+    const [x0, y0, x1, y1] = f.extents.map((v) => Math.round(v));
+    return `The skid frame spans X ${x0} to ${x1} mm and Y ${y0} to ${y1} mm (centre at X ${Math.round((x0 + x1) / 2)}, Y ${Math.round((y0 + y1) / 2)}); Z = 0 is the top of the frame and the frame's underside is at Z = -${f.height ?? 150} mm.`;
+  }
+  return `The bench is ${Math.round(f.length)} x ${Math.round(f.depth)} mm and ${Math.round(f.height)} mm high, centred at X ${Math.round(f.at[0])}, Y ${Math.round(f.at[1])}; Z = 0 is the floor.`;
+};
+
+function assumptionRows(text) {
+  const rows = (text ?? '').split('\n').filter((l) => l.startsWith('|'));
+  return rows.length ? rows : null;
+}
+
+function readme({ name, a, manifest, verify, gltf, assumptions, files }) {
+  const eq = manifest.nodes.filter((n) => n.group === 'equipment');
+  const lines = manifest.nodes.filter((n) => n.group === 'lines');
+  const size = (b) => `${Math.round(b[3] - b[0])} x ${Math.round(b[4] - b[1])} x ${Math.round(b[5] - b[2])}`;
+  const mats = Object.entries(manifest.materials);
+  const findings = Object.values(a.lines).flatMap((ln) => (ln.findings ?? []).map((x) => `- Line ${ln.id}: ${x.why}`));
+  const rows = assumptionRows(assumptions);
+  const head = [
+    `# ${name}: CAD hand-over`, '',
+    `Exact solid model of the plant on the drawing, as one STEP assembly (${manifest.step_schema}, ISO 10303-242), with STL files per part and one glTF. Generated by 3d-plant; every file was re-imported and checked (see the end).`,
+    '', 'This is a layout and routing made by plausibility rules from the drawing. It is not a hydraulic, stress or code-compliance design and is not an engineering sign-off.', '',
+    '## Files', '', '| File | What |', '| --- | --- |',
+    `| \`${manifest.step}\` | STEP AP242, product tree named by tag and line number, solids coloured by material (${mb(files.step)}) |`,
+    `| \`stl/\` | ${Object.keys(manifest.stl).length} STL files, one per equipment tag, per line and for the skid frame, in millimetres |`,
+    `| \`${manifest.glb}\` | one glTF (binary) with the same names, for rendering and the web viewer; glTF units are metres (${mb(files.glb)}) |`,
+    '| `manifest.json` | every product with its solid count, bounding box, volume and materials |',
+    ...(assumptions ? ['| `assumptions.md` | the sizing assumptions, repeated below |'] : []),
+    '', '## Units, origin and axes', '',
+    '- Units: millimetres in the STEP and the STL files (the STEP states MM; glTF is metres).',
+    `- Axes: X runs left to right as the drawing's flow does, Y runs from the bottom of the drawing to its top, Z is up.`,
+    `- Origin: ${FRAME_TEXT(a.frame)}`, '',
+    '## Product tree', '',
+    'Every product is named by what an engineer looks for: the tag for equipment, instruments, terminals and valves; the line id and line number for a pipe run, whose members (pipe, elbows, tees, flanges, reducers, supports and the inline valves and meters, in flow order) sit under it.',
+    '', '```', ...verify.tree, '```', '',
+    '### Equipment, instruments and terminals', '', '| Tag | Kind | Size X x Y x Z (mm) | Solids |', '| --- | --- | --- | --- |',
+    ...eq.map((n) => `| ${cell(n.name)} | ${cell(n.kind)} | ${size(n.box)} | ${n.leaves} |`), '',
+    '### Lines', '', '| Line | Number | Pipe (OD x wall mm) | Material | Length (m) | Supports | Members |', '| --- | --- | --- | --- | --- | --- | --- |',
+    ...lines.map((n) => { const ln = a.lines[n.id]; return `| ${cell(n.id)} | ${cell(n.number ?? '')} | ${ln.spec.od} x ${ln.spec.wall} | ${cell(ln.spec.material)} | ${(ln.length_mm / 1000).toFixed(2)} | ${ln.supports.length} | ${n.children.length} |`; }),
+    '', '## Colours by material', '', 'Each solid carries its material class as the last word of its name and as its colour (XCAF colour on the solid).', '',
+    '| Material | RGB (0 to 1) | Solids | Volume (cm3) |', '| --- | --- | --- | --- |',
+    ...mats.map(([k, m]) => `| ${k} | ${m.rgb.join(', ')} | ${m.solids} | ${(m.volume_mm3 / 1000).toFixed(1)} |`), '',
+    '## Opening it', '',
+    'Open the `.step` file; the product tree arrives as an assembly with the names above. Only the kernel that wrote the file (OpenCASCADE) has re-read it here: it has not been opened in the programs below, and menu names differ by version.', '',
+    '- NX: File > Import > STEP, units millimetres; keep the assembly structure so each tag stays a component.',
+    '- Creo: File > Open, file type STEP, or Import into an assembly; choose to keep the assembly structure.',
+    '- SolidWorks: File > Open, type STEP AP203/214/242, and in Options import as an assembly rather than one merged body.',
+    '- FreeCAD: File > Open (or Import) the STEP; names come in as labels and colours as shape colours.',
+    '', 'The glTF opens in any viewer that reads glTF 2.0 (Blender, three.js, a browser viewer). The STL files carry geometry only.', '',
+    '## What is assumed', '',
+    'Everything below was not on the drawing, or is a rule the layout applied, and is for you to confirm or change.', '',
+    `- Layout: equipment placed in flow order left to right, pumps beside the vessel that feeds them, ${a.lab ? '150 mm' : '1 m'} between equipment footprints for maintenance, a vessel outlet at least 0.5 m above the pump suction it feeds (a plausibility rule, not an NPSH calculation).`,
+    '- Pipework: orthogonal runs from port to port with a long-radius elbow at every turn, inline items in the drawing\'s order at their face-to-face lengths with mating flanges, supports at the B31.1 table span, valve handwheels 0.9 to 1.5 m above the floor where the ports allow.',
+    '- Signal lines (electric and mechanical) and shared-display instruments carry no solid; they are on the drawing and not in the model.',
+    ...(findings.length ? ['', 'The router found no way to meet these rules on these lines and says so:', '', ...findings] : []),
+    ...((verify.warnings ?? []).length ? ['', 'Geometry the STEP round trip degrades (the kernel reads these solids back as not valid B-reps; they are named, not hidden):', '', ...verify.warnings.map((w) => `- ${w}`)] : []),
+    '', '### Sizing assumptions', '',
+    ...(rows ? ['Every value not on the drawing, with the rule that gave it.', '', ...rows] : ['No sizing ledger was given with the assembly (run size.mjs with --assumptions and pass it with --assumptions).']),
+    '', '## Not provided', '',
+    'No native `.prt` (NX, Creo), `.sldprt` or Parasolid file is written: those are closed formats with no open writer. Open the STEP and save it in your own system to get a native file.', '',
+    '## Checks run on this delivery', '',
+    `- STEP re-imported with OpenCASCADE: ${verify.counts.products} products (${Object.entries(manifest.groups).map(([g, v]) => `${v.length} ${g}`).join(', ')}) and ${verify.counts.leaves} solids; names, order, solid counts, bounding boxes (0.05 mm), volumes (0.1 %), colours and the names in the file's text match what was written.`,
+    `- Valid B-rep solids after re-import: ${verify.counts.valid_solids} of ${verify.counts.leaves}.`,
+    `- glTF: ${gltf.line}; ${gltf.nodes} nodes, all product names present.`, '',
+  ];
+  return head.join('\n');
+}
+
+/** Writes and checks the deliverables. Resolves to { ok, problems, warnings, tree, manifest, readme } and throws only for usage errors. */
+export async function exportPlant(dir, outDir, { name = 'plant', assumptions, timeoutS = 900, log = () => {} } = {}) {
+  if (!existsSync(join(dir, 'assembly.json')) || !existsSync(join(dir, 'assembly.step'))) throw Object.assign(new Error(`${dir} has no assembly.json and assembly.step; run route.mjs first`), { code: 2 });
+  mkdirSync(outDir, { recursive: true });
+  const a = JSON.parse(readFileSync(join(dir, 'assembly.json'), 'utf8'));
+  const w = await runCad(JOB, ['write', dir, outDir, name], { timeoutS });
+  if (w.code !== 0) throw Object.assign(new Error(w.result?.problems ? `${w.result.error}: ${w.result.problems.join('; ')}` : `export job failed (exit ${w.code}): ${w.stderr.slice(-600)}`), { code: w.code === 5 ? 5 : w.code });
+  const manifestPath = join(outDir, 'manifest.json');
+  const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+  log(`wrote ${manifest.step} (${manifest.step_schema}), ${Object.keys(manifest.stl).length} STL, ${manifest.glb}`);
+  const stepPath = join(outDir, manifest.step);
+  const verify = await verifyStep(stepPath, manifestPath, { timeoutS });
+  const problems = [...verify.problems];
+  const gltf = checkGltf(join(outDir, manifest.glb), manifest);
+  if (!gltf.ok) problems.push(`glTF: ${gltf.line}${gltf.missing.length ? `; ${gltf.missing.length} product name(s) missing from its nodes, first ${gltf.missing[0]}` : ''}`);
+  const ledger = assumptions ?? join(dir, 'assumptions.md');
+  const assumptionText = existsSync(ledger) ? readFileSync(ledger, 'utf8') : null;
+  if (assumptionText && ledger !== join(outDir, 'assumptions.md')) copyFileSync(ledger, join(outDir, 'assumptions.md'));
+  let text = null;
+  if (!problems.length) {
+    text = readme({ name, a, manifest, verify, gltf, assumptions: assumptionText, files: { step: stepPath, glb: join(outDir, manifest.glb) } });
+    writeFileSync(join(outDir, 'README.md'), text);
+  }
+  return { ok: !problems.length, problems, warnings: verify.warnings, tree: verify.tree, counts: verify.counts, gltf, manifest, readme: text };
+}
+
+export async function main(argv) {
+  const arg = (n) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : undefined; };
+  if (argv[0] === '--verify') {
+    if (argv.length < 3) { console.error('usage: export.mjs --verify <file.step> <manifest.json>'); return 2; }
+    try {
+      const v = await verifyStep(argv[1], argv[2]);
+      v.problems.forEach((p) => console.log(`FAIL ${p}`));
+      v.warnings.forEach((p) => console.log(`warn ${p}`));
+      console.log(`export: re-import ${v.ok ? 'ok' : 'FAIL'}`);
+      return v.ok ? 0 : 5;
+    } catch (e) { console.log(`export: ${e.message}`); return e.code ?? 3; }
+  }
+  const dir = argv.find((x, i) => !x.startsWith('--') && !['--out', '--name', '--assumptions'].includes(argv[i - 1]));
+  const out = arg('--out');
+  if (!dir || !out) { console.error('usage: export.mjs <assembly dir> --out <dir> [--name plant] [--assumptions assumptions.md]\n       export.mjs --verify <file.step> <manifest.json>'); return 2; }
+  try {
+    const r = await exportPlant(dir, out, { name: arg('--name') ?? 'plant', assumptions: arg('--assumptions'), log: (m) => console.log(`export: ${m}`) });
+    r.tree.forEach((l) => console.log(l));
+    r.problems.forEach((p) => console.log(`FAIL ${p}`));
+    r.warnings.forEach((p) => console.log(`warn ${p}`));
+    console.log(`export: ${r.ok ? 'ok' : 'FAIL'} · re-import ${r.counts.products ?? 0} products, ${r.counts.leaves ?? 0} solids, ${r.counts.valid_solids ?? 0} valid · gltf ${r.gltf.ok ? 'valid' : 'FAIL'}${r.ok ? ` · README.md in ${out}` : ''}`);
+    return r.ok ? 0 : 5;
+  } catch (e) { console.log(`export: ${e.message}`); return e.code ?? 3; }
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) process.exit(await main(process.argv.slice(2)));

@@ -1,0 +1,3 @@
+- 2026-12-21 three-golden.three-0.187.0.webgpu: first baselines for 3dscenes 0.1.0
+- 2026-12-21 blender-workbench.blender-5.1.cpu: first baselines for 3dscenes 0.1.0
+- 2026-12-21 blender-workbench.blender-5.1.cpu: studio light in world space so the light-turn check can see the change

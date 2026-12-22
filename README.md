@@ -128,6 +128,7 @@ claude plugin install figures@wjgoarxiv-skills
 claude plugin install design@wjgoarxiv-skills
 claude plugin install video-covers@wjgoarxiv-skills
 claude plugin install sheets@wjgoarxiv-skills
+claude plugin install 3dscenes@wjgoarxiv-skills
 ```
 
 You are set when the skill answers as `decks:lit-pptx` (or `<family>:<id>` for yours).
@@ -161,6 +162,8 @@ skill's own `SKILL.md` names the handoff; the dashed one is just a pairing that 
 | A mood, music or strobe reel | `lit-strobe-reel` (`video-covers`, Claude Code only) | A 16:9 reel with sound in one of five looks (poster, dawn, nightglass, blueprint, acidscan) |
 | A music-reactive VFX clip | `agentvfx` (`video-covers`, Claude Code only) | A 3-5 s shader clip, a loop or a live web effect |
 | A README | `readme-studio` (`video-covers`) | A factual README with its cover |
+| A 3D scene, a photoreal render or a three.js page | `3d-director` (`3dscenes`), which picks `3d-build`, `3d-lookdev`, `3d-assets`, `3d-web`, `3d-review` or `3d-plant` | A `.blend` chain, checked stills or clips, a three.js page or capture, with a receipt, a critique file and asset credits |
+| A P&ID, PFD or lab apparatus drawing as a 3D model, or a STEP file of a skid or rig | `3d-plant` (`3dscenes`) | A STEP AP242 assembly named by tag, STL and glTF, an assumptions ledger, an engineer's README and renders, with a round-trip check that every line, valve and tag on the drawing is in the model |
 | A check of a video you already have | `video-review` (`video-covers`, Claude Code only) | Timecoded findings on colour tags, cadence and one-frame glitches, frame sheets, a level-matched listening page, two clips on one clock |
 
 <details>
@@ -242,6 +245,7 @@ repository in one grid: which plugin, which skills, and what comes out.
 | `design` | A viewport matrix |
 | `video-covers` | A flash audit and a seam check |
 | `sheets` | Recalculation, a formula audit and a PNG of every sheet |
+| `3dscenes` | A frame gate, numeric audits (size, layout, contact, exposure, camera, light) and a critique that must be all pass; for a plant model, a round-trip gate that diffs the 3D model against the drawing |
 
 ### `decks`
 
@@ -440,6 +444,39 @@ It was written in this repository, and its editions for the six other harnesses,
 
 </details>
 
+### `3dscenes`
+
+Seven skills for 3D work that is not tied to one engine. `3d-director` turns a request into a scene brief with sizes in
+metres and object relations, then picks the engine and the skill: Blender for photoreal stills and clips, three.js for
+web and interactive pages, and an external solid modeller for exact parts when you have one installed. `3d-build`
+models and edits headless, always into a new versioned copy; `3d-lookdev` sets camera, light, materials and post and
+renders; `3d-assets` fetches models, textures and HDRIs from public APIs and writes `credits.md`; `3d-web` builds and
+captures three.js scenes, browser path tracing included; `3d-review` measures and critiques and changes nothing.
+`3d-plant` turns a P&ID, PFD or lab apparatus drawing (a lit-schematic SVG, or a picture you confirm on an overlay)
+into exact solids: it sizes every part from piping standards and lists each assumption, lays out and pipes the plant
+by plausibility rules, and proves with a round-trip gate that every line, valve, tag and connection on the drawing is
+in the model. It delivers STEP AP242 named by tag (which opens in NX, Creo, SolidWorks and FreeCAD, with no native
+`.prt` file), STL, glTF, an engineer's README and photoreal renders. It is not a hydraulic, stress or code-compliance
+design.
+Every run leaves a `receipt.json` that keeps what ran apart from what was checked, and a final comes only from a
+version whose critique is all pass. It was written in this repository from methods studied in published projects,
+credited in `plugins/3dscenes/ATTRIBUTION.md`.
+
+<details>
+<summary>What the 3dscenes plugin carries and needs</summary>
+
+- **Shared runtime:** `lib/scene-run.mjs` runs every Blender job headless with a timeout and fixed exit codes;
+  `lib/checks/` reads frames through ffmpeg and scene reports as JSON, so the checks run without Blender.
+- **Engines:** Blender 5.1 or later (set `THREEDSCENES_BLENDER` when it is not in the usual place), ffmpeg, and a
+  headless Chromium for three.js captures, installed on first use into `${XDG_CACHE_HOME:-~/.cache}/3dscenes/`.
+  Sculta is optional and never bundled.
+- **CAD kernel:** `3d-plant` runs on build123d (OpenCascade) in its own Python 3.12, fetched on first use with `uv`
+  into `${XDG_CACHE_HOME:-~/.cache}/3dscenes/cad` and never shipped in the repository.
+- **Assets:** documented APIs only, with the plugin's own User-Agent; licence mode `noncommercial` by default; a
+  Sketchfab token is read from your environment and never stored. The Claude app bundle leaves these skills out.
+
+</details>
+
 ## Pick one skill for one harness
 
 Your agent decides which of the two ways in you take, and the drawing shows both.
@@ -466,6 +503,13 @@ the other six harnesses copy that skill's own edition for their harness from a l
 | `visual-qa` | `design` | `design@wjgoarxiv-skills` | `variants/<product>/visual-qa/` |
 | `lit-typographic-motion` | `video-covers` | `video-covers@wjgoarxiv-skills` | `variants/<product>/lit-typographic-motion/` |
 | `readme-studio` | `video-covers` | `video-covers@wjgoarxiv-skills` | `variants/<product>/readme-studio/` |
+| `3d-director` | `3dscenes` | `3dscenes@wjgoarxiv-skills` | `variants/<product>/3d-director/` |
+| `3d-build` | `3dscenes` | `3dscenes@wjgoarxiv-skills` | `variants/<product>/3d-build/` |
+| `3d-lookdev` | `3dscenes` | `3dscenes@wjgoarxiv-skills` | `variants/<product>/3d-lookdev/` |
+| `3d-assets` | `3dscenes` | `3dscenes@wjgoarxiv-skills` | `variants/<product>/3d-assets/` |
+| `3d-web` | `3dscenes` | `3dscenes@wjgoarxiv-skills` | `variants/<product>/3d-web/` |
+| `3d-review` | `3dscenes` | `3dscenes@wjgoarxiv-skills` | `variants/<product>/3d-review/` |
+| `3d-plant` | `3dscenes` | `3dscenes@wjgoarxiv-skills` | `variants/<product>/3d-plant/` |
 
 For the other six, run `git clone https://github.com/wjgoarxiv/wjgoarxiv-skills` once, then replace
 `<path to your wjgoarxiv-skills clone>` with that folder.
@@ -976,6 +1020,7 @@ here, and edits made after the move, are listed under [Edited after the move](#e
 | `design` | `aaea364` (files identical to 1.0.49) |
 | `video-covers` | `4d03ca8` (files identical to 1.0.49) |
 | `sheets` | Nothing: written here, so the plugin has no receipts; each `variants/<product>/lit-xlsx` edition has its own, `receipts/variants-<product>-lit-xlsx.sha256`; LitClaude's same-name `lit-xlsx` stub points here |
+| `3dscenes` | Nothing: written here, so the plugin has no receipts; each `variants/<product>/<id>` edition has its own, `receipts/variants-<product>-<id>.sha256` |
 
 </details>
 
@@ -1196,6 +1241,10 @@ throw away every cache already on disk.
 `sheets` 0.1.0:
 - the whole plugin (new, written here, no receipt file; Claude Code only): `skills/lit-xlsx/` and its own Python
   runtime under `lib/`. `skills/lit-xlsx/NOTICE` names the Apache-2.0 skills whose techniques it rewrote.
+
+`3dscenes` 0.1.0:
+- the whole plugin (new, written here, no receipt file): seven skills under `skills/3d-*/` and the shared runtime under
+  `lib/`. `ATTRIBUTION.md` names the permissively licensed projects whose methods it re-expressed.
 
 `video-covers` 0.1.12:
 - `skills/lit-typographic-motion/engine/node/look.mjs`, `engine/node/done.mjs` and `references/look.md`: a blind
@@ -1521,6 +1570,7 @@ claude plugin validate plugins/figures
 claude plugin validate plugins/design
 claude plugin validate plugins/video-covers
 claude plugin validate plugins/sheets
+claude plugin validate plugins/3dscenes
 claude plugin validate plugins/wjgoarxiv-skills-code
 ```
 
@@ -1543,6 +1593,7 @@ the licence its files came under, in `plugins/<family>/LICENSE`, and declares it
 | `design` | MIT AND Apache-2.0 | frontend-ui-ux's `LICENSE` (MIT) and `THIRD-PARTY-NOTICE.txt` cover its design data, and its `references/_canonical-corpus/legal/` holds the Apache-2.0 licence of the reference corpus |
 | `video-covers` | MIT AND OFL-1.1 AND Apache-2.0 | LitClaude's own files, the Pretendard fonts under their OFL licence, and `skills/agentvfx/` under Apache-2.0 (its `LICENSE` and `NOTICE` sit beside it); techniques re-expressed from Cinetic v3 (MIT) are credited in `skills/video-review/NOTICE` and `skills/lit-typographic-motion/NOTICE-methods` |
 | `sheets` | MIT | Written here; `skills/lit-xlsx/NOTICE` credits the Apache-2.0 skills whose techniques it borrows, without copying their text or code |
+| `3dscenes` | MIT | Written here; `ATTRIBUTION.md` credits the projects whose methods it re-expressed, without copying their text or code; fetched assets keep their own licences, listed in each scene's `credits.md` |
 
 </details>
 

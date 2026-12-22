@@ -13,7 +13,10 @@ still applies; this file covers what differs.
    repository's own plugin instead, with its own receipt, `receipts/variants-<product>-<id>.sha256`.
 2. Changes that make it run on its own come in later, separate commits (`fix(variants/<product>): ...`) and are
    recorded in `variants/<product>/CHANGES.md`. An edition that differs from its receipt must have that file.
-3. Unlike `plugins/<family>/`, there is no `plugin.json` version to bump here.
+3. The 3dscenes editions (`3d-*`) are generated: change `plugins/3dscenes` or `scripts/3dscenes-editions.mjs`, then run
+   the script. `--copy` writes the unchanged copies and receipts for the first commit, a plain run the finished editions
+   for the second.
+4. Unlike `plugins/<family>/`, there is no `plugin.json` version to bump here.
 
 ## What an edition must not do
 

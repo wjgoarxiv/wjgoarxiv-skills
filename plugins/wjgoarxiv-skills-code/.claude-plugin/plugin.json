@@ -1,11 +1,11 @@
 {
   "name": "wjgoarxiv-skills-code",
-  "description": "Installs every wjgoarxiv-skills family at once: decks, documents, figures, design, video-covers and sheets.",
+  "description": "Installs every wjgoarxiv-skills family at once: decks, documents, figures, design, video-covers and sheets, and in Claude Code also 3dscenes.",
   "version": "0.1.1",
   "author": { "name": "wjgoarxiv" },
   "homepage": "https://github.com/wjgoarxiv/wjgoarxiv-skills",
   "repository": "https://github.com/wjgoarxiv/wjgoarxiv-skills",
   "license": "MIT",
   "keywords": ["claude-code", "skills", "bundle"],
-  "dependencies": ["decks", "documents", "figures", "design", "video-covers", "sheets"]
+  "dependencies": ["decks", "documents", "figures", "design", "video-covers", "sheets", "3dscenes"]
 }

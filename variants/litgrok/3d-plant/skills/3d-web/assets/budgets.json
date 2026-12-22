@@ -1,0 +1,5 @@
+{
+  "_note": "Starting points per named view at the capture viewport; tighten them per project. p95_ms is the 95th percentile frame interval after warm-up.",
+  "desktop": { "triangles": 1500000, "calls": 300, "geometries": 400, "textures": 64, "p95_ms": 20 },
+  "mobile": { "triangles": 300000, "calls": 100, "geometries": 150, "textures": 24, "p95_ms": 33 }
+}

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3d-web scene</title>
+<style>html,body{margin:0;height:100%;background:#111}canvas{display:block;width:100%;height:100%}</style>
+<!-- Starter page for 3d-web. Captures serve three from the local cache under /vendor/ and the kit under /kit/.
+     Query: ?model=scene.glb&env=studio.hdr&exposure=1&trace=256 (trace = path-traced samples; absent = raster).
+     view=fit frames the whole model instead of using the camera saved in the file. Without env, a studio lights it.
+     The tunable defaults are the TUNED object below; the page applies them itself. -->
+<!-- live-controls:start -->
+<!-- The live control panel (kit/live-controls.js) is on by default; ?controls=0 starts it hidden, H toggles it, and
+     captures hide it. Declare every other tunable as one more entry in `groups` below and in TUNED. Everything between
+     the live-controls start and end markers is panel-only: freeze.mjs removes it from the final site. -->
+<!-- live-controls:end -->
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three/build/three.webgpu.js",
+  "three/webgpu": "./vendor/three/build/three.webgpu.js",
+  "three/tsl": "./vendor/three/build/three.tsl.js",
+  "three/addons/": "./vendor/three/examples/jsm/",
+  "three/examples/jsm/": "./vendor/three/examples/jsm/",
+  "three-mesh-bvh": "./vendor/three-mesh-bvh/src/index.js",
+  "three-mesh-bvh/webgpu": "./vendor/three-mesh-bvh/src/webgpu/index.js",
+  "three-gpu-pathtracer/webgpu": "./vendor/three-gpu-pathtracer/src/webgpu/index.js",
+  "three-gpu-pathtracer": "./vendor/three-gpu-pathtracer/src/index.js"
+} }
+</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { installHooks } from './kit/hooks.js';
+import { calibrationRig, studioStage, useEnvironment } from './kit/env.js';
+/* live-controls:start */
+import { createControls } from './kit/live-controls.js';
+/* live-controls:end */
+
+const q = new URLSearchParams(location.search);
+const renderer = new THREE.WebGPURenderer({ antialias: true });
+renderer.setPixelRatio(1);
+renderer.setSize(innerWidth, innerHeight);
+// Product colour stays true under Neutral; AgX suits photoreal scenes lit by an HDR (references/colour.md).
+renderer.toneMapping = q.get('env') ? THREE.AgXToneMapping : THREE.NeutralToneMapping;
+renderer.toneMappingExposure = Number(q.get('exposure') ?? 1);
+document.body.appendChild(renderer.domElement);
+await renderer.init();
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(Number(q.get('fov') ?? 30), innerWidth / innerHeight, 0.05, 200);
+if (q.get('env')) await useEnvironment(scene, q.get('env'), { intensity: Number(q.get('envIntensity') ?? 1) });
+
+let target = new THREE.Vector3();
+if (q.get('model')) {
+  const gltf = await new GLTFLoader().loadAsync(q.get('model'));
+  scene.add(gltf.scene);
+  const box = new THREE.Box3().setFromObject(gltf.scene);
+  const size = box.getSize(new THREE.Vector3());
+  target = box.getCenter(new THREE.Vector3());
+  // Fit the bounding sphere to the narrower of the two frame axes, with a small margin.
+  const half = Math.min(THREE.MathUtils.degToRad(camera.fov) / 2, Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * camera.aspect));
+  const d = (size.length() / 2) / Math.sin(half) * 0.85;
+  camera.position.copy(target).add(new THREE.Vector3(0.75, 0.45, 1).normalize().multiplyScalar(d));
+  if (gltf.cameras?.[0] && q.get('view') !== 'fit') {
+    gltf.cameras[0].updateWorldMatrix(true, false);
+    camera.fov = gltf.cameras[0].fov;
+    camera.position.setFromMatrixPosition(gltf.cameras[0].matrixWorld);
+    camera.quaternion.setFromRotationMatrix(gltf.cameras[0].matrixWorld);
+    camera.updateProjectionMatrix();
+    camera.userData.fromFile = true;
+  }
+} else camera.position.set(0, 1, 4);
+// No HDR given: a studio (soft room, one shadowed key, a shadow-only floor) instead of an unlit void.
+const stage = q.get('env') ? null : await studioStage(renderer, scene, new THREE.Box3().setFromObject(scene).isEmpty()
+  ? new THREE.Box3(new THREE.Vector3(-0.5, 0, -0.5), new THREE.Vector3(0.5, 1, 0.5)) : new THREE.Box3().setFromObject(scene), { traced: Boolean(q.get('trace')) });
+if (!q.get('model') || !camera.userData.fromFile) camera.lookAt(target);
+camera.updateMatrixWorld();
+if (q.get('calib')) {
+  // On the line of sight at the subject's depth, facing the camera.
+  const fwd = camera.getWorldDirection(new THREE.Vector3());
+  const at = camera.position.clone().addScaledVector(fwd, target.clone().sub(camera.position).dot(fwd) * 0.8);
+  calibrationRig(scene, { at: at.toArray(), size: Number(q.get('calibSize') ?? 0.2) }).quaternion.copy(camera.quaternion);
+}
+
+let trace = null;
+if (q.get('trace')) {
+  const { startTrace } = await import('./kit/trace.js');
+  trace = await startTrace({ renderer, scene, camera, samples: Number(q.get('trace')) });
+}
+const render = () => (trace ? trace.render() : renderer.render(scene, camera));
+
+// Tunable values. Each key is one control; null means "as the page opens". freeze.mjs writes the chosen values here.
+const TUNED = /* live-controls:values */ { "exposure": null, "tone": null, "key": null, "keyAzimuth": 35, "fill": null, "shadow": null, "envIntensity": null, "envRotation": 0, "fov": null, "orbit": 0, "dolly": 1, "samples": null } /* live-controls:values-end */;
+// The Orbit and Dolly values set the opening view, relative to the framed one; the viewer then orbits freely.
+let orbit = null; // created below, once the opening view is set
+const TONES = { AgX: THREE.AgXToneMapping, Neutral: THREE.NeutralToneMapping, ACES: THREE.ACESFilmicToneMapping, Linear: THREE.LinearToneMapping };
+const offset0 = camera.position.clone().sub(target);
+const quat0 = camera.quaternion.clone();
+const restart = (what) => { if (!trace) return; trace.tracer[what]?.(); trace.restart(); };
+const place = (v) => {
+  const turn = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), THREE.MathUtils.degToRad(v.orbit));
+  camera.position.copy(target).add(offset0.clone().multiplyScalar(v.dolly).applyQuaternion(turn));
+  camera.quaternion.copy(turn).multiply(quat0);
+  camera.fov = v.fov;
+  camera.updateProjectionMatrix();
+  camera.updateMatrixWorld();
+  orbit?.update();
+  restart('updateCamera');
+};
+// Applies one value to the scene. The page uses it for TUNED; the panel calls it too.
+const apply = (v, key) => {
+  if (key === 'exposure') renderer.toneMappingExposure = 2 ** v.exposure;
+  else if (key === 'tone') renderer.toneMapping = TONES[v.tone];
+  else if ((key === 'envIntensity' || key === 'envRotation') && q.get('env')) {
+    scene.environmentIntensity = v.envIntensity;
+    scene.environmentRotation.set(0, THREE.MathUtils.degToRad(v.envRotation), 0);
+    if (scene.background?.isTexture) { scene.backgroundIntensity = v.envIntensity; scene.backgroundRotation.copy(scene.environmentRotation); }
+    restart('updateEnvironment');
+  } else if (key === 'key') { if (stage) { stage.key.intensity = v.key; restart('updateLights'); } }
+  else if (key === 'keyAzimuth') { if (stage) { stage.aim(v.keyAzimuth); restart('updateLights'); } }
+  else if (key === 'fill') { if (stage) { scene.environmentIntensity = v.fill; restart('updateEnvironment'); } }
+  else if (key === 'shadow') { if (stage?.ground.material.isShadowMaterial) stage.ground.material.opacity = v.shadow; }
+  else if (key === 'samples') { if (trace) { trace.setSamples(v.samples); restart(); } }
+  else if (key === 'fov' || key === 'orbit' || key === 'dolly') place(v);
+};
+const open = {
+  exposure: Math.log2(renderer.toneMappingExposure), tone: q.get('env') ? 'AgX' : 'Neutral', key: stage?.key.intensity, keyAzimuth: 35, fill: scene.environmentIntensity,
+  shadow: stage?.ground.material.opacity, envIntensity: Number(q.get('envIntensity') ?? 1), envRotation: 0, fov: camera.fov, orbit: 0, dolly: 1, samples: Number(q.get('trace')),
+};
+const start = { ...open };
+for (const [k, x] of Object.entries(TUNED)) if (x !== null) start[k] = x;
+for (const k of Object.keys(start)) if (start[k] !== open[k]) apply(start, k);
+
+/* live-controls:start */
+// Live controls: the main parameters as sliders, grouped, starting at `start`.
+const light = [
+  { key: 'exposure', label: 'Exposure', min: -4, max: 4, step: 0.05, value: start.exposure, unit: 'EV' },
+  { key: 'tone', label: 'Tone curve', type: 'select', options: Object.keys(TONES), value: start.tone },
+];
+if (stage) light.push(
+  { key: 'key', label: 'Key light', min: 0, max: 8, step: 0.1, value: start.key, unit: '\u00d7' },
+  { key: 'keyAzimuth', label: 'Key direction', min: -180, max: 180, step: 1, value: start.keyAzimuth, unit: '\u00b0' },
+  { key: 'fill', label: 'Room fill', min: 0, max: 2, step: 0.05, value: start.fill, unit: '\u00d7' },
+  ...(stage.ground.material.isShadowMaterial ? [{ key: 'shadow', label: 'Floor shadow', min: 0, max: 1, step: 0.05, value: start.shadow }] : []),
+);
+if (q.get('env')) light.push(
+  { key: 'envIntensity', label: 'Environment intensity', min: 0, max: 4, step: 0.05, value: start.envIntensity, unit: '\u00d7' },
+  { key: 'envRotation', label: 'Environment rotation', min: -180, max: 180, step: 1, value: start.envRotation, unit: '\u00b0' },
+);
+const groups = [
+  { name: 'Light', params: light },
+  { name: 'Camera', params: [
+    { key: 'fov', label: 'Field of view', min: 10, max: 90, step: 1, value: start.fov, unit: '\u00b0' },
+    { key: 'orbit', label: 'Orbit', min: -180, max: 180, step: 1, value: start.orbit, unit: '\u00b0' },
+    { key: 'dolly', label: 'Dolly (distance)', min: 0.3, max: 3, step: 0.05, value: start.dolly, unit: '\u00d7' },
+  ] },
+];
+if (trace) groups.push({ name: 'Trace', params: [{ key: 'samples', label: 'Samples', min: 16, max: Math.max(1024, Number(q.get('trace'))), step: 16, value: start.samples, unit: 'spp' }] });
+createControls({ title: '3d-web scene', storageKey: `3d-web:${location.pathname}`, groups, onChange: apply });
+/* live-controls:end */
+// The viewer's own orbit: drag to turn, right-drag to pan, wheel to zoom. The opening view is the tuned one.
+orbit = new OrbitControls(camera, renderer.domElement);
+// A camera saved in the file keeps its aim: the orbit turns about the point it looks at, at the subject's distance.
+orbit.target.copy(camera.userData.fromFile
+  ? camera.position.clone().addScaledVector(camera.getWorldDirection(new THREE.Vector3()), camera.position.distanceTo(target))
+  : target);
+orbit.enableDamping = true;
+orbit.update();
+orbit.addEventListener('change', () => restart('updateCamera'));
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+  restart('updateCamera');
+});
+const hooks = installHooks({ renderer, scene, camera, render, trace });
+renderer.setAnimationLoop(() => { if (!hooks.state().paused) { orbit.update(); render(); } });
+await hooks.frame();
+hooks.markReady();
+</script>
+</body>
+</html>

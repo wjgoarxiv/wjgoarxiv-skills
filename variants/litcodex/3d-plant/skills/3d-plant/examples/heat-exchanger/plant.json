@@ -1,0 +1,84 @@
+{
+  "schema": "3dscenes.plant.v1",
+  "source": {
+    "kind": "picture",
+    "file": "iso-heat-exchanger.png",
+    "sha256": "b0695ee7a4d683aa8df49618d694d1a388030a6041f2caf399f8d05b30c65bee",
+    "title": "Shell-and-tube heat exchanger, window cutaway",
+    "read_by": "model, picture procedure of references/drawing-to-graph.md; one machine, no piping on the figure; nozzle sizes, tube count and baffles are not given"
+  },
+  "units": {
+    "sheet": "px"
+  },
+  "sheet": {
+    "x": 0,
+    "y": 0,
+    "w": 1891,
+    "h": 1088
+  },
+  "equipment": [
+    {
+      "id": "E-101",
+      "kind": "exchanger.shelltube",
+      "tag": "E-101",
+      "box": [
+        380,
+        180,
+        1520,
+        900
+      ],
+      "ports": {
+        "tube-in": {
+          "at": [
+            632,
+            252
+          ],
+          "dir": [
+            0,
+            -1
+          ]
+        },
+        "tube-out": {
+          "at": [
+            1366,
+            552
+          ],
+          "dir": [
+            1,
+            0
+          ]
+        },
+        "shell-in": {
+          "at": [
+            1281,
+            414
+          ],
+          "dir": [
+            0,
+            -1
+          ]
+        },
+        "shell-out": {
+          "at": [
+            757,
+            541
+          ],
+          "dir": [
+            0,
+            1
+          ]
+        }
+      },
+      "name": "Shell-and-tube heat exchanger",
+      "info": [
+        "fixed tubesheet, channel head, two saddle supports on a base plate",
+        "figure shows no capacity, size or rating"
+      ],
+      "confidence": 0.8
+    }
+  ],
+  "inline": [],
+  "instruments": [],
+  "terminals": [],
+  "lines": []
+}

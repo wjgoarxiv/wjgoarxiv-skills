@@ -128,6 +128,7 @@ claude plugin install figures@wjgoarxiv-skills
 claude plugin install design@wjgoarxiv-skills
 claude plugin install video-covers@wjgoarxiv-skills
 claude plugin install sheets@wjgoarxiv-skills
+claude plugin install 3dscenes@wjgoarxiv-skills
 ```
 
 스킬이 `decks:lit-pptx`(다른 스킬이라면 `<family>:<id>`)라는 이름으로 응답하면 준비가 끝난 겁니다.
@@ -148,6 +149,8 @@ claude plugin install sheets@wjgoarxiv-skills
 | --- | --- | --- |
 | 발표자료 | `lit-pptx` (`decks`) | 고칠 수 있는 `.pptx` |
 | 보고서, 메모, 원고 | `lit-docx` (`documents`) | `.docx`, 깔끔한 Markdown, PDF |
+| 3D 씬, 실사 렌더, three.js 페이지 | `3d-director` (`3dscenes`). 상황에 맞게 `3d-build`, `3d-lookdev`, `3d-assets`, `3d-web`, `3d-review`, `3d-plant` 중 하나를 고름 | `.blend` 버전 사슬, 검사를 통과한 스틸이나 클립, three.js 페이지나 캡처, 그리고 영수증·비평 파일·에셋 출처 |
+| P&ID, PFD, 실험 장치 도면을 3D 모델로, 또는 스키드·장치의 STEP 파일 | `3d-plant` (`3dscenes`) | 태그 이름이 붙은 STEP AP242 조립품, STL, glTF, 가정 목록, 엔지니어용 README, 렌더. 도면의 모든 배관·밸브·태그가 모델에 있는지 왕복 검사로 확인 |
 | 엑셀 표, 재무모델, 엑셀 대시보드 | `lit-xlsx` (`sheets`) | 수식이 살아 있고, 재계산과 감사를 거치고, 시트마다 눈으로 확인한 `.xlsx` |
 | 측정 데이터 플롯 | `lit-scientific-visualization` (`figures`) | 논문용 플롯 |
 | 아이디어나 시스템 다이어그램 | `lit-diagram-drawer` (`figures`) | HTML/SVG, PNG, Office 호환 SVG |
@@ -241,6 +244,7 @@ ISA-5.1 태그, 제어 루프 두 개, 범례, 표제란이 들어간 A3 도면�
 | `design` | 뷰포트 매트릭스 |
 | `video-covers` | 섬광 검사와 이음새 |
 | `sheets` | 재계산, 수식 감사, 시트마다 한 장씩 뽑은 PNG |
+| `3dscenes` | 프레임 관문, 수치 감사(크기, 배치, 접촉, 노출, 카메라, 조명), 모든 항목이 통과해야 하는 비평. 플랜트 모델은 3D 모델을 도면과 대조하는 왕복 관문 |
 
 ### `decks`
 
@@ -431,6 +435,37 @@ Claude Code 전용입니다.
 
 </details>
 
+### `3dscenes`
+
+엔진 하나에 묶이지 않는 3D 작업용 스킬 일곱 개입니다. `3d-director`가 요청을 미터 단위 크기와 물체 사이 관계가 담긴 씬
+브리프로 바꾸고, 엔진과 스킬을 고릅니다. 실사 스틸과 클립은 Blender, 웹과 인터랙티브 페이지는 three.js, 정밀한 부품은
+외부 솔리드 모델러가 설치되어 있을 때 그것을 씁니다. `3d-build`는 화면 없이 모델링하고 고치되 늘 새 버전 사본으로
+저장합니다. `3d-lookdev`는 카메라·조명·재질·후처리를 정해 렌더하고, `3d-assets`는 공개 API에서 모델·텍스처·HDRI를
+받아 `credits.md`를 씁니다. `3d-web`은 브라우저 패스트레이싱까지 포함해 three.js 씬을 만들고 캡처하며, `3d-review`는
+재고 비평할 뿐 아무것도 바꾸지 않습니다. `3d-plant`는 P&ID, PFD, 실험 장치 도면(lit-schematic SVG, 또는 눈으로 읽고 오버레이로
+확인받은 그림)을 정밀한 솔리드로 만듭니다. 부품 치수는 배관 표준에서 정하고 도면에 없던 값은 가정 목록에 하나씩
+적으며, 배치와 배관은 설계 계산이 아니라, 제작 현장에서 납득할 만한 배치인지를 따지는 타당성 규칙으로 짭니다. 마지막에 도면의 모든
+배관, 밸브, 태그, 연결이 모델에 있는지 왕복 관문으로 증명한 다음, 태그 이름을 단 STEP AP242(NX·Creo·SolidWorks·FreeCAD에서
+열림, 네이티브 `.prt`는 만들지 않음), STL, glTF, 엔지니어용 README, 실사 렌더를 냅니다. 수력 설계나 응력·규격 적합성
+계산은 하지 않습니다. 실행마다 무엇이 돌았는지와 무엇을 검사했는지를 나눠 적은 `receipt.json`이
+남고, 최종본은 비평이 모두 통과한 버전에서만 나옵니다. 공개된 프로젝트들의 방법을 공부해 이 저장소에서 새로 썼고,
+출처는 `plugins/3dscenes/ATTRIBUTION.md`에 밝혀 두었습니다.
+
+<details>
+<summary>3dscenes 플러그인에 들어 있는 것과 필요한 것</summary>
+
+- **공용 런타임:** `lib/scene-run.mjs`가 모든 Blender 작업을 화면 없이, 시간 제한과 정해진 종료 코드로 실행합니다.
+  `lib/checks/`는 프레임을 ffmpeg로, 씬 보고서를 JSON으로 읽으므로 Blender 없이도 돌아갑니다.
+- **엔진:** Blender 5.1 이상(평소 위치에 없으면 `THREEDSCENES_BLENDER`를 지정), ffmpeg, three.js 캡처용 헤드리스
+  Chromium. 브라우저는 처음 쓸 때 `${XDG_CACHE_HOME:-~/.cache}/3dscenes/`에 설치됩니다. Sculta는 선택 사항이며
+  번들하지 않습니다.
+- **CAD 커널:** `3d-plant`는 자체 Python 3.12 안의 build123d(OpenCascade)로 돌며, 처음 쓸 때 `uv`로
+  `${XDG_CACHE_HOME:-~/.cache}/3dscenes/cad`에 받아 옵니다. 저장소에는 들어 있지 않습니다.
+- **에셋:** 문서화된 API만, 플러그인 자체 User-Agent로 부릅니다. 라이선스 모드 기본값은 `noncommercial`이고,
+  Sketchfab 토큰은 환경 변수에서만 읽고 저장하지 않습니다. Claude 앱 번들에는 이 스킬들이 빠집니다.
+
+</details>
+
 ## 하네스별로 스킬 하나 설치하기
 
 설치하는 길은 두 가지이고, 어느 쪽으로 갈지는 쓰는 에이전트가 정해 줍니다. 그림에 두 길이 모두 나옵니다.
@@ -457,6 +492,13 @@ Claude Code 전용입니다.
 | `visual-qa` | `design` | `design@wjgoarxiv-skills` | `variants/<product>/visual-qa/` |
 | `lit-typographic-motion` | `video-covers` | `video-covers@wjgoarxiv-skills` | `variants/<product>/lit-typographic-motion/` |
 | `readme-studio` | `video-covers` | `video-covers@wjgoarxiv-skills` | `variants/<product>/readme-studio/` |
+| `3d-director` | `3dscenes` | `3dscenes@wjgoarxiv-skills` | `variants/<product>/3d-director/` |
+| `3d-build` | `3dscenes` | `3dscenes@wjgoarxiv-skills` | `variants/<product>/3d-build/` |
+| `3d-lookdev` | `3dscenes` | `3dscenes@wjgoarxiv-skills` | `variants/<product>/3d-lookdev/` |
+| `3d-assets` | `3dscenes` | `3dscenes@wjgoarxiv-skills` | `variants/<product>/3d-assets/` |
+| `3d-web` | `3dscenes` | `3dscenes@wjgoarxiv-skills` | `variants/<product>/3d-web/` |
+| `3d-review` | `3dscenes` | `3dscenes@wjgoarxiv-skills` | `variants/<product>/3d-review/` |
+| `3d-plant` | `3dscenes` | `3dscenes@wjgoarxiv-skills` | `variants/<product>/3d-plant/` |
 
 나머지 여섯 하네스는 먼저 `git clone https://github.com/wjgoarxiv/wjgoarxiv-skills`를 한 번 돌리고
 `<path to your wjgoarxiv-skills clone>` 자리에 그 폴더 경로를 넣으면 됩니다.
@@ -958,6 +1000,7 @@ LitFamily 제품마다 제일 무거운 덩어리였습니다. 대부분은 설�
 | `design` | `aaea364` (파일은 1.0.49와 같음) |
 | `video-covers` | `4d03ca8` (파일은 1.0.49와 같음) |
 | `sheets` | 없음: 여기서 새로 써서 플러그인에는 영수증이 없음. `variants/<product>/lit-xlsx` 에디션마다 `receipts/variants-<product>-lit-xlsx.sha256` 영수증이 따로 있음. LitClaude에 이쪽을 가리키는 같은 이름의 `lit-xlsx` 스텁이 있음 |
+| `3dscenes` | 없음: 여기서 새로 써서 플러그인에는 영수증이 없음. `variants/<product>/<id>` 에디션마다 `receipts/variants-<product>-<id>.sha256` 영수증이 따로 있음 |
 
 </details>
 
@@ -1175,6 +1218,10 @@ grok plugin install "<path to your wjgoarxiv-skills clone>/variants/litgrok/lit-
 `sheets` 0.1.0:
 - 플러그인 전체(새로 씀, 영수증 파일 없음, Claude Code 전용): `skills/lit-xlsx/`와 `lib/` 아래의 자체 Python 런타임.
   `skills/lit-xlsx/NOTICE`에 기법을 빌려 온 Apache-2.0 스킬들을 밝혀 두었습니다.
+
+`3dscenes` 0.1.0:
+- 플러그인 전체(새로 씀, 영수증 파일 없음): `skills/3d-*/` 아래 스킬 일곱 개와 `lib/` 아래 공용 런타임.
+  `ATTRIBUTION.md`에 방법을 다시 써 온 허용 라이선스 프로젝트들을 밝혀 두었습니다.
 
 `video-covers` 0.1.12:
 - `skills/lit-typographic-motion/engine/node/look.mjs`, `engine/node/done.mjs`, `references/look.md`: 맹검 critic
@@ -1456,6 +1503,7 @@ claude plugin validate plugins/figures
 claude plugin validate plugins/design
 claude plugin validate plugins/video-covers
 claude plugin validate plugins/sheets
+claude plugin validate plugins/3dscenes
 claude plugin validate plugins/wjgoarxiv-skills-code
 ```
 
@@ -1478,6 +1526,7 @@ claude plugin validate plugins/wjgoarxiv-skills-code
 | `design` | MIT AND Apache-2.0 | frontend-ui-ux의 `LICENSE`(MIT)와 `THIRD-PARTY-NOTICE.txt`가 디자인 데이터를, `references/_canonical-corpus/legal/`의 Apache-2.0 라이선스가 참고 코퍼스를 다룹니다 |
 | `video-covers` | MIT AND OFL-1.1 AND Apache-2.0 | LitClaude 자체 파일, OFL 라이선스를 따르는 Pretendard 글꼴, Apache-2.0을 따르는 `skills/agentvfx/`(옆에 `LICENSE`와 `NOTICE`가 있음). Cinetic v3(MIT)에서 방법만 가져와 새로 쓴 기법의 출처는 `skills/video-review/NOTICE`와 `skills/lit-typographic-motion/NOTICE-methods`에 있음 |
 | `sheets` | MIT | 여기서 새로 쓴 파일. `skills/lit-xlsx/NOTICE`가 기법을 빌려 온 Apache-2.0 스킬들을 밝히며, 그 글이나 코드는 옮기지 않았음 |
+| `3dscenes` | MIT | 여기서 새로 쓴 파일. `ATTRIBUTION.md`가 방법을 다시 써 온 프로젝트들을 밝히며, 그 글이나 코드는 옮기지 않았음. 받아 온 에셋은 씬마다 `credits.md`에 자기 라이선스가 남음 |
 
 </details>
 

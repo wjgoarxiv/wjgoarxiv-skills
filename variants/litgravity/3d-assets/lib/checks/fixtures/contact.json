@@ -1,0 +1,9 @@
+{
+  "_": "Known answers the contact checker must reproduce before it judges a scene. Boxes are world bounds in metres.",
+  "pairs": [
+    { "name": "cup on a table", "a": { "min": [0.1, 0.1, 0.75], "max": [0.18, 0.18, 0.85] }, "b": { "min": [0, 0, 0], "max": [1.2, 0.6, 0.75] }, "class": "touching" },
+    { "name": "two chairs a metre apart", "a": { "min": [0, 0, 0], "max": [0.5, 0.5, 0.9] }, "b": { "min": [1.5, 0, 0], "max": [2, 0.5, 0.9] }, "class": "apart" },
+    { "name": "lamp sunk into a desk", "a": { "min": [0.2, 0.2, 0.6], "max": [0.4, 0.4, 1.2] }, "b": { "min": [0, 0, 0], "max": [1, 0.6, 0.75] }, "class": "intersecting" },
+    { "name": "book inside a shelf box", "a": { "min": [0.1, 0.05, 0.1], "max": [0.3, 0.25, 0.4] }, "b": { "min": [0, 0, 0], "max": [1, 0.3, 1] }, "class": "containing" }
+  ]
+}

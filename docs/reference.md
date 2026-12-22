@@ -144,6 +144,33 @@ renders one PNG per visible sheet and compares the shared LibreOffice profile be
 when the runtime, LibreOffice or Poppler is missing; `node plugins/sheets/lib/sheets-runtime.mjs ensure` installs the
 runtime.
 
+### `3dscenes`
+
+`3dscenes` was written here, not moved, so it has no `receipts/3dscenes.sha256`. It holds seven skills (`3d-director`,
+`3d-build`, `3d-lookdev`, `3d-assets`, `3d-web`, `3d-review`, `3d-plant`) on one shared runtime:
+- **`lib/scene-run.mjs` and `lib/boot.py`:** the one launcher for Blender jobs. It finds Blender
+  (`THREEDSCENES_BLENDER`, the macOS application path, then `PATH`), runs the job headless in a fresh run folder with a
+  timeout, and exits 0 (ok), 2 (Blender missing or bad usage), 3 (job error), 4 (timeout) or 5 (checks rejected).
+- **`lib/receipt.mjs`:** `receipt.json` (schema `3dscenes.receipt.v1`) keeps the run, each check, the reference match
+  and the user's approval apart, and `manifest.json` hashes every file handed from one engine to another.
+- **`lib/checks/`:** frame, exposure, tiling, layer, depth-of-field, scale, layout, contact, camera, light, critique
+  and fix-ledger checks in Node. They read frames through ffmpeg and scenes as JSON reports, so they run without
+  Blender.
+- **`lib/web/`:** the headless-browser capture and performance harness for three.js pages.
+- **`lib/cad/cad.mjs`:** the exact-geometry kernel for `3d-plant`: `ensureCad()` fetches Python 3.12 and build123d
+  (pinned, on OpenCascade) with `uv` into `${XDG_CACHE_HOME:-~/.cache}/3dscenes/cad` under a lock and a staged rename,
+  and `runCad()` runs a Python job with it under the same exit codes. Nothing of the kernel is in the repository.
+- **`skills/3d-plant/`:** `scripts/` read a drawing into `plant.json` (`from-svg.mjs` for a lit-schematic SVG,
+  `overlay.mjs` to confirm a picture read by eye), size it from standards (`size.mjs`, `data/standards.mjs`), lay out and
+  route it (`layout.mjs`, `route.mjs`), diff the model against the drawing (`check-plant.mjs`), write the deliverables
+  (`export.mjs`: STEP AP242, STL, glTF, an engineer's README) and render them (`render.mjs`). `parts/` holds the exact
+  process and lab parts, `examples/` eight worked drawings. No native `.prt` is written.
+- **`ATTRIBUTION.md`:** credits the permissively licensed projects whose methods the plugin re-expressed.
+
+Caches live in `${XDG_CACHE_HOME:-~/.cache}/3dscenes/`. The `test/3dscenes-*.test.mjs` files check the listings and
+every script; tests that need Blender, a GPU, a browser or the CAD kernel skip with a printed reason when it is missing
+(`THREEDSCENES_REAL=1` installs the kernel for them). The app bundle leaves the seven skills out.
+
 ## Rules for this repository
 
 These rules keep every copy provable against its source, and keep users on the newest copy.

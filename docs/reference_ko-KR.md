@@ -136,6 +136,32 @@ LitClaude는 웹 화면 수정을 이 프로브로 확인하기 때문에, front
 한 장을 렌더하고, 공유 LibreOffice 프로필을 전후로 비교합니다. 런타임, LibreOffice, Poppler가 없으면 Python 테스트는
 건너뜁니다. 런타임은 `node plugins/sheets/lib/sheets-runtime.mjs ensure`로 설치합니다.
 
+### `3dscenes`
+
+`3dscenes`는 옮겨 온 것이 아니라 여기서 새로 썼으므로 `receipts/3dscenes.sha256`이 없습니다. 스킬 일곱 개(`3d-director`,
+`3d-build`, `3d-lookdev`, `3d-assets`, `3d-web`, `3d-review`, `3d-plant`)가 공용 런타임 하나를 씁니다.
+- **`lib/scene-run.mjs`와 `lib/boot.py`:** Blender 작업을 돌리는 유일한 실행기입니다. Blender를
+  (`THREEDSCENES_BLENDER`, macOS 앱 경로, `PATH` 순서로) 찾고, 작업마다 새 실행 폴더에서 화면 없이 시간 제한을 걸어
+  돌리며, 0(정상), 2(Blender 없음 또는 잘못된 사용), 3(작업 오류), 4(시간 초과), 5(검사 탈락)로 끝납니다.
+- **`lib/receipt.mjs`:** `receipt.json`(스키마 `3dscenes.receipt.v1`)에 실행 결과, 검사마다의 결과, 레퍼런스 일치,
+  사용자 승인을 따로 적고, 엔진 사이로 넘기는 파일은 모두 `manifest.json`에 해시를 남깁니다.
+- **`lib/checks/`:** 프레임, 노출, 타일링, 레이어, 심도, 크기, 배치, 접촉, 카메라, 조명, 비평, 수정 장부 검사를
+  Node로 씁니다. 프레임은 ffmpeg로, 씬은 JSON 보고서로 읽으므로 Blender 없이 돌아갑니다.
+- **`lib/web/`:** three.js 페이지용 헤드리스 브라우저 캡처와 성능 측정 도구입니다.
+- **`lib/cad/cad.mjs`:** `3d-plant`가 쓰는 정밀 형상 커널입니다. `ensureCad()`가 `uv`로 Python 3.12와 버전을 고정한
+  build123d(OpenCascade 기반)를 `${XDG_CACHE_HOME:-~/.cache}/3dscenes/cad`에 잠금과 임시 폴더 교체 방식으로 받아 오고,
+  `runCad()`가 같은 종료 코드로 Python 작업을 돌립니다. 커널은 저장소에 들어 있지 않습니다.
+- **`skills/3d-plant/`:** `scripts/`가 도면을 `plant.json`으로 읽고(lit-schematic SVG는 `from-svg.mjs`, 사진처럼 눈으로 읽은
+  도면은 `overlay.mjs`로 확인), 표준에서 치수를 정하고(`size.mjs`, `data/standards.mjs`), 배치와 배관을 짜고
+  (`layout.mjs`, `route.mjs`), 모델을 도면과 대조하고(`check-plant.mjs`), 납품 파일(`export.mjs`: STEP AP242, STL, glTF,
+  엔지니어용 README)을 쓰고 렌더합니다(`render.mjs`). `parts/`에는 정밀한 공정·실험 장치 부품이, `examples/`에는 예제 도면
+  여덟 장이 있습니다. 네이티브 `.prt`는 쓰지 않습니다.
+- **`ATTRIBUTION.md`:** 방법을 다시 써 온 허용 라이선스 프로젝트들을 밝힙니다.
+
+캐시는 `${XDG_CACHE_HOME:-~/.cache}/3dscenes/`에 둡니다. `test/3dscenes-*.test.mjs`가 목록과 모든 스크립트를
+확인하며, Blender·GPU·브라우저·CAD 커널이 필요한 테스트는 없으면 이유를 출력하고 건너뜁니다(`THREEDSCENES_REAL=1`이면 커널을
+설치해 돌립니다). 앱 번들에는 이 스킬 일곱 개가 빠집니다.
+
 ## 이 저장소의 규칙
 
 이 규칙들은 모든 복사본을 원본과 대조해 증명할 수 있게 하고, 사용자가 늘 최신 복사본을 받게 합니다.

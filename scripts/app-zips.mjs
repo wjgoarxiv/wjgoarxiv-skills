@@ -14,8 +14,10 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const BUNDLE = 'wjgoarxiv-skills-code';
 // The one path two families carry with different bytes; the decks copy names both lit-pptx and lit-docx.
 const PICK = { 'lib/office-runtime.mjs': 'decks' };
-// Skills the bundle leaves out: they need Blender or the agentvfx npm engine, which the app's chat sandbox lacks.
-export const APP_LEAVES_OUT = ['video', 'lit-strobe-reel', 'agentvfx', 'video-review'];
+// Skills the bundle leaves out: they need Blender, a headless browser or the agentvfx npm engine, which the app's chat
+// sandbox lacks.
+export const APP_LEAVES_OUT = ['video', 'lit-strobe-reel', 'agentvfx', 'video-review',
+  '3d-director', '3d-build', '3d-lookdev', '3d-assets', '3d-web', '3d-review', '3d-plant'];
 
 const git = (args) => {
   const r = spawnSync('git', ['-C', root, ...args], { encoding: 'utf8', maxBuffer: 1 << 26 });

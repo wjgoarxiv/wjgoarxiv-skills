@@ -1,0 +1,2228 @@
+{
+  "schema": "3dscenes.plant.v1",
+  "source": {
+    "kind": "lit-schematic-svg",
+    "file": "pfd-distillation.svg",
+    "sha256": "0546513463925f3f0ffd9ed204abc26c518c5d6bb5058cc44c21aeaffac3d407",
+    "title": "Benzene-toluene distillation"
+  },
+  "units": {
+    "sheet": "mm"
+  },
+  "sheet": {
+    "x": 0,
+    "y": 0,
+    "w": 420,
+    "h": 335
+  },
+  "equipment": [
+    {
+      "id": "C-101",
+      "kind": "vessel.column",
+      "tag": "C-101",
+      "box": [
+        131,
+        94,
+        149,
+        194
+      ],
+      "ports": {
+        "top": {
+          "at": [
+            140,
+            94
+          ],
+          "dir": [
+            0,
+            -1
+          ]
+        },
+        "bottom": {
+          "at": [
+            140,
+            194
+          ],
+          "dir": [
+            0,
+            1
+          ]
+        },
+        "top-left": {
+          "at": [
+            135.5,
+            94.6
+          ],
+          "dir": [
+            0,
+            -1
+          ]
+        },
+        "top-right": {
+          "at": [
+            144.5,
+            94.6
+          ],
+          "dir": [
+            0,
+            -1
+          ]
+        },
+        "bottom-left": {
+          "at": [
+            135.5,
+            193.4
+          ],
+          "dir": [
+            0,
+            1
+          ]
+        },
+        "bottom-right": {
+          "at": [
+            144.5,
+            193.4
+          ],
+          "dir": [
+            0,
+            1
+          ]
+        },
+        "left@0.5": {
+          "at": [
+            131,
+            144
+          ],
+          "dir": [
+            -1,
+            0
+          ]
+        },
+        "right@0.12": {
+          "at": [
+            149,
+            109.42
+          ],
+          "dir": [
+            1,
+            0
+          ]
+        },
+        "right@0.88": {
+          "at": [
+            149,
+            178.58
+          ],
+          "dir": [
+            1,
+            0
+          ]
+        },
+        "right@0.5": {
+          "at": [
+            149,
+            144
+          ],
+          "dir": [
+            1,
+            0
+          ]
+        }
+      },
+      "name": "Distillation column",
+      "info": [
+        "DN 1800 x 24 m, 30 trays",
+        "SS316, 2.0 barg"
+      ]
+    },
+    {
+      "id": "E-101",
+      "kind": "exchanger.general",
+      "tag": "E-101",
+      "box": [
+        77,
+        137,
+        91,
+        151
+      ],
+      "ports": {
+        "tube-in": {
+          "at": [
+            77,
+            144
+          ],
+          "dir": [
+            -1,
+            0
+          ]
+        },
+        "tube-out": {
+          "at": [
+            91,
+            144
+          ],
+          "dir": [
+            1,
+            0
+          ]
+        },
+        "shell-in": {
+          "at": [
+            84,
+            137
+          ],
+          "dir": [
+            0,
+            -1
+          ]
+        },
+        "shell-out": {
+          "at": [
+            84,
+            151
+          ],
+          "dir": [
+            0,
+            1
+          ]
+        }
+      },
+      "name": "Feed preheater",
+      "info": [
+        "35 m2, CS shell, SS316 tubes",
+        "0.8 MW"
+      ]
+    },
+    {
+      "id": "E-102",
+      "kind": "exchanger.general",
+      "tag": "E-102",
+      "box": [
+        179,
+        75,
+        193,
+        89
+      ],
+      "ports": {
+        "tube-in": {
+          "at": [
+            179,
+            82
+          ],
+          "dir": [
+            -1,
+            0
+          ]
+        },
+        "tube-out": {
+          "at": [
+            193,
+            82
+          ],
+          "dir": [
+            1,
+            0
+          ]
+        },
+        "shell-in": {
+          "at": [
+            186,
+            75
+          ],
+          "dir": [
+            0,
+            -1
+          ]
+        },
+        "shell-out": {
+          "at": [
+            186,
+            89
+          ],
+          "dir": [
+            0,
+            1
+          ]
+        }
+      },
+      "name": "Overhead condenser",
+      "info": [
+        "120 m2, CS shell, SS316 tubes",
+        "4.2 MW"
+      ]
+    },
+    {
+      "id": "D-101",
+      "kind": "vessel.horizontal",
+      "tag": "D-101",
+      "box": [
+        226,
+        72,
+        262,
+        95
+      ],
+      "ports": {
+        "left": {
+          "at": [
+            226,
+            82
+          ],
+          "dir": [
+            -1,
+            0
+          ]
+        },
+        "right": {
+          "at": [
+            262,
+            82
+          ],
+          "dir": [
+            1,
+            0
+          ]
+        },
+        "bottom@0.15": {
+          "at": [
+            234.9,
+            92
+          ],
+          "dir": [
+            0,
+            1
+          ]
+        },
+        "top@0.5": {
+          "at": [
+            244,
+            72
+          ],
+          "dir": [
+            0,
+            -1
+          ]
+        }
+      },
+      "name": "Reflux drum",
+      "info": [
+        "8 m3, CS",
+        "2.0 barg, 90 degC"
+      ]
+    },
+    {
+      "id": "P-101A",
+      "kind": "pump.centrifugal",
+      "tag": "P-101A",
+      "box": [
+        247,
+        130,
+        259.4,
+        141.8
+      ],
+      "ports": {
+        "suction": {
+          "at": [
+            247,
+            135
+          ],
+          "dir": [
+            -1,
+            0
+          ]
+        },
+        "discharge": {
+          "at": [
+            259.4,
+            130
+          ],
+          "dir": [
+            1,
+            0
+          ]
+        },
+        "signal": {
+          "at": [
+            255,
+            141.8
+          ],
+          "dir": [
+            0,
+            1
+          ]
+        }
+      },
+      "name": "Reflux pump",
+      "info": [
+        "30 m3/h, 4 barg",
+        "11 kW, CS"
+      ]
+    },
+    {
+      "id": "E-103",
+      "kind": "exchanger.general",
+      "tag": "E-103",
+      "box": [
+        228,
+        207,
+        242,
+        221
+      ],
+      "ports": {
+        "tube-in": {
+          "at": [
+            228,
+            214
+          ],
+          "dir": [
+            -1,
+            0
+          ]
+        },
+        "tube-out": {
+          "at": [
+            242,
+            214
+          ],
+          "dir": [
+            1,
+            0
+          ]
+        },
+        "shell-in": {
+          "at": [
+            235,
+            207
+          ],
+          "dir": [
+            0,
+            -1
+          ]
+        },
+        "shell-out": {
+          "at": [
+            235,
+            221
+          ],
+          "dir": [
+            0,
+            1
+          ]
+        }
+      },
+      "name": "Reboiler",
+      "info": [
+        "95 m2, CS shell, SS316 tubes",
+        "4.5 MW"
+      ]
+    },
+    {
+      "id": "P-102A",
+      "kind": "pump.centrifugal",
+      "tag": "P-102A",
+      "box": [
+        180,
+        214,
+        192.4,
+        225.8
+      ],
+      "ports": {
+        "suction": {
+          "at": [
+            180,
+            219
+          ],
+          "dir": [
+            -1,
+            0
+          ]
+        },
+        "discharge": {
+          "at": [
+            192.4,
+            214
+          ],
+          "dir": [
+            1,
+            0
+          ]
+        },
+        "signal": {
+          "at": [
+            188,
+            225.8
+          ],
+          "dir": [
+            0,
+            1
+          ]
+        }
+      },
+      "name": "Bottoms pump",
+      "info": [
+        "20 m3/h, 6 barg",
+        "11 kW, SS316"
+      ]
+    }
+  ],
+  "inline": [
+    {
+      "id": "LV-101",
+      "kind": "valve.globe.diaphragm",
+      "tag": "LV-101",
+      "box": [
+        295.5,
+        127.6,
+        302.5,
+        null,
+        120.8,
+        302.4,
+        null,
+        126.4,
+        308.2,
+        130.6
+      ],
+      "ports": {
+        "a": {
+          "at": [
+            295.5,
+            130
+          ],
+          "dir": [
+            -1,
+            0
+          ]
+        },
+        "b": {
+          "at": [
+            302.5,
+            130
+          ],
+          "dir": [
+            1,
+            0
+          ]
+        },
+        "actuator": {
+          "at": [
+            299,
+            122.4
+          ],
+          "dir": [
+            0,
+            -1
+          ]
+        }
+      },
+      "text": [
+        "FC"
+      ]
+    },
+    {
+      "id": "PV-101",
+      "kind": "valve.globe.diaphragm",
+      "tag": "PV-101",
+      "box": [
+        258.5,
+        57.6,
+        265.5,
+        null,
+        50.8,
+        265.4,
+        null,
+        56.4,
+        271.2,
+        60.6
+      ],
+      "ports": {
+        "a": {
+          "at": [
+            258.5,
+            60
+          ],
+          "dir": [
+            -1,
+            0
+          ]
+        },
+        "b": {
+          "at": [
+            265.5,
+            60
+          ],
+          "dir": [
+            1,
+            0
+          ]
+        },
+        "actuator": {
+          "at": [
+            262,
+            52.4
+          ],
+          "dir": [
+            0,
+            -1
+          ]
+        }
+      },
+      "text": [
+        "FO"
+      ]
+    },
+    {
+      "id": "TV-101",
+      "kind": "valve.globe.diaphragm",
+      "tag": "TV-101",
+      "box": [
+        194.5,
+        191.6,
+        201.5,
+        null,
+        184.8,
+        201.4,
+        null,
+        190.4,
+        207.2,
+        194.6
+      ],
+      "ports": {
+        "a": {
+          "at": [
+            194.5,
+            194
+          ],
+          "dir": [
+            -1,
+            0
+          ]
+        },
+        "b": {
+          "at": [
+            201.5,
+            194
+          ],
+          "dir": [
+            1,
+            0
+          ]
+        },
+        "actuator": {
+          "at": [
+            198,
+            186.4
+          ],
+          "dir": [
+            0,
+            -1
+          ]
+        }
+      },
+      "text": [
+        "FO"
+      ]
+    }
+  ],
+  "instruments": [
+    {
+      "id": "TT-101",
+      "kind": "instrument.discrete-field",
+      "tag": "TT-101",
+      "box": [
+        165,
+        139,
+        175,
+        149
+      ],
+      "ports": {
+        "top": {
+          "at": [
+            170,
+            139
+          ],
+          "dir": [
+            0,
+            -1
+          ]
+        },
+        "bottom": {
+          "at": [
+            170,
+            149
+          ],
+          "dir": [
+            0,
+            1
+          ]
+        },
+        "left": {
+          "at": [
+            165,
+            144
+          ],
+          "dir": [
+            -1,
+            0
+          ]
+        },
+        "right": {
+          "at": [
+            175,
+            144
+          ],
+          "dir": [
+            1,
+            0
+          ]
+        }
+      },
+      "text": [
+        "TT",
+        "101"
+      ]
+    },
+    {
+      "id": "TIC-101",
+      "kind": "instrument.shared-main",
+      "tag": "TIC-101",
+      "box": [
+        165,
+        157,
+        175,
+        167
+      ],
+      "ports": {
+        "top": {
+          "at": [
+            170,
+            157
+          ],
+          "dir": [
+            0,
+            -1
+          ]
+        },
+        "bottom": {
+          "at": [
+            170,
+            167
+          ],
+          "dir": [
+            0,
+            1
+          ]
+        },
+        "left": {
+          "at": [
+            165,
+            162
+          ],
+          "dir": [
+            -1,
+            0
+          ]
+        },
+        "right": {
+          "at": [
+            175,
+            162
+          ],
+          "dir": [
+            1,
+            0
+          ]
+        }
+      },
+      "text": [
+        "TIC",
+        "101"
+      ]
+    },
+    {
+      "id": "LT-101",
+      "kind": "instrument.discrete-field",
+      "tag": "LT-101",
+      "box": [
+        281,
+        77,
+        291,
+        87
+      ],
+      "ports": {
+        "top": {
+          "at": [
+            286,
+            77
+          ],
+          "dir": [
+            0,
+            -1
+          ]
+        },
+        "bottom": {
+          "at": [
+            286,
+            87
+          ],
+          "dir": [
+            0,
+            1
+          ]
+        },
+        "left": {
+          "at": [
+            281,
+            82
+          ],
+          "dir": [
+            -1,
+            0
+          ]
+        },
+        "right": {
+          "at": [
+            291,
+            82
+          ],
+          "dir": [
+            1,
+            0
+          ]
+        }
+      },
+      "text": [
+        "LT",
+        "101"
+      ]
+    },
+    {
+      "id": "LIC-101",
+      "kind": "instrument.shared-main",
+      "tag": "LIC-101",
+      "box": [
+        281,
+        93,
+        291,
+        103
+      ],
+      "ports": {
+        "top": {
+          "at": [
+            286,
+            93
+          ],
+          "dir": [
+            0,
+            -1
+          ]
+        },
+        "bottom": {
+          "at": [
+            286,
+            103
+          ],
+          "dir": [
+            0,
+            1
+          ]
+        },
+        "left": {
+          "at": [
+            281,
+            98
+          ],
+          "dir": [
+            -1,
+            0
+          ]
+        },
+        "right": {
+          "at": [
+            291,
+            98
+          ],
+          "dir": [
+            1,
+            0
+          ]
+        }
+      },
+      "text": [
+        "LIC",
+        "101"
+      ]
+    },
+    {
+      "id": "PT-101",
+      "kind": "instrument.discrete-field",
+      "tag": "PT-101",
+      "box": [
+        155,
+        63,
+        165,
+        73
+      ],
+      "ports": {
+        "top": {
+          "at": [
+            160,
+            63
+          ],
+          "dir": [
+            0,
+            -1
+          ]
+        },
+        "bottom": {
+          "at": [
+            160,
+            73
+          ],
+          "dir": [
+            0,
+            1
+          ]
+        },
+        "left": {
+          "at": [
+            155,
+            68
+          ],
+          "dir": [
+            -1,
+            0
+          ]
+        },
+        "right": {
+          "at": [
+            165,
+            68
+          ],
+          "dir": [
+            1,
+            0
+          ]
+        }
+      },
+      "text": [
+        "PT",
+        "101"
+      ]
+    },
+    {
+      "id": "PIC-101",
+      "kind": "instrument.shared-main",
+      "tag": "PIC-101",
+      "box": [
+        155,
+        43,
+        165,
+        53
+      ],
+      "ports": {
+        "top": {
+          "at": [
+            160,
+            43
+          ],
+          "dir": [
+            0,
+            -1
+          ]
+        },
+        "bottom": {
+          "at": [
+            160,
+            53
+          ],
+          "dir": [
+            0,
+            1
+          ]
+        },
+        "left": {
+          "at": [
+            155,
+            48
+          ],
+          "dir": [
+            -1,
+            0
+          ]
+        },
+        "right": {
+          "at": [
+            165,
+            48
+          ],
+          "dir": [
+            1,
+            0
+          ]
+        }
+      },
+      "text": [
+        "PIC",
+        "101"
+      ]
+    }
+  ],
+  "terminals": [
+    {
+      "id": "T1",
+      "kind": "terminal.offpage",
+      "box": [
+        26,
+        141.5,
+        42.6,
+        146.5
+      ],
+      "ports": {
+        "in": {
+          "at": [
+            26,
+            144
+          ],
+          "dir": [
+            -1,
+            0
+          ]
+        },
+        "out": {
+          "at": [
+            42.6,
+            144
+          ],
+          "dir": [
+            1,
+            0
+          ]
+        }
+      },
+      "text": [
+        "FEED"
+      ]
+    },
+    {
+      "id": "T2",
+      "kind": "terminal.utility",
+      "box": [
+        36,
+        111.5,
+        52.6,
+        116.5
+      ],
+      "ports": {
+        "in": {
+          "at": [
+            36,
+            114
+          ],
+          "dir": [
+            -1,
+            0
+          ]
+        },
+        "out": {
+          "at": [
+            52.6,
+            114
+          ],
+          "dir": [
+            1,
+            0
+          ]
+        }
+      },
+      "text": [
+        "LP STEAM"
+      ]
+    },
+    {
+      "id": "T3",
+      "kind": "terminal.utility",
+      "box": [
+        106,
+        163.5,
+        121.15,
+        168.5
+      ],
+      "ports": {
+        "in": {
+          "at": [
+            106,
+            166
+          ],
+          "dir": [
+            -1,
+            0
+          ]
+        },
+        "out": {
+          "at": [
+            121.15,
+            166
+          ],
+          "dir": [
+            1,
+            0
+          ]
+        }
+      },
+      "text": [
+        "LP COND"
+      ]
+    },
+    {
+      "id": "T4",
+      "kind": "terminal.utility",
+      "box": [
+        201.75,
+        47.5,
+        214,
+        52.5
+      ],
+      "ports": {
+        "in": {
+          "at": [
+            214,
+            50
+          ],
+          "dir": [
+            1,
+            0
+          ]
+        },
+        "out": {
+          "at": [
+            201.75,
+            50
+          ],
+          "dir": [
+            -1,
+            0
+          ]
+        }
+      },
+      "text": [
+        "CW IN"
+      ]
+    },
+    {
+      "id": "T5",
+      "kind": "terminal.utility",
+      "box": [
+        150.3,
+        97.5,
+        164,
+        102.5
+      ],
+      "ports": {
+        "in": {
+          "at": [
+            164,
+            100
+          ],
+          "dir": [
+            1,
+            0
+          ]
+        },
+        "out": {
+          "at": [
+            150.3,
+            100
+          ],
+          "dir": [
+            -1,
+            0
+          ]
+        }
+      },
+      "text": [
+        "CW OUT"
+      ]
+    },
+    {
+      "id": "T6",
+      "kind": "terminal.offpage",
+      "box": [
+        310,
+        127.5,
+        330.1,
+        132.5
+      ],
+      "ports": {
+        "in": {
+          "at": [
+            310,
+            130
+          ],
+          "dir": [
+            -1,
+            0
+          ]
+        },
+        "out": {
+          "at": [
+            330.1,
+            130
+          ],
+          "dir": [
+            1,
+            0
+          ]
+        }
+      },
+      "text": [
+        "DISTILLATE"
+      ]
+    },
+    {
+      "id": "T7",
+      "kind": "terminal.offpage",
+      "box": [
+        298,
+        57.5,
+        315.2,
+        62.5
+      ],
+      "ports": {
+        "in": {
+          "at": [
+            298,
+            60
+          ],
+          "dir": [
+            -1,
+            0
+          ]
+        },
+        "out": {
+          "at": [
+            315.2,
+            60
+          ],
+          "dir": [
+            1,
+            0
+          ]
+        }
+      },
+      "text": [
+        "TO FLARE"
+      ]
+    },
+    {
+      "id": "T8",
+      "kind": "terminal.offpage",
+      "box": [
+        155.4,
+        233.5,
+        172,
+        238.5
+      ],
+      "ports": {
+        "in": {
+          "at": [
+            172,
+            236
+          ],
+          "dir": [
+            1,
+            0
+          ]
+        },
+        "out": {
+          "at": [
+            155.4,
+            236
+          ],
+          "dir": [
+            -1,
+            0
+          ]
+        }
+      },
+      "text": [
+        "BOTTOMS"
+      ]
+    },
+    {
+      "id": "T9",
+      "kind": "terminal.utility",
+      "box": [
+        164,
+        191.5,
+        180.6,
+        196.5
+      ],
+      "ports": {
+        "in": {
+          "at": [
+            164,
+            194
+          ],
+          "dir": [
+            -1,
+            0
+          ]
+        },
+        "out": {
+          "at": [
+            180.6,
+            194
+          ],
+          "dir": [
+            1,
+            0
+          ]
+        }
+      },
+      "text": [
+        "MP STEAM"
+      ]
+    },
+    {
+      "id": "T10",
+      "kind": "terminal.utility",
+      "box": [
+        265,
+        229.5,
+        280.15,
+        234.5
+      ],
+      "ports": {
+        "in": {
+          "at": [
+            265,
+            232
+          ],
+          "dir": [
+            -1,
+            0
+          ]
+        },
+        "out": {
+          "at": [
+            280.15,
+            232
+          ],
+          "dir": [
+            1,
+            0
+          ]
+        }
+      },
+      "text": [
+        "MP COND"
+      ]
+    }
+  ],
+  "lines": [
+    {
+      "id": "L1",
+      "kind": "process-major",
+      "number": "3\"-HC-101-A1",
+      "size_in": 3,
+      "fluid": "HC",
+      "seq": "101",
+      "class": "A1",
+      "from": {
+        "ref": "T1",
+        "port": "out"
+      },
+      "to": {
+        "ref": "E-101",
+        "port": "tube-in"
+      },
+      "items": [],
+      "path": [
+        [
+          [
+            42.6,
+            144
+          ],
+          [
+            77,
+            144
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "L2",
+      "kind": "process-major",
+      "number": "3\"-HC-102-A1",
+      "size_in": 3,
+      "fluid": "HC",
+      "seq": "102",
+      "class": "A1",
+      "from": {
+        "ref": "E-101",
+        "port": "tube-out"
+      },
+      "to": {
+        "ref": "C-101",
+        "port": "left@0.5"
+      },
+      "items": [],
+      "path": [
+        [
+          [
+            91,
+            144
+          ],
+          [
+            131,
+            144
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "L3",
+      "kind": "process-major",
+      "number": "6\"-HC-103-B1",
+      "size_in": 6,
+      "fluid": "HC",
+      "seq": "103",
+      "class": "B1",
+      "from": {
+        "ref": "C-101",
+        "port": "top"
+      },
+      "to": {
+        "ref": "E-102",
+        "port": "tube-in"
+      },
+      "items": [],
+      "path": [
+        [
+          [
+            140,
+            94
+          ],
+          [
+            140,
+            82
+          ],
+          [
+            179,
+            82
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "L4",
+      "kind": "process-major",
+      "number": "4\"-HC-104-A1",
+      "size_in": 4,
+      "fluid": "HC",
+      "seq": "104",
+      "class": "A1",
+      "from": {
+        "ref": "E-102",
+        "port": "tube-out"
+      },
+      "to": {
+        "ref": "D-101",
+        "port": "left"
+      },
+      "items": [],
+      "path": [
+        [
+          [
+            193,
+            82
+          ],
+          [
+            226,
+            82
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "L5",
+      "kind": "utility",
+      "number": "2\"-LPS-203-A1",
+      "size_in": 2,
+      "fluid": "LPS",
+      "seq": "203",
+      "class": "A1",
+      "from": {
+        "ref": "T2",
+        "port": "out"
+      },
+      "to": {
+        "ref": "E-101",
+        "port": "shell-in"
+      },
+      "items": [],
+      "path": [
+        [
+          [
+            52.6,
+            114
+          ],
+          [
+            84,
+            114
+          ],
+          [
+            84,
+            137
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "L6",
+      "kind": "utility",
+      "number": "1\"-LPC-204-A1",
+      "size_in": 1,
+      "fluid": "LPC",
+      "seq": "204",
+      "class": "A1",
+      "from": {
+        "ref": "E-101",
+        "port": "shell-out"
+      },
+      "to": {
+        "ref": "T3",
+        "port": "in"
+      },
+      "items": [],
+      "path": [
+        [
+          [
+            84,
+            151
+          ],
+          [
+            84,
+            166
+          ],
+          [
+            106,
+            166
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "L7",
+      "kind": "utility",
+      "number": "6\"-CWS-205-A1",
+      "size_in": 6,
+      "fluid": "CWS",
+      "seq": "205",
+      "class": "A1",
+      "from": {
+        "ref": "T4",
+        "port": "out"
+      },
+      "to": {
+        "ref": "E-102",
+        "port": "shell-in"
+      },
+      "items": [],
+      "path": [
+        [
+          [
+            201.75,
+            50
+          ],
+          [
+            186,
+            50
+          ],
+          [
+            186,
+            75
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "L8",
+      "kind": "utility",
+      "number": "6\"-CWR-206-A1",
+      "size_in": 6,
+      "fluid": "CWR",
+      "seq": "206",
+      "class": "A1",
+      "from": {
+        "ref": "E-102",
+        "port": "shell-out"
+      },
+      "to": {
+        "ref": "T5",
+        "port": "in"
+      },
+      "items": [],
+      "path": [
+        [
+          [
+            186,
+            89
+          ],
+          [
+            186,
+            100
+          ],
+          [
+            164,
+            100
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "L9",
+      "kind": "process-major",
+      "number": "4\"-HC-107-A1",
+      "size_in": 4,
+      "fluid": "HC",
+      "seq": "107",
+      "class": "A1",
+      "from": {
+        "ref": "D-101",
+        "port": "bottom@0.15"
+      },
+      "to": {
+        "ref": "P-101A",
+        "port": "suction"
+      },
+      "items": [],
+      "path": [
+        [
+          [
+            234.9,
+            92
+          ],
+          [
+            234.9,
+            135
+          ],
+          [
+            247,
+            135
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "L10",
+      "kind": "process-major",
+      "number": "3\"-HC-106-A1",
+      "size_in": 3,
+      "fluid": "HC",
+      "seq": "106",
+      "class": "A1",
+      "from": {
+        "ref": "P-101A",
+        "port": "discharge"
+      },
+      "to": {
+        "ref": "T6",
+        "port": "in"
+      },
+      "items": [
+        "LV-101"
+      ],
+      "path": [
+        [
+          [
+            259.4,
+            130
+          ],
+          [
+            295.5,
+            130
+          ]
+        ],
+        [
+          [
+            302.5,
+            130
+          ],
+          [
+            310,
+            130
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "L11",
+      "kind": "process-major",
+      "number": "3\"-HC-105-A1",
+      "size_in": 3,
+      "fluid": "HC",
+      "seq": "105",
+      "class": "A1",
+      "from": {
+        "ref": "tap:L10",
+        "at": [
+          272,
+          130
+        ]
+      },
+      "to": {
+        "ref": "C-101",
+        "port": "right@0.12"
+      },
+      "items": [],
+      "path": [
+        [
+          [
+            272,
+            130
+          ],
+          [
+            272,
+            109.42
+          ],
+          [
+            236.1,
+            109.42
+          ],
+          [
+            233.7,
+            109.42
+          ],
+          [
+            149,
+            109.42
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "L12",
+      "kind": "process-minor",
+      "number": "2\"-HC-111-A1",
+      "size_in": 2,
+      "fluid": "HC",
+      "seq": "111",
+      "class": "A1",
+      "from": {
+        "ref": "D-101",
+        "port": "top@0.5"
+      },
+      "to": {
+        "ref": "T7",
+        "port": "in"
+      },
+      "items": [
+        "PV-101"
+      ],
+      "path": [
+        [
+          [
+            244,
+            72
+          ],
+          [
+            244,
+            60
+          ],
+          [
+            258.5,
+            60
+          ]
+        ],
+        [
+          [
+            265.5,
+            60
+          ],
+          [
+            298,
+            60
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "L13",
+      "kind": "process-major",
+      "number": "4\"-HC-112-A1",
+      "size_in": 4,
+      "fluid": "HC",
+      "seq": "112",
+      "class": "A1",
+      "from": {
+        "ref": "C-101",
+        "port": "bottom"
+      },
+      "to": {
+        "ref": "P-102A",
+        "port": "suction"
+      },
+      "items": [],
+      "path": [
+        [
+          [
+            140,
+            194
+          ],
+          [
+            140,
+            219
+          ],
+          [
+            180,
+            219
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "L14",
+      "kind": "process-major",
+      "number": "3\"-HC-108-A1",
+      "size_in": 3,
+      "fluid": "HC",
+      "seq": "108",
+      "class": "A1",
+      "from": {
+        "ref": "P-102A",
+        "port": "discharge"
+      },
+      "to": {
+        "ref": "E-103",
+        "port": "tube-in"
+      },
+      "items": [],
+      "path": [
+        [
+          [
+            192.4,
+            214
+          ],
+          [
+            228,
+            214
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "L15",
+      "kind": "process-major",
+      "number": "2\"-HC-109-A1",
+      "size_in": 2,
+      "fluid": "HC",
+      "seq": "109",
+      "class": "A1",
+      "from": {
+        "ref": "tap:L14",
+        "at": [
+          212,
+          214
+        ]
+      },
+      "to": {
+        "ref": "T8",
+        "port": "in"
+      },
+      "items": [],
+      "path": [
+        [
+          [
+            212,
+            214
+          ],
+          [
+            212,
+            236
+          ],
+          [
+            172,
+            236
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "L16",
+      "kind": "process-major",
+      "number": "6\"-HC-110-B1",
+      "size_in": 6,
+      "fluid": "HC",
+      "seq": "110",
+      "class": "B1",
+      "from": {
+        "ref": "E-103",
+        "port": "tube-out"
+      },
+      "to": {
+        "ref": "C-101",
+        "port": "right@0.88"
+      },
+      "items": [],
+      "path": [
+        [
+          [
+            242,
+            214
+          ],
+          [
+            258,
+            214
+          ],
+          [
+            258,
+            178.58
+          ],
+          [
+            149,
+            178.58
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "L17",
+      "kind": "utility",
+      "number": "3\"-MPS-201-A1",
+      "size_in": 3,
+      "fluid": "MPS",
+      "seq": "201",
+      "class": "A1",
+      "from": {
+        "ref": "T9",
+        "port": "out"
+      },
+      "to": {
+        "ref": "E-103",
+        "port": "shell-in"
+      },
+      "items": [
+        "TV-101"
+      ],
+      "path": [
+        [
+          [
+            180.6,
+            194
+          ],
+          [
+            194.5,
+            194
+          ]
+        ],
+        [
+          [
+            201.5,
+            194
+          ],
+          [
+            235,
+            194
+          ],
+          [
+            235,
+            207
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "L18",
+      "kind": "utility",
+      "number": "2\"-MPC-202-A1",
+      "size_in": 2,
+      "fluid": "MPC",
+      "seq": "202",
+      "class": "A1",
+      "from": {
+        "ref": "E-103",
+        "port": "shell-out"
+      },
+      "to": {
+        "ref": "T10",
+        "port": "in"
+      },
+      "items": [],
+      "path": [
+        [
+          [
+            235,
+            221
+          ],
+          [
+            235,
+            232
+          ],
+          [
+            265,
+            232
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "L19",
+      "kind": "connection",
+      "from": {
+        "ref": "C-101",
+        "port": "right@0.5"
+      },
+      "to": {
+        "ref": "TT-101",
+        "port": "left"
+      },
+      "items": [],
+      "path": [
+        [
+          [
+            149,
+            144
+          ],
+          [
+            165,
+            144
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "L20",
+      "kind": "signal-electric",
+      "from": {
+        "ref": "TT-101",
+        "port": "bottom"
+      },
+      "to": {
+        "ref": "TIC-101",
+        "port": "top"
+      },
+      "items": [],
+      "path": [
+        [
+          [
+            170,
+            149
+          ],
+          [
+            170,
+            157
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "L21",
+      "kind": "signal-electric",
+      "from": {
+        "ref": "TIC-101",
+        "port": "right"
+      },
+      "to": {
+        "ref": "TV-101",
+        "port": "actuator"
+      },
+      "items": [],
+      "path": [
+        [
+          [
+            175,
+            162
+          ],
+          [
+            198,
+            162
+          ],
+          [
+            198,
+            186.4
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "L22",
+      "kind": "connection",
+      "from": {
+        "ref": "D-101",
+        "port": "right"
+      },
+      "to": {
+        "ref": "LT-101",
+        "port": "left"
+      },
+      "items": [],
+      "path": [
+        [
+          [
+            262,
+            82
+          ],
+          [
+            281,
+            82
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "L23",
+      "kind": "signal-electric",
+      "from": {
+        "ref": "LT-101",
+        "port": "bottom"
+      },
+      "to": {
+        "ref": "LIC-101",
+        "port": "top"
+      },
+      "items": [],
+      "path": [
+        [
+          [
+            286,
+            87
+          ],
+          [
+            286,
+            93
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "L24",
+      "kind": "signal-electric",
+      "from": {
+        "ref": "LIC-101",
+        "port": "bottom"
+      },
+      "to": {
+        "ref": "LV-101",
+        "port": "actuator"
+      },
+      "items": [],
+      "path": [
+        [
+          [
+            286,
+            103
+          ],
+          [
+            286,
+            116.2
+          ],
+          [
+            299,
+            116.2
+          ],
+          [
+            299,
+            122.4
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "L25",
+      "kind": "connection",
+      "from": {
+        "ref": "tap:L3",
+        "at": [
+          160,
+          82
+        ]
+      },
+      "to": {
+        "ref": "PT-101",
+        "port": "bottom"
+      },
+      "items": [],
+      "path": [
+        [
+          [
+            160,
+            82
+          ],
+          [
+            160,
+            73
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "L26",
+      "kind": "signal-electric",
+      "from": {
+        "ref": "PT-101",
+        "port": "top"
+      },
+      "to": {
+        "ref": "PIC-101",
+        "port": "bottom"
+      },
+      "items": [],
+      "path": [
+        [
+          [
+            160,
+            63
+          ],
+          [
+            160,
+            53
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "L27",
+      "kind": "signal-electric",
+      "from": {
+        "ref": "PIC-101",
+        "port": "right"
+      },
+      "to": {
+        "ref": "PV-101",
+        "port": "actuator"
+      },
+      "items": [],
+      "path": [
+        [
+          [
+            165,
+            48
+          ],
+          [
+            185,
+            48
+          ],
+          [
+            185,
+            45
+          ],
+          [
+            255.8,
+            45
+          ],
+          [
+            255.8,
+            48
+          ],
+          [
+            262,
+            48
+          ],
+          [
+            262,
+            52.4
+          ]
+        ]
+      ]
+    }
+  ]
+}

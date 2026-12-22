@@ -302,3 +302,24 @@ hands a `lit` route over to the copy. LitMuse's installer, updates and uninstall
 The README now gives one line, `npx @litfamily/litmuse extensions install <id>`. In a terminal it prints its plan, asks
 `Install now? [y/N]` and installs on `y`. `--yes` still skips the question for scripts. The hand lines stay, folded, for
 use without the product. No file in the skill folders changed.
+
+## 3dscenes: 3d-director, 3d-build, 3d-lookdev, 3d-assets, 3d-web, 3d-review and 3d-plant
+
+- These seven did not come from a product. They were written in this repository, so the unchanged copies are this
+  repository's `plugins/3dscenes`, with one receipt per skill, `receipts/variants-litmuse-<id>.sha256`.
+- `node scripts/3dscenes-editions.mjs` writes all of them from the plugin; do not edit them by hand. `npm test` fails
+  when an edition differs from what the script would write.
+- Each folder keeps the plugin's own tree (`lib/` and `skills/<id>/`), so the scripts run from the same relative paths
+  and are unchanged. The one code edit is in `skills/3d-assets/scripts/client.mjs`, which reads the version for its
+  User-Agent from `lib/edition.json` and not from the plugin manifest.
+- `SKILL.md` moved to the top of the folder, and its links follow. The other skills' files come along, their `SKILL.md`
+  renamed `GUIDE.md`: a hand-off works with nothing else installed, and the harness lists each skill once.
+- `3d-plant` (5 MB of parts and example drawings) is only in its own folder. Its `build.mjs` and `scene.mjs` example
+  programs are left out, because they need the lit-schematic drawing kit; the drawings they made are included.
+- Hand-offs name a skill by its bare id. Requests for films, flat diagrams and plain web pages point to
+  `lit-typographic-motion`, `lit-schematic` or `lit-diagram-drawer`, and `frontend-ui-ux`, when installed.
+- A host that cannot show images is sent to `skills/3d-review/references/blind.md`: numbers are still checked, and
+  what needs eyes is handed to the user as unverified.
+- The descriptions are rewritten to 110 bytes or less, with Korean trigger words, so Muse's catalog keeps them in full. SKILL.md has an "In Muse Code" section: catalog activation, `read_skill`, and `BLOCKED:` with the command when the sandbox stops a first download.
+- Checked from a folder copied alone: `3d-plant` read the dosing-skid drawing, sized it, built the assembly and passed
+  its round-trip gate. Not run inside the harness itself, and no render was made from an edition.

@@ -1,0 +1,6 @@
+interface:
+  display_name: "3d-build"
+  short_description: "Model, arrange and edit Blender scenes"
+  default_prompt: "Use $3d-build to model an object at real size in Blender."
+policy:
+  allow_implicit_invocation: true

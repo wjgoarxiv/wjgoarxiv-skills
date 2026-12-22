@@ -1,0 +1,12 @@
+{
+  "name": "3d-assets",
+  "version": "0.1.0",
+  "description": "3d-assets for Grok Build, one skill: Fetch licensed 3D models, textures and HDRIs.",
+  "author": {
+    "name": "wjgoarxiv"
+  },
+  "license": "MIT",
+  "skills": [
+    "./"
+  ]
+}

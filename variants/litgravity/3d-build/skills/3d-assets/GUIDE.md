@@ -6,11 +6,11 @@ description: Finds and fetches 3D models, PBR textures and HDRIs from public API
 # 3d-assets
 
 Brings ready-made models, textures and HDRIs into a scene from public libraries, with the licence attached. Every
-request goes through one client that names this plugin in its User-Agent and calls only documented APIs. Nothing is
+request goes through one client that names this skill in its User-Agent and calls only documented APIs. Nothing is
 downloaded before the file list says the wanted format and resolution exist, and nothing lands in a scene without an
 `assets.json` row and a regenerated `credits.md`.
 
-`P` below is this plugin's folder (two levels up from this file).
+`P` below is this skill's top folder (two levels up from this file).
 
 ## Pick the source
 
@@ -97,7 +97,7 @@ into the scene. `node P/skills/3d-assets/scripts/cache.mjs where|list|clean --ma
 - Never write a token or API key to disk, logs or receipts. `SKETCHFAB_TOKEN` and `SI_API_KEY` stay in the
   environment; cached URLs are stored with keys blanked.
 - Photos from Commons are for looking only: never a texture, a backdrop or part of the picture.
-- Never ship downloaded assets inside this repository or the plugin.
+- Never ship downloaded assets inside this folder.
 - Keep the style of fetched assets consistent with the scene: a cartoon prop beside a scanned one reads as a mistake.
   Say so when the only match clashes.
 

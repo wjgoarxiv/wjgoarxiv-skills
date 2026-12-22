@@ -1,6 +1,6 @@
 ---
 name: 3d-web
-description: Builds three.js scenes for the web - interactive 3D pages, product viewers, React Three Fiber scenes, browser path-traced photoreal stills and clips captured only when converged, environment lighting and one owner for colour and tone, glTF delivery with validation and compression, a hand-off from Blender to the web, and headless captures that record the real GPU and measured frame times against a budget. Use when someone asks for a three.js or WebGL/WebGPU scene, an interactive 3D page, a 3D product viewer, a web path tracer, or says 쓰리js, 웹 3D, 인터랙티브 3D. Not for offline photoreal renders (3d-lookdev), web pages without a 3D scene (design), shader-only music visualizers (video-covers), or modelling in Blender (3d-build).
+description: Builds three.js scenes for the web - interactive 3D pages, product viewers, React Three Fiber scenes, browser path-traced photoreal stills and clips captured only when converged, environment lighting and one owner for colour and tone, glTF delivery with validation and compression, a hand-off from Blender to the web, and headless captures that record the real GPU and measured frame times against a budget. Use when someone asks for a three.js or WebGL/WebGPU scene, an interactive 3D page, a 3D product viewer, a web path tracer, or says 쓰리js, 웹 3D, 인터랙티브 3D. Not for offline photoreal renders (3d-lookdev), web pages without a 3D scene (frontend-ui-ux), shader-only music visualizers (lit-typographic-motion), or modelling in Blender (3d-build).
 ---
 
 # 3d-web
@@ -9,13 +9,13 @@ Builds three.js scenes and proves them in a real browser. Every page made here e
 ready signal, so captures wait for the page itself, record the GPU that drew them, refuse a double colour conversion,
 and save a path-traced still only once it has converged.
 
-`P` below is this plugin's folder (two levels up from this file). The pinned three.js set installs on first use into
+`P` below is this skill's top folder (two levels up from this file). The pinned three.js set installs on first use into
 the cache (`lib/web/deps.mjs`, versions and reasons in `references/three-drift.md`); captures drive the user's own
 Chrome or Chromium (set `THREEDSCENES_CHROME` to choose one).
 
 ## Start from the kit
 
-Copy `P/skills/3d-web/assets/kit/page.html` (P is this plugin's folder) to the site folder as `index.html` and put
+Copy `P/skills/3d-web/assets/kit/page.html` (P is this skill's top folder) to the site folder as `index.html` and put
 the GLB and HDR beside it. Without an HDR the page lights the model as a studio (a soft room, one shadowed key and a
 shadow-only floor, all on the live panel); `view=fit` frames the whole model instead of the camera saved in the file. The starter page
 loads `?model=`, `?env=`, `?exposure=` and `?trace=<samples>` from its query, uses the file's camera when the GLB has

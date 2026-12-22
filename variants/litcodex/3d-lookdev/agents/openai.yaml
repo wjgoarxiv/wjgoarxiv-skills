@@ -1,0 +1,6 @@
+interface:
+  display_name: "3d-lookdev"
+  short_description: "Light and render a 3D scene like a photograph"
+  default_prompt: "Use $3d-lookdev to light and render my Blender scene."
+policy:
+  allow_implicit_invocation: true

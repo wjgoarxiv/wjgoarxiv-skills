@@ -1,7 +1,6 @@
 # Worked examples
 
-Eight drawings made with the figures plugin's `lit-schematic` skill, each with its `build.mjs` (the program that drew
-it), the SVG and a PNG. Six are P&IDs or PFDs and also carry the `plant.json` that `from-svg.mjs` reads from the SVG.
+Eight drawings made with the `lit-schematic` skill, each with the SVG and a PNG. Six are P&IDs or PFDs and also carry the `plant.json` that `from-svg.mjs` reads from the SVG.
 Every flow, pressure, set point and capacity on them was invented for the example; none is a real design.
 
 | Folder | Drawing | Counts in `plant.json` (equipment, inline, instruments, terminals, lines) | What it exercises | How far it has been taken |
@@ -26,5 +25,4 @@ look rounds with a user and were accepted.
     node P/skills/3d-plant/scripts/route.mjs work/sized.json --out work/asm
     node P/skills/3d-plant/scripts/check-plant.mjs work/asm --against work/plant.json
 
-`P` is the plugin's folder. The last two commands need the CAD kernel, fetched on first use (see `SKILL.md`). Rebuild a
-drawing with `node build.mjs <out dir>` in its folder (it imports the figures plugin's kit from the same repository).
+`P` is this skill's top folder. The last two commands need the CAD kernel, fetched on first use (see `SKILL.md`).

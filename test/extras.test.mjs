@@ -74,9 +74,10 @@ test('every marketplace entry is a plugin folder with a manifest and at least on
 });
 
 // The one exception to "copied unchanged": a file edited after the move keeps its row, with its current sha256 first
-// and `edited-from:<sha256 of the unchanged copy>` as a fourth field, and the README names it.
+// and `edited-from:<sha256 of the unchanged copy>` as a fourth field, and docs/edited-files.md names it.
 test('every receipt matches the copied bytes, and every copied file has a receipt', () => {
-  const readme = read('README.md').toString('utf8');
+  // The "Edited after the move" list lives in docs/edited-files.md, with a Korean twin.
+  const lists = ['docs/edited-files.md', 'docs/edited-files_ko-KR.md'].map((f) => [f, read(f).toString('utf8')]);
   for (const p of local) {
     const dir = p.source.replace(/^\.\//, '');
     if (NATIVE_PLUGINS.includes(p.name)) {
@@ -91,7 +92,8 @@ test('every receipt matches the copied bytes, and every copied file has a receip
       assert.deepEqual(rest, [], `${dest} receipt row has at most four fields`);
       if (edited !== undefined) {
         assert.match(edited, /^edited-from:[0-9a-f]{64}$/u, `${dest} edited marker`);
-        assert.ok(readme.includes(dest.replace(`${dir}/`, '')), `README names the edited file ${dest}`);
+        const name = dest.replace(`${dir}/`, '');
+        for (const [f, text] of lists) assert.ok(text.includes(name), `${f} names the edited file ${dest}`);
       }
       covered.add(dest);
     }

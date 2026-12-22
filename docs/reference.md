@@ -10,8 +10,15 @@ carries beyond its skills, and the rules a change follows. A first-time user doe
 Every path below is relative to the repository root.
 
 ```text
-README.md, README_ko-KR.md          this page in English and Korean
-docs/assets/                        the cover, diagrams, schematics and family slices shown on this page
+README.md, README_ko-KR.md          the front page in English and Korean
+docs/skills.md                      every family, its gates and the example requests (each docs page has a _ko-KR twin)
+docs/install.md                     installing, updating and removing on every harness, the pick-one table
+docs/drawings.md                    eight drawings beside their 3D models
+docs/how-it-works.md                sources of the family plugins and the editions
+docs/edited-files.md                every file edited after the move
+docs/reference.md                   this page
+docs/assets/                        the cover, diagrams, schematics, family slices and example pictures
+scripts/figures/                    the scripts that draw the cover, the skill map and the slices
 .claude-plugin/marketplace.json     one entry per family plugin
 plugins/<family>/.claude-plugin/plugin.json
 plugins/<family>/skills/<id>/       the skill folder, copied unchanged
@@ -28,8 +35,6 @@ receipts/variants-<product>.sha256  sha256, source path at that product's commit
 receipts/variants-<product>-<id>.sha256  the same for an edition copied later from this repository's own plugin (lit-xlsx)
 test/                               node --test checks for manifests, receipts and the pick-one table
 ```
-
-In that tree, "this page" means the README, and `docs/` now also holds this reference page and its Korean twin.
 
 ## What each family carries
 
@@ -122,7 +127,7 @@ Two skills in `design` were written here and have no receipt rows:
   re-expresses. `skills/lit-typographic-motion/NOTICE-methods` does the same for the film checks added after the move.
 
 The parts of the moved lit-typographic-motion text that describe LitClaude-only pieces are listed in the README under
-[Running the film skill outside LitClaude](../README.md#video-covers).
+[Running the film skill outside LitClaude](skills.md#video-covers).
 
 ### `sheets`
 
@@ -177,7 +182,7 @@ These rules keep every copy provable against its source, and keep users on the n
 
 - **Byte-for-byte skills.** A moved skill is copied byte for byte. Its receipt must match, and `npm test` checks that.
   The one exception is a line that runs a product command the product later removed; it is listed under
-  [Edited after the move](../README.md#edited-after-the-move) and its receipt row carries `edited-from:<sha256>`.
+  [Edited after the move](edited-files.md#edited-after-the-move) and its receipt row carries `edited-from:<sha256>`.
 - **Byte-for-byte editions first.** A harness edition under `variants/` first goes in byte for byte from the product
   commit that last shipped it, with a receipt row per file, committed together with its receipt. Changes that make it
   run on its own come in later, separate commits and are listed in that product's `CHANGES.md`.
@@ -189,3 +194,35 @@ These rules keep every copy provable against its source, and keep users on the n
   carries a `version`, it changes with it.
 - **One release per family move.** A family moves in one release of its product, together with the product's stub.
 - **No product needed.** Each family plugin works without any LitFamily product installed.
+
+## Check
+
+`npm test` guards what these pages promise, so run it with the plugin validators after any change.
+
+<details>
+<summary>What <code>npm test</code> checks, and the validator lines</summary>
+
+| `npm test` checks | Against |
+| --- | --- |
+| One pick-one row for every skill a family plugin ships | The marketplace |
+| The per-harness lines, word for word | `test/stub-install-lines.json`, the lines each stub gives |
+| Every folder those lines name, for every skill | This repository |
+| Every receipt, including `edited-from:` rows | The copied bytes |
+| lit-xlsx templates, recalculation of a planted `#REF!`, one PNG per sheet, the throwaway LibreOffice profile | The sheets plugin (skipped without its runtime, LibreOffice or Poppler) |
+
+Run from the repository root:
+
+```bash
+npm test
+claude plugin validate .
+claude plugin validate plugins/decks
+claude plugin validate plugins/documents
+claude plugin validate plugins/figures
+claude plugin validate plugins/design
+claude plugin validate plugins/video-covers
+claude plugin validate plugins/sheets
+claude plugin validate plugins/3dscenes
+claude plugin validate plugins/wjgoarxiv-skills-code
+```
+
+</details>

@@ -29,13 +29,17 @@ const moved = market.plugins.filter((p) => p.name !== 'wjgoarxiv-skills-code' &&
 // Code installs the family plugin; every other harness installs that product's own edition from variants/<product>/<id>.
 const lines = json('test/stub-install-lines.json');
 const fill = (list, id, family) => list.map((l) => l.split('{id}').join(id).split('{family}').join(family));
+// The front pages hold the short Quick start and the skill table; docs/install.md holds the pick-one table, the
+// per-harness notes and the product commands. Each has a Korean twin.
 const READMES = ['README.md', 'README_ko-KR.md'];
+const INSTALLS = ['docs/install.md', 'docs/install_ko-KR.md'];
+const PAGES = [...READMES, ...readdirSync(join(root, 'docs')).filter((f) => f.endsWith('.md')).sort().map((f) => `docs/${f}`)];
 const COPYING = { 'Codex CLI': 'litcodex', OpenCode: 'litopencode', 'Antigravity CLI': 'litgravity', 'Hermes Agent': 'lithermes' };
 
-const table = (readme) => {
-  const start = readme.search(/^## (Pick one skill for one harness|하네스별로 스킬 하나 설치하기)$/mu);
-  assert.ok(start >= 0, 'README has the pick-one install table section');
-  const all = readme.slice(start).split('\n');
+const table = (page) => {
+  const start = page.search(/^## (Pick one skill for one harness|하네스별로 스킬 하나 설치하기)$/mu);
+  assert.ok(start >= 0, 'the install page has the pick-one install table section');
+  const all = page.slice(start).split('\n');
   const first = all.findIndex((l) => l.startsWith('|'));
   assert.ok(first > 0, 'the section holds a table');
   const rows = [];
@@ -47,7 +51,7 @@ const table = (readme) => {
 };
 
 test('the pick-one table has one row per marketplace skill, with its family plugin and edition folder', () => {
-  for (const f of READMES) {
+  for (const f of INSTALLS) {
     const { header, body } = table(read(f).toString('utf8'));
     assert.equal(header.length, 4, `${f} header`);
     assert.deepEqual(body.map((r) => `${r[1]}:${r[0]}`).sort(), moved.map((r) => r.join(':')).sort(), f);
@@ -59,21 +63,20 @@ test('the pick-one table has one row per marketplace skill, with its family plug
   }
 });
 
-test('a Claude-Code-only skill ships in a plugin, is named in both READMEs and has no pick-one row', () => {
+test('a Claude-Code-only skill ships in a plugin, is named in both front pages and has no pick-one row', () => {
   for (const id of CLAUDE_CODE_ONLY) {
     assert.ok(market.plugins.some((p) => existsSync(join(root, p.source, 'skills', id, 'SKILL.md'))), id);
     for (const f of READMES) {
-      const md = read(f).toString('utf8');
-      assert.ok(!table(md).body.some((r) => r[0] === id), `${f} pick-one`);
-      assert.ok(md.includes(`\`${id}\``), `${f} names ${id}`);
+      assert.ok(read(f).toString('utf8').includes(`\`${id}\``), `${f} names ${id}`);
     }
+    for (const f of INSTALLS) assert.ok(!table(read(f).toString('utf8')).body.some((r) => r[0] === id), `${f} pick-one`);
     for (const product of VARIANT_PRODUCTS) assert.ok(!existsSync(join(root, 'variants', product, id)), `${product}/${id}`);
   }
 });
 
 test('the per-harness notes carry every stub line block, word for word, for lit-pptx', () => {
   assert.deepEqual(Object.keys(lines).filter((k) => !k.startsWith('_')), HARNESSES);
-  for (const f of READMES) {
+  for (const f of INSTALLS) {
     const md = read(f).toString('utf8');
     for (const h of HARNESSES) {
       for (const [step, list] of Object.entries(lines[h])) {
@@ -89,7 +92,7 @@ test('the per-harness notes carry every stub line block, word for word, for lit-
 
 // A product user reads the product's own command first; the hand lines follow, folded, for use without the product.
 test('each harness with a product command shows it before its folded hand lines', () => {
-  for (const f of READMES) {
+  for (const f of INSTALLS) {
     const md = read(f).toString('utf8');
     for (const h of HARNESSES.filter((x) => lines[x].cli)) {
       const start = md.indexOf(`\n### ${h}\n`);
@@ -131,8 +134,8 @@ test('copying harnesses look first, move an old copy aside outside the skills fo
   }
 });
 
-test('no install line on this page or in a CHANGES.md deletes a folder or copies into an existing one', () => {
-  const docs = [...READMES, ...VARIANT_PRODUCTS.map((p) => `variants/${p}/CHANGES.md`)];
+test('no install line on a front page, a docs page or in a CHANGES.md deletes a folder or copies into an existing one', () => {
+  const docs = [...PAGES, ...VARIANT_PRODUCTS.map((p) => `variants/${p}/CHANGES.md`)];
   for (const f of docs) {
     const code = [...read(f).toString('utf8').matchAll(/```(?:bash|sh)\n([\s\S]*?)```/gu)].map((m) => m[1]).join('\n');
     assert.doesNotMatch(code, /(^|[;&|]\s*)rm -r/mu, `${f}: no rm -r`);
@@ -212,13 +215,63 @@ test('every variant is a moved skill id, and its receipt matches the unchanged c
 });
 
 // Grok Build copies the whole repository, .git included, for a `<source>#<subfolder>` install, and only the folder
-// for a folder path, so no install line or prose here may give the `#` form.
+// for a folder path, so no install line or prose on a front page, a docs page or under variants/ may give the `#` form.
 test('no install line names a #subfolder of the repository', () => {
-  const docs = ['README.md', ...walk(join(root, 'variants')).map((f) => relative(root, f)).filter((f) => /\.(md|json|ya?ml)$/u.test(f) && !f.includes('_canonical-corpus'))];
+  const docs = [...PAGES, ...walk(join(root, 'variants')).map((f) => relative(root, f)).filter((f) => /\.(md|json|ya?ml)$/u.test(f) && !f.includes('_canonical-corpus'))];
   const hits = docs.filter((f) => /wjgoarxiv-skills clone>#|wjgoarxiv-skills#/u.test(read(f).toString('utf8')));
   assert.deepEqual(hits, []);
 });
 
 test('the OpenCode column names a variant folder for every moved skill', () => {
   for (const [, id] of moved) assert.ok(existsSync(join(root, 'variants/litopencode', id, 'SKILL.md')), id);
+});
+
+// Every relative link and image on a front page or a docs page reaches a file that exists, and every #anchor
+// reaches a heading (or an explicit id) in its target. Anchors follow GitHub's slug rules: lowercase, punctuation
+// dropped, spaces to hyphens, letters of any script kept, a repeated heading gets -1, -2, ...
+const slugs = (md) => {
+  const seen = new Map();
+  const out = new Set([...md.matchAll(/\b(?:id|name)="([^"]+)"/gu)].map((m) => m[1]));
+  let fence = false;
+  for (const line of md.split('\n')) {
+    if (/^\s*(```|~~~)/u.test(line)) { fence = !fence; continue; }
+    const h = !fence && /^ {0,3}#{1,6}\s+(.*?)\s*#*\s*$/u.exec(line);
+    if (!h) continue;
+    const text = h[1].replace(/!?\[([^\]]*)\]\([^)]*\)/gu, '$1').replace(/<[^>]+>/gu, '').replace(/[`*~]/gu, '');
+    const slug = text.toLowerCase().replace(/[^\p{L}\p{N}\p{M}_\- ]/gu, '').replace(/ /gu, '-');
+    const n = seen.get(slug) ?? 0;
+    seen.set(slug, n + 1);
+    out.add(n ? `${slug}-${n}` : slug);
+  }
+  return out;
+};
+
+// Returns the broken links of one markdown text as readable strings; `file` is the repo-relative path of the text.
+const brokenLinks = (file, md, readTarget = (p) => (existsSync(join(root, p)) && statSync(join(root, p)).isFile() ? readFileSync(join(root, p), 'utf8') : null)) => {
+  const prose = md.replace(/^(\s*)(```|~~~)[\s\S]*?^\1\2.*$/gmu, '').replace(/`[^`\n]*`/gu, '');
+  const refs = [...prose.matchAll(/\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)|\b(?:href|src)="([^"]+)"|\bsrcset="([^"\s,]+)/gu)].map((m) => m[1] ?? m[2] ?? m[3]);
+  const bad = [];
+  for (const ref of refs) {
+    if (/^([a-z][a-z0-9+.-]*:|\/\/)/iu.test(ref)) continue;
+    const [pathPart, anchor] = ref.split('#');
+    const target = pathPart ? join(file, '..', decodeURI(pathPart.split('?')[0])) : file;
+    const text = readTarget(target);
+    if (text === null && !(existsSync(join(root, target)))) { bad.push(`${file}: ${ref} (no such file)`); continue; }
+    if (anchor && target.endsWith('.md') && !slugs(text ?? readFileSync(join(root, target), 'utf8')).has(decodeURI(anchor).toLowerCase())) bad.push(`${file}: ${ref} (no such heading)`);
+  }
+  return bad;
+};
+
+test('every relative link, image path and #anchor on a front page or a docs page reaches a file and a heading that exist', () => {
+  const bad = PAGES.flatMap((f) => brokenLinks(f, read(f).toString('utf8')));
+  assert.deepEqual(bad, []);
+});
+
+test('the link check reports a missing file, a missing heading and a missing picture, and accepts GitHub slugs', () => {
+  const pages = { 'docs/a.md': '# Top\n## `sheets` & more\n## Dup\n## Dup\n## 하네스별로 스킬 하나 설치하기\n', 'docs/b.md': '' };
+  const readTarget = (p) => pages[p] ?? null;
+  const good = '[x](a.md#sheets--more) [y](a.md#dup-1) [z](a.md#하네스별로-스킬-하나-설치하기) [w](#top) ![p](../README.md) [u](https://example.com/#x)\n';
+  assert.deepEqual(brokenLinks('docs/a.md', good + '\n# Top\n', readTarget), []);
+  const broken = '[a](nope.md) [b](a.md#nope) ![c](assets/nope.webp) <img src="assets/nope.png">';
+  assert.equal(brokenLinks('docs/b.md', broken, readTarget).length, 4);
 });

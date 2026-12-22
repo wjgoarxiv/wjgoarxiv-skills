@@ -34,5 +34,5 @@ Keep the `litfamily.*` / `<product>.*` schema ids and the env knobs the skill's 
 npm test
 ```
 
-When install lines change, follow the parent rule: `test/stub-install-lines.json`, both READMEs and the matching
-`CHANGES.md` move in the same commit.
+When install lines change, follow the parent rule: `test/stub-install-lines.json`, the pick-one table and per-harness notes in
+`docs/install.md` and `docs/install_ko-KR.md`, and the matching `CHANGES.md` move in the same commit.

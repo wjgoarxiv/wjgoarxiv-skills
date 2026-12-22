@@ -54,16 +54,22 @@ test('lit-xlsx says what it does, when to use it in English and Korean, and what
 
 test('every listing names the sheets plugin, and the install and validate lines count every plugin', () => {
   assert.ok(market.plugins.some((p) => p.name === 'sheets' && p.source === './plugins/sheets' && p.description.includes('lit-xlsx')));
+  const local = market.plugins.filter((p) => p.name !== 'wjgoarxiv-skills-app').map((p) => p.name).sort();
+  // The front page and the install page each carry a Quick start; the Check section of the reference carries the validate lines.
+  for (const f of ['README.md', 'README_ko-KR.md', 'docs/install.md', 'docs/install_ko-KR.md']) {
+    const installs = [...read(f).matchAll(/^claude plugin install ([a-z0-9-]+)@wjgoarxiv-skills$/gmu)].map((m) => m[1]);
+    assert.deepEqual([...new Set(installs)].sort(), local, `${f} quick start installs every plugin`);
+  }
+  for (const f of ['docs/reference.md', 'docs/reference_ko-KR.md']) {
+    const validates = [...read(f).matchAll(/^claude plugin validate plugins\/([a-z0-9-]+)$/gmu)].map((m) => m[1]);
+    assert.deepEqual(validates.sort(), local, `${f} validates every plugin`);
+    assert.match(read(f), /### `sheets`/u, f);
+  }
   for (const f of ['README.md', 'README_ko-KR.md']) {
     const md = read(f);
-    const installs = [...md.matchAll(/^claude plugin install ([a-z0-9-]+)@wjgoarxiv-skills$/gmu)].map((m) => m[1]);
-    const local = market.plugins.filter((p) => p.name !== 'wjgoarxiv-skills-app').map((p) => p.name).sort();
-    assert.deepEqual([...new Set(installs)].sort(), local, `${f} quick start installs every plugin`);
-    const validates = [...md.matchAll(/^claude plugin validate plugins\/([a-z0-9-]+)$/gmu)].map((m) => m[1]);
-    assert.deepEqual(validates.sort(), local, `${f} validates every plugin`);
-    for (const s of ['`sheets`', 'sheets:lit-xlsx', '| `sheets` | MIT']) assert.ok(md.includes(s), `${f} names ${s}`);
+    for (const s of ['`sheets`', '| `sheets` | MIT']) assert.ok(md.includes(s), `${f} names ${s}`);
   }
-  for (const f of ['docs/reference.md', 'docs/reference_ko-KR.md']) assert.match(read(f), /### `sheets`/u, f);
+  for (const f of ['docs/install.md', 'docs/install_ko-KR.md']) assert.ok(read(f).includes('sheets:lit-xlsx'), `${f} names sheets:lit-xlsx`);
 });
 
 test('make_templates builds all four templates; each recalculates with no error and audits clean', { skip }, () => {

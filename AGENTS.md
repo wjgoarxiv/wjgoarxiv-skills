@@ -1,7 +1,7 @@
 # AGENTS.md — wjgoarxiv-skills
 
 This repository holds the content-production skills that moved out of the LitFamily products. It is a Claude Code
-marketplace: one plugin per family under `plugins/<family>/`. Read `README.md` for the install lines and `docs/reference.md` for the layout.
+marketplace: one plugin per family under `plugins/<family>/`. `README.md` is the short front page; read `docs/install.md` for the install lines and `docs/reference.md` for the layout.
 
 ## Moving a family in
 
@@ -9,12 +9,15 @@ marketplace: one plugin per family under `plugins/<family>/`. Read `README.md` f
    shipped it. Do not edit the copies; a fix goes into a later, separate commit with its own note. The only edit a
    family plugin takes is a line that runs a product command the product later removed: swap it for a command the
    plugin runs by itself, keep the cache paths, mark the receipt row `edited-from:<sha256>` and list the file under
-   "Edited after the move" in README.md.
+   "Edited after the move" in `docs/edited-files.md`.
 2. Write `receipts/<family>.sha256`, one line per file: `sha256  <source path at commit>  <destination path>`.
 3. Add `plugins/<family>/.claude-plugin/plugin.json`, the family's `LICENSE`, one entry in
    `.claude-plugin/marketplace.json`, and the family to `dependencies` in `plugins/wjgoarxiv-skills-code/.claude-plugin/plugin.json`.
-4. Add the family to the family sections of both READMEs (`What you can make`) and both `docs/reference*.md`
-   files (`What each family carries`), English and Korean.
+4. Add the family to the skill table and the Quick start of both front pages (`README*.md`), the family sections of
+   both `docs/skills*.md`, the install pages (`docs/install*.md`, pick-one table and per-harness notes) and both
+   `docs/reference*.md` files (`What each family carries`, and the `claude plugin validate` lines under "Check"),
+   English and Korean. The skill and family counts live in `scripts/figures/cover.html` and `map.mjs` too: change them
+   and redraw the pictures (`scripts/figures/README.md`).
 5. Run `npm test`, `claude plugin validate .`, `claude plugin validate plugins/<family>` and `node scripts/app-zips.mjs`.
 6. Rebuild `app/wjgoarxiv-skills-app/`, which the `wjgoarxiv-skills-app` marketplace entry installs in the Claude app, with
    `node scripts/app-zips.mjs --tree`, and commit it with the family change. Never edit it by hand: `npm test` fails
@@ -33,10 +36,11 @@ product release.
   bump, users who already have the plugin keep the old files and are told they are on the latest version. The
   marketplace entries carry no `version` today; if one ever does, it changes together with `plugin.json`. Bumping is
   part of a release, so it still needs the maintainer's yes.
-- When a product stub's install lines change, update `test/stub-install-lines.json`, the README pick-one table and
-  the per-harness notes (both languages) and the matching `variants/<product>/CHANGES.md` in the same commit.
+- When a product stub's install lines change, update `test/stub-install-lines.json`, the pick-one table and the
+  per-harness notes in `docs/install.md` and `docs/install_ko-KR.md`, and the matching `variants/<product>/CHANGES.md`
+  in the same commit.
 - No push, publish, tag or remote creation without the maintainer's explicit yes.
-- The README links the latest release's `wjgoarxiv-skills-app.zip`. When the bundle version changes, run
-  `node scripts/app-zips.mjs`, copy `dist/app/wjgoarxiv-skills-app-<version>.zip` to that fixed name and attach it to a
+- The front pages (`README*.md`) and `docs/install*.md` link the latest release's `wjgoarxiv-skills-app.zip`. When the
+  bundle version changes, run `node scripts/app-zips.mjs`, copy `dist/app/wjgoarxiv-skills-app-<version>.zip` to that fixed name and attach it to a
   new `app-v<version>` release marked latest. A release needs the maintainer's yes.
 - Harness editions under `variants/` follow `variants/AGENTS.md`.

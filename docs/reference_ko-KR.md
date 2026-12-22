@@ -10,8 +10,15 @@
 아래 경로는 모두 저장소 루트 기준입니다.
 
 ```text
-README.md, README_ko-KR.md          이 페이지의 영어판과 한국어판
-docs/assets/                        이 페이지에 쓰인 커버, 다이어그램, 도면, 패밀리별 그림
+README.md, README_ko-KR.md          첫 화면의 영어판과 한국어판
+docs/skills.md                      패밀리별 설명, 품질 관문, 요청 예시(docs 문서마다 _ko-KR 짝이 있음)
+docs/install.md                     하네스별 설치, 업데이트, 제거와 설치 표
+docs/drawings.md                    도면 여덟 장과 3D 모델
+docs/how-it-works.md                패밀리 플러그인과 에디션의 출처
+docs/edited-files.md                옮긴 뒤 고친 파일 목록
+docs/reference.md                   이 문서
+docs/assets/                        커버, 다이어그램, 도면, 패밀리별 그림, 예시 그림
+scripts/figures/                    커버와 스킬 지도, 패밀리별 그림을 그리는 스크립트
 .claude-plugin/marketplace.json     패밀리 플러그인마다 항목 하나
 plugins/<family>/.claude-plugin/plugin.json
 plugins/<family>/skills/<id>/       그대로 복사한 스킬 폴더
@@ -28,8 +35,6 @@ receipts/variants-<product>.sha256  sha256, 그 제품 커밋에서의 원본 �
 receipts/variants-<product>-<id>.sha256  나중에 이 저장소의 플러그인에서 복사한 에디션(lit-xlsx)의 같은 기록
 test/                               매니페스트, 영수증, 설치 표를 확인하는 node --test 검사
 ```
-
-이 트리에서 "이 페이지"는 README를 뜻하고, 지금은 `docs/`에 이 참고 페이지와 영어판도 들어 있습니다.
 
 ## 패밀리마다 담긴 것
 
@@ -115,7 +120,7 @@ LitClaude는 웹 화면 수정을 이 프로브로 확인하기 때문에, front
   `NOTICE`에 다시 쓴 방법의 출처가 있고, 옮긴 뒤 더한 영상 검사의 출처는 `skills/lit-typographic-motion/NOTICE-methods`에 있습니다.
 
 옮겨 온 lit-typographic-motion 문서 가운데 LitClaude에만 있는 부품을 말하는 줄은 README의
-[LitClaude 밖에서 영상 스킬 쓰기](../README_ko-KR.md#video-covers)에 정리했습니다.
+[LitClaude 밖에서 영상 스킬 쓰기](skills_ko-KR.md#video-covers)에 정리했습니다.
 
 ### `sheets`
 
@@ -168,7 +173,7 @@ LitClaude는 웹 화면 수정을 이 프로브로 확인하기 때문에, front
 
 - **스킬은 바이트 그대로.** 옮겨 오는 스킬은 바이트 단위로 그대로 복사합니다. 영수증과 일치해야 하며, `npm test`가 이를
   확인합니다. 예외는 제품이 나중에 없앤 제품 명령을 실행하라는 줄 하나뿐입니다. 그런 파일은
-  [옮긴 뒤 고친 파일](../README_ko-KR.md#옮긴-뒤-고친-파일)에 올리고, 영수증 행에 `edited-from:<sha256>`을 붙입니다.
+  [옮긴 뒤 고친 파일](edited-files_ko-KR.md#옮긴-뒤-고친-파일)에 올리고, 영수증 행에 `edited-from:<sha256>`을 붙입니다.
 - **에디션도 처음엔 바이트 그대로.** `variants/`의 하네스 에디션은 처음에 그 제품이 마지막으로 배포한 커밋에서 바이트
   단위로 그대로 들어오고, 파일마다 영수증 행을 남겨 영수증과 같은 커밋에 넣습니다. 혼자 돌아가도록 손보는 변경은 그 뒤
   별도 커밋으로 하고, 그 제품의 `CHANGES.md`에 적습니다.
@@ -179,3 +184,35 @@ LitClaude는 웹 화면 수정을 이 프로브로 확인하기 때문에, front
   이미 플러그인을 가진 사람에게 끝내 닿지 않습니다. 마켓플레이스 항목에 `version`이 생기면 그것도 같이 올립니다.
 - **패밀리 이전은 릴리스 한 번에.** 패밀리는 그 제품의 한 릴리스에서, 제품 스텁과 함께 옮깁니다.
 - **제품 없이도 동작.** 패밀리 플러그인은 LitFamily 제품이 하나도 없어도 동작해야 합니다.
+
+## 확인
+
+이 페이지가 약속하는 내용은 `npm test`가 지킵니다. 무엇이든 바꾼 뒤에는 플러그인 검사와 함께 돌리세요.
+
+<details>
+<summary><code>npm test</code>가 확인하는 것과 검사 명령</summary>
+
+| `npm test`가 확인하는 것 | 대조하는 곳 |
+| --- | --- |
+| 패밀리 플러그인이 담은 스킬마다 설치 표 행이 하나씩 있는지 | 마켓플레이스 |
+| 하네스별 명령이 글자 하나까지 같은지 | 스텁의 명령을 담아 둔 `test/stub-install-lines.json` |
+| 그 명령이 스킬마다 가리키는 폴더가 실제로 있는지 | 이 저장소 |
+| 영수증이 맞는지(`edited-from:` 행 포함) | 복사한 파일의 바이트 |
+| lit-xlsx 템플릿, 심어 둔 `#REF!`의 재계산, 시트마다 PNG 한 장, 일회용 LibreOffice 프로필 | sheets 플러그인(런타임, LibreOffice, Poppler가 없으면 건너뜀) |
+
+저장소 루트에서 실행하세요:
+
+```bash
+npm test
+claude plugin validate .
+claude plugin validate plugins/decks
+claude plugin validate plugins/documents
+claude plugin validate plugins/figures
+claude plugin validate plugins/design
+claude plugin validate plugins/video-covers
+claude plugin validate plugins/sheets
+claude plugin validate plugins/3dscenes
+claude plugin validate plugins/wjgoarxiv-skills-code
+```
+
+</details>

@@ -1,7 +1,7 @@
 {
   "name": "3dscenes",
   "description": "Engine-agnostic 3D: photoreal Blender stills and clips, three.js pages and browser path-traced renders, procedural and solid modelling, licensed asset fetching with a credits file, exact plant models and STEP files from P&ID and apparatus drawings, and numeric checks plus a written critique before anything is called done. Seven skills on one shared runtime: 3d-director, 3d-build, 3d-lookdev, 3d-assets, 3d-web, 3d-review and 3d-plant.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": { "name": "wjgoarxiv" },
   "homepage": "https://github.com/wjgoarxiv/wjgoarxiv-skills",
   "repository": "https://github.com/wjgoarxiv/wjgoarxiv-skills",

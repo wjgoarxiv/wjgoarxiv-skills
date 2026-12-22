@@ -137,9 +137,10 @@ async function assemble(dir, file, lab) {
   return { g, plan, layout, build, assembly: JSON.parse(readFileSync(join(out, 'assembly.json'), 'utf8')) };
 }
 
-for (const [dir, file, lab, minLines] of [['filtration-skid', 'pid-filtration-skid.svg', false, 8], ['co2-compression', 'pid-co2-compression.svg', false, 15], ['hydrate-view-cell', 'pid-hydrate-view-cell.svg', true, 8]]) {
+for (const [dir, file, lab, minLines] of [['filtration-skid', 'pid-filtration-skid.svg', false, 8], ['co2-compression', 'pid-co2-compression.svg', false, 15], ['hydrate-view-cell', 'pid-hydrate-view-cell.svg', true, 8],
+  ['reactor-feed-train', 'pid-reactor-feed-train.svg', false, 10], ['hydrate-gc', 'pid-hydrate-gc.svg', true, 10]]) {
   test(`assembly: ${dir} routes and builds with zero clashes, meets the routing rules and gives the same result twice`, { ...real, timeout: 1500000 }, async () => {
-    if (dir === 'hydrate-view-cell' && process.env.THREEDSCENES_LAB_ASSEMBLY === '0') return;
+    if (lab && process.env.THREEDSCENES_LAB_ASSEMBLY === '0') return;
     const r = await assemble(dir, file, lab);
     checkRules(r, { minLines });
     assert.equal(r.layout.frame.kind, lab ? 'bench' : 'skid');

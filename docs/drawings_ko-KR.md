@@ -1,10 +1,10 @@
 <p align="right"><a href="drawings.md">English</a> · <b>한국어</b></p>
 
-# 도면 여덟 장과 3D 모델
+# 도면 아홉 장과 3D 모델
 
 아래 도면은 모두 `lit-schematic`(figures 플러그인)으로 그렸고, 옆의 3D 모델은 `3d-plant`(`3dscenes` 플러그인)가 그 도면을 보고 만든 것입니다. 그림을 누르면 원본 파일이 열립니다. [README](../README_ko-KR.md)로 돌아가기.
 
-도면에 적힌 값(유량, 압력, 설정값, 크기)은 모두 예시로 지어낸 것입니다. 모델은 배치와 부품을 보여 줄 뿐, 수력이나 응력, 규격 적합성을 검토한 설계가 아닙니다. 하이드레이트 뷰셀을 뺀 나머지 모델 그림은 작업 초기에 단순하게 뽑은 화면이며, 이후 모델에 들어간 작은 수정은 반영되어 있지 않습니다. 예제별 파일은 [examples 폴더](../plugins/3dscenes/skills/3d-plant/examples/)에 있습니다.
+도면에 적힌 값(유량, 압력, 설정값, 크기)은 모두 예시로 지어낸 것입니다. 모델은 배치와 부품을 보여 줄 뿐, 수력이나 응력, 규격 적합성을 검토한 설계가 아닙니다. 하이드레이트 뷰셀과 반응기 원료 공급 설비를 뺀 나머지 모델 그림은 작업 초기에 단순하게 뽑은 화면이며, 이후 모델에 들어간 작은 수정은 반영되어 있지 않습니다. 예제별 파일은 [examples 폴더](../plugins/3dscenes/skills/3d-plant/examples/)에 있습니다.
 
 ## 하이드레이트 뷰셀
 
@@ -22,7 +22,19 @@
 
 [![실험실에 놓인 장치 렌더. 빨간 실린더, 시린지 펌프와 크로마토그래프가 놓인 작업대, 투명한 수조에 잠긴 뷰셀, 검은 호스 두 줄로 이어진 칠러가 있다.](assets/examples/view-cell-3-render.webp)](assets/examples/view-cell-3-render.webp)
 
-STEP 파일에서는 호스 두 줄이 곧은 관으로 들어 있고, 늘어진 호스는 렌더에만 있습니다. [`hydrate-view-cell`](../plugins/3dscenes/skills/3d-plant/examples/hydrate-view-cell/) 폴더에는 수조와 크로마토그래프 없이 재킷 셀만 있는 이전 버전이 들어 있습니다. 새 부품과 P&ID에 그림을 올리는 단계는 아직 플러그인에 없습니다.
+STEP 파일에서는 호스 두 줄이 곧은 관으로 들어 있고, 늘어진 호스는 렌더에만 있습니다.
+
+폴더: [`hydrate-gc`](../plugins/3dscenes/skills/3d-plant/examples/hydrate-gc/). 수조와 크로마토그래프 없이 재킷 셀만 있는 이전 버전은 [`hydrate-view-cell`](../plugins/3dscenes/skills/3d-plant/examples/hydrate-view-cell/)에 있습니다. 위 그림은 P&ID에 그림을 올리는 단계를 플러그인에 넣기 전에 만든 것이라, 폴더에 든 P&ID와 세부가 조금 다릅니다.
+
+## 반응기 원료 공급 설비
+
+| 도면 | 모델 렌더 |
+| --- | --- |
+| [![배관 위에 렌더한 장비 그림을 올린 A2 크기의 반응기 원료 공급 설비 P&ID. 원료 탱크, 원심 펌프, 쉘앤튜브 가열기, 교반 반응기, 빨간 핸들이 달린 파란 밸브, 노란 제어 밸브 둘, 계기 기호, 범례가 있다.](assets/examples/drawings/reactor-feed-train-drawing.webp)](assets/examples/drawings/reactor-feed-train-drawing.webp) | [![플랜트실 강철 바닥 위에 놓인 같은 설비의 렌더. 왼쪽에 원료 탱크, 가운데에 펌프와 가열기, 오른쪽에 키 큰 교반 반응기가 있다.](assets/examples/drawings/reactor-feed-train-render.webp)](assets/examples/drawings/reactor-feed-train-render.webp) |
+
+원료 탱크, 원심 펌프, 쉘앤튜브 가열기, 교반 반응기에 레벨 제어 루프, 온도 제어 루프, 릴리프 밸브가 붙습니다. `3d-plant`가 이 P&ID의 배관과 태그를 읽어 모델을 만들고 부품을 하나씩 렌더하면, `lit-schematic`이 그 그림을 다시 배관 위에 올립니다. 계기 기호, 신호선, 태그, 배관 번호는 여느 P&ID와 같습니다.
+
+폴더: [`reactor-feed-train`](../plugins/3dscenes/skills/3d-plant/examples/reactor-feed-train/)
 
 ## 2단 CO2 압축 설비
 

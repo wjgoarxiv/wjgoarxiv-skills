@@ -1,10 +1,10 @@
 <p align="right"><b>English</b> · <a href="drawings_ko-KR.md">한국어</a></p>
 
-# Eight drawings and their 3D models
+# Nine drawings and their 3D models
 
 Each drawing below was made with `lit-schematic` (figures plugin). Beside it is the 3D model that `3d-plant` (`3dscenes` plugin) built from it. Click a picture to open the full file. Back to the [README](../README.md).
 
-All values on the drawings (flows, pressures, set points, sizes) are invented examples. A model shows the layout and the parts; it is not a hydraulic, stress or code-compliance design. Apart from the hydrate view cell, the model pictures are early plain views, taken before some small later fixes to the models. The files for each example are in the [examples folder](../plugins/3dscenes/skills/3d-plant/examples/).
+All values on the drawings (flows, pressures, set points, sizes) are invented examples. A model shows the layout and the parts; it is not a hydraulic, stress or code-compliance design. Apart from the hydrate view cell and the reactor feed train, the model pictures are early plain views, taken before some small later fixes to the models. The files for each example are in the [examples folder](../plugins/3dscenes/skills/3d-plant/examples/).
 
 ## Hydrate view cell
 
@@ -22,7 +22,19 @@ Finished render:
 
 [![Rendered view of the rig in a laboratory: a red cylinder, a bench with the syringe pump and chromatograph, the view cell in a clear water bath and the chiller joined to it by two black hoses.](assets/examples/view-cell-3-render.webp)](assets/examples/view-cell-3-render.webp)
 
-In the STEP file the two hoses are rigid tubes; the sagging hoses exist only in the render. The [`hydrate-view-cell`](../plugins/3dscenes/skills/3d-plant/examples/hydrate-view-cell/) folder holds an earlier, simpler version of this rig, with a jacketed cell and no bath or chromatograph. The new parts and the step that puts pictures on the P&ID are not in the plugin yet.
+In the STEP file the two hoses are rigid tubes; the sagging hoses exist only in the render.
+
+Folder: [`hydrate-gc`](../plugins/3dscenes/skills/3d-plant/examples/hydrate-gc/). An earlier, simpler version with a jacketed cell and no bath or chromatograph is in [`hydrate-view-cell`](../plugins/3dscenes/skills/3d-plant/examples/hydrate-view-cell/). The pictures above come from a run made before the picture step went into the plugin, so small details differ from the P&ID in the folder.
+
+## Reactor feed train
+
+| Drawing | Render of the model |
+| --- | --- |
+| [![P&ID of a reactor feed train on A2 with rendered equipment on the lines: feed tank, centrifugal pump, shell-and-tube heater and stirred reactor, blue valves with red handwheels, two yellow control valves, instrument bubbles and a legend.](assets/examples/drawings/reactor-feed-train-drawing.webp)](assets/examples/drawings/reactor-feed-train-drawing.webp) | [![Rendered view of the same plant on a steel deck in a plant room: the feed tank on the left, the pump and the heater in the middle and the tall stirred reactor on the right.](assets/examples/drawings/reactor-feed-train-render.webp)](assets/examples/drawings/reactor-feed-train-render.webp) |
+
+A feed tank, a centrifugal pump, a shell-and-tube heater and a stirred reactor, with a level loop, a temperature loop and a relief valve. `3d-plant` built the model from the lines and tags of this P&ID, rendered each part on its own, and `lit-schematic` put those pictures back on the lines. Bubbles, signals, tags and line numbers stay as on any P&ID.
+
+Folder: [`reactor-feed-train`](../plugins/3dscenes/skills/3d-plant/examples/reactor-feed-train/)
 
 ## Two-stage CO2 compression
 

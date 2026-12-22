@@ -168,7 +168,7 @@ export function createCanvas({ box, style = "pid", grid = style === "pid" ? 2.5 
     return sym;
   }
 
-  function buildLine({ from, to, via = [], points = null, kind, number = null, role = null, color = null, arrows = "auto", label = null }) {
+  function buildLine({ from, to, via = [], points = null, kind, number = null, role = null, color = null, arrows = "auto", label = null, hose = false }) {
     if (!LINE_KINDS[kind]) throw new Error(`line kind must be one of ${Object.keys(LINE_KINDS).join(", ")}`);
     let path;
     const existing = lines.map((l) => l.points);
@@ -197,7 +197,7 @@ export function createCanvas({ box, style = "pid", grid = style === "pid" ? 2.5 
       }
     }
     const id = `L${++lineCounter}`;
-    const line = { id, kind, number, role, color, points: path, gaps: [], arrows, label, pieces: [path], from, to, taps: [] };
+    const line = { id, kind, number, role, color, hose, points: path, gaps: [], arrows, label, pieces: [path], from, to, taps: [] };
     line.tap = (at = 0.5) => {
       const total = pathLength(line.points);
       const s = Array.isArray(at) ? nearestArc(line.points, at) : at <= 1 ? at * total : at;
@@ -474,7 +474,7 @@ export function createCanvas({ box, style = "pid", grid = style === "pid" ? 2.5 
         // A wave signal keeps its route as an unstroked carrier; the wave itself is the mark.
         out.push(el("path", {
           d, fill: "none", stroke: isWave(lineObj.kind) ? "none" : stroke, "stroke-width": width, "stroke-dasharray": dash, "stroke-linejoin": "round", "stroke-linecap": "butt",
-          "data-line": lineObj.kind, "data-line-id": lineObj.id, "data-role": lineObj.role ?? undefined, "data-number": lineObj.number ?? undefined,
+          "data-line": lineObj.kind, "data-line-id": lineObj.id, "data-role": lineObj.role ?? undefined, "data-number": lineObj.number ?? undefined, "data-hose": lineObj.hose ? "1" : undefined,
           ...(index === 0 ? ends : {}),
         }));
         out.push(lineMarks(piece, lineObj.kind, stroke));

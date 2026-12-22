@@ -7,7 +7,7 @@ import { EXIT, cadPython, runCad } from '../plugins/3dscenes/lib/cad/cad.mjs';
 import { sizePlant } from '../plugins/3dscenes/skills/3d-plant/scripts/size.mjs';
 
 const PLANT = 'plugins/3dscenes/skills/3d-plant';
-const EXAMPLES = ['co2-compression', 'distillation-pfd', 'dosing-skid', 'filtration-skid', 'gas-mixing-manifold', 'hydrate-view-cell'];
+const EXAMPLES = ['co2-compression', 'distillation-pfd', 'dosing-skid', 'filtration-skid', 'gas-mixing-manifold', 'hydrate-gc', 'hydrate-view-cell', 'reactor-feed-train'];
 const graphs = EXAMPLES.map((n) => ({ name: n, graph: JSON.parse(readFileSync(`${PLANT}/examples/${n}/plant.json`, 'utf8')) }));
 
 const real = existsSync(cadPython()) || process.env.THREEDSCENES_REAL === '1' ? {} : { skip: 'CAD kernel not installed (THREEDSCENES_REAL=1 installs it)' };

@@ -71,6 +71,10 @@ Work in one folder (`work/`) and keep every file: `plant.json`, `sized.json`, `a
    room (walls, windows, doors, signs, cupboards, storage boxes; an open yard when the plant is over 8 m tall) and what a view cell holds (water, crystals, bubbles, a
    lamp behind it) are dressing: `plant_report.json` lists them under `dressing`, they are not in the STEP, and the reply
    says so. Show the stills to the user.
+8. **Part pictures for the P&ID.** Add `--cutouts` to the render command (with its own `--out` folder; `--only R-101,I3` for a
+   few parts) and it renders every tagged part, valve and field instrument alone on a transparent ground, with `parts.json`
+   saying where each port is. `lit-schematic` puts them on the lines of the drawing in place of the
+   symbols. Do this whenever the drawing itself is a deliverable: a P&ID handed over here shows the hardware.
 
 ## Hand-offs
 
@@ -114,7 +118,7 @@ Describe a render only after looking at it.
 
 ## Worked examples
 
-`examples/README.md` lists eight drawings made with lit-schematic and what each exercises; six are P&IDs or PFDs with a
+`examples/README.md` lists ten drawings made with lit-schematic and what each exercises; eight are P&IDs or PFDs with a
 `plant.json`, two are pictures only.
 
 ## Siblings

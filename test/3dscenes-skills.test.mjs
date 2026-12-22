@@ -89,10 +89,10 @@ test('3d-plant: every command in the text points at a real file and every flag i
   }
 });
 
-test('3d-plant examples README lists all eight worked drawings with their files', () => {
+test('3d-plant examples README lists all ten worked drawings with their files', () => {
   const dir = join(plant, 'examples');
   const folders = readdirSync(dir).filter((n) => statSync(join(dir, n)).isDirectory()).sort();
-  assert.equal(folders.length, 8);
+  assert.equal(folders.length, 10);
   const md = readFileSync(join(dir, 'README.md'), 'utf8');
   for (const n of folders) {
     assert.ok(md.includes(`\`${n}\``), `examples/README.md lists ${n}`);

@@ -13,7 +13,7 @@ Every path below is relative to the repository root.
 README.md, README_ko-KR.md          the front page in English and Korean
 docs/skills.md                      every family, its gates and the example requests (each docs page has a _ko-KR twin)
 docs/install.md                     installing, updating and removing on every harness, the pick-one table
-docs/drawings.md                    eight drawings beside their 3D models
+docs/drawings.md                    nine drawings beside their 3D models
 docs/how-it-works.md                sources of the family plugins and the editions
 docs/edited-files.md                every file edited after the move
 docs/reference.md                   this page
@@ -169,7 +169,7 @@ runtime.
   `overlay.mjs` to confirm a picture read by eye), size it from standards (`size.mjs`, `data/standards.mjs`), lay out and
   route it (`layout.mjs`, `route.mjs`), diff the model against the drawing (`check-plant.mjs`), write the deliverables
   (`export.mjs`: STEP AP242, STL, glTF, an engineer's README) and render them (`render.mjs`). `parts/` holds the exact
-  process and lab parts, `examples/` eight worked drawings. No native `.prt` is written.
+  process and lab parts, `examples/` ten worked drawings. No native `.prt` is written.
 - **`ATTRIBUTION.md`:** credits the permissively licensed projects whose methods the plugin re-expressed.
 
 Caches live in `${XDG_CACHE_HOME:-~/.cache}/3dscenes/`. The `test/3dscenes-*.test.mjs` files check the listings and

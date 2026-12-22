@@ -348,4 +348,12 @@
 - `skills/lit-schematic/scripts/qa.mjs`: `--page`가 페이지를 검사하고(`scripts/lib/page-check.mjs`, 여기서 작성, 영수증 행
   없음), `--page --final`은 넘길 페이지에 패널 흔적이 있으면 실패합니다.
 
+`figures` 0.1.7 (여기서 고친 내용. P&ID 배관 위에 실물 그림을 올립니다):
+- `skills/lit-schematic/SKILL.md`, `skills/lit-schematic/references/pid-drafting.md`,
+  `skills/lit-schematic/references/verification.md`, `skills/lit-schematic/references/kit-api.md`: P&ID를 부품 그림과 함께
+  넘깁니다. 그림은 `scripts/pictures.mjs`(여기서 작성, 영수증 행 없음)가 배치합니다.
+- `skills/lit-schematic/scripts/lib/pid.mjs`: `unit()`이 `kind`를 받아, 상자가 탱크나 펌프를 나타낼 수 있습니다.
+- `skills/lit-schematic/scripts/lib/sheet.mjs`: `pipe({ hose: true })`가 고무호스를 선에 표시합니다.
+- `skills/lit-schematic/scripts/lib/png.mjs`: 행을 읽는 부분을 `pngRows`로 내보냅니다. `inkGrid`는 이것을 읽으며 동작은 같습니다.
+
 </details>

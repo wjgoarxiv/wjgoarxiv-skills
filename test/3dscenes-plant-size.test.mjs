@@ -52,7 +52,7 @@ test('size: every part of the dosing skid gets dimensions, the tank keeps its 2.
 });
 
 test('size: every example P&ID and PFD sizes, small-bore lines with threaded ends', () => {
-  for (const name of ['dosing-skid', 'hydrate-view-cell', 'co2-compression', 'distillation-pfd', 'filtration-skid', 'gas-mixing-manifold']) {
+  for (const name of ['dosing-skid', 'hydrate-view-cell', 'co2-compression', 'distillation-pfd', 'filtration-skid', 'gas-mixing-manifold', 'hydrate-gc', 'reactor-feed-train']) {
     const g = JSON.parse(readFileSync(`plugins/3dscenes/skills/3d-plant/examples/${name}/plant.json`, 'utf8'));
     const { sized, assumptions } = sizePlant(g);
     for (const i of sized.inline) assert.ok(i.size, `${name} ${i.tag ?? i.id}`);

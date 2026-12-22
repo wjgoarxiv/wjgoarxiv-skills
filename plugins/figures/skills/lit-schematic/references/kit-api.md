@@ -32,7 +32,7 @@ A routed drawing area in a sheet or a journal panel. `style` is `"pid"` (black i
 | Method | Does |
 | --- | --- |
 | `add(sym)` | Places a symbol; warns when it overlaps another or leaves the canvas. Returns the symbol. |
-| `pipe({ from, to, via, points, kind, number, arrows })` | A process line. `kind`: `process-major` (default, 0.7 mm), `process-minor` (0.5), `utility` (0.35); every class has its own weight. `from`/`to` are ports or taps. With no `points` it is routed; `via` adds waypoints; `points` gives every corner yourself (checked orthogonal, first and last legs on the port normals). `number` places the line number on the longest clear straight. `arrows`: `"auto"`, `false`, or fractions `[0.3, 0.8]`. |
+| `pipe({ from, to, via, points, kind, number, arrows, hose })` | A process line. `hose: true` marks a rubber hose: still a line on the symbol sheet, a black hose with clamps once part pictures are on. `kind`: `process-major` (default, 0.7 mm), `process-minor` (0.5), `utility` (0.35); every class has its own weight. `from`/`to` are ports or taps. With no `points` it is routed; `via` adds waypoints; `points` gives every corner yourself (checked orthogonal, first and last legs on the port normals). `number` places the line number on the longest clear straight. `arrows`: `"auto"`, `false`, or fractions `[0.3, 0.8]`. |
 | `signal({ from, to, type })` | An instrument signal (ISA-5.1 Table 5.3.2): `type` `electric` (dashed, default), `pneumatic` (double slashes), `hydraulic` (L marks), `capillary` (crosses), `guided` (sine wave), `unguided` (broken sine wave), `data` (open circles; `software` is the same), `mechanical` (filled dots). Run a controller output to `valve.port("actuator")`. |
 | `connect({ from, to })` | Instrument supply or process connection (0.18 mm thin solid impulse line). |
 | `stream({ from, to, role, via })` | Journal stream line in the colour of `role` (`gas`, `liquid`, `coolant`, `heating`, `vent`, `signal`, `sample`, `vacuum`). |
@@ -62,7 +62,7 @@ Every factory takes `x, y` (the centre unless noted) in sheet mm and returns a s
 | `shellTube({ w, h, type })` | `exchanger.shelltube` (`type: "fixed"`, default), `exchanger.floating`, `exchanger.utube` | `tube-in`, `tube-out`, `shell-in`, `shell-out` |
 | `plateExchanger({ w, h })` | `exchanger.plate` (ISO 10628-2 item 3.6) | `hot-in`, `hot-out`, `cold-in`, `cold-out` |
 | `airCooler({ w, h })` | `exchanger.aircooler` | `in`, `out` |
-| `unit({ w, h, caption, glyph, ports })` | `package.unit` (chiller, circulator, analyser, DAQ, booster skid) | as declared: `ports: { supply: ["right", 0.3] }`; also `port(side, t)` |
+| `unit({ w, h, caption, glyph, ports, kind })` | `package.unit` (chiller, circulator, analyser, DAQ, booster skid); `kind: "vessel.tank"` and the like make the box stand for that equipment, the place its part picture goes | as declared: `ports: { supply: ["right", 0.3] }`; also `port(side, t)` |
 | `valve({ type, orient, actuator, fail, tag })` | `valve.gate`, `.globe`, `.ball`, `.butterfly`, `.check`, `.needle`, `.plug`, `.diaphragm`, `.threeway`; with `actuator` (`diaphragm`, `piston`, `motor`, `solenoid`, `hand`) the kind is `valve.<type>.<actuator>`; `fail` is `FO`, `FC`, `FL` or `FI` | `a`, `b` (and `c` on a three-way), `actuator` when actuated |
 | `angleValve({ inlet, outlet, actuator, fail, tag })` | `valve.angle`, `valve.angle.<actuator>` | `inlet`, `outlet` on two perpendicular sides, `actuator` |
 | `regulator({ backPressure })` | `valve.regulator`, `valve.backpressure` | `a`, `b` |

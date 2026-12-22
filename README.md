@@ -50,10 +50,11 @@ lab apparatus drawing and builds the equipment on it in 3D.
 
 You get a STEP file that opens in NX, Creo, SolidWorks and FreeCAD, a list of every size the skill had to assume, and
 the renders. A check compares the model with the drawing and fails if a line, valve or tag is missing. The rig above is
-an invented example, and all three pictures are computer-made. It uses parts and a P&ID picture step that are not in the
-plugin yet; the example folder has an earlier, simpler version.
+an invented example, and all three pictures are computer-made. The equipment pictures on the P&ID are renders of the
+model, placed on the lines by `lit-schematic`; its files are in
+[`hydrate-gc`](plugins/3dscenes/skills/3d-plant/examples/hydrate-gc/).
 
-**See all eight:** [drawings and their 3D models](docs/drawings.md), from a dosing skid to a distillation column.
+**See all nine:** [drawings and their 3D models](docs/drawings.md), from a dosing skid to a distillation column.
 
 > [!IMPORTANT]
 > A model from `3d-plant` shows what is on the drawing. It is not a hydraulic, stress or code-compliance design, so do
@@ -182,7 +183,7 @@ Codex CLI, OpenCode, Grok Build, Muse Code, Antigravity CLI and Hermes Agent eac
 | Page | What is in it |
 | --- | --- |
 | [What each skill makes](docs/skills.md) | Every family, its checks, and example requests with results |
-| [Drawings and 3D models](docs/drawings.md) | Eight P&IDs and apparatus drawings, each beside its model |
+| [Drawings and 3D models](docs/drawings.md) | Nine P&IDs and apparatus drawings, each beside its model |
 | [Install, update and remove](docs/install.md) | All seven agents, the Claude app, troubleshooting |
 | [How it works](docs/how-it-works.md) | Where the skills came from and how the editions are built |
 | [Changelog](CHANGELOG.md) | What changed, by date and version |

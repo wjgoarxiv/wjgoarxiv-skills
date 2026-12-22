@@ -50,10 +50,10 @@ LitFamily는 제가 만든 코딩 에이전트용 애드온 묶음입니다. 이
 
 NX, Creo, SolidWorks, FreeCAD에서 열리는 STEP 파일과 렌더, 그리고 도면에 없어서 스킬이 가정한 치수 목록을 받습니다. 모델과
 도면을 맞대어 보는 검사가 있어서 배관, 밸브, 태그가 하나라도 빠지면 통과하지 못합니다. 위 장치는 예시로 지어낸 것이고,
-세 그림 모두 컴퓨터로 만들었습니다. 여기 쓴 일부 부품과 P&ID에 그림을 올리는 단계는 아직 플러그인에 없으며, 예제
-폴더에는 이보다 단순한 이전 버전이 들어 있습니다.
+세 그림 모두 컴퓨터로 만들었습니다. P&ID에 올린 장비 그림은 이 모델을 렌더한 것이고, `lit-schematic`이 배관 위에
+배치합니다. 파일은 [`hydrate-gc`](plugins/3dscenes/skills/3d-plant/examples/hydrate-gc/) 폴더에 있습니다.
 
-**여덟 가지 모두 보기:** 약품 주입 스키드부터 증류탑까지, [도면과 3D 모델](docs/drawings_ko-KR.md)을 나란히 모았습니다.
+**아홉 가지 모두 보기:** 약품 주입 스키드부터 증류탑까지, [도면과 3D 모델](docs/drawings_ko-KR.md)을 나란히 모았습니다.
 
 > [!IMPORTANT]
 > `3d-plant`가 만든 모델은 도면에 있는 것을 보여 줄 뿐입니다. 수력, 응력, 규격 적합성을 계산한 설계가 아니므로 이 모델로
@@ -183,7 +183,7 @@ Codex CLI, OpenCode, Grok Build, Muse Code, Antigravity CLI, Hermes Agent에는 
 | 문서 | 내용 |
 | --- | --- |
 | [스킬별로 만드는 것](docs/skills_ko-KR.md) | 패밀리별 설명과 검사, 요청 예시와 결과 |
-| [도면과 3D 모델](docs/drawings_ko-KR.md) | P&ID와 장치 도면 여덟 장, 각각의 3D 모델 |
+| [도면과 3D 모델](docs/drawings_ko-KR.md) | P&ID와 장치 도면 아홉 장, 각각의 3D 모델 |
 | [설치, 업데이트, 제거](docs/install_ko-KR.md) | 일곱 에이전트와 Claude 앱, 문제 해결 |
 | [동작 방식](docs/how-it-works_ko-KR.md) | 스킬이 어디서 왔고 에디션을 어떻게 만드는지 |
 | [바뀐 점](CHANGELOG.md) | 날짜와 버전별 변경 기록(영어) |

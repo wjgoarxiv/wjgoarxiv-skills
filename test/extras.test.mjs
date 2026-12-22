@@ -31,7 +31,7 @@ const NATIVE_FILES = { 'video-covers': ['plugins/video-covers/README.md', 'plugi
   'plugins/video-covers/skills/lit-typographic-motion/scripts/tune/tune-driver.js',
   'plugins/video-covers/skills/lit-typographic-motion/scripts/tune/live-controls.js'],
   documents: ['plugins/documents/README.md'], figures: ['plugins/figures/README.md', 'plugins/figures/skills/lit-schematic/scripts/lib/live-controls.js',
-    'plugins/figures/skills/lit-schematic/scripts/lib/page-check.mjs'],
+    'plugins/figures/skills/lit-schematic/scripts/lib/page-check.mjs', 'plugins/figures/skills/lit-schematic/scripts/pictures.mjs'],
   decks: ['plugins/decks/README.md', 'plugins/decks/skills/lit-pptx/scripts/poster_checks.py', 'plugins/decks/skills/lit-pptx/scripts/lib/poster-scrim.js'],
   design: ['plugins/design/README.md', 'plugins/design/skills/frontend-ui-ux/scripts/ref-compare.mjs', 'plugins/design/skills/frontend-ui-ux/references/reference-compare.md',
     'plugins/design/skills/frontend-ui-ux/scripts/interface-probe-live.mjs', 'plugins/design/skills/frontend-ui-ux/references/live-controls.md',

@@ -56,14 +56,14 @@ export function readSvg(svg, { file = 'drawing.svg' } = {}) {
           const [x, y, dx, dy] = p.slice(cut + 1).split(',').map(Number);
           ports[p.slice(0, cut)] = { at: [x, y], dir: [dx, dy] };
         }
-        sym = { kind: a['data-sym'], tag: a['data-tag'], box: (a['data-box'] ?? '').split(/\s+/u).map(Number), ports, text: [] };
+        sym = { kind: a['data-sym'], tag: a['data-tag'], box: (a['data-box'] ?? '').split('|')[0].split(/\s+/u).map(Number), ports, text: [] };
         syms.push(sym);
       } else if (a['data-legend-item'] !== undefined || a['data-legend-glyph'] !== undefined) sym = { legend: true };
       if (!self) stack.push(sym);
       continue;
     }
     if (tag === 'path' && a['data-line-id'] && !stack.some((s) => s?.legend)) {
-      segs.push({ id: a['data-line-id'], kind: a['data-line'], number: a['data-number'], pts: pathPoints(a.d ?? '') });
+      segs.push({ id: a['data-line-id'], kind: a['data-line'], number: a['data-number'], hose: a['data-hose'] !== undefined, pts: pathPoints(a.d ?? '') });
     }
     if (tag === 'text') {
       const t = { label: a['data-label'], x: Number(a.x), y: Number(a.y), within: a['data-within'], bold: a['font-weight'] === 'bold', value: unesc(after).trim(), titleField: a['data-titleblock-value'] };
@@ -124,7 +124,7 @@ export function readSvg(svg, { file = 'drawing.svg' } = {}) {
     }
     if (!from) unresolved.push(`${id}: start at ${start.join(',')} meets no port or line`);
     if (!to) unresolved.push(`${id}: end at ${end.join(',')} meets no port or line`);
-    lines.push({ id, kind: first.kind, ...parseLineNumber(first.number), from, to, items, path: parts.map((p) => p.pts) });
+    lines.push({ id, kind: first.kind, ...parseLineNumber(first.number), ...(first.hose ? { hose: true } : {}), from, to, items, path: parts.map((p) => p.pts) });
   }
 
   const pack = (n) => ({ id: n.id, kind: n.kind, ...(n.tag ? { tag: n.tag } : {}), box: n.box, ports: n.ports, ...(n.text.length ? { text: n.text } : {}) });

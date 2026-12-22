@@ -26,6 +26,16 @@ Committed here, not yet pushed.
     products' `extensions` installers do not list the 3D skills yet, so install them from this repository.
   - Needs Blender 5.1 or later for modelling and renders, and `uv` plus a network connection once for the CAD kernel of
     `3d-plant`, which is fetched into `~/.cache/3dscenes/cad` on first use. `plugins/3dscenes/README.md` lists the rest.
+- **figures 0.1.7, 3dscenes 0.1.1**. A P&ID now shows the hardware. `lit-schematic` puts a rendered picture of each vessel,
+  machine, valve and field instrument on the lines in place of its symbol; tags, bubbles, signals and line numbers stay,
+  and the same QA gate reads the finished sheet. The pictures come from the 3D model `3d-plant` builds from that drawing
+  (`render.mjs --cutouts`), so they need Blender; without it you get the symbol sheet and the reply says so.
+  - New lab parts: a view cell in a clear water bath, a low-temperature chiller, a gas chromatograph with the outside size
+    of an Agilent 7890, and a dial pressure gauge. A line marked as a hose is rendered as a rubber hose; the STEP file keeps
+    a rigid tube.
+  - Two new worked drawings, `hydrate-gc` and `reactor-feed-train`, make ten.
+  - Fixes: a symbol with an actuator is read with a valid box, a shell-and-tube exchanger has its shell nozzles on the
+    sides the drawing shows, dial gauges have a readable dial, and room lights no longer hang in front of a tall plant.
 - **design 0.3.5, video-covers 0.1.25, figures 0.1.6**. Skills whose output runs in a browser now put the main settings
   on a live control panel while you tune the work: grouped sliders, presets (save, load, export), a before and after
   toggle (`B`) and hide (`H`). Before delivery a freeze step writes the chosen values into the page and removes the
@@ -37,12 +47,14 @@ Committed here, not yet pushed.
     `lit-typographic-motion` tunes the stage live through `scripts/tune.mjs`; the renderer never loads the panel.
   - `lit-schematic`: the interactive cutaway page carries no panel; `tune: true` writes a tuning copy, and
     `qa.mjs --page --final` checks the delivered page.
-- **App bundle 0.1.1039** (next release `app-v0.1.1039`). Carries the live control panel in `frontend-ui-ux`,
+- **App bundle 0.1.1041** (next release `app-v0.1.1041`). Carries the live control panel in `frontend-ui-ux`,
   `visual-qa`, `lit-schematic` and `lit-typographic-motion`. A fix keeps a family's shared files out of the bundle when
   none of its skills are in it, so the 3D skills' `lib/` and `ATTRIBUTION.md` stay out. The bundle has no 3D skill.
+  `lit-schematic` in the bundle can place part pictures on a P&ID, but making them needs `3d-plant`, so in the Claude app a
+  P&ID keeps its symbols unless you bring the pictures.
 - **Docs.** The README is now a short front page, and the details moved under `docs/`: `install.md`, `skills.md`,
   `how-it-works.md`, `edited-files.md` ("Edited after the move" used to sit in the README) and `reference.md`, each with
-  a Korean twin. The cover and the skill map are redrawn for 23 skills in seven families. `docs/drawings.md` shows eight
+  a Korean twin. The cover and the skill map are redrawn for 23 skills in seven families. `docs/drawings.md` shows nine
   drawings, each beside its 3D model.
 
 ## 2026-12-18 to 2026-12-19 · The app bundle gets a name and a download

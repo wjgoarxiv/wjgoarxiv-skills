@@ -2,7 +2,7 @@
 
 Some parts must be exact: a bracket with a 6.2 mm hole, a housing whose lid fits, a thread. Mesh booleans in Blender
 can do this, but they fail quietly and drift. A CAD-style modeller that works on exact solids is the better tool, and
-this plugin drives one when the user has installed it. It is never bundled; the user installs it and accepts its
+this skill drives one when the user has installed it. It is never bundled; the user installs it and accepts its
 licence.
 
 ## Finding it

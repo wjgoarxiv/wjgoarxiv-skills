@@ -1,6 +1,6 @@
 ---
 name: 3d-build
-description: Models and edits geometry headless in Blender - a single object or prop modelled at real size, procedural geometry nodes, sculpt-like detail through modifiers, layout and placement, edits to a .blend the user already has (as versioned copies, never in place), repair of flipped normals, wrong scale, unapplied modifiers and floating or sunken objects, glTF export checked by importing it back, and exact solid parts (gears, brackets, enclosures) through a solid modeller. Use when someone asks for a model without a picture, or to add, move, arrange, clean up, fix or export objects in a .blend, or says 모델링, 블렌더 파일 수정, 배치해줘, glb로 내보내기. Not for a new scene or product that must end as a rendered picture (start with 3d-director), camera, light, materials or renders of a scene that exists (3d-lookdev), a report without fixes (3d-review), ready-made assets (3d-assets), three.js pages (3d-web), models from a P&ID or drawing (3d-plant), or flat diagrams (figures).
+description: "Model and edit Blender geometry, checked glTF export. 모델링, 배치해줘."
 ---
 
 # 3d-build
@@ -9,12 +9,28 @@ Every change to a scene goes through one launcher, runs headless, and leaves a n
 user's own file is never written. A step is done when its numbers say so: the geometry check passes and the measured
 sizes match the brief, not when the script ran without an error.
 
-`P` below is this plugin's folder (two levels up from this file). Every command is a plain `node` call.
+`P` below is the folder that holds this `SKILL.md`. Every command is a plain `node` call.
+
+## In Muse Code
+
+This is the Muse edition, installed with
+`muse skills install <path to your wjgoarxiv-skills clone>/variants/litmuse/3d-build --scope user`. Muse activates it
+from its catalog description; read it with `read_skill` and run the commands with `bash`. When the user hands the
+decisions over ("알아서", "you choose") or the run is headless, ask nothing and state each default in the reply. If the
+sandbox blocks a first-use download, reply `BLOCKED:` with the command for the user to run in a terminal.
+
+Everything it needs is in this folder, and no other skill has to be installed. When the text names one of the other 3D
+skills (`3d-director`, `3d-lookdev`, `3d-assets`, `3d-web`, `3d-review`), use that skill if it is installed; otherwise
+read `P/skills/<its id>/GUIDE.md` and follow it, and its commands run from here too. `3d-plant` is not included: name
+it to the user when a drawing has to become a plant model.
+
+If you cannot look at images here, say so and follow `P/skills/3d-review/references/blind.md`: the numbers are still
+checked, and what needs eyes is handed to the user as unverified.
 
 ## The loop
 
 1. **Brief.** Work from `brief.json` (written by 3d-director when installed; its fields are in
-   `../3d-director/references/brief.md`). When there is no brief and the user wants a picture of something that does not
+   `skills/3d-director/references/brief.md`). When there is no brief and the user wants a picture of something that does not
    exist yet, load 3d-director first: it writes the brief and brings in 3d-lookdev for the render. For a model alone or an
    edit, stay here and write a short brief first, with a size in metres for each hero
    object and the relations between objects.
@@ -47,29 +63,29 @@ file and line, and the launcher exits 3.
 
 - Use the data and modifier APIs. Viewport operators (`bpy.ops.view3d.*`, sculpt and paint modes) do not run headless.
   `lib/lint-bpy.mjs` warns about them and refuses scripts that start processes or reach the network.
-- Blender's API moved between versions. Before using a name you are unsure of, read `references/api-drift.md`; when a
+- Blender's API moved between versions. Before using a name you are unsure of, read `skills/3d-build/references/api-drift.md`; when a
   job fails on a name, look it up there and in `probe.json` before changing anything else.
 - Model in metres at real size, with scale applied (`geo.apply_modifiers`, or place.py, bakes it).
 - Every random input takes an explicit seed, and the seed goes into the check evidence (`seed=7`).
 
 ## Detailed modelling
 
-`scripts/geo.py` holds the generators. Each has a card in `references/cards/` that says what each parameter means and
+`skills/3d-build/scripts/geo.py` holds the generators. Each has a card in `skills/3d-build/references/cards/` that says what each parameter means and
 which facts from the brief set it. Read the card, fill the facts (say which ones you invented), then call it.
 
 | Generator | For | Card |
 | --- | --- | --- |
-| `geo.build_node_group(name, spec)` | Any geometry-nodes tree from a declarative spec | `references/cards/build_node_group.md` |
-| `geo.scatter(target, instance, density, seed)` | Pebbles, grass, screws, crowds of small things | `references/cards/scatter.md` |
-| `geo.bevel(obj, width)` | Edges that catch light like manufactured ones | `references/cards/bevel.md` |
-| `geo.detail(obj, strength, seed)` | Stone, bark, cast and worn surfaces without brushes | `references/cards/detail.md` |
+| `geo.build_node_group(name, spec)` | Any geometry-nodes tree from a declarative spec | `skills/3d-build/references/cards/build_node_group.md` |
+| `geo.scatter(target, instance, density, seed)` | Pebbles, grass, screws, crowds of small things | `skills/3d-build/references/cards/scatter.md` |
+| `geo.bevel(obj, width)` | Edges that catch light like manufactured ones | `skills/3d-build/references/cards/bevel.md` |
+| `geo.detail(obj, strength, seed)` | Stone, bark, cast and worn surfaces without brushes | `skills/3d-build/references/cards/detail.md` |
 
-`references/procedural.md` covers the rest: how to prove a tree is live, estimating counts first, keeping instances
+`skills/3d-build/references/procedural.md` covers the rest: how to prove a tree is live, estimating counts first, keeping instances
 until they must be real.
 
 ## Placing things at real size
 
-After an import or a generated mesh lands, run `scripts/place.py` with the brief's size and support:
+After an import or a generated mesh lands, run `skills/3d-build/scripts/place.py` with the brief's size and support:
 `--args '{"items":[{"name":"chair","size_m":{"z":0.9},"support":"floor","at":[1.2,0.4],"facing_deg":90}]}'`.
 It scales the object to the brief, puts its lowest point on its support, moves the origin to bottom-centre, and prints
 one `placed:` line with the gap and any objects it now intersects. Keep the style of neighbours consistent: a low-poly
@@ -90,7 +106,7 @@ it, so map each part with its own coordinates turned to that axis.
 
 A prop made of a few primitives (a box book, a cone lamp shade, a cylinder mug) reads as a placeholder next to a
 scanned chair. Search the libraries first (3d-assets: Poly Haven and Objaverse hold books, lamps, mugs, plants).
-Model a prop only when no library model fits, and then with the parts that make it real: `references/cards/props.md`
+Model a prop only when no library model fits, and then with the parts that make it real: `skills/3d-build/references/cards/props.md`
 lists them for common props. `material_audit.py` flags hero objects with sharp edges and no bevel; fix every such
 warning on a visible prop before the render.
 
@@ -100,7 +116,7 @@ Brackets, housings, threads and other parts whose dimensions must be exact are b
 by mesh booleans. When Sculta is installed (`THREEDSCENES_SOLID` or `sculta` on `PATH`), write its program and run
 `node P/skills/3d-build/scripts/solid.mjs --program part.sculta --out part.glb --parts body,lid`. It runs in strict
 mode with a timeout and fails on approximate booleans or missing named parts; then import the GLB for the look. Without
-it, say so in one line and model in Blender. Details: `references/solid-modeller.md`.
+it, say so in one line and model in Blender. Details: `skills/3d-build/references/solid-modeller.md`.
 
 Plant equipment, piping and rigs that come from a drawing (a P&ID, PFD or apparatus figure), and anything that must open
 in a CAD program as a STEP file, go to 3d-plant. It owns the exact-solid kernel for that work (build123d on
@@ -116,11 +132,11 @@ triangle counts, materials and UVs. A 100x size difference means a unit mistake.
 ## Edits to a scene the user has open
 
 This skill works on saved files. If the user is editing the scene live and has unsaved changes, ask them to save
-first; changes inside a running Blender session need a live bridge this plugin does not ship.
+first; changes inside a running Blender session need a live bridge this skill does not ship.
 
 ## Siblings
 
 3d-director writes the brief and picks this skill. 3d-assets fetches models and textures and uses place.py. 3d-lookdev
 takes the finished version for camera, light and render. 3d-review checks a version without changing it. 3d-web takes
-the exported GLB to the web; for a whole scene use `scripts/to_web.py`, which lays the GLB out by section and
+the exported GLB to the web; for a whole scene use `skills/3d-build/scripts/to_web.py`, which lays the GLB out by section and
 flags what must be baked (the 3d-web skill walks through the hand-off). Each is used only when installed.

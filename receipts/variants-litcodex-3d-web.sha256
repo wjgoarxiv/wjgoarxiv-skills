@@ -74,7 +74,7 @@ bbbe2a48361c7d2e5269ec6e50f3d5f54ac96226749ebfb86f78ec1be0390543  plugins/3dscen
 d5ab9bc159856868739967e76b0ddc9a31fd1126fda5c4579300095c21f000bb  plugins/3dscenes/skills/3d-lookdev/scripts/atmosphere.py  variants/litcodex/3d-web/skills/3d-lookdev/scripts/atmosphere.py
 ff84d18a452535f733717830757ba54a044979753f7598b67dd268d3a87e95fb  plugins/3dscenes/skills/3d-lookdev/scripts/budget.py  variants/litcodex/3d-web/skills/3d-lookdev/scripts/budget.py
 a81c8726a6d455134df48ae0629bbad509ec7629f00a56e198dd56770853c0da  plugins/3dscenes/skills/3d-lookdev/scripts/encode.mjs  variants/litcodex/3d-web/skills/3d-lookdev/scripts/encode.mjs
-a5f0c856751264aa7c696b425740c9b90493e4d4f679a6560d36f548f9e77300  plugins/3dscenes/skills/3d-lookdev/scripts/industrial.py  variants/litcodex/3d-web/skills/3d-lookdev/scripts/industrial.py
+dbfe5ab15e092973ed0c4830e8891f7496dd1c8c45a317ee36bc8b23dad4755c  plugins/3dscenes/skills/3d-lookdev/scripts/industrial.py  variants/litcodex/3d-web/skills/3d-lookdev/scripts/industrial.py
 8f5cf0a13a1fb210c113eeb9e91d6d7a5bfc96bb29a2641392e1c50d1b1af44a  plugins/3dscenes/skills/3d-lookdev/scripts/material_swatches.py  variants/litcodex/3d-web/skills/3d-lookdev/scripts/material_swatches.py
 5b68412ec7ed9c08ccafd0ac5d15578295f579fa488f90092d2bc07615898ccc  plugins/3dscenes/skills/3d-lookdev/scripts/move.py  variants/litcodex/3d-web/skills/3d-lookdev/scripts/move.py
 19c4829a52b119a796639ce760d2e11fe10991b6411f1b86d8803d7ec6e38971  plugins/3dscenes/skills/3d-lookdev/scripts/path_check.py  variants/litcodex/3d-web/skills/3d-lookdev/scripts/path_check.py

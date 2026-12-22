@@ -25,7 +25,7 @@ import { CLEARANCE_MM, BENCH_CLEARANCE_MM, CONDENSATE_FALL_MM, FRAME_MARGIN_MM, 
 import { probeParts } from './lib/probe.mjs';
 
 export const LAYOUT_SCHEMA = '3dscenes.layout.v1';
-const FLOOR_STANDING = ['lab.gas-cylinder-2stage', 'lab.chiller', 'lab.fume-hood'];
+const FLOOR_STANDING = ['lab.gas-cylinder-2stage', 'lab.chiller', 'lab.chiller-lowtemp', 'lab.fume-hood'];
 const TIE_MM = 100; // section of the beams between two trestles
 const COUPLING_GAP_MM = 4; // between the two shaft tips a coupling joins
 const BENCH_MM = { length: 1800, depth: 750, height: 900 };

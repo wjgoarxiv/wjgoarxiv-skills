@@ -639,7 +639,7 @@ def make(recipe, **opts):
 # part kind, so the same word looks different where it is a different object.
 PAINTS = {
     "paint-dark": (0.045, 0.05, 0.06), "paint-white": (0.62, 0.64, 0.62), "paint-blue": (0.025, 0.12, 0.40),
-    "paint-teal": (0.02, 0.22, 0.26), "paint-grey": (0.30, 0.32, 0.33), "paint-yellow": (0.80, 0.55, 0.03),
+    "paint-teal": (0.0, 0.30, 0.28), "paint-ivory": (0.60, 0.60, 0.56), "paint-grey": (0.30, 0.32, 0.33), "paint-yellow": (0.80, 0.55, 0.03),
     "paint-red": (0.50, 0.03, 0.02), "paint-orange": (0.70, 0.17, 0.03),
 }
 

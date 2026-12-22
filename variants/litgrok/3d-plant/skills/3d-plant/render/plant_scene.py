@@ -27,6 +27,7 @@ LAB_RECIPES = {
     "anodised-black": ("steel-painted", {"color": (0.012, 0.012, 0.014), "wear": 0.2, "gloss": 0.5, "name": "anodised-black"}),
     "sapphire": ("glass", {"thin": True}),
     "water": ("water", {}),
+    "water-clear": ("water-clear", {}),
     "concrete": ("steel-painted", {"color": (0.30, 0.295, 0.28), "wear": 0.0, "gloss": 0.85, "name": "concrete"}),
     "peek": ("pvc", {"color": (0.45, 0.33, 0.18), "name": "peek"}),
     "vinyl-red": ("pvc", {"color": (0.45, 0.03, 0.025), "name": "vinyl-red"}),
@@ -138,6 +139,20 @@ def water_surface():
     return m.finish(m.principled(Base_Color=(0.012, 0.12, 0.20), Roughness=0.05, Specular_IOR_Level=0.8))
 
 
+def clear_water():
+    """Water in a clear-walled bath: it refracts for the camera and lets light through to what stands in it."""
+    if "water-clear" in bpy.data.materials:
+        return bpy.data.materials["water-clear"]
+    m = industrial.Mat("water-clear")
+    wet = m.principled(Base_Color=(0.955, 0.985, 0.985), Roughness=0.0, IOR=1.33, Transmission_Weight=1.0)
+    ray, through, mix = m.node("ShaderNodeLightPath"), m.node("ShaderNodeBsdfTransparent"), m.node("ShaderNodeMixShader")
+    through.inputs["Color"].default_value = (0.93, 0.98, 0.985, 1)
+    m.nt.links.new(ray.outputs["Is Shadow Ray"], mix.inputs[0])
+    m.nt.links.new(wet.outputs[0], mix.inputs[1])
+    m.nt.links.new(through.outputs[0], mix.inputs[2])
+    return m.finish(mix)
+
+
 def assign_materials(meshes, kinds, overrides=None, welded=True):
     """One recipe per solid from its manifest material word (the last word of its name), its element code and its owner's
     kind. `welded` off leaves the weld heat tint out: lab tube is joined by compression fittings. Returns
@@ -161,7 +176,7 @@ def assign_materials(meshes, kinds, overrides=None, welded=True):
             opts["axis"] = axis
         if recipe == "stainless-pickled" and opts.get("weld"):
             o["weld_w"] = min(0.45, 0.014 / max(length, 0.02))
-        material = water_surface() if recipe == "water" else industrial.make(recipe, **opts)
+        material = water_surface() if recipe == "water" else clear_water() if recipe == "water-clear" else industrial.make(recipe, **opts)
         if not o.material_slots:
             o.data.materials.append(material)
         o.material_slots[0].link = "OBJECT"
@@ -582,6 +597,78 @@ def pipe_markings(assembly, lines_graph, coll_text, coll_bands, cam_pos, bands_t
     return stencils, bands
 
 
+# hoses -----------------------------------------------------------------------------------------------------------------
+
+HOSE_OD = 1.7         # hose outside diameter over the line's own
+OVER_BARB = 0.024     # how far a hose is pushed over the barb it ends on
+
+
+def hose_path(points, blocked, step=0.01):
+    """A hose laid along a routed run: the run's points resampled every centimetre and relaxed, its two ends held straight, as far as it
+    stays out of the boxes in `blocked`."""
+    line = [points[0]]
+    for a, b in zip(points, points[1:]):
+        n = max(1, round((b - a).length / step))
+        line += [a.lerp(b, i / n) for i in range(1, n + 1)]
+    hold = min(5, (len(line) - 2) // 2)
+    free = [p for p in line]
+    best = free
+
+    def clear(path):
+        return not any(all(lo[i] < p[i] < hi[i] for i in range(3)) for p in path[hold:-hold or None] for lo, hi in blocked)
+    for k in range(1, 401):
+        nxt = list(free)
+        for i in range(hold, len(free) - hold):
+            nxt[i] = free[i].lerp((free[i - 1] + free[i + 1]) / 2, 0.7)
+        free = nxt
+        if k % 25 == 0:
+            if not clear(free):
+                break
+            best = free
+        elif k < 25:
+            best = free
+    return best
+
+
+def hoses(meshes, assembly, lines_graph, coll):
+    """Rubber hoses with a clamp at each end in place of the rigid tube of every line the drawing marks as a hose. The STEP keeps the tube.
+    Returns (the solids left, the lines dressed)."""
+    done = []
+    rubber, clamp = industrial.Mat("hose-rubber"), industrial.make("stainless-brushed", axis=2)
+    skin = rubber.finish(rubber.principled(Base_Color=(0.018, 0.018, 0.020), Roughness=0.48, Specular_IOR_Level=0.45))
+    for lid, g in lines_graph.items():
+        run = assembly["lines"].get(lid)
+        if not g.get("hose") or not run:
+            continue
+        gone = [o for o in meshes if (leaf_info(o)[0] or "").startswith(lid + ".")]
+        meshes = [o for o in meshes if o not in gone]
+        for o in gone:
+            bpy.data.objects.remove(o, do_unlink=True)
+        r = run["spec"]["od"] * MM * HOSE_OD / 2
+        pts = [Vector(p) * MM for p in run["points"]]
+        ends = {(g.get(e) or {}).get("ref") for e in ("from", "to")}
+        blocked = [([v * MM - r for v in s["box"][:3]], [v * MM + r for v in s["box"][3:]]) for s in assembly.get("solids", [])
+                   if s["owner"] not in ends and s["id"] not in ends and not str(s["id"]).startswith(lid + ".")]
+        u0, u1 = (pts[1] - pts[0]).normalized(), (pts[-2] - pts[-1]).normalized()
+        path = [pts[0] - u0 * OVER_BARB, *hose_path(pts, blocked), pts[-1] - u1 * OVER_BARB]
+        cu = bpy.data.curves.new(f"hose:{lid}", "CURVE")
+        cu.dimensions, cu.bevel_depth, cu.bevel_resolution, cu.use_fill_caps = "3D", r, 8, True
+        sp = cu.splines.new("POLY")
+        sp.points.add(len(path) - 1)
+        for q, p in zip(sp.points, path):
+            q.co = (*p, 1)
+        sp.use_smooth = True
+        cu.materials.append(skin)
+        link(bpy.data.objects.new(cu.name, cu), coll)
+        for p, u in ((pts[0], u0), (pts[-1], u1)):
+            at = p - u * OVER_BARB / 2
+            cylinder_between(f"clamp:{lid}", at - u * 0.0045, at + u * 0.0045, r * 1.09, clamp, coll, verts=48)
+            screw = box_mesh(f"clamp-screw:{lid}", 0.016, 0.008, 0.010, clamp, coll)
+            screw.matrix_world = Matrix.Translation(at + Vector((0, 0, r * 1.09 + 0.003))) @ u.to_track_quat("Z", "Y").to_matrix().to_4x4()
+        done.append(lid)
+    return meshes, done
+
+
 # 4. the plant room --------------------------------------------------------------------------------------------------
 
 def hazard(name="hazard"):
@@ -788,7 +875,9 @@ def lights(box_lo, box_hi, floor_z, coll, power=0.22, lab=False, ceiling_z=None)
         n = max(2, int(math.ceil(span / 1.4)))
         xs = [cx + (i - (n - 1) / 2) * min(1.4, span / n) for i in range(n)]
     else:
-        top, fit, w_fit, dys = floor_z + 5.0, 1.5, 1150 * power, (-1.6, 1.6)
+        # above a plant taller than the usual 5 m, or a fitting would hang in front of its top; the light on the floor stays the same
+        top = floor_z + max(5.0, min(box_hi.z - floor_z + 0.6, ceiling_z - floor_z - 0.3))
+        fit, w_fit, dys = 1.5, 1150 * power * ((top - floor_z) / 5.0) ** 2, (-1.6, 1.6)
         n = max(2, int(math.ceil(span / 2.5)))
         w_fit *= (2.0 / n) ** 0.5  # more fittings along a long plant, each a little dimmer: the light under any one stays what two give
         xs = [cx + (i - (n - 1) / 2) * min(2.5, span / n) for i in range(n)]

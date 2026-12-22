@@ -4,7 +4,7 @@
 
 | Package | Pin | Why this version |
 | --- | --- | --- |
-| three | 0.187.0 (r187) | three-gpu-pathtracer 0.0.31 needs three 0.187 or later. r188 was published the day this skill was built, so r187 is the newest release with seven weeks in use. |
+| three | 0.187.0 (r187) | three-gpu-pathtracer 0.0.31 needs three 0.187 or later. r188 was published the day this plugin was built, so r187 is the newest release with seven weeks in use. |
 | three-gpu-pathtracer | 0.0.31 | The release with the WebGPU tracer used by `kit/trace.js` (`three-gpu-pathtracer/webgpu`). |
 | three-mesh-bvh | 0.10.1 | The path tracer's peer dependency. |
 | playwright-core | 1.66.1 | Drives the user's installed Chrome or Chromium; downloads no browser. |

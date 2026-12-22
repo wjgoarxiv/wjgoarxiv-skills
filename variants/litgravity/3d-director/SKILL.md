@@ -1,29 +1,12 @@
 ---
 name: 3d-director
-description: The front door for 3D work in 3dscenes, and the first skill for any new 3D picture or scene. Use it first whenever someone wants something shown in 3D that does not exist yet - a photoreal render, product shot, interior, wallpaper or ad image made from scratch, an isometric or low-poly scene turned photoreal - because such a job needs a brief, a model and a lit render, and this skill writes the brief with real sizes, picks the engine (Blender, three.js or an exact solid modeller) and loads the working skills in order. Also when the engine is open, or someone says 3D 렌더, 3D 씬 만들어줘, 제품 렌더, 실사 렌더, 블렌더로 만들어줘, 공정도를 3D로, STEP으로. Not for one clear step - a model without a picture or an edit to an existing file (3d-build), light or a render of a scene that exists (3d-lookdev), a check (3d-review), a P&ID to STEP (3d-plant) - nor films (lit-typographic-motion), drawing the flat diagram, P&ID or schematic itself (lit-schematic), or web pages without 3D (frontend-ui-ux).
+description: The front door for 3D work in 3dscenes, and the first skill for any new 3D picture or scene. Use it first whenever someone wants something shown in 3D that does not exist yet - a photoreal render, product shot, interior, wallpaper or ad image made from scratch, an isometric or low-poly scene turned photoreal - because such a job needs a brief, a model and a lit render, and this skill writes the brief with real sizes, picks the engine (Blender, three.js or an exact solid modeller) and loads the working skills in order. Also when the engine is open, or someone says 3D 렌더, 3D 씬 만들어줘, 제품 렌더, 실사 렌더, 블렌더로 만들어줘, 공정도를 3D로, STEP으로. Not for one clear step - a model without a picture or an edit to an existing file (3d-build), light or a render of a scene that exists (3d-lookdev), a check (3d-review), a P&ID to STEP (3d-plant) - nor films (video-covers), drawing the flat diagram, P&ID or schematic itself (figures), or web pages without 3D (design).
 ---
 
 # 3d-director
 
-`P` below is the folder that holds this `SKILL.md`.
-
 This skill makes nothing itself. It writes the scene brief, picks one working skill, says which in one line, and loads
-it, handing over the request and the brief. The chosen skill runs its own steps and checks.
-
-## In Antigravity CLI
-
-This is the Antigravity edition. agy loads it from `~/.gemini/config/skills/3d-director/` or a workspace
-`.agents/skills/3d-director/`; `/3d-director <request>` calls it, and so does a request agy matches to the
-description. When the user hands the decisions over ("알아서", "you choose") or the run is headless, ask nothing and
-state each default in the reply.
-
-Everything it needs is in this folder, and no other skill has to be installed. When the text names one of the other 3D
-skills (`3d-build`, `3d-lookdev`, `3d-assets`, `3d-web`, `3d-review`), use that skill if it is installed; otherwise
-read `P/skills/<its id>/GUIDE.md` and follow it, and its commands run from here too. `3d-plant` is not included: name
-it to the user when a drawing has to become a plant model.
-
-If you cannot look at images here, say so and follow `P/skills/3d-review/references/blind.md`: the numbers are still
-checked, and what needs eyes is handed to the user as unverified.
+it with the Skill tool, handing over the request and the brief. The chosen skill runs its own steps and checks.
 
 ## 1. Pick the engine
 
@@ -42,17 +25,17 @@ that dimensions are mesh-accurate, not CAD-accurate.
 
 ## 2. Write the brief
 
-Write `brief.json` beside the work before any geometry, light or page exists (`skills/3d-director/references/brief.md`): the goal in the
+Write `brief.json` beside the work before any geometry, light or page exists (`references/brief.md`): the goal in the
 user's words, the output, the engine, `licence_mode` (`noncommercial` unless the user says the result is commercial),
 the shot type, every hero object with a real size in metres or `needs_scale` and the details you saw on photos of the
 real thing (`seen`), and for scenes with more than one
-object the relations between them (`skills/3d-director/references/relations.md`). Put every value the user did not give into `assumed`,
-so the reply can say what you chose. Then check it:
+object the relations between them (`references/relations.md`). Put every value the user did not give into `assumed`,
+so the reply can say what you chose. Then check it (`P` is this plugin's folder, two levels up from this file):
 
     node P/skills/3d-director/scripts/brief.mjs check work/brief.json
 
 `brief: pass` is required before routing; a `brief: fail` line names what to add. For a Blender still or clip, look at
-photos of each real hero first (`skills/3d-director/references/brief.md`, "Look at the real thing"): a hero modelled from memory comes out
+photos of each real hero first (`references/brief.md`, "Look at the real thing"): a hero modelled from memory comes out
 as the simplified idea of the thing. The `final:` lines it prints are what the finished picture must show.
 
 ## 3. Route
@@ -63,12 +46,12 @@ Say the route in one line, starting with the arrow, then load the skill:
 
 | Next step | Load |
 | --- | --- |
-| Model, sculpt, lay out or edit a scene; export or hand off a GLB | `3d-build` |
-| A P&ID, PFD, apparatus drawing, scan or sketch to make 3D, or a STEP or CAD model of a skid, plant or rig (no `brief.json` needed: its `plant.json` is the brief) | `3d-plant` |
-| Library models, textures or HDRIs are needed first | `3d-assets` |
-| Camera, light, materials, post, final still or clip | `3d-lookdev` |
-| A three.js page, viewer, browser path-traced still | `3d-web` |
-| Check a scene or render that exists; changes nothing | `3d-review` |
+| Model, sculpt, lay out or edit a scene; export or hand off a GLB | `3dscenes:3d-build` |
+| A P&ID, PFD, apparatus drawing, scan or sketch to make 3D, or a STEP or CAD model of a skid, plant or rig (no `brief.json` needed: its `plant.json` is the brief) | `3dscenes:3d-plant` |
+| Library models, textures or HDRIs are needed first | `3dscenes:3d-assets` |
+| Camera, light, materials, post, final still or clip | `3dscenes:3d-lookdev` |
+| A three.js page, viewer, browser path-traced still | `3dscenes:3d-web` |
+| Check a scene or render that exists; changes nothing | `3dscenes:3d-review` |
 
 Visible props come from the libraries first (3d-assets), and are modelled only when nothing fits, with the parts in
 3d-build's props card. Put that in the brief's notes so the working skill follows it. A room of
@@ -81,10 +64,10 @@ These belong elsewhere; say so in one line and load nothing here:
 
 | The request asks for | Where it goes |
 | --- | --- |
-| A film, reel, visualizer, music video or README cover, even with 3D in it | `lit-typographic-motion`, when installed |
-| Drawing a flat diagram, P&ID, process flow or isometric cutaway schematic of equipment (making an existing drawing 3D goes to `3d-plant`) | `lit-schematic` or `lit-diagram-drawer`, when installed |
-| A web page or UI with no 3D scene in it | `frontend-ui-ux`, when installed |
-| An image generated from a text prompt | No skill here; say so |
+| A film, reel, visualizer, music video or README cover, even with 3D in it | video-covers (its `video` skill picks) |
+| Drawing a flat diagram, P&ID, process flow or isometric cutaway schematic of equipment (making an existing drawing 3D goes to `3d-plant`) | figures (`lit-schematic`, `lit-diagram-drawer`) |
+| A web page or UI with no 3D scene in it | design (`frontend-ui-ux`) |
+| An image generated from a text prompt | No skill in this plugin; say so |
 
 ## 4. Report
 

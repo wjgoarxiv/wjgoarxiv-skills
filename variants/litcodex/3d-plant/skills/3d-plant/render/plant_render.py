@@ -12,7 +12,8 @@ assembly.json and the plant graph plant.json, then:
   5. places the hero, operator and macro cameras and renders each, or with "dry_run" stops after writing the report.
 
 args (JSON): glb, assembly, plant, shots ["hero","operator","macro"], size [w, h], samples, exposure, dry_run, macro (tag),
-plan (plan.json, applies each part's `at` and `rotZ` when the glTF is unplaced), bands {FLUID: [[r,g,b], "why"]}, assets {hdri, studio, sky, floor and wall {diffuse, rough, normal}, hdri_rotation}, hero {az, el}.
+plan (plan.json, applies each part's `at` and `rotZ` when the glTF is unplaced), bands {FLUID: [[r,g,b], "why"]}, assets {hdri, studio, sky, floor and wall {diffuse, rough, normal}, hdri_rotation}, hero {az, el}, cutouts {px [equipment, other],
+only [ids]} (part pictures for the drawing instead of the shots: plant_cutouts.py).
 Writes plant_report.json (frame check, material counts per manifest word, every text object, bands, cameras).
 """
 import fcntl
@@ -26,6 +27,7 @@ from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Vector
 
 import industrial
+import plant_cutouts
 import plant_room
 import plant_scene as ps
 from budget import apply_budget, line
@@ -64,6 +66,11 @@ items = {n["tag"]: n for k in ("equipment", "inline", "instruments") for n in gr
 tags = [t for t in items if t in parts and parts[t]["role"] not in ("terminal", "frame")]
 lines_graph = {ln["id"]: ln for ln in graph.get("lines", [])}
 
+coll_hoses = ps.new_collection("Hoses")
+meshes, hosed = ps.hoses(meshes, assembly, lines_graph, coll_hoses)
+full = assembly
+assembly = {**assembly, "lines": {k: v for k, v in assembly["lines"].items() if k not in hosed}}   # a hose carries no stencil and no band
+
 coll_plates = ps.new_collection("Plates")
 coll_text = ps.new_collection("Stencils")
 coll_bands = ps.new_collection("Bands")
@@ -87,8 +94,10 @@ bands_table = {k.upper(): (tuple(v[0]), v[1]) for k, v in (args.get("bands") or 
 bands_table = {**ps.FLUID_BANDS, **bands_table}
 stencils, bands = ps.pipe_markings(assembly, lines_graph, coll_text, coll_bands, cams["hero"].location.copy(), bands_table)
 numbers = {ln["number"] for ln in assembly["lines"].values() if ln.get("number")}
-ctx.check("text", "pass" if {s["body"] for s in stencils} == numbers and {p["key"] for p in plates} == set(tags) else "fail",  # noqa: F821
-          f"text: {len(plates)} tag plates of {len(tags)} tags, {len(stencils)} line stencils for {len(numbers)} line numbers, {len(labels)} battery-limit labels, {len(bands)} colour bands")
+# a line whose straight runs are all taken up by elbows, valves and supports has no room for its number: name it, do not fail on it
+bare = sorted(numbers - {ln["number"] for ln in assembly["lines"].values() if ln.get("number") and ps.free_intervals(ln["points"], ln["spec"], ln.get("elements", []), ln.get("supports", []))})
+ctx.check("text", "pass" if {s["body"] for s in stencils} == numbers - set(bare) and {p["key"] for p in plates} == set(tags) else "fail",  # noqa: F821
+          f"text: {len(plates)} tag plates of {len(tags)} tags, {len(stencils)} line stencils for {len(numbers)} line numbers, {len(labels)} battery-limit labels, {len(bands)} colour bands" + (f"; no straight run long enough for {', '.join(bare)}" if bare else ""))
 
 assets = args.get("assets") or {}
 assets = {k: v for k, v in assets.items() if not isinstance(v, str) or os.path.exists(v)}
@@ -102,6 +111,7 @@ if not room["outdoor"]:
     ps.lights(body_lo, body_hi, floor_z, coll_lights, lab=lab, ceiling_z=room["bounds"][5])
 coll_contents = ps.new_collection("Contents")
 contents = plant_room.cell_contents(meshes, kinds, coll_contents)
+lit = plant_room.screens(meshes, assembly["parts"], ps.new_collection("Screens"))
 crates = 0
 if lab:
     crates = plant_room.crates(body_lo, body_hi, floor_z, coll_room, [(o.name, ps.world_box([o])) for o in meshes])
@@ -118,7 +128,7 @@ report = {
     "macro": macro_tag, "cameras": {k: {"location": [round(v, 3) for v in c.location], "lens": c.data.lens, "fstop": c.data.dof.aperture_fstop if c.data.dof.use_dof else None, **({"fill": list(c["fill"])} if "fill" in c else {})} for k, c in cams.items()},
     "world": world, "room": [round(v, 3) for v in room["bounds"]],
     # what the picture shows that is on no drawing and in no CAD file
-    "dressing": {"room": len(coll_room.objects), "contents": contents, "crates": crates}, "assets": {k: (v if isinstance(v, str) else sorted(v)) for k, v in assets.items() if k in ("hdri", "studio", "sky", "floor", "wall")},
+    "dressing": {"room": len(coll_room.objects), "contents": contents, "crates": crates, "hoses": hosed, "screens": lit}, "assets": {k: (v if isinstance(v, str) else sorted(v)) for k, v in assets.items() if k in ("hdri", "studio", "sky", "floor", "wall")},
     "seconds_setup": round(time.time() - t0, 1),
 }
 report_path = os.path.join(ctx.run_dir, "plant_report.json")  # noqa: F821
@@ -149,7 +159,12 @@ else:
         budget = apply_budget(scene, tier, {"samples": int(args["samples"])} if args.get("samples") else {})
         ctx.check("budget", "pass", line(budget))  # noqa: F821
         ctx.check("look", "pass", f"look: {scene.view_settings.view_transform} / {scene.view_settings.look} · exposure {scene.view_settings.exposure:+.2f}")  # noqa: F821
-        for shot in args.get("shots", ["hero", "operator", "macro"]):
+        if "cutouts" in args:
+            t = time.time()
+            cut = args["cutouts"]
+            made = plant_cutouts.cut(scene, full, graph, load(args["plan"]), os.path.join(ctx.run_dir, "cutouts"), tuple(cut.get("px") or (1200, 520)), cut.get("only"))  # noqa: F821
+            ctx.check("cutouts", "pass" if made else "fail", f"cutouts: {len(made)} part pictures · samples {scene.cycles.samples} · {time.time() - t:.0f} s")  # noqa: F821
+        for shot in [] if "cutouts" in args else args.get("shots", ["hero", "operator", "macro"]):
             cam = cams.get(shot)
             if cam is None:
                 ctx.check(f"render-{shot}", "fail", f"render: no camera for {shot}")  # noqa: F821

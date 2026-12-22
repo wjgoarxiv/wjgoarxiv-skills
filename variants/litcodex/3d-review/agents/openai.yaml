@@ -1,6 +1,0 @@
-interface:
-  display_name: "3d-review"
-  short_description: "Check a 3D render or scene without changing it"
-  default_prompt: "Use $3d-review to review my 3D render against its brief."
-policy:
-  allow_implicit_invocation: true

@@ -764,13 +764,20 @@ function supportPost(w, lineId, at, u, spec) {
   if (supportFree(w, lineId, at, spec, base)) return [at[0], at[1], base];
   const zt = at[2] - spec.od / 2;
   const f = w.layout.frame.extents, onDeck = w.layout.frame.kind === 'skid'; // beside a bench the post stands on the floor of the room
-  for (const o of [200, -200, 280, -280, 360, -360]) {
+  // the plate of a vent or an off-page line, and its own post, need the space round the line's end
+  const terms = new Set(Object.keys(w.layout.terminals ?? {}));
+  const ends = Object.entries(w.lines).flatMap(([id, ln]) => { const l = w.idx.lines.get(id); return [terms.has(l.from.ref) && ln.points[0], terms.has(l.to.ref) && ln.points.at(-1)].filter(Boolean); });
+  const sides = [200, -200, 280, -280, 360, -360];
+  // on a bench a post stands behind the pipe when it can: in front it would hide the instruments and block their doors
+  const back = Math.sign(u[0]) || 1;
+  const reach = f.kind === 'bench' && Math.abs(u[0]) > 0.5 ? [200, 280, 360, 440, 520].map((o) => o * back).concat(sides) : sides;
+  for (const o of reach) {
     const post = [at[0] - u[1] * o, at[1] + u[0] * o, 0];
     post[2] = benchUnder(w, post);
     if (zt - post[2] < (spec.form === 'tube' ? 100 : 200)) continue;
     if (onDeck && (post[0] < f[0] + 80 || post[0] > f[2] - 80 || post[1] < f[1] + 80 || post[1] > f[3] - 80)) continue;
     const clear = armBoxes(at, post, zt).every((a) => !w.obstacles.some(({ box: b }) => [0, 1].every((k) => a[k] < b[k + 3] + 10 && a[k + 3] > b[k] - 10) && a[2] < b[5] && a[5] > b[2]));
-    if (clear) return post;
+    if (clear && !ends.some((p) => Math.hypot(p[0] - post[0], p[1] - post[1]) < 160)) return post;
   }
   return null;
 }

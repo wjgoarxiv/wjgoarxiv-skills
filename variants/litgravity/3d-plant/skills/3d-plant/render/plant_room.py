@@ -308,6 +308,43 @@ def fitting(loc, length, coll, lit, body, ceiling_z, rods=True):
 
 # what a view cell holds ------------------------------------------------------------------------------------------------
 
+SCREENS = {  # what a maker's display shows when it runs: rows of (left text, right text), or one large reading with its unit and small texts
+    "lab.gc-7890": {"color": (0.25, 0.55, 1.0), "rows": (("Oven Temp", "60.0"), ("Front Inlet", "150.0"), ("Front Det", "200.0"), ("Aux Valve", "LOAD"))},
+    "lab.chiller-lowtemp": {"color": (0.15, 1.0, 0.75), "reading": ("PV", "2.0", "\u00b0C", "SV  2.0")},
+}
+
+
+def screens(meshes, parts, coll):
+    """Lit readings on the displays of instruments that would be switched on. The numbers are dressing. Returns the owners lit."""
+    lit = []
+
+    def text(owner, body, x, y, z, size, mat, align="LEFT"):
+        o = ps.text_object(f"screen:{owner}", body, size, coll, mat, extrude=0.0, align=align, props={"plant_screen": owner})
+        o.data.align_y, o.data.bevel_depth = "BOTTOM_BASELINE", 0.0
+        o.rotation_euler, o.location = (math.pi / 2, 0, 0), (x, y - 0.0004, z)
+    for p in parts:
+        show = SCREENS.get(p.get("maker"))
+        panes = [o for o in meshes if ps.leaf_info(o)[0] == p["id"] and ps.leaf_info(o)[2] == "display"]
+        if not show or len(panes) != 1:
+            continue
+        a, b = ps.world_box(panes)
+        if (b - a).y > 0.01:   # it faces another way than the front
+            continue
+        mat, h = emission(f"screen-{p['maker']}", show["color"], 2.5), (b - a).z
+        for k, (left, right) in enumerate(show.get("rows", ())):
+            z = b.z - h * (0.25 + 0.21 * k)
+            text(p["id"], left, a.x + 0.007, a.y, z, 0.185 * h, mat)
+            text(p["id"], right, b.x - 0.007, a.y, z, 0.185 * h, mat, "RIGHT")
+        if "reading" in show:
+            name, value, unit, small = show["reading"]
+            text(p["id"], name, a.x + 0.010, a.y, b.z - 0.32 * h, 0.19 * h, mat)
+            text(p["id"], value, b.x - 0.028, a.y, a.z + 0.22 * h, 0.64 * h, mat, "RIGHT")
+            text(p["id"], unit, b.x - 0.024, a.y, a.z + 0.22 * h, 0.21 * h, mat)
+            text(p["id"], small, a.x + 0.010, a.y, a.z + 0.16 * h, 0.16 * h, mat)
+        lit.append(p["id"])
+    return lit
+
+
 def cell_contents(meshes, kinds, coll, facing=(0.0, -1.0, 0.0), fill=0.54, frames=480, seed=3):
     """Water, a crust of crystals at its surface and rising bubbles behind the windows of every cell with two opposed sapphire
     windows, and a lamp at the back window, which is how such a cell is looked into. Returns the owners it filled."""
@@ -315,7 +352,7 @@ def cell_contents(meshes, kinds, coll, facing=(0.0, -1.0, 0.0), fill=0.54, frame
     owners = {}
     for o in meshes:
         owner, _, mat = ps.leaf_info(o)
-        if mat == "sapphire" and str(kinds.get(owner, "")).startswith("vessel"):
+        if mat == "sapphire":
             owners.setdefault(owner, []).append(o)
     done = []
     for owner, panes in owners.items():

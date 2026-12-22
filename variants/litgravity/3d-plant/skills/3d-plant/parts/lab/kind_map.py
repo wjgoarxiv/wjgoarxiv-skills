@@ -33,14 +33,15 @@ KIND_MAP = {
 
 # (pattern on the equipment's words, lab kind) tried in order for these kinds; the plain map above is the fallback.
 WORDS = {
-    "package.unit": [(r"chill|refrigerat|cooler", "lab.chiller"), (r"bath|thermostat|circulat", "lab.circulating-bath"),
+    "package.unit": [(r"view cell", "lab.view-cell-bath"), (r"syringe", "lab.syringe-pump"), (r"cylinder", "lab.gas-cylinder-2stage"),
+                     (r"chromatograph", "lab.gc-7890"), (r"low-temperature", "lab.chiller-lowtemp"), (r"chill|refrigerat|cooler", "lab.chiller"), (r"bath|thermostat|circulat", "lab.circulating-bath"),
                      (r"analys|spectromet|\bMS\b|\bGC\b", "lab.analyser"), (r"DAQ|data acq|logger", "lab.daq")],
     "vessel.jacketed": [(r"view cell|sapphire|window", "lab.view-cell"), (r"reactor|glass|borosilicate", "lab.jacketed-glass-reactor")],
     "vessel.column": [(r"retort|\bstand\b", "lab.stand"), (r"packed|adsorb|bed|column", "lab.packed-column")],
 }
 
 # Tag letters of an instrument bubble -> lab kind.
-INSTRUMENT_LETTERS = {"PT": "lab.pressure-transducer", "PI": "lab.pressure-transducer", "PIT": "lab.pressure-transducer",
+INSTRUMENT_LETTERS = {"PT": "lab.pressure-transducer", "PI": "lab.pressure-gauge", "PIT": "lab.pressure-transducer",
                       "TT": "lab.thermocouple", "TI": "lab.thermocouple", "TE": "lab.thermocouple", "TIT": "lab.thermocouple"}
 
 # What a rig draws that has no lab part, and why (kept so the gap is visible, not silent).
@@ -59,6 +60,9 @@ PORT_MAP = {
                       "bottom-right": "bottom", "jacket-in": "jacket-in", "jacket-out": "jacket-out", "re:^right@": "thermowell", "re:^left@": "bottom"},
     "lab.jacketed-glass-reactor": {"top": "tc", "top-left": "inlet", "top-right": "vent", "jacket-in": "jacket-in", "jacket-out": "jacket-out"},
     "lab.syringe-pump": {"suction": "suction", "discharge": "discharge", "signal": "signal"},
+    "lab.view-cell-bath": {k: k for k in ("top-left", "top", "top-right", "sample", "thermowell", "bottom", "coil-in", "coil-out")},
+    "lab.chiller-lowtemp": {"supply": "supply", "return": "return", "setpoint": "setpoint"},
+    "lab.gc-7890": {"sample": "sample", "signal": "signal"},
     "lab.chiller": {"supply": "supply", "return": "return", "setpoint": "setpoint"},
     "lab.circulating-bath": {"supply": "supply", "return": "return", "setpoint": "setpoint"},
     "lab.daq": {"pt-in": "pt-in", "tt-in": "tt-in", "mfc-out": "mfc-out", "ch-out": "ch-out"},
@@ -66,6 +70,7 @@ PORT_MAP = {
     "lab.gas-cylinder-2stage": {"outlet": "outlet"},
     "lab.mfc": {"a": "a", "b": "b", "signal": "signal"},
     "lab.relief-valve": {"inlet": "inlet", "outlet": "outlet", "a": "inlet", "b": "outlet"},
+    "lab.pressure-gauge": {"left": "process", "bottom": "process", "top": "signal", "right": "signal"},
     "lab.pressure-transducer": {"left": "process", "bottom": "process", "top": "signal", "right": "signal"},
     "lab.thermocouple": {"left": "tip", "bottom": "tip", "top": "signal", "right": "signal"},
     "lab.stand": {"top": "rod-top"},

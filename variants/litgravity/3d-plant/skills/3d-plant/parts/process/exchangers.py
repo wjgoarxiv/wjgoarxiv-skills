@@ -2,7 +2,7 @@
 plate exchanger and forced-draft air cooler.
 
 Shell-and-tube: axis along X, front channel on -X. Size keys D_mm (shell OD), L_mm (overall length, head to head).
-Ports: shell-in on top near the front, shell-out on the bottom near the rear, tube-in on the front cover (axial; on a
+Ports: shell-in on top near the rear, shell-out on the bottom near the front (counter-current to the tubes, as the symbol draws it), tube-in on the front cover (axial; on a
 U-tube, radial on top of the channel) and tube-out on the rear cover (axial; on a U-tube, axial on the front cover).
 Plate: size L_mm (frame length), W_mm, H_mm; four nozzles on the fixed frame plate's -X face (hot-in, hot-out at
 -Y; cold-in, cold-out at +Y). Air cooler: L_mm x W_mm x H_mm, header nozzles `in` at the -X header, `out` at +X.
@@ -43,8 +43,8 @@ def shelltube(item, flavor):
     names = list(item["ports"]) if item.get("ports") else ["tube-in", "tube-out", "shell-in", "shell-out"]
     xf, xr = -L / 2 - b, L / 2 + b
     where = {
-        "shell-in": ((-0.2 * L, 0, zc + R), Z),
-        "shell-out": ((0.2 * L, 0, zc - R), (0, 0, -1)),
+        "shell-in": ((0.2 * L, 0, zc + R), Z),
+        "shell-out": ((-0.2 * L, 0, zc - R), (0, 0, -1)),
         "tube-in": ((xf, 0, zc), (-1, 0, 0)),
         "tube-out": ((xr, 0, zc), X),
     }

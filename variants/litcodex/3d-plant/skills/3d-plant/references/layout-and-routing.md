@@ -26,7 +26,7 @@ to right as the drawing's flow does, Y runs from the bottom of the drawing to it
 | R7 | A motor whose `shaft` the drawing joins to a compressor's `drive` (a `signal-mechanical` line) stands on the compressor's shaft line, the shaft tips joined by a disc coupling. The lower of the two is lifted on a plinth. The other rules place the pair as one piece. | 4 mm between the tips |
 | R8 | A condenser, an exchanger fed from the top of a tower, stands with its outlet above the inlet of the drum it drains into. A piece lifted by more than 1 m stands on two tied steel trestles, not on a concrete plinth. | 500 mm fall |
 
-On a lab bench, gas cylinders (`lab.gas-cylinder-2stage`), the chiller and the fume hood stand on the floor beside it;
+On a lab bench, gas cylinders (`lab.gas-cylinder-2stage`), the chillers and the fume hood stand on the floor beside it;
 a floor piece that would stand inside the bench footprint moves out to the nearer end, and floor pieces stand clear of
 each other. Every other piece stands on
 the bench top (`references/apparatus.md`).
@@ -49,7 +49,8 @@ at 400,000 states with one bounded greedy retry). The gate checks each rule belo
 - Two lines that tap each other at the same point of the sheet are joined end to end: the one more taps hang on is routed
   first and the other starts at its open end.
 - A pipe support stands under a horizontal pipe at least every B31.1 table span (1 m for tube), kept 80 mm (25 mm on tube) from the end
-  of a pipe piece. Where another part is in the way the post stands 200 to 360 mm beside the pipe and carries it on an arm. An upright
+  of a pipe piece. Where another part is in the way the post stands 200 to 360 mm beside the pipe and carries it on an arm. On a bench it stands
+  behind the pipe when it can (up to 520 mm), so it hides no instrument, and it keeps 160 mm away from the end of a vent or off-page line. An upright
   pipe within reach of a tower is held by brackets on the tower's shell, at the same span.
 - Above 6 m a pipe costs five times its length unless a tower stands within 1 m of it, so a line to a high nozzle crosses the
   plant low and climbs beside the tower.

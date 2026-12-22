@@ -12,6 +12,8 @@ facing -Y centred on z = r with its four ports on the rim.
 import math
 import re
 
+from build123d import Axis
+
 import standards as std
 from common import part
 from . import _kit as k
@@ -29,17 +31,26 @@ def process_connection(asm, r, h):
     asm.add("steel", k.cyl(r * 0.85, h * 0.5, (0, 0, h * 0.4)))
 
 
+def dial_case(asm, r, zc, depth, reading=-40.0):
+    """A round case open to the front (-Y) with a white dial, eleven ticks and a needle turned `reading` degrees from upright. No pane: seen
+    through one the dial renders dark."""
+    y = -depth / 2
+    asm.add("stainless", cyl(r, depth, (0, y, zc), Y) - cyl(r - 3, depth, (0, y - 1, zc), Y))
+    asm.add("paint-white", cyl(r - 3, 3.0, (0, y + 3, zc), Y))
+
+    def on_dial(shape, deg):
+        return shape.rotate(Axis.Y, deg).moved(k.Location((0, y + 2.5, zc)))
+    asm.add("paint-dark", *[on_dial(cbox(0, 0, 0.72 * r, 1.6, 1.0, 0.16 * r), -135 + 27 * i) for i in range(11)])
+    asm.add("paint-dark", on_dial(cbox(0, 0, 0.18 * r, 3.0, 1.0, 0.7 * r), reading), cyl(5, 1.0, (0, y + 2, zc), Y))
+
+
 def pressure_gauge(asm, d=100.0):
     r = d / 2
     process_connection(asm, 12.0, 40.0)
     asm.add("stainless", cyl(8.0, 22.0, (0, 0, 38)))
     zc = 60.0 + r
-    asm.add("stainless", cyl(r, 40.0, (0, -20, zc), Y) - cyl(r - 3, 38, (0, -19, zc), Y))
-    asm.add("paint-white", cyl(r - 3, 3.0, (0, -17, zc), Y))
-    asm.add("glass", cyl(r - 2, 3.0, (0, -23, zc), Y))
+    dial_case(asm, r, zc, 40.0)
     asm.add("stainless", tube(r + 2, r - 2, 4, (0, -22, zc), Y))
-    asm.add("paint-dark", cbox(0, -15.8, zc + r * 0.18, 4.0, 1.0, r * 0.7))
-    asm.add("paint-dark", cyl(6, 3, (0, -15.5, zc), Y))
     asm.port("top", p((0, 0, zc + r), Z))
     asm.port("bottom", p((0, 0, 0), (0, 0, -1)))
     asm.port("left", p((-r, 0, zc), (-1, 0, 0)))
@@ -67,10 +78,8 @@ def field_instrument(item):
         L = 160.0
         asm.add("stainless", cone(7.5, 11.0, L, (0, 0, 0), Z), cyl(19.0, 14.0, (0, 0, L - 2)), cyl(8.0, 30.0, (0, 0, L + 10)))
         zc = L + 40 + 50
-        asm.add("stainless", cyl(50.0, 38.0, (0, -19, zc), Y) - cyl(47.0, 36.0, (0, -18, zc), Y), cyl(6.0, 60.0, (0, 0, L + 30)))
-        asm.add("paint-white", cyl(47.0, 3.0, (0, -16, zc), Y))
-        asm.add("glass", cyl(48.0, 3.0, (0, -22, zc), Y))
-        asm.add("paint-dark", cbox(0, -14.5, zc + 8, 3.0, 1.0, 36.0))
+        asm.add("stainless", cyl(6.0, 14.0, (0, 0, L + 30)))
+        dial_case(asm, 50.0, zc, 38.0, reading=-20.0)
         asm.port("top", p((0, 0, zc + 50), Z))
         asm.port("bottom", p((0, 0, 0), (0, 0, -1)))
         asm.port("left", p((-50, 0, zc), (-1, 0, 0)))

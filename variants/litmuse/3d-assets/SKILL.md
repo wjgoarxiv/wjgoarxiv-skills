@@ -1,32 +1,16 @@
 ---
 name: 3d-assets
-description: "Fetch licensed 3D models, textures, HDRIs with credits. 에셋, 텍스처."
+description: Finds and fetches 3D models, PBR textures and HDRIs from public APIs (Poly Haven, ambientCG, Smithsonian open access, CC0 kits, Objaverse on Hugging Face with a per-object licence filter, Sketchfab only with the user's own token), checks the format and resolution before downloading, verifies and caches the files, records each licence in assets.json, writes credits.md, and normalises the asset to real size on the floor of the scene. Use when someone asks for an HDRI, a texture, a 3D model or prop from an online library, or says 에셋 가져와, HDRI, 텍스처, 폴리헤이븐, Poly Haven, Hugging Face 3D 모델. Not for modelling new geometry (3d-build), lighting and rendering (3d-lookdev), textures made with an image model, converting or exporting the user's own files (3d-build), or Fab and Quixel, whose terms forbid automation.
 ---
 
 # 3d-assets
 
 Brings ready-made models, textures and HDRIs into a scene from public libraries, with the licence attached. Every
-request goes through one client that names this skill in its User-Agent and calls only documented APIs. Nothing is
+request goes through one client that names this plugin in its User-Agent and calls only documented APIs. Nothing is
 downloaded before the file list says the wanted format and resolution exist, and nothing lands in a scene without an
 `assets.json` row and a regenerated `credits.md`.
 
-`P` below is the folder that holds this `SKILL.md`.
-
-## In Muse Code
-
-This is the Muse edition, installed with
-`muse skills install <path to your wjgoarxiv-skills clone>/variants/litmuse/3d-assets --scope user`. Muse activates it
-from its catalog description; read it with `read_skill` and run the commands with `bash`. When the user hands the
-decisions over ("알아서", "you choose") or the run is headless, ask nothing and state each default in the reply. If the
-sandbox blocks a first-use download, reply `BLOCKED:` with the command for the user to run in a terminal.
-
-Everything it needs is in this folder, and no other skill has to be installed. When the text names one of the other 3D
-skills (`3d-director`, `3d-build`, `3d-lookdev`, `3d-web`, `3d-review`), use that skill if it is installed; otherwise
-read `P/skills/<its id>/GUIDE.md` and follow it, and its commands run from here too. `3d-plant` is not included: name
-it to the user when a drawing has to become a plant model.
-
-If you cannot look at images here, say so and follow `P/skills/3d-review/references/blind.md`: the numbers are still
-checked, and what needs eyes is handed to the user as unverified.
+`P` below is this plugin's folder (two levels up from this file).
 
 ## Pick the source
 
@@ -41,7 +25,7 @@ checked, and what needs eyes is handed to the user as unverified.
 | Museum objects | Smithsonian Open Access (CC0 rows only; search lists file links) | `fetch.mjs search --source smithsonian` |
 
 Kits and stores whose terms forbid automated download (Fab, Quixel Megascans) are never scripted; if the user owns
-assets there, they download them and point this skill at the files. `skills/3d-assets/references/sources.md` lists every host, its
+assets there, they download them and point this skill at the files. `references/sources.md` lists every host, its
 licence and what is wired.
 
 ## The loop
@@ -113,7 +97,7 @@ into the scene. `node P/skills/3d-assets/scripts/cache.mjs where|list|clean --ma
 - Never write a token or API key to disk, logs or receipts. `SKETCHFAB_TOKEN` and `SI_API_KEY` stay in the
   environment; cached URLs are stored with keys blanked.
 - Photos from Commons are for looking only: never a texture, a backdrop or part of the picture.
-- Never ship downloaded assets inside this folder.
+- Never ship downloaded assets inside this repository or the plugin.
 - Keep the style of fetched assets consistent with the scene: a cartoon prop beside a scanned one reads as a mistake.
   Say so when the only match clashes.
 

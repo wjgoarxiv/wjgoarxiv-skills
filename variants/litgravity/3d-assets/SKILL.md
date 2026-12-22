@@ -6,26 +6,11 @@ description: Finds and fetches 3D models, PBR textures and HDRIs from public API
 # 3d-assets
 
 Brings ready-made models, textures and HDRIs into a scene from public libraries, with the licence attached. Every
-request goes through one client that names this skill in its User-Agent and calls only documented APIs. Nothing is
+request goes through one client that names this plugin in its User-Agent and calls only documented APIs. Nothing is
 downloaded before the file list says the wanted format and resolution exist, and nothing lands in a scene without an
 `assets.json` row and a regenerated `credits.md`.
 
-`P` below is the folder that holds this `SKILL.md`.
-
-## In Antigravity CLI
-
-This is the Antigravity edition. agy loads it from `~/.gemini/config/skills/3d-assets/` or a workspace
-`.agents/skills/3d-assets/`; `/3d-assets <request>` calls it, and so does a request agy matches to the description.
-When the user hands the decisions over ("알아서", "you choose") or the run is headless, ask nothing and state each
-default in the reply.
-
-Everything it needs is in this folder, and no other skill has to be installed. When the text names one of the other 3D
-skills (`3d-director`, `3d-build`, `3d-lookdev`, `3d-web`, `3d-review`), use that skill if it is installed; otherwise
-read `P/skills/<its id>/GUIDE.md` and follow it, and its commands run from here too. `3d-plant` is not included: name
-it to the user when a drawing has to become a plant model.
-
-If you cannot look at images here, say so and follow `P/skills/3d-review/references/blind.md`: the numbers are still
-checked, and what needs eyes is handed to the user as unverified.
+`P` below is this plugin's folder (two levels up from this file).
 
 ## Pick the source
 
@@ -40,7 +25,7 @@ checked, and what needs eyes is handed to the user as unverified.
 | Museum objects | Smithsonian Open Access (CC0 rows only; search lists file links) | `fetch.mjs search --source smithsonian` |
 
 Kits and stores whose terms forbid automated download (Fab, Quixel Megascans) are never scripted; if the user owns
-assets there, they download them and point this skill at the files. `skills/3d-assets/references/sources.md` lists every host, its
+assets there, they download them and point this skill at the files. `references/sources.md` lists every host, its
 licence and what is wired.
 
 ## The loop
@@ -112,7 +97,7 @@ into the scene. `node P/skills/3d-assets/scripts/cache.mjs where|list|clean --ma
 - Never write a token or API key to disk, logs or receipts. `SKETCHFAB_TOKEN` and `SI_API_KEY` stay in the
   environment; cached URLs are stored with keys blanked.
 - Photos from Commons are for looking only: never a texture, a backdrop or part of the picture.
-- Never ship downloaded assets inside this folder.
+- Never ship downloaded assets inside this repository or the plugin.
 - Keep the style of fetched assets consistent with the scene: a cartoon prop beside a scanned one reads as a mistake.
   Say so when the only match clashes.
 

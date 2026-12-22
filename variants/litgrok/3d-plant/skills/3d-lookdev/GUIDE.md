@@ -1,6 +1,6 @@
 ---
 name: 3d-lookdev
-description: Makes a 3D scene that already exists look photographed and renders it - camera and lens by shot type, focus and depth of field checked against subject size, lights with real size and colour temperature, exposure judged by numbers, materials without flat values, ray budgets by material class, a fixed post chain (bloom, vignette, soften, grain last), a draft-to-final render ladder with a time estimate, camera moves checked over every frame, and stills or clips encoded and verified. Use when there is a .blend or a built scene and someone asks to render it, light it, choose a lens or f-stop, fix a material that looks wrong, or add depth of field, grain, an orbit, a dolly or another camera move, or says 실사 렌더, 조명, 심도, 포커스, 그레인, 렌더해줘. Not for a picture of something not built yet (3d-director), building geometry (3d-build), fetching assets (3d-assets), three.js pages (3d-web), or films and reels cut from many shots (lit-typographic-motion).
+description: Makes a 3D scene that already exists look photographed and renders it - camera and lens by shot type, focus and depth of field checked against subject size, lights with real size and colour temperature, exposure judged by numbers, materials without flat values, ray budgets by material class, a fixed post chain (bloom, vignette, soften, grain last), a draft-to-final render ladder with a time estimate, camera moves checked over every frame, and stills or clips encoded and verified. Use when there is a .blend or a built scene and someone asks to render it, light it, choose a lens or f-stop, fix a material that looks wrong, or add depth of field, grain, an orbit, a dolly or another camera move, or says 실사 렌더, 조명, 심도, 포커스, 그레인, 렌더해줘. Not for a picture of something not built yet (3d-director), building geometry (3d-build), fetching assets (3d-assets), three.js pages (3d-web), or films and reels cut from many shots (video-covers).
 ---
 
 # 3d-lookdev
@@ -9,7 +9,7 @@ Turns a built scene into a picture that reads as photographed, then renders it a
 photographer would make (lens, focus, light, exposure, grain) is set on purpose, measured after the render, and
 written into the receipt. A render is done when its checks pass and the user has seen it.
 
-`P` below is this skill's top folder (two levels up from this file). Blender jobs go through
+`P` below is this plugin's folder (two levels up from this file). Blender jobs go through
 `node P/lib/scene-run.mjs run <job> --in <scene_vN.blend> --out <file or folder>`. Each file a job makes lands in its own
 run folder, and its path is printed on a `wrote:` line; use that path below. Node checks are plain `node` calls.
 

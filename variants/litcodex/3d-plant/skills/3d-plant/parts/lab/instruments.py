@@ -3,7 +3,7 @@ import math
 
 from common import part
 
-from .kit import (Asm, box, cbox, cut, cyl, fuse, hexprism, inline_ends, lathe, one, opt, place, port, rbox, stub,
+from .kit import (Asm, box, cbox, cut, cyl, dial_x, fuse, gauge, hexprism, inline_ends, lathe, one, opt, place, port, rbox, stub,
                   tube_spec, unit)
 
 
@@ -52,6 +52,21 @@ def pressure_transducer(item=None):
     a.add("plug-ring", "stainless", cyl(8.4, 5, at=(0, 0, 84)))
     ports = {"process": port((0, 0, 0), (0, 0, -1), 13.7), "signal": port((0, 0, 102), (0, 0, 1), 0)}
     return a.part(ports, tag=item.get("tag"), notes="pressure transducer, 1/4 in NPT male, M12 plug; origin at the thread tip")
+
+
+@part("lab.pressure-gauge")
+def pressure_gauge(item=None):
+    """Dial pressure gauge, 63 mm, bottom entry: 1/4 in NPT male stub, hex and a dial that faces the front (-Y). Origin at the thread
+    tip; 'process' points down. A local indicator: it carries no signal."""
+    item = item or {}
+    a = Asm("lab.pressure-gauge")
+    a.add("thread", "brass", _thread(6.2, 6.85, 12.0, 1.41))
+    a.add("hex", "brass", hexprism(17, 12, at=(0, 0, 12)))
+    a.add("stem", "brass", cyl(5.0, 16, at=(0, 0, 24)))
+    a.addall([g for g in gauge(d=63, depth=26, stem_r=3.0, stem_len=0.5) if g[0] not in ("gauge-stem", "gauge-socket")],
+             at=(0, 13, 24 + 12 + 31.5), z=(0, -1, 0), x=dial_x((0, -1, 0), (0, 0, 1)))
+    ports = {"process": port((0, 0, 0), (0, 0, -1), 13.7), "signal": port((0, 0, 99), (0, 0, 1), 0)}
+    return a.part(ports, tag=item.get("tag"), notes="dial pressure gauge, 63 mm, 1/4 in NPT male, bottom entry")
 
 
 @part("lab.thermocouple")

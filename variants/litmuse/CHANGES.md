@@ -323,3 +323,12 @@ use without the product. No file in the skill folders changed.
 - The descriptions are rewritten to 110 bytes or less, with Korean trigger words, so Muse's catalog keeps them in full. SKILL.md has an "In Muse Code" section: catalog activation, `read_skill`, and `BLOCKED:` with the command when the sandbox stops a first download.
 - Checked from a folder copied alone: `3d-plant` read the dosing-skid drawing, sized it, built the assembly and passed
   its round-trip gate. Not run inside the harness itself, and no render was made from an edition.
+
+## 2026-12-23: a P&ID shows the hardware (lit-schematic)
+
+- Synced from the figures plugin 0.1.7. `scripts/pictures.mjs` puts a picture of each vessel, machine, valve and field
+  instrument on the lines of a finished P&ID; tags, signals and line numbers stay, and the QA gate reads both sheets.
+- `unit({ kind })` marks a box as a piece of equipment and `pipe({ hose: true })` marks a rubber hose (`scripts/lib/pid.mjs`,
+  `scripts/lib/sheet.mjs`); `scripts/lib/png.mjs` can hand out rows. `SKILL.md`, `references/pid-drafting.md` section 11,
+  `references/verification.md` and `references/kit-api.md` describe the loop.
+- The pictures come from the `3d-plant` skill and Blender. Without them the skill delivers the symbol sheet and says so.

@@ -125,7 +125,16 @@ Send these elsewhere:
    order, empty regions calling for parts. Treat QA as necessary and the eye as decisive: QA
    passes a drawing the eye still rejects, so the sweep reading decides.
 
-8. Exports and cutaway forms. Ship static SVG, PNG at 600 dpi with resolution written into the
+8. Part pictures (P&ID). Deliver a P&ID with the real hardware on its lines: a rendered picture
+   of each vessel, machine, valve and field instrument in place of its symbol. Bubbles, signals,
+   tags, line numbers and terminals stay ISA-5.1. Run `scripts/pictures.mjs drawing.svg --parts
+   <pictures> --out pictured.svg`; the pictures come from the model the `3d-plant` skill, when
+   installed, builds from this same drawing. Follow section 11 of `references/pid-drafting.md`,
+   then run QA and the look on `pictured.svg`: export that sheet and keep the symbol sheet beside
+   it. With `3d-plant` or Blender missing, deliver the symbol sheet and say in the reply that it
+   carries no part pictures and what would add them.
+
+9. Exports and cutaway forms. Ship static SVG, PNG at 600 dpi with resolution written into the
    file, and vector PDF at the drawing size. Page words (HTML, interactive, page) add a
    self-contained interactive page: preset views, exploded view, layer toggles, callouts as
    focusable buttons, reduced motion, state in the URL hash. Motion words (animation, motion,
@@ -134,7 +143,7 @@ Send these elsewhere:
    building either. The interactive page comes from `renderInteractive`
    (`scripts/lib/interactive.mjs`). Open a piping set with the legend sheet from `createLegendSheet`.
 
-9. Report. The reply names the files, the mode, the sheet or column size, and every invented
+10. Report. The reply names the files, the mode, the sheet or column size, and every invented
    value. A piping reply also lists open engineering questions the drawing exposed (a relief
    path awaiting a destination, a loop awaiting its final element). Verifier output lives in
    task evidence.

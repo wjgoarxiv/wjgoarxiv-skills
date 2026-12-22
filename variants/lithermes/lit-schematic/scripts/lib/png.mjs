@@ -72,24 +72,20 @@ export function pngInfo(buffer) {
   return { width: ihdr.data.readUInt32BE(0), height: ihdr.data.readUInt32BE(4), dpi, closed };
 }
 
-// Decodes an 8-bit, non-interlaced PNG (grey, grey+alpha, RGB, RGBA) one row at a time and
-// returns the share of inked pixels (darker than near-white) in each cell of a cols x rows grid.
-// A render that the browser cut short leaves whole cells white, which this makes visible.
-export function inkGrid(buffer, cols = 6, rows = 6) {
+// Decodes an 8-bit, non-interlaced PNG (grey, grey+alpha, RGB, RGBA) one row at a time. Yields { y, row, width, height,
+// channels }; the row buffer is reused two rows later, so copy what you keep.
+export function* pngRows(buffer) {
   const list = chunks(buffer);
   const ihdr = list.find((c) => c.type === "IHDR").data;
   const width = ihdr.readUInt32BE(0);
   const height = ihdr.readUInt32BE(4);
   const depth = ihdr.readUInt8(8);
-  const type = ihdr.readUInt8(9);
-  const channels = { 0: 1, 2: 3, 4: 2, 6: 4 }[type];
-  if (depth !== 8 || !channels || ihdr.readUInt8(12) !== 0) throw new Error("inkGrid reads 8-bit non-interlaced grey or RGB PNGs only");
+  const channels = { 0: 1, 2: 3, 4: 2, 6: 4 }[ihdr.readUInt8(9)];
+  if (depth !== 8 || !channels || ihdr.readUInt8(12) !== 0) throw new Error("only 8-bit non-interlaced grey or RGB PNGs can be read");
   const raw = inflateSync(Buffer.concat(list.filter((c) => c.type === "IDAT").map((c) => c.data)));
   const stride = width * channels;
   let prev = new Uint8Array(stride);
   let row = new Uint8Array(stride);
-  const ink = new Float64Array(cols * rows);
-  const total = new Float64Array(cols * rows);
   for (let y = 0; y < height; y++) {
     const at = y * (stride + 1);
     const filter = raw[at];
@@ -112,6 +108,17 @@ export function inkGrid(buffer, cols = 6, rows = 6) {
       }
       row[i] = v & 0xff;
     }
+    yield { y, row, width, height, channels };
+    [prev, row] = [row, prev];
+  }
+}
+
+// The share of inked pixels (darker than near-white) in each cell of a cols x rows grid.
+// A render that the browser cut short leaves whole cells white, which this makes visible.
+export function inkGrid(buffer, cols = 6, rows = 6) {
+  const ink = new Float64Array(cols * rows);
+  const total = new Float64Array(cols * rows);
+  for (const { y, row, width, height, channels } of pngRows(buffer)) {
     const cy = Math.min(rows - 1, Math.floor((y * rows) / height));
     for (let px = 0; px < width; px += 2) {
       const i = px * channels;
@@ -121,7 +128,6 @@ export function inkGrid(buffer, cols = 6, rows = 6) {
       total[cell] += 1;
       if (alpha > 128 && dark < 200) ink[cell] += 1;
     }
-    [prev, row] = [row, prev];
   }
   return Array.from(ink, (v, k) => (total[k] ? v / total[k] : 0));
 }

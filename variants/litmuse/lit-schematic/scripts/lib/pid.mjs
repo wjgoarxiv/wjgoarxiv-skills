@@ -562,8 +562,9 @@ export function airCooler({ x, y, w = 30, h = 7, tag = null, name = null }) {
 }
 
 // A packaged unit (chiller, circulator, gas booster skid, analyzer, DAQ): a box with a
-// centred caption and ports at fractions of its sides.
-export function unit({ x, y, w = 26, h = 16, tag = null, name = null, caption = null, ports = {}, glyph = null }) {
+// centred caption and ports at fractions of its sides. With `kind`, the box stands for that
+// piece of equipment (kind: "vessel.tank"): the place a part picture goes (pictures.mjs).
+export function unit({ x, y, w = 26, h = 16, tag = null, name = null, caption = null, ports = {}, glyph = null, kind = "package.unit" }) {
   checkEquipmentTag(tag);
   const x0 = x - w / 2;
   const y0 = y - h / 2;
@@ -586,7 +587,7 @@ export function unit({ x, y, w = 26, h = 16, tag = null, name = null, caption = 
     return [x0 + w * t, y0 + h, DOWN];
   };
   for (const [name0, [side, t]] of Object.entries(ports)) resolved[name0] = at(side, t);
-  return symbol({ kind: "package.unit", tag, label: name, box: [x0, y0, x0 + w, y0 + h], ports: resolved, sidePort: at, body: parts });
+  return symbol({ kind, tag, label: name, box: [x0, y0, x0 + w, y0 + h], ports: resolved, sidePort: at, body: parts });
 }
 
 // ---------------------------------------------------------------- inline items

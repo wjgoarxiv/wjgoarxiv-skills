@@ -111,7 +111,9 @@ export function bundlePlugin() {
   const { families, files } = planBundle();
   const all = manifest(BUNDLE);
   const licenses = [...new Set(families.flatMap((f) => manifest(f).license.split(' AND ')))];
-  const kept = [...files].filter(([p]) => !APP_LEAVES_OUT.some((id) => p.startsWith(`skills/${id}/`)));
+  // A family whose every skill is left out sends nothing, its shared lib included.
+  const sends = new Set([...files].filter(([p]) => /^skills\/[^/]+\/SKILL\.md$/u.test(p) && !APP_LEAVES_OUT.includes(p.split('/')[1])).map(([, f]) => f));
+  const kept = [...files].filter(([p, f]) => sends.has(f) && !APP_LEAVES_OUT.some((id) => p.startsWith(`skills/${id}/`)));
   const tree = new Map(kept.map(([p, f]) => [p, join(root, 'plugins', f, p)]));
   const extras = git(['ls-files', '-z', BUNDLE_EXTRAS]).split('\0').filter(Boolean);
   for (const p of extras) tree.set(p.slice(BUNDLE_EXTRAS.length + 1), join(root, p));

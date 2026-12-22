@@ -61,4 +61,6 @@ test('the app bundle leaves out the skills the app sandbox cannot run, and keeps
     assert.ok(![...files.keys()].some((p) => p.startsWith(`skills/${id}/`)), `${id} is not in the app bundle`);
   }
   for (const id of ['ui-direction', 'design-critique', 'lit-typographic-motion', 'readme-studio']) assert.ok(ids.has(id), `${id} stays`);
+  const from3d = [...files.values()].filter((src) => src.includes('/plugins/3dscenes/'));
+  assert.deepEqual(from3d, [], 'a family with no skill in the bundle leaves its shared files out too');
 });

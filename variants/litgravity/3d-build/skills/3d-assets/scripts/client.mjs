@@ -3,7 +3,7 @@
 // body chunks, and waits out one 429 when the server says how long. It never fetches website pages.
 import { readFileSync } from 'node:fs';
 
-const PLUGIN = JSON.parse(readFileSync(new URL('../../../lib/edition.json', import.meta.url), 'utf8'));
+const PLUGIN = JSON.parse(readFileSync(new URL('../../../.claude-plugin/plugin.json', import.meta.url), 'utf8'));
 export const USER_AGENT = `3dscenes/${PLUGIN.version} (+https://github.com/wjgoarxiv/wjgoarxiv-skills)`;
 
 // Host -> paths that are API calls or API-issued file links. Anything else is refused.

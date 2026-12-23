@@ -1,6 +1,6 @@
 ---
 name: 3d-review
-description: Checks a 3D scene or render without changing it - a frame gate (black frames, bands, low contrast, framing), numeric audits of size, layout relations, contact, exposure, camera, lights and materials, a written critique with evidence in every row, a fix ledger that must close before a final, reference matching by measured patches, attributing a look problem to its layer, and a blind mode for hosts that cannot show images. Use when someone asks to review, check, critique or QA a 3D render or .blend scene, compare a render with a reference photo, or says 렌더 검수, 3D 리뷰, 레퍼런스랑 비교. Not for making or editing anything (3d-build, 3d-lookdev, 3d-web), checking a web page's layout (frontend-ui-ux), or reviewing a video file (lit-typographic-motion).
+description: Checks a 3D scene or render without changing it - a frame gate (black frames, bands, low contrast, framing), numeric audits of size, layout relations, contact, exposure, camera, lights and materials, a written critique with evidence in every row, a fix ledger that must close before a final, reference matching by measured patches, attributing a look problem to its layer, and a blind mode for hosts that cannot show images. Use when someone asks to review, check, critique or QA a 3D render or .blend scene, compare a render with a reference photo, or says 렌더 검수, 3D 리뷰, 레퍼런스랑 비교. Not for making or editing anything (3d-build, 3d-lookdev, 3d-web), checking a web page's layout (design), or reviewing a video file (video-covers).
 ---
 
 # 3d-review
@@ -9,7 +9,7 @@ Reads and measures a 3D scene or render; never edits it. Review jobs run without
 launcher saves nothing. The result is a critique file and a fix list that 3d-build and 3d-lookdev work through, and a
 final may only ship from a version whose critique is all pass.
 
-`P` below is this skill's top folder (two levels up from this file).
+`P` below is this plugin's folder (two levels up from this file).
 
 ## Gate order
 

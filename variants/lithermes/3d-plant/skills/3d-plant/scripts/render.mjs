@@ -6,7 +6,6 @@
 //   render.mjs <export dir> --out <dir> [--assembly <dir>] [--plant plant.json] [--shots hero,operator,macro]
 //              [--size 1600x1067] [--samples 128] [--tier draft|final] [--macro <tag>] [--exposure -0.25]
 //              [--dry-run] [--no-fetch] [--gate] [--scene plant_v1.blend]
-//   render.mjs <export dir> --out <pictures dir> --cutouts [--assembly <dir>] [--only R-101,I3] [--samples 128]
 //
 // <export dir> is what export.mjs wrote (manifest.json and the glTF). --assembly is the folder route.mjs wrote (assembly.json,
 // plan.json; plant.json is looked for there, in the export folder and beside the assembly folder); it defaults to the export folder when that holds assembly.json. HDRIs and the floor
@@ -14,13 +13,12 @@
 // what the cache holds and falls back to plain colours. --dry-run builds the whole scene, writes plant_report.json (materials
 // per manifest role, every text object, bands, cameras) and renders nothing. --gate runs 3d-review's frame gate and exposure
 // check on every render and fails when either does. --scene also saves the built scene (never over an existing file), for a
-// camera move or another shot through 3d-lookdev; with --dry-run it is saved without rendering. --cutouts renders each tagged
-// part, valve and instrument alone on a transparent ground instead of the shots, with parts.json saying where its ports are: the
-// pictures lit-schematic's pictures.mjs puts on the lines of the P&ID. Lines the drawing marks as a hose are dressed as hoses.
+// camera move or another shot through 3d-lookdev; with --dry-run it is saved without rendering. Lines the drawing marks as a hose
+// are dressed as hoses.
 //
 // Writes into --out: <shot>.png, plant_report.json and runs/<run>/ (the launcher's log and receipt).
 // Exit codes: 0 ok, 2 usage or unreadable input, 3 job error, 4 timeout, 5 a render check or gate failed.
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { dirname, join, resolve } from 'node:path';
@@ -123,7 +121,6 @@ export function readPlate(png, px, tag) {
 export async function renderPlant(exportDir, out, o = {}) {
   const log = o.log ?? console.log;
   const inputs = resolveInputs(exportDir, o);
-  if (o.cutouts && !inputs.plan) throw Object.assign(new Error('--cutouts needs plan.json beside assembly.json: pass the folder route.mjs wrote with --assembly'), { code: EXIT.usage });
   const outDir = resolve(out);
   mkdirSync(outDir, { recursive: true });
   const shots = (o.shots ?? SHOTS).filter(Boolean);
@@ -134,7 +131,6 @@ export async function renderPlant(exportDir, out, o = {}) {
   const args = {
     glb: inputs.glb, assembly: inputs.assembly, plan: inputs.plan, plant: inputs.plant, shots, size: [w, h], assets,
     dry_run: !!o.dryRun, ...(o.samples ? { samples: Number(o.samples) } : {}), ...(o.macro ? { macro: o.macro } : {}),
-    ...(o.cutouts ? { cutouts: { ...(o.only ? { only: o.only } : {}) } } : {}),
     ...(o.exposure !== undefined ? { exposure: Number(o.exposure) } : {}), ...(o.bands ? { bands: o.bands } : {}),
   };
   const r = await runJob({ job: JOB, in: 'none', out: o.scene ? resolve(o.scene) : outDir, slug: 'plant-render', tier: o.tier ?? 'draft', timeout: String(o.timeout ?? 1800), args: JSON.stringify(args) }, { blender: o.blender, log });
@@ -145,9 +141,7 @@ export async function renderPlant(exportDir, out, o = {}) {
     copyFileSync(reportSrc, join(outDir, 'plant_report.json'));
     result.report = JSON.parse(readFileSync(reportSrc, 'utf8'));
   }
-  const pictures = join(r.runDir, 'cutouts');
-  if (o.cutouts && existsSync(pictures)) for (const f of readdirSync(pictures)) copyFileSync(join(pictures, f), join(outDir, f));
-  for (const s of o.dryRun || o.cutouts ? [] : shots) {
+  for (const s of o.dryRun ? [] : shots) {
     const src = join(r.runDir, `${s}.png`);
     if (!existsSync(src)) continue;
     copyFileSync(src, join(outDir, `${s}.png`));
@@ -179,7 +173,7 @@ function summary(r, log) {
 
 export async function main(argv) {
   const opts = { positional: [] };
-  const flags = new Set(['--dry-run', '--no-fetch', '--gate', '--cutouts']);
+  const flags = new Set(['--dry-run', '--no-fetch', '--gate']);
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (flags.has(a)) opts[a.slice(2).replace(/-([a-z])/gu, (_, c) => c.toUpperCase())] = true;
@@ -187,16 +181,15 @@ export async function main(argv) {
     else opts.positional.push(a);
   }
   if (!opts.positional[0] || !opts.out) {
-    console.error('usage: render.mjs <export dir> --out <dir> [--assembly <dir>] [--plant plant.json] [--shots hero,operator,macro] [--size 1600x1067] [--samples n] [--tier draft|final] [--macro <tag>] [--exposure -0.25] [--dry-run] [--no-fetch] [--gate] [--scene plant_v1.blend] | --cutouts [--only <id,id>]');
+    console.error('usage: render.mjs <export dir> --out <dir> [--assembly <dir>] [--plant plant.json] [--shots hero,operator,macro] [--size 1600x1067] [--samples n] [--tier draft|final] [--macro <tag>] [--exposure -0.25] [--dry-run] [--no-fetch] [--gate] [--scene plant_v1.blend]');
     return EXIT.usage;
   }
   try {
     const r = await renderPlant(opts.positional[0], opts.out, {
       assembly: opts.assembly, plant: opts.plant, shots: opts.shots?.split(','), size: opts.size, samples: opts.samples, tier: opts.tier, macro: opts.macro,
-      exposure: opts.exposure, dryRun: !!opts.dryRun, fetch: !opts.noFetch, gate: !!opts.gate, scene: opts.scene, timeout: opts.timeout, cutouts: !!opts.cutouts, only: opts.only?.split(','),
+      exposure: opts.exposure, dryRun: !!opts.dryRun, fetch: !opts.noFetch, gate: !!opts.gate, scene: opts.scene, timeout: opts.timeout,
     });
     summary(r, console.log);
-    if (opts.cutouts && r.code === EXIT.ok) console.log(`cutouts: part pictures and parts.json in ${resolve(opts.out)}`);
     for (const [s, f] of Object.entries(r.files)) console.log(`render: ${s} ${f}`);
     r.gate.forEach((l) => console.log(l));
     return r.code;

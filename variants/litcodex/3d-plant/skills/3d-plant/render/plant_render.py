@@ -12,8 +12,7 @@ assembly.json and the plant graph plant.json, then:
   5. places the hero, operator and macro cameras and renders each, or with "dry_run" stops after writing the report.
 
 args (JSON): glb, assembly, plant, shots ["hero","operator","macro"], size [w, h], samples, exposure, dry_run, macro (tag),
-plan (plan.json, applies each part's `at` and `rotZ` when the glTF is unplaced), bands {FLUID: [[r,g,b], "why"]}, assets {hdri, studio, sky, floor and wall {diffuse, rough, normal}, hdri_rotation}, hero {az, el}, cutouts {px [equipment, other],
-only [ids]} (part pictures for the drawing instead of the shots: plant_cutouts.py).
+plan (plan.json, applies each part's `at` and `rotZ` when the glTF is unplaced), bands {FLUID: [[r,g,b], "why"]}, assets {hdri, studio, sky, floor and wall {diffuse, rough, normal}, hdri_rotation}, hero {az, el}.
 Writes plant_report.json (frame check, material counts per manifest word, every text object, bands, cameras).
 """
 import fcntl
@@ -27,7 +26,6 @@ from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Vector
 
 import industrial
-import plant_cutouts
 import plant_room
 import plant_scene as ps
 from budget import apply_budget, line
@@ -68,7 +66,6 @@ lines_graph = {ln["id"]: ln for ln in graph.get("lines", [])}
 
 coll_hoses = ps.new_collection("Hoses")
 meshes, hosed = ps.hoses(meshes, assembly, lines_graph, coll_hoses)
-full = assembly
 assembly = {**assembly, "lines": {k: v for k, v in assembly["lines"].items() if k not in hosed}}   # a hose carries no stencil and no band
 
 coll_plates = ps.new_collection("Plates")
@@ -159,12 +156,7 @@ else:
         budget = apply_budget(scene, tier, {"samples": int(args["samples"])} if args.get("samples") else {})
         ctx.check("budget", "pass", line(budget))  # noqa: F821
         ctx.check("look", "pass", f"look: {scene.view_settings.view_transform} / {scene.view_settings.look} · exposure {scene.view_settings.exposure:+.2f}")  # noqa: F821
-        if "cutouts" in args:
-            t = time.time()
-            cut = args["cutouts"]
-            made = plant_cutouts.cut(scene, full, graph, load(args["plan"]), os.path.join(ctx.run_dir, "cutouts"), tuple(cut.get("px") or (1200, 520)), cut.get("only"))  # noqa: F821
-            ctx.check("cutouts", "pass" if made else "fail", f"cutouts: {len(made)} part pictures · samples {scene.cycles.samples} · {time.time() - t:.0f} s")  # noqa: F821
-        for shot in [] if "cutouts" in args else args.get("shots", ["hero", "operator", "macro"]):
+        for shot in args.get("shots", ["hero", "operator", "macro"]):
             cam = cams.get(shot)
             if cam is None:
                 ctx.check(f"render-{shot}", "fail", f"render: no camera for {shot}")  # noqa: F821

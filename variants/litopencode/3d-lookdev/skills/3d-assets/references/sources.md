@@ -27,4 +27,4 @@ Notes:
   decides whether it may be used in the brief's mode, and credits name the original author and model page.
 - Fab and Quixel Megascans forbid automated access: never scripted.
 - CC0 kits that are good to point users to for manual download: Kenney (kenney.nl), Quaternius (quaternius.com),
-  KayKit (kaylousberg.com). The skill does not download them.
+  KayKit (kaylousberg.com). The plugin does not download them.

@@ -33,14 +33,14 @@ npx @litfamily/litcodex extensions install lit-pptx
 npx @litfamily/litcodex extensions list
 ```
 
-첫 세 줄 가운데 하나를 고릅니다. 위에서부터 열 개 전부, 패밀리 하나, 스킬 하나입니다. 마지막 줄은 설치된 것을 보여
+첫 세 줄 가운데 하나를 고릅니다. 위에서부터 17개 전부, 패밀리 하나, 스킬 하나입니다. 마지막 줄은 설치된 것을 보여
 줍니다. 스크립트에서는 `--yes`를 붙이면 묻지 않습니다. 할 일만 보여 주고 묻지 않은 채 끝난다면 제품이 예전 버전이니,
 제품을 업데이트하거나 `--yes`를 붙이세요. 2026-12-19에 임시 홈 폴더에서 일곱 제품 모두 `y` 한 번으로 `lit-pptx`가
 설치되는 것을 확인했습니다.
 제품이 받아 둔 저장소 대신 내 클론에서 설치하려면 `--from <path to your wjgoarxiv-skills clone>`을 붙입니다. Claude
-전용 스킬 여섯 개(`ui-direction`, `design-critique`, `video`, `lit-strobe-reel`, `agentvfx`, `video-review`)는 이 열 개에 들어 있지
-않고, Claude Code에서는 각자의 패밀리 플러그인과 함께 설치됩니다. `3d-*` 스킬 일곱 개도 아직 제품 목록에 없으니,
-[하네스별 참고](#하네스별-참고)의 명령으로 폴더를 직접 복사하세요. 업데이트와 제거는
+전용 스킬 여섯 개(`ui-direction`, `design-critique`, `video`, `lit-strobe-reel`, `agentvfx`, `video-review`)는 이 17개에 들어 있지
+않고, Claude Code에서는 각자의 패밀리 플러그인과 함께 설치됩니다. `3d-*` 스킬 일곱 개는 2026-12-23에
+나온 제품 버전부터 들어 있습니다. 목록에 보이지 않으면 제품을 먼저 업데이트하세요. 업데이트와 제거는
 [업데이트와 제거](#업데이트와-제거)에 있습니다.
 
 ## 빠른 시작

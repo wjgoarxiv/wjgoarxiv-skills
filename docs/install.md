@@ -34,14 +34,14 @@ npx @litfamily/litcodex extensions install lit-pptx
 npx @litfamily/litcodex extensions list
 ```
 
-Pick one of the first three: all ten skills, one family or one skill. The last line lists what is installed. In a
+Pick one of the first three: all 17 skills, one family or one skill. The last line lists what is installed. In a
 script, add `--yes` to skip the question. If the command prints its plan and stops without asking, your product is an
 older version: update it, or add `--yes`. One `y` installed `lit-pptx` through each of the seven products in a
 throwaway home folder on 2026-12-19. Add `--from <path to your wjgoarxiv-skills clone>` to install from your own clone
 instead of the product's.
 The six Claude-only skills (`ui-direction`, `design-critique`, `video`, `lit-strobe-reel`, `agentvfx`, `video-review`) are not among
-the ten; on Claude Code they come with their family plugin. The seven `3d-*` skills are not in the products' list yet
-either: copy their folder with the lines under [Per-harness notes](#per-harness-notes). Updating and removing are under
+the 17; on Claude Code they come with their family plugin. The seven `3d-*` skills are among them since the product
+releases of 2026-12-23; if your product does not list them, update it first. Updating and removing are under
 [Update and remove](#update-and-remove).
 
 ## Quick start

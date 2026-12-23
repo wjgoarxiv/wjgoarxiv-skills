@@ -13,7 +13,7 @@ A P&ID is an operating document: an operator, a reviewer in a HAZOP and a commis
 8. Relief and venting
 9. Legend, header, notes and title block
 10. Faults that reviewers catch
-11. Part pictures
+11. Part outlines
 
 ## 1. Before drawing
 
@@ -103,16 +103,16 @@ Every vessel that can be over-pressured (by a gas supply, a booster, heat input,
 | A dense corner where labels overlap | Spread the equipment; never shrink text under 2.0 mm. |
 | The legend shows symbols not on the sheet | The kit builds the legend from the drawing; a hand-written legend drifts. |
 
-## 11. Part pictures
+## 11. Part outlines
 
-A sheet of symbols tells an engineer what is connected; it does not let a reader see the plant. The delivered P&ID therefore shows the hardware: each vessel, machine, valve and field instrument is a picture of the real part, on the same line, with the same tag. What has no body stays as it is: instrument bubbles, signals, shared-display functions, terminals, line numbers.
+This section applies when the user picked real shapes over ISA symbols (the `Style` question). Each vessel, machine, valve and field instrument is then the true orthographic projection of the real part, on the same line, with the same tag, in black line work with its hidden lines removed. What has no body stays as it is: instrument bubbles, signals, shared-display functions, terminals, line numbers. A shaded or rendered part does not belong on a P&ID.
 
-The pictures come from a model of this drawing, so a valve on the sheet is the valve in the model. The `3d-plant` skill writes them, when installed; a folder of cut-out photographs in the same format works too (the header of `scripts/pictures.mjs` gives it).
+The outlines come from a model of this drawing, so a valve on the sheet is the valve in the model. The `3d-plant` skill writes them, when installed, as `outlines.json`; the header of `scripts/outlines.mjs` gives the format. The front view (x, z) is the default; choose the top view (x, y) for a part that is only recognisable from above.
 
-1. **Draw** the P&ID with room for pictures: A2 for more than a handful of equipment items, 30 mm of straight line per valve, valves on horizontal runs where there is a choice. Draw each piece of equipment as a box that carries its kind, `S.unit({ kind: "vessel.tank", w, h, tag, name, ports })`, with the ports named as `3d-plant` knows them (`suction`, `discharge`, `tube-in`, `shell-out`, `top`, `bottom`, `left@0.3`). Give sizes in the header lines (`DN 1600 x 2500 mm`). Mark a rubber hose with `hose: true` on its line. QA must pass.
-2. **Build the model** with `3d-plant` from the SVG and let it render the part pictures (its `references/apparatus.md` and `SKILL.md` give the commands).
-3. **Fit the boxes.** `node "$SKILL_ROOT/scripts/pictures.mjs" drawing.svg --parts <pictures> --sizes` prints the box and port places each equipment picture wants. Put them into the build script, so every line ends on its nozzle, and draw again. The model need not be rebuilt when only boxes and ports moved on the sheet.
-4. **Place.** `node "$SKILL_ROOT/scripts/pictures.mjs" drawing.svg --parts <pictures> --out pictured.svg`. It names every symbol it kept, every picture it had to shrink or enlarge, and warns when a line misses its port or a label has no clear place (exit 1). Fix those in the build script: more room, a moved tag, a longer run.
-5. **Check and look.** `qa.mjs pictured.svg` must print `QA PASS`; then render it and read it. Look for a line that stops short of its nozzle, a tag nearer to its neighbour than to its own part, a picture too small to recognise, and a legend row whose picture does not match.
+1. **Draw** the P&ID with room for the parts: A2 for more than a handful of equipment items, 30 mm of straight line per valve, valves on horizontal runs where there is a choice. Draw each piece of equipment as a box that carries its kind, `S.unit({ kind: "vessel.tank", w, h, tag, name, ports })`, with the ports named as `3d-plant` knows them (`suction`, `discharge`, `tube-in`, `shell-out`, `top`, `bottom`, `left@0.3`). Give sizes in the header lines (`DN 1600 x 2500 mm`). Mark a rubber hose with `hose: true` on its line. QA must pass.
+2. **Build the model** with `3d-plant` from the SVG and let it write the part outlines (steps 1 to 8 of its `SKILL.md` give the commands). This needs its CAD kernel, not Blender.
+3. **Fit the boxes.** `node "$SKILL_ROOT/scripts/outlines.mjs" drawing.svg --parts <outlines> --sizes` prints the box and port places each equipment outline wants. Put them into the build script, so every line ends on its nozzle, and draw again. The model need not be rebuilt when only boxes and ports moved on the sheet.
+4. **Place.** `node "$SKILL_ROOT/scripts/outlines.mjs" drawing.svg --parts <outlines> --out outlined.svg`. It names every symbol it kept, every part it had to shrink or enlarge, and warns when a line misses its port or a label has no clear place (exit 1). Fix those in the build script: more room, a moved tag, a longer run.
+5. **Check and look.** `qa.mjs outlined.svg` must print `QA PASS`; then render it and read it. Look for a line that stops short of its nozzle, a tag nearer to its neighbour than to its own part, a part too small to recognise, lines so dense that they fill up, and a legend row whose shape does not match.
 
-Say in the notes that the pictures are renders of the model, each at its own scale. Valves share one scale; a gauge or relief valve that would be too small to recognise is drawn larger, and the tool says so.
+Say in the notes that the shapes are projections of the model, each at its own scale. Valves share one scale; a gauge or relief valve that would be too small to recognise is drawn larger, and the tool says so.

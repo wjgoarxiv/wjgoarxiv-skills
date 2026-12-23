@@ -1,31 +1,36 @@
 #!/usr/bin/env node
-// Puts part pictures on a finished P&ID in place of the symbols, so the drawing shows the hardware it is about.
+// Draws the real shape of each part on a finished P&ID in place of its symbol: flat projections in black line work.
 //
-//   node pictures.mjs drawing.svg --parts <dir> --out pictured.svg [--scale 0.2]
-//   node pictures.mjs drawing.svg --parts <dir> --sizes      the box and port places each equipment picture wants
+//   node outlines.mjs drawing.svg --parts <dir> --out outlined.svg [--scale 0.2]
+//   node outlines.mjs drawing.svg --parts <dir> --sizes      the box and port places each equipment outline wants
 //
-// <dir> holds parts.json (schema lit.part-pictures.v1) and one transparent PNG per part. Each entry gives file, px [w, h],
-// mm [w, h] (the picture's size in the real world), role (equipment, inline, instrument), kind (the symbol's data-sym), ports
-// {name: [x, y]} as fractions from the picture's top left and, for a valve or instrument, `axis`, its point on the line.
-// 3d-plant writes such a folder (render.mjs --cutouts); photographs with the background removed do as well.
+// <dir> holds outlines.json (schema lit.part-outlines.v1), which 3d-plant writes from its CAD model (its scripts/outlines.mjs).
+// Each part gives mm [w, h] (its size in the real world), silhouette (closed rings), outer and inner (polylines: the edges on the
+// silhouette and the ones inside it), all in real mm from the top left with y down, role (equipment, inline, instrument), kind (the
+// symbol's data-sym), ports {name: [x, y]} as fractions of mm and, for a valve or instrument, `axis`, its point on the line.
 //
-// A tagged symbol takes the picture filed under its tag. An untagged one takes the next untagged picture of its kind, in order.
+// A tagged symbol takes the outline filed under its tag. An untagged one takes the next untagged outline of its kind, in order.
 // Lines, tags, numbers, signals and every data-* attribute stay, so qa.mjs and any reader of the drawing see the same P&ID.
-// A symbol with no picture stays a symbol and is named in the output. Exit: 0 done, 1 something has no clear place, 2 usage.
+// A symbol with no outline stays a symbol and is named in the output. Exit: 0 done, 1 something has no clear place, 2 usage.
 
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { boxesOverlap, contains, dist, grow, insideLength, segmentsOf, simplify } from "./lib/geom.mjs";
-import { pngRows } from "./lib/png.mjs";
 import { collect, parseTransform, pathPolylines } from "./lib/qa-core.mjs";
 import { attrs, n, pathOf, textBox } from "./lib/svg.mjs";
 
-export const SCHEMA = "lit.part-pictures.v1";
-const VALVE_LENGTH = 20;   // sheet mm the usual valve picture is long
+export const SCHEMA = "lit.part-outlines.v1";
+const INK = "#000000";
+const PAPER = "#ffffff";
+const EDGE = 0.35;         // sheet mm: the line round a part
+const DETAIL = 0.18;       // and the lines inside it
+const SHORTEST = 0.4;      // an inner line shorter than this on the sheet is a speck
+const APART = 0.3;         // and one that runs this close to another only thickens it
+const VALVE_LENGTH = 20;   // sheet mm the usual valve is long
 const VALVE_HEIGHT = 24;   // and at most this tall
 const SMALLEST = 13;       // a small part (a gauge, a relief valve) is shown at least this long or tall
-const HOSE = { width: 2.3, bend: 7 };
+const HOSE = { width: 1.8 + EDGE, bend: 7 };   // two lines 1.8 mm apart
 const SHAPES = new Set(["path", "line", "polyline", "polygon", "circle", "rect", "ellipse"]);
 const PAIRS = [["a", "b"], ["inlet", "outlet"]];
 
@@ -51,25 +56,25 @@ function readPorts(text) {
   return out;
 }
 
-// ------------------------------------------------------------------ pictures
+// ------------------------------------------------------------------ outlines
 
 export function readParts(dir) {
-  const data = JSON.parse(readFileSync(join(dir, "parts.json"), "utf8"));
-  if (data.schema !== SCHEMA) throw new Error(`${join(dir, "parts.json")}: schema must be ${SCHEMA}`);
-  const parts = new Map();
-  for (const [id, p] of Object.entries(data.parts)) {
-    const png = readFileSync(join(dir, p.file));
-    let solid = null;
-    for (const { y, row, width, height, channels } of pngRows(png)) {
-      solid ??= { width, height, on: new Uint8Array(width * height) };
-      for (let x = 0; x < width; x++) solid.on[y * width + x] = channels === 4 ? (row[x * 4 + 3] > 128 ? 1 : 0) : 1;
-    }
-    parts.set(id, { id, ...p, png, solid });
-  }
-  return parts;
+  const file = join(dir, "outlines.json");
+  const data = JSON.parse(readFileSync(file, "utf8"));
+  if (data.schema !== SCHEMA) throw new Error(`${file}: schema must be ${SCHEMA}`);
+  return new Map(Object.entries(data.parts).map(([id, p]) => [id, { id, ...p }]));
 }
 
-// Where a picture stands: its point `anchor` (fractions) on the sheet point `at`, w x h mm, turned and mirrored.
+const inRings = ([x, y], rings) => {
+  let inside = false;
+  for (const ring of rings) for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [[ax, ay], [bx, by]] = [ring[i], ring[j]];
+    if ((ay > y) !== (by > y) && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) inside = !inside;
+  }
+  return inside;
+};
+
+// Where an outline stands: its point `anchor` (fractions) on the sheet point `at`, w x h mm, turned and mirrored.
 function place(part, { at, anchor, w, h, turn = 0, mirror = false }) {
   const r = (turn * Math.PI) / 180;
   const [cos, sin, m] = [Math.round(Math.cos(r)), Math.round(Math.sin(r)), mirror ? -1 : 1];
@@ -81,18 +86,56 @@ function place(part, { at, anchor, w, h, turn = 0, mirror = false }) {
     const [dx, dy] = [x - at[0], y - at[1]];
     const u = ((dx * cos + dy * sin) * m) / w + anchor[0];
     const v = (-dx * sin + dy * cos) / h + anchor[1];
-    if (u < 0 || v < 0 || u >= 1 || v >= 1) return false;
-    return part.solid.on[Math.floor(v * part.solid.height) * part.solid.width + Math.floor(u * part.solid.width)] === 1;
+    return inRings([u * part.mm[0], v * part.mm[1]], part.silhouette);
   };
   const corners = [[0, 0], [1, 0], [1, 1], [0, 1]].map(toSheet);
   const [xs, ys] = [corners.map((c) => c[0]), corners.map((c) => c[1])];
-  return {
-    part, toSheet, covers, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)],
-    transform: `translate(${at.map(n).join(" ")})${turn ? ` rotate(${turn})` : ""} scale(${(w * m).toFixed(4)} ${h.toFixed(4)}) translate(${(-anchor[0]).toFixed(5)} ${(-anchor[1]).toFixed(5)})`,
-  };
+  return { part, toSheet, covers, box: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] };
 }
 
-// The first solid point of a picture met from `from` along `dir`, or null.
+// The inner lines a reader can tell apart at this size, longest first: no specks, none lying along a line already drawn.
+function readable(inner, outer, unit) {
+  const gap = APART * unit;
+  const cells = new Map();
+  const cell = ([x, y]) => [Math.floor(x / gap), Math.floor(y / gap)];
+  const samples = (line) => segmentsOf(line).flatMap(([a, b]) => {
+    const steps = Math.max(1, Math.ceil(dist(a, b) / (gap / 2)));
+    return Array.from({ length: steps }, (_, i) => [a[0] + ((b[0] - a[0]) * (i + 0.5)) / steps, a[1] + ((b[1] - a[1]) * (i + 0.5)) / steps]);
+  });
+  const draw = (points) => { for (const p of points) { const k = cell(p).join(); cells.set(k, [...(cells.get(k) ?? []), p]); } };
+  const taken = (p) => {
+    const [i, j] = cell(p);
+    for (let a = i - 1; a <= i + 1; a++) for (let b = j - 1; b <= j + 1; b++) if ((cells.get(`${a},${b}`) ?? []).some((q) => dist(p, q) < gap)) return true;
+    return false;
+  };
+  for (const line of outer) draw(samples(line));
+  const length = (line) => segmentsOf(line).reduce((t, [a, b]) => t + dist(a, b), 0);
+  return inner.map((line) => ({ line, long: length(line) })).filter(({ long }) => long >= SHORTEST * unit).sort((a, b) => b.long - a.long).filter(({ line }) => {
+    const points = samples(line);
+    if (points.filter(taken).length > 0.7 * points.length) return false;
+    draw(points);
+    return true;
+  }).map(({ line }) => line);
+}
+
+// A placed part as line work. `unit` is the length of one sheet mm where it is drawn (a legend glyph sits in a scaled group); `edge`
+// is the weight of the line round it.
+function lineWork(spot, unit = 1, edge = EDGE) {
+  const [w, h] = spot.part.mm;
+  const onSheet = (lines) => lines.map((line) => line.map(([x, y]) => spot.toSheet([x / w, y / h])));
+  const outer = onSheet(spot.part.outer);
+  const inner = readable(onSheet(spot.part.inner), outer, unit);
+  const paths = (lines, closed) => lines.map((line) => pathOf(line, closed)).join("");
+  return [
+    node("path", { fill: PAPER, "fill-rule": "evenodd", d: paths(onSheet(spot.part.silhouette), true) }),
+    ...(inner.length ? [node("path", { stroke: INK, "stroke-width": DETAIL * unit, d: paths(inner) })] : []),
+    node("path", { stroke: INK, "stroke-width": edge * unit, d: paths(outer) }),
+  ];
+}
+const PEN = { fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round" };
+const drawn = (spot) => node("g", { "data-outline-of": spot.part.id, ...PEN }, lineWork(spot));
+
+// The first solid point of an outline met from `from` along `dir`, or null.
 function firstSolid(spot, from, dir, reach) {
   for (let s = 0; s <= reach; s += 0.1) {
     const p = [from[0] + dir[0] * s, from[1] + dir[1] * s];
@@ -105,22 +148,21 @@ const crosses = ([a, b], box) => insideLength(a, b, box) > 0.05;
 
 // ------------------------------------------------------------------ the drawing
 
-export function pictureDrawing(svg, parts, { scale = null } = {}) {
+export function outlineDrawing(svg, parts, { scale = null } = {}) {
   const view = collect(svg);
   const { root } = view;
   const warnings = [];
-  const under = node("g", { "data-picture-leads": "1", fill: "none", stroke: "#000000" });
-  const over = node("g", { "data-pictures": "1" });
-  const defs = node("defs", {});
+  const under = node("g", { "data-outline-leads": "1", fill: "none", stroke: INK });
+  const over = node("g", { "data-outlines": "1" });
 
-  // Which picture belongs to which symbol.
+  // Which outline belongs to which symbol.
   const tags = new Set(view.symbols.map((s) => s.tag).filter(Boolean));
   const spare = new Map();
   for (const p of [...parts.values()].filter((p) => !tags.has(p.id)).sort((a, b) => a.id.localeCompare(b.id, "en", { numeric: true }))) spare.set(p.kind, [...(spare.get(p.kind) ?? []), p]);
   const symbols = view.symbols.filter((s) => s.boxes.length).map((s) => ({ ...s, ports: readPorts(s.node.attrs["data-ports"]), part: s.tag ? parts.get(s.tag) : spare.get(s.kind)?.shift() }));
   const without = symbols.filter((s) => !s.part);
 
-  // What a picture or label has to stay clear of.
+  // What an outline or label has to stay clear of.
   const placed = [];
   const lineEnds = new Map();
   for (const l of view.lines) lineEnds.set(l.id, [...(lineEnds.get(l.id) ?? []), l]);
@@ -140,31 +182,19 @@ export function pictureDrawing(svg, parts, { scale = null } = {}) {
   const viewBox = root.attrs.viewBox.split(/[\s,]+/u).map(Number);
   const canvasBox = [viewBox[0], viewBox[1], viewBox[0] + viewBox[2], viewBox[1] + viewBox[3]];
 
-  const art = new Map();
-  const show = (spot, id) => {
-    const p = spot.part;
-    const key = [...art.keys()].find((q) => q.kind === p.kind && p.role === "inline" && Math.abs(q.mm[0] - p.mm[0]) < 1 && Math.abs(q.mm[1] - p.mm[1]) < 1) ?? p;
-    if (!art.has(key)) {
-      art.set(key, `picture-${art.size + 1}`);
-      defs.children.push(node("image", { id: art.get(key), width: "1", height: "1", preserveAspectRatio: "none", href: `data:image/png;base64,${key.png.toString("base64")}` }));
-    }
-    const use = node("use", { href: `#${art.get(key)}`, "data-picture-of": id });
-    use.attrs.transform = spot.transform;
-    return use;
-  };
   const settle = (sym, spot) => {
     sym.done = true;
     sym.spot = spot;
     placed.push(spot);
     strip(sym.node, isSymbolArt);
-    over.children.push(show(spot, sym.part.id));
+    over.children.push(drawn(spot));
   };
   // A line carries on from the symbol's edge to the part itself, in the line's own weight and dash.
   const lead = (points, line) => under.children.push(node("path", { d: pathOf(points), "stroke-width": line?.node.attrs["stroke-width"] ?? "0.35", "stroke-dasharray": line?.node.attrs["stroke-dasharray"], "data-lead": "1" }));
   const lineAt = (p) => view.lines.find((l) => dist(l.points[0], p) < 0.6 || dist(l.points.at(-1), p) < 0.6);
-  const reach = new Map();   // hose end -> the way on to the picture's port
+  const reach = new Map();   // hose end -> the way on to the outline's port
 
-  // 1. Equipment fills its box; its lines run on to the ports in the picture.
+  // 1. Equipment fills its box; its lines run on to the ports in the outline.
   for (const sym of symbols.filter((s) => s.part?.role === "equipment")) {
     const box = sym.boxes[0];
     const [w0, h0] = [box[2] - box[0], box[3] - box[1]];
@@ -179,15 +209,15 @@ export function pictureDrawing(svg, parts, { scale = null } = {}) {
         const q = spot.toSheet(shown);
         const corner = port.dir[0] ? [q[0], port.at[1]] : [port.at[0], q[1]];
         const off = port.dir[0] ? Math.abs(q[1] - port.at[1]) : Math.abs(q[0] - port.at[0]);
-        const way = off < 0.05 ? [port.at, corner] : [port.at, corner, q];
-        if (line.node.attrs["data-hose"]) reach.set(`${line.id}@${port.at.map(n)}`, { way, k });
+        const way = off < 0.3 ? [port.at, corner] : [port.at, corner, q];
+        if (line.node.attrs["data-hose"]) reach.set(`${line.id}@${port.at.map(n)}`, way);
         else lead(way, line);
-        if (off > 1.5) warnings.push(`${sym.part.id}.${name}: the line meets the box ${n(off)} mm away from the port in the picture; set the box and ports from --sizes`);
+        if (off > 1.5) warnings.push(`${sym.part.id}.${name}: the line meets the box ${n(off)} mm away from the port in the outline; set the box and ports from --sizes`);
       } else {
         const inward = [-port.dir[0], -port.dir[1]];
         const hit = firstSolid(spot, port.at, inward, Math.max(w0, h0));
         if (hit) lead([port.at, hit], line);
-        else warnings.push(`${sym.part.id}.${name}: its line does not meet the picture; move the port along the box`);
+        else warnings.push(`${sym.part.id}.${name}: its line does not meet the outline; move the port along the box`);
       }
     }
   }
@@ -219,7 +249,7 @@ export function pictureDrawing(svg, parts, { scale = null } = {}) {
         const turns = Math.abs(a.dir[0]) > 0.5 ? [0] : side ? [side.dir[0] > 0 ? 90 : -90] : [90, -90];
         return turns.map((turn) => place(part, { at, anchor: part.axis, w, h, turn }));
       }
-      // The line turns here: the picture's inlet stands over the symbol's inlet and its outlet level with the symbol's outlet.
+      // The line turns here: the outline's inlet stands over the symbol's inlet and its outlet level with the symbol's outlet.
       const pin = part.ports[pair[0]] ?? [0, part.axis[1]];
       const pout = part.ports[pair[1]] ?? [1, part.axis[1]];
       const [flowX, flowY] = a.dir[1] ? [a.at[0], b.at[1]] : [b.at[0], a.at[1]];
@@ -235,7 +265,7 @@ export function pictureDrawing(svg, parts, { scale = null } = {}) {
     for (; !spot; k *= 0.94) {
       if (k < smallest) k = smallest;
       spot = pose(k).find((s) => clear(s, sym, own)) ?? null;
-      if (!spot && k === smallest) { spot = pose(k)[0]; warnings.push(`${part.id}: no clear room for its picture even at symbol size; move its neighbours`); break; }
+      if (!spot && k === smallest) { spot = pose(k)[0]; warnings.push(`${part.id}: no clear room for its outline even at symbol size; move its neighbours`); break; }
       if (spot) break;
     }
     noted(part, k, wanted);
@@ -254,11 +284,11 @@ export function pictureDrawing(svg, parts, { scale = null } = {}) {
     }
   }
 
-  // 3. A field instrument keeps its bubble; its picture stands on the tap end of its process connection.
+  // 3. A field instrument keeps its bubble; its outline stands on the tap end of its process connection.
   for (const sym of symbols.filter((s) => s.part?.role === "instrument")) {
     const { part, ports } = sym;
     const line = view.lines.find((l) => l.kind === "connection" && touches(l, ports));
-    if (!line) { warnings.push(`${part.id}: no process connection to stand its picture on; it stays a bubble`); continue; }
+    if (!line) { warnings.push(`${part.id}: no process connection to stand its outline on; it stays a bubble`); continue; }
     const atStart = Object.values(ports).some((p) => dist(p.at, line.points[0]) < 0.6);
     const way = atStart ? [...line.points].reverse() : line.points;
     const [tap, next] = way;
@@ -279,24 +309,21 @@ export function pictureDrawing(svg, parts, { scale = null } = {}) {
       }
       if (spot) break;
     }
-    if (!spot) { warnings.push(`${part.id}: no clear room on its connection for a picture; it stays a bubble`); continue; }
+    if (!spot) { warnings.push(`${part.id}: no clear room on its connection for an outline; it stays a bubble`); continue; }
     noted(part, k, wanted);
     placed.push(spot);
     sym.spot = spot;
-    over.children.push(show(spot, part.id));
+    over.children.push(drawn(spot));
   }
 
-  // 4. Hoses: a black tube over the line, bent where the line turns, clamped at both ends.
+  // 4. Hoses: a double line in place of the line, bent where the line turns, clamped at both ends.
   const hoses = [...lineEnds.values()].filter((ls) => ls[0].node.attrs["data-hose"]);
   for (const pieces of hoses) for (const piece of pieces) {
     const d = piece.node.attrs.d.replace(/A[^LMA]*?(-?[\d.]+)[ ,](-?[\d.]+)(?=[A-Z]|$)/gu, "L$1 $2");
     let pts = pathPolylines(d)[0].points;
     const first = reach.get(`${piece.id}@${pts[0].map(n)}`);
     const last = reach.get(`${piece.id}@${pts.at(-1).map(n)}`);
-    pts = simplify([...(first ? [...first.way].reverse() : []), ...pts, ...(last ? last.way : [])]);
-    const push = (p, q, k) => { const len = dist(p, q); const s = 24 * (k ?? 0); return [p[0] + ((p[0] - q[0]) / len) * s, p[1] + ((p[1] - q[1]) / len) * s]; };
-    pts[0] = push(pts[0], pts[1], first?.k);
-    pts[pts.length - 1] = push(pts.at(-1), pts.at(-2), last?.k);
+    pts = simplify([...(first ? [...first].reverse() : []), ...pts, ...(last ?? [])]);
     let path = `M${pts[0].map(n).join(" ")}`;
     for (let i = 1; i < pts.length - 1; i++) {
       const [u, v, z] = [pts[i - 1], pts[i], pts[i + 1]];
@@ -308,19 +335,19 @@ export function pictureDrawing(svg, parts, { scale = null } = {}) {
     path += `L${pts.at(-1).map(n).join(" ")}`;
     piece.node.attrs["stroke-opacity"] = "0";
     const tube = node("g", { "data-hose-of": piece.id, fill: "none", "stroke-linejoin": "round" });
-    for (const [stroke, width, off] of [["#17181a", HOSE.width, 0], ["#3c3e42", 0.9, -0.25], ["#85888d", 0.3, -0.45]]) tube.children.push(node("path", { d: path, stroke, "stroke-width": width, transform: off ? `translate(${off} ${off})` : undefined }));
+    for (const [stroke, width] of [[INK, HOSE.width], [PAPER, HOSE.width - 2 * EDGE]]) tube.children.push(node("path", { d: path, stroke, "stroke-width": width }));
     for (const [p, q] of [[pts[0], pts[1]], [pts.at(-1), pts.at(-2)]]) {
       const len = dist(p, q);
       const at = [p[0] + ((q[0] - p[0]) / len) * 1.8, p[1] + ((q[1] - p[1]) / len) * 1.8];
       const across = Math.abs(q[0] - p[0]) > Math.abs(q[1] - p[1]);
-      const [w, h] = across ? [1.6, HOSE.width + 0.6] : [HOSE.width + 0.6, 1.6];
-      tube.children.push(node("rect", { x: at[0] - w / 2, y: at[1] - h / 2, width: w, height: h, rx: "0.3", fill: "#c9ccd0", stroke: "#6f7378", "stroke-width": "0.18" }));
+      const [w, h] = across ? [1.4, HOSE.width + 0.6] : [HOSE.width + 0.6, 1.4];
+      tube.children.push(node("rect", { x: at[0] - w / 2, y: at[1] - h / 2, width: w, height: h, fill: PAPER, stroke: INK, "stroke-width": EDGE }));
     }
     over.children.push(tube);
   }
   const hoseIds = new Set(hoses.map((ls) => ls[0].id));
 
-  // 5. Flow arrows under a picture move along their line to open pipe; on a hose they turn white and lie on top.
+  // 5. Flow arrows under an outline move along their line to open pipe; on a hose they lie on top.
   const parents = new Map();
   walk(root, (el, parent) => parents.set(el, parent));
   const arrowNodes = [];
@@ -341,16 +368,15 @@ export function pictureDrawing(svg, parts, { scale = null } = {}) {
         el.attrs.d = pathOf([[at[0] + dx * 1.3, at[1] + dy * 1.3], [at[0] - dx * 1.3 - dy * 0.95, at[1] - dy * 1.3 + dx * 0.95], [at[0] - dx * 1.3 + dy * 0.95, at[1] - dy * 1.3 - dx * 0.95]], true);
         moved = true;
       }
-      if (!moved) { warnings.push(`${id}: its flow arrow lies under a picture and the line has no open run for it`); continue; }
+      if (!moved) { warnings.push(`${id}: its flow arrow lies under an outline and the line has no open run for it`); continue; }
     }
     if (hoseIds.has(id)) {
       parents.get(el).children = parents.get(el).children.filter((c) => c !== el);
-      el.attrs.fill = "#ffffff";
       over.children.push(el);
     }
   }
 
-  // 6. Labels a picture or hose now covers move to the nearest clear place beside their owner.
+  // 6. Labels an outline or hose now covers move to the nearest clear place beside their owner.
   const hoseBoxes = hoses.flatMap((ls) => ls.flatMap((l) => segmentsOf(l.points).map(([p, q]) => grow([Math.min(p[0], q[0]), Math.min(p[1], q[1]), Math.max(p[0], q[0]), Math.max(p[1], q[1])], HOSE.width / 2))));
   const covered = (box) => placed.some((q) => boxesOverlap(box, q.box)) || hoseBoxes.some((b) => boxesOverlap(box, b, 0.05));
   const fits = (box, self) => contains(canvasBox, box) && !covered(grow(box, 0.3)) && !symbols.some((s) => s.boxes.some((b) => boxesOverlap(grow(box, 0.3), b)))
@@ -359,7 +385,7 @@ export function pictureDrawing(svg, parts, { scale = null } = {}) {
     const b = textBox(c.x, c.y, text, size, c.anchor);
     return c.rotate ? [c.x + (b[1] - c.y), c.y - (b[2] - c.x), c.x + (b[3] - c.y), c.y - (b[0] - c.x)] : b;
   };
-  // A set pressure or fail position belongs beside its valve, so it always follows the picture.
+  // A set pressure or fail position belongs beside its valve, so it always follows the outline.
   const ownerOf = (t) => symbols.find((s) => s.id === t.node.attrs["data-for-sym"] || s.node === t.symbol);
   for (const t of labels.filter((t) => movable.has(t.label) && (covered(t.box) || ((t.label === "set" || t.label === "fail") && ownerOf(t)?.done)))) {
     const owner = ownerOf(t);
@@ -384,17 +410,17 @@ export function pictureDrawing(svg, parts, { scale = null } = {}) {
       }
     }
     const found = candidates.find((c) => fits(boxAt(c, t.content, t.size), t));
-    if (!found) { warnings.push(`"${t.content}" lies under a picture and has no clear place near it; move a neighbour`); continue; }
+    if (!found) { warnings.push(`"${t.content}" lies under an outline and has no clear place near it; move a neighbour`); continue; }
     Object.assign(t.node.attrs, { x: n(found.x), y: n(found.y), "text-anchor": found.anchor });
     if (found.rotate) t.node.attrs.transform = `rotate(${found.rotate} ${n(found.x)} ${n(found.y)})`;
     else delete t.node.attrs.transform;
     t.box = boxAt(found, t.content, t.size);
   }
 
-  // 7. The legend shows the same pictures.
+  // 7. The legend shows the same outlines, in thin lines at its small size. A packaged unit can be any machine: its row keeps the box.
   walk(root, (el) => {
     const kind = el.attrs["data-legend-glyph"];
-    const spot = kind && symbols.find((s) => s.kind === kind && s.done)?.spot;
+    const spot = kind && kind !== "package.unit" && symbols.find((s) => s.kind === kind && s.done)?.spot;
     if (spot) {
       const b = artBox(el);
       if (!b) return;
@@ -402,13 +428,15 @@ export function pictureDrawing(svg, parts, { scale = null } = {}) {
       let shown = 1;   // the glyph may sit in a group scaled down to its cell
       for (let up = el; up; up = parents.get(up)) if (up.attrs.transform) { const t = parseTransform(up.attrs.transform); shown *= Math.sqrt(Math.abs(t[0] * t[3] - t[1] * t[2])); }
       const k = Math.min(10 / spot.part.mm[0], Math.max(6.2, (b[3] - b[1]) * shown) / spot.part.mm[1]) / shown;
-      const use = show(place(spot.part, { at: [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], anchor: [0.5, 0.5], w: spot.part.mm[0] * k, h: spot.part.mm[1] * k }), kind);
-      delete use.attrs["data-picture-of"];
-      el.children.push(use);
+      const small = place(spot.part, { at: [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], anchor: [0.5, 0.5], w: spot.part.mm[0] * k, h: spot.part.mm[1] * k });
+      el.children.push(node("g", PEN, lineWork(small, 1 / shown, DETAIL)));
     }
     const line = el.attrs["data-legend-line"];
     if (line && hoses.length && view.lines.filter((l) => l.kind === line).every((l) => hoseIds.has(l.id))) {
-      Object.assign(el.attrs, { stroke: "#17181a", "stroke-width": n(HOSE.width) });
+      Object.assign(el.attrs, { stroke: INK, "stroke-width": n(HOSE.width) });
+      const { "data-legend-line": _, ...same } = el.attrs;
+      const row = parents.get(el).children;
+      row.splice(row.indexOf(el) + 1, 0, node(el.name, { ...same, stroke: PAPER, "stroke-width": HOSE.width - 2 * EDGE }));
       const text = parents.get(el)?.children.find((c) => c.attrs["data-label"] === "legend") ?? parents.get(parents.get(el))?.children.find((c) => c.attrs["data-label"] === "legend");
       if (text) text.text += ", hose";
     }
@@ -417,7 +445,6 @@ export function pictureDrawing(svg, parts, { scale = null } = {}) {
   const canvas = parents.get(view.symbols[0].node);
   canvas.children.unshift(under);
   root.children.push(over);
-  root.children.splice(root.children.findIndex((c) => c.name !== "title" && c.name !== "desc"), 0, defs);
   const left = [...parts.keys()].filter((id) => !symbols.some((s) => s.part?.id === id));
   return { svg: `<?xml version="1.0" encoding="UTF-8"?>\n${write(root)}\n`, placed: placed.length, scale: common, shrunk, enlarged, without, left, warnings };
 }
@@ -438,7 +465,7 @@ function artBox(el) {
   return pts.length ? [Math.min(...pts.map((p) => p[0])), Math.min(...pts.map((p) => p[1])), Math.max(...pts.map((p) => p[0])), Math.max(...pts.map((p) => p[1]))] : null;
 }
 
-// The S.unit box and ports each equipment picture wants, keeping the area its symbol has now. A port with no pipe in the model (a
+// The S.unit box and ports each equipment outline wants, keeping the area its symbol has now. A port with no pipe in the model (a
 // signal) keeps its place.
 export function sizes(svg, parts) {
   const out = [];
@@ -460,18 +487,18 @@ function main(argv) {
   const opt = (k) => { const i = argv.indexOf(k); return i < 0 ? null : argv[i + 1]; };
   const file = argv.find((a, i) => !a.startsWith("--") && !["--parts", "--out", "--scale"].includes(argv[i - 1]));
   if (!file || !opt("--parts") || (!opt("--out") && !argv.includes("--sizes"))) {
-    console.error("usage: pictures.mjs drawing.svg --parts <dir> (--out pictured.svg [--scale <sheet mm per real mm>] | --sizes)");
+    console.error("usage: outlines.mjs drawing.svg --parts <dir> (--out outlined.svg [--scale <sheet mm per real mm>] | --sizes)");
     return 2;
   }
   let svg;
   let parts;
-  try { svg = readFileSync(file, "utf8"); parts = readParts(opt("--parts")); } catch (e) { console.error(`pictures.mjs: ${e.message}`); return 2; }
+  try { svg = readFileSync(file, "utf8"); parts = readParts(opt("--parts")); } catch (e) { console.error(`outlines.mjs: ${e.message}`); return 2; }
   if (argv.includes("--sizes")) { console.log(sizes(svg, parts).join("\n")); return 0; }
-  const r = pictureDrawing(svg, parts, { scale: opt("--scale") ? Number(opt("--scale")) : null });
+  const r = outlineDrawing(svg, parts, { scale: opt("--scale") ? Number(opt("--scale")) : null });
   writeFileSync(opt("--out"), r.svg);
-  console.log(`pictures: ${r.placed} of ${parts.size} placed · valves at ${r.scale.toFixed(3)} mm on the sheet per real mm${r.shrunk.length ? ` · smaller for room: ${r.shrunk.join(", ")}` : ""}${r.enlarged.length ? ` · larger to be seen: ${r.enlarged.join(", ")}` : ""}`);
+  console.log(`outlines: ${r.placed} of ${parts.size} placed · valves at ${r.scale.toFixed(3)} mm on the sheet per real mm${r.shrunk.length ? ` · smaller for room: ${r.shrunk.join(", ")}` : ""}${r.enlarged.length ? ` · larger to be seen: ${r.enlarged.join(", ")}` : ""}`);
   if (r.without.length) console.log(`symbols kept: ${r.without.map((s) => s.tag ?? s.kind).join(", ")}`);
-  if (r.left.length) r.warnings.push(`pictures with no symbol: ${r.left.join(", ")}`);
+  if (r.left.length) r.warnings.push(`outlines with no symbol: ${r.left.join(", ")}`);
   for (const w of r.warnings) console.log(`WARN ${w}`);
   console.log(opt("--out"));
   return r.warnings.length ? 1 : 0;

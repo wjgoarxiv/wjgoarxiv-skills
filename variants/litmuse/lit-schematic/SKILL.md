@@ -97,7 +97,7 @@ Send these elsewhere:
    right; pumps sit below suction, relief vents rise. Reserve lanes for headers and signal
    lines. Set instruments beside what they measure. Read `references/pid-drafting.md`.
 
-4. Ask the form first, then start from the closest example. Before drafting, ask the user to choose with `request_user_input`: the output mode (static sheet, interactive page, motion loop — recommended first, static sheet unless the brief points at interaction or film) and, when the brief leaves it open, the scaffold (`pid`, `journal`, `iso`). Offer 2–4 options, recommended first. Skip only when the brief names the form or says "you choose": take the recommended, log a `decision` line, and carry on. Headless runs take the recommended and log it the same way. Then run the scaffold script with the chosen scaffold plus a target directory to write a `build.mjs` wired to this skill kit (`scripts/lib/`). Replace
+4. Ask the form first, then start from the closest example. Before drafting, ask the user to choose with `request_user_input`: the output mode (static sheet, interactive page, motion loop — recommended first, static sheet unless the brief points at interaction or film) and, when the brief leaves it open, the scaffold (`pid`, `journal`, `iso`). For a P&ID ask the style instead of the output mode: `Real shapes, line projection (Recommended)` (each vessel, machine, valve and field instrument is the flat front or top view of its 3D model in black line work; needs the `3d-plant` skill and takes longer) or `ISA symbols` (the standard symbols); "symbols only", "심볼로", "real shapes", "선화" in the brief already name it. Offer 2–4 options, recommended first. Skip only when the brief names the form or says "you choose": take the recommended, log a `decision` line, and carry on. Headless runs take the recommended and log it the same way. Then run the scaffold script with the chosen scaffold plus a target directory to write a `build.mjs` wired to this skill kit (`scripts/lib/`). Replace
    its content with yours and keep the shape: truth constants, parts, lines, labels, render.
    The API lives in `references/kit-api.md`.
 
@@ -125,14 +125,15 @@ Send these elsewhere:
    order, empty regions calling for parts. Treat QA as necessary and the eye as decisive: QA
    passes a drawing the eye still rejects, so the sweep reading decides.
 
-8. Part pictures (P&ID). Deliver a P&ID with the real hardware on its lines: a rendered picture
-   of each vessel, machine, valve and field instrument in place of its symbol. Bubbles, signals,
-   tags, line numbers and terminals stay ISA-5.1. Run `scripts/pictures.mjs drawing.svg --parts
-   <pictures> --out pictured.svg`; the pictures come from the model the `3d-plant` skill, when
+8. Part outlines (P&ID, when the user picked real shapes). Draw each vessel, machine, valve and
+   field instrument as its true shape, a flat front or top projection in black line work, in
+   place of its symbol. Bubbles, signals, tags, line numbers and terminals stay ISA-5.1; no
+   shaded or rendered part goes on a P&ID. Run `scripts/outlines.mjs drawing.svg --parts
+   <outlines> --out outlined.svg`; the outlines come from the model the `3d-plant` skill, when
    installed, builds from this same drawing. Follow section 11 of `references/pid-drafting.md`,
-   then run QA and the look on `pictured.svg`: export that sheet and keep the symbol sheet beside
-   it. With `3d-plant` or Blender missing, deliver the symbol sheet and say in the reply that it
-   carries no part pictures and what would add them.
+   then run QA and the look on `outlined.svg`: export that sheet and keep the symbol sheet beside
+   it. With `3d-plant` or its CAD kernel missing, deliver the symbol sheet and say in the reply
+   what the real shapes would need. When the user picked symbols, skip this step.
 
 9. Exports and cutaway forms. Ship static SVG, PNG at 600 dpi with resolution written into the
    file, and vector PDF at the drawing size. Page words (HTML, interactive, page) add a

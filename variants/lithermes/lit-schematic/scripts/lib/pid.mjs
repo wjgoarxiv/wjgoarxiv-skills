@@ -563,7 +563,7 @@ export function airCooler({ x, y, w = 30, h = 7, tag = null, name = null }) {
 
 // A packaged unit (chiller, circulator, gas booster skid, analyzer, DAQ): a box with a
 // centred caption and ports at fractions of its sides. With `kind`, the box stands for that
-// piece of equipment (kind: "vessel.tank"): the place a part picture goes (pictures.mjs).
+// piece of equipment (kind: "vessel.tank"): the place a part outline goes (outlines.mjs).
 export function unit({ x, y, w = 26, h = 16, tag = null, name = null, caption = null, ports = {}, glyph = null, kind = "package.unit" }) {
   checkEquipmentTag(tag);
   const x0 = x - w / 2;

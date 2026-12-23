@@ -265,9 +265,10 @@ use without the product. No file in the skill folders changed.
 
 ## 2026-12-23: a P&ID shows the hardware (lit-schematic)
 
-- Synced from the figures plugin 0.1.7. `scripts/pictures.mjs` puts a picture of each vessel, machine, valve and field
-  instrument on the lines of a finished P&ID; tags, signals and line numbers stay, and the QA gate reads both sheets.
+- Synced from the figures plugin 0.1.8. For a P&ID the skill asks how to draw the equipment and valves: real shapes or ISA
+  symbols. With real shapes `scripts/outlines.mjs` draws each part on its line as a flat front or top projection in black line
+  work; tags, signals and line numbers stay, and the QA gate reads both sheets.
 - `unit({ kind })` marks a box as a piece of equipment and `pipe({ hose: true })` marks a rubber hose (`scripts/lib/pid.mjs`,
-  `scripts/lib/sheet.mjs`); `scripts/lib/png.mjs` can hand out rows. `SKILL.md`, `references/pid-drafting.md` section 11,
-  `references/verification.md` and `references/kit-api.md` describe the loop.
-- The pictures come from the `3d-plant` skill and Blender. Without them the skill delivers the symbol sheet and says so.
+  `scripts/lib/sheet.mjs`). `SKILL.md`, `references/pid-drafting.md` section 11, `references/verification.md` and
+  `references/kit-api.md` describe the loop.
+- The shapes come from the `3d-plant` skill and its CAD kernel. Without them the skill delivers the symbol sheet and says so.

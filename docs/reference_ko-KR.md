@@ -159,7 +159,7 @@ LitClaude는 웹 화면 수정을 이 프로브로 확인하기 때문에, front
 - **`skills/3d-plant/`:** `scripts/`가 도면을 `plant.json`으로 읽고(lit-schematic SVG는 `from-svg.mjs`, 사진처럼 눈으로 읽은
   도면은 `overlay.mjs`로 확인), 표준에서 치수를 정하고(`size.mjs`, `data/standards.mjs`), 배치와 배관을 짜고
   (`layout.mjs`, `route.mjs`), 모델을 도면과 대조하고(`check-plant.mjs`), 납품 파일(`export.mjs`: STEP AP242, STL, glTF,
-  엔지니어용 README)을 쓰고 렌더합니다(`render.mjs`). `parts/`에는 정밀한 공정·실험 장치 부품이, `examples/`에는 예제 도면
+  엔지니어용 README)을 쓰고, 렌더하고(`render.mjs`), P&ID에 쓸 부품 외형선을 투영합니다(`outlines.mjs`). `parts/`에는 정밀한 공정·실험 장치 부품이, `examples/`에는 예제 도면
   열 장이 있습니다. 네이티브 `.prt`는 쓰지 않습니다.
 - **`ATTRIBUTION.md`:** 방법을 다시 써 온 허용 라이선스 프로젝트들을 밝힙니다.
 

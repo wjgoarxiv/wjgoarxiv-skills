@@ -26,10 +26,12 @@ Committed here, not yet pushed.
     products' `extensions` installers do not list the 3D skills yet, so install them from this repository.
   - Needs Blender 5.1 or later for modelling and renders, and `uv` plus a network connection once for the CAD kernel of
     `3d-plant`, which is fetched into `~/.cache/3dscenes/cad` on first use. `plugins/3dscenes/README.md` lists the rest.
-- **figures 0.1.7, 3dscenes 0.1.1**. A P&ID now shows the hardware. `lit-schematic` puts a rendered picture of each vessel,
-  machine, valve and field instrument on the lines in place of its symbol; tags, bubbles, signals and line numbers stay,
-  and the same QA gate reads the finished sheet. The pictures come from the 3D model `3d-plant` builds from that drawing
-  (`render.mjs --cutouts`), so they need Blender; without it you get the symbol sheet and the reply says so.
+- **figures 0.1.8, 3dscenes 0.1.2** (0.1.7 and 0.1.1 were never published). A P&ID can show the real shape of its parts.
+  `lit-schematic` asks which style you want: real shapes or ISA symbols. With real shapes, each vessel, machine, valve and
+  field instrument is drawn on the lines as its true 2D projection, front (x, z) or top (x, y), in black line work with no
+  shading; tags, bubbles, signals and line numbers stay, and the same QA gate reads the finished sheet. The shapes come from
+  the 3D model `3d-plant` builds from that drawing (`outlines.mjs`, hidden lines removed), so they need its CAD kernel but
+  not Blender; without it you get the symbol sheet and the reply says so.
   - New lab parts: a view cell in a clear water bath, a low-temperature chiller, a gas chromatograph with the outside size
     of an Agilent 7890, and a dial pressure gauge. A line marked as a hose is rendered as a rubber hose; the STEP file keeps
     a rigid tube.
@@ -47,11 +49,11 @@ Committed here, not yet pushed.
     `lit-typographic-motion` tunes the stage live through `scripts/tune.mjs`; the renderer never loads the panel.
   - `lit-schematic`: the interactive cutaway page carries no panel; `tune: true` writes a tuning copy, and
     `qa.mjs --page --final` checks the delivered page.
-- **App bundle 0.1.1041** (next release `app-v0.1.1041`). Carries the live control panel in `frontend-ui-ux`,
+- **App bundle 0.1.1043** (next release `app-v0.1.1043`). Carries the live control panel in `frontend-ui-ux`,
   `visual-qa`, `lit-schematic` and `lit-typographic-motion`. A fix keeps a family's shared files out of the bundle when
   none of its skills are in it, so the 3D skills' `lib/` and `ATTRIBUTION.md` stay out. The bundle has no 3D skill.
-  `lit-schematic` in the bundle can place part pictures on a P&ID, but making them needs `3d-plant`, so in the Claude app a
-  P&ID keeps its symbols unless you bring the pictures.
+  `lit-schematic` in the bundle can draw part outlines on a P&ID, but making them needs `3d-plant`, so in the Claude app a
+  P&ID keeps its symbols unless you bring the outlines.
 - **Docs.** The README is now a short front page, and the details moved under `docs/`: `install.md`, `skills.md`,
   `how-it-works.md`, `edited-files.md` ("Edited after the move" used to sit in the README) and `reference.md`, each with
   a Korean twin. The cover and the skill map are redrawn for 23 skills in seven families. `docs/drawings.md` shows nine

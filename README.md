@@ -33,11 +33,11 @@ lab apparatus drawing and builds the equipment on it in 3D.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/assets/examples/view-cell-1-drawing.webp" alt="P&ID of a gas hydrate rig with rendered equipment on the process lines: methane cylinder GC-101, syringe pump P-102, view cell R-101 inside water bath WB-101, chiller CH-101 on two rubber hoses, gas chromatograph AT-101 and data acquisition PK-101, with a legend and a title block."></td>
+    <td width="50%"><img src="docs/assets/examples/view-cell-1-drawing.webp" alt="P&ID of a gas hydrate rig in black line work, every part drawn as its real shape in front view: methane cylinder GC-101, syringe pump P-102, view cell R-101 inside water bath WB-101, chiller CH-101 on two rubber hoses, gas chromatograph AT-101 and data acquisition PK-101, with a legend and a title block."></td>
     <td width="50%"><img src="docs/assets/examples/view-cell-2-model.webp" alt="Isometric line drawing of the same rig with a tag on every item: the cylinder, a bench with the syringe pump, the gas chromatograph and the water bath, the chiller on the floor, and a parts table."></td>
   </tr>
   <tr>
-    <td><sub><b>1. The P&ID.</b> Lines and tags from <code>lit-schematic</code>, pictures from the 3D model</sub></td>
+    <td><sub><b>1. The P&ID.</b> Drawn by <code>lit-schematic</code>, part shapes projected from the 3D model</sub></td>
     <td><sub><b>2. The isometric.</b> Drawn from the same 3D model</sub></td>
   </tr>
   <tr>
@@ -50,8 +50,8 @@ lab apparatus drawing and builds the equipment on it in 3D.
 
 You get a STEP file that opens in NX, Creo, SolidWorks and FreeCAD, a list of every size the skill had to assume, and
 the renders. A check compares the model with the drawing and fails if a line, valve or tag is missing. The rig above is
-an invented example, and all three pictures are computer-made. The equipment pictures on the P&ID are renders of the
-model, placed on the lines by `lit-schematic`; its files are in
+an invented example, and all three pictures are computer-made. Each part on the P&ID is the front
+projection of the model, in plain line work; ask for symbols and you get the same sheet with ISA symbols. The files are in
 [`hydrate-gc`](plugins/3dscenes/skills/3d-plant/examples/hydrate-gc/).
 
 **See all nine:** [drawings and their 3D models](docs/drawings.md), from a dosing skid to a distillation column.

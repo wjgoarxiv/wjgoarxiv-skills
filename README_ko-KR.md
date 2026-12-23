@@ -33,11 +33,11 @@ LitFamily는 제가 만든 코딩 에이전트용 애드온 묶음입니다. 이
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/assets/examples/view-cell-1-drawing.webp" alt="공정선 위에 렌더한 장비 그림을 올린 가스 하이드레이트 장치 P&ID. 메탄 실린더 GC-101, 시린지 펌프 P-102, 수조 WB-101에 잠긴 뷰셀 R-101, 고무호스 두 줄로 이어진 칠러 CH-101, 가스 크로마토그래프 AT-101, 데이터 수집 장치 PK-101과 범례, 표제란이 있다."></td>
+    <td width="50%"><img src="docs/assets/examples/view-cell-1-drawing.webp" alt="모든 부품을 실제 형상의 정면도로 그린 검은 선의 가스 하이드레이트 장치 P&ID. 메탄 실린더 GC-101, 시린지 펌프 P-102, 수조 WB-101에 잠긴 뷰셀 R-101, 고무호스 두 줄로 이어진 칠러 CH-101, 가스 크로마토그래프 AT-101, 데이터 수집 장치 PK-101과 범례, 표제란이 있다."></td>
     <td width="50%"><img src="docs/assets/examples/view-cell-2-model.webp" alt="같은 장치의 등각 선 도면. 실린더, 시린지 펌프와 가스 크로마토그래프와 수조가 놓인 실험대, 바닥의 칠러에 모두 태그가 붙어 있고 부품표가 있다."></td>
   </tr>
   <tr>
-    <td><sub><b>1. P&ID.</b> 배관과 태그는 <code>lit-schematic</code>, 장비 그림은 3D 모델에서</sub></td>
+    <td><sub><b>1. P&ID.</b> <code>lit-schematic</code>으로 그리고, 부품 형상은 3D 모델에서 투영</sub></td>
     <td><sub><b>2. 등각 도면.</b> 같은 3D 모델에서 뽑은 선 도면</sub></td>
   </tr>
   <tr>
@@ -50,8 +50,8 @@ LitFamily는 제가 만든 코딩 에이전트용 애드온 묶음입니다. 이
 
 NX, Creo, SolidWorks, FreeCAD에서 열리는 STEP 파일과 렌더, 그리고 도면에 없어서 스킬이 가정한 치수 목록을 받습니다. 모델과
 도면을 맞대어 보는 검사가 있어서 배관, 밸브, 태그가 하나라도 빠지면 통과하지 못합니다. 위 장치는 예시로 지어낸 것이고,
-세 그림 모두 컴퓨터로 만들었습니다. P&ID에 올린 장비 그림은 이 모델을 렌더한 것이고, `lit-schematic`이 배관 위에
-배치합니다. 파일은 [`hydrate-gc`](plugins/3dscenes/skills/3d-plant/examples/hydrate-gc/) 폴더에 있습니다.
+세 그림 모두 컴퓨터로 만들었습니다. P&ID의 부품은 이 모델을 정면에서 투영한 선 그림입니다. 심볼로 그려 달라고 하면
+같은 도면이 ISA 심볼로 나옵니다. 파일은 [`hydrate-gc`](plugins/3dscenes/skills/3d-plant/examples/hydrate-gc/) 폴더에 있습니다.
 
 **아홉 가지 모두 보기:** 약품 주입 스키드부터 증류탑까지, [도면과 3D 모델](docs/drawings_ko-KR.md)을 나란히 모았습니다.
 

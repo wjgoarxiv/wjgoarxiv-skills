@@ -367,12 +367,11 @@ and its `status` runs from the plugin. The editions under `variants/` were alrea
 - `skills/lit-schematic/scripts/qa.mjs`: `--page` checks the page (`scripts/lib/page-check.mjs`, written here, no
   receipt row), and `--page --final` fails a delivered page with any trace of the panel.
 
-`figures` 0.1.7 (changes made here: a P&ID shows the hardware on its lines):
+`figures` 0.1.8 (changes made here: a P&ID can show the real shape of its parts; 0.1.7 was never published):
 - `skills/lit-schematic/SKILL.md`, `skills/lit-schematic/references/pid-drafting.md`,
-  `skills/lit-schematic/references/verification.md` and `skills/lit-schematic/references/kit-api.md`: a P&ID is
-  delivered with part pictures, placed by `scripts/pictures.mjs` (written here, no receipt row).
+  `skills/lit-schematic/references/verification.md` and `skills/lit-schematic/references/kit-api.md`: the user picks real
+  shapes or ISA symbols; real shapes are drawn as 2D projections by `scripts/outlines.mjs` (written here, no receipt row).
 - `skills/lit-schematic/scripts/lib/pid.mjs`: `unit()` takes a `kind`, so a box can stand for a tank or a pump.
 - `skills/lit-schematic/scripts/lib/sheet.mjs`: `pipe({ hose: true })` marks a rubber hose on the line.
-- `skills/lit-schematic/scripts/lib/png.mjs`: the row decoder is exported as `pngRows`; `inkGrid` reads from it as before.
 
 </details>

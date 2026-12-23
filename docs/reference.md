@@ -168,8 +168,9 @@ runtime.
 - **`skills/3d-plant/`:** `scripts/` read a drawing into `plant.json` (`from-svg.mjs` for a lit-schematic SVG,
   `overlay.mjs` to confirm a picture read by eye), size it from standards (`size.mjs`, `data/standards.mjs`), lay out and
   route it (`layout.mjs`, `route.mjs`), diff the model against the drawing (`check-plant.mjs`), write the deliverables
-  (`export.mjs`: STEP AP242, STL, glTF, an engineer's README) and render them (`render.mjs`). `parts/` holds the exact
-  process and lab parts, `examples/` ten worked drawings. No native `.prt` is written.
+  (`export.mjs`: STEP AP242, STL, glTF, an engineer's README), render them (`render.mjs`) and project the parts as line
+  outlines for the P&ID (`outlines.mjs`). `parts/` holds the exact process and lab parts, `examples/` ten worked drawings.
+  No native `.prt` is written.
 - **`ATTRIBUTION.md`:** credits the permissively licensed projects whose methods the plugin re-expressed.
 
 Caches live in `${XDG_CACHE_HOME:-~/.cache}/3dscenes/`. The `test/3dscenes-*.test.mjs` files check the listings and

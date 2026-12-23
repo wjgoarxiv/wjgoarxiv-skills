@@ -71,10 +71,12 @@ Work in one folder (`work/`) and keep every file: `plant.json`, `sized.json`, `a
    room (walls, windows, doors, signs, cupboards, storage boxes; an open yard when the plant is over 8 m tall) and what a view cell holds (water, crystals, bubbles, a
    lamp behind it) are dressing: `plant_report.json` lists them under `dressing`, they are not in the STEP, and the reply
    says so. Show the stills to the user.
-8. **Part pictures for the P&ID.** Add `--cutouts` to the render command (with its own `--out` folder; `--only R-101,I3` for a
-   few parts) and it renders every tagged part, valve and field instrument alone on a transparent ground, with `parts.json`
-   saying where each port is. `lit-schematic` puts them on the lines of the drawing in place of the
-   symbols. Do this whenever the drawing itself is a deliverable: a P&ID handed over here shows the hardware.
+8. **Part outlines for the P&ID.** `node P/skills/3d-plant/scripts/outlines.mjs work/asm --plant work/plant.json --out
+   work/outlines` projects every vessel, machine, valve and field instrument square on, hidden lines removed, into
+   `outlines.json`: the front view (x, z), or the top view (x, y) for the tags after `--top`. `lit-schematic` draws them on the
+   lines of the drawing in place of the symbols, in black line work. It needs the kernel, not Blender. Do this when the
+   drawing itself is a deliverable and the user wants real shapes on it; when they asked for ISA symbols, leave the sheet as
+   it is. Name every part the output lists under `plain`: it is drawn as its silhouette only.
 
 ## Hand-offs
 

@@ -54,19 +54,19 @@ kind of thing `video-covers` makes; the big picture, the skill map and the insta
 Three requests, typed in Korean as a user would, and the files that came back. The same three requests also ran in the
 Claude app on 2026-12-13 and reached the same skills.
 
-**1. A P&ID** with `lit-schematic`, and `3d-plant` for the equipment pictures
+**1. A P&ID** with `lit-schematic`, and `3d-plant` for the part shapes
 
 > P&ID 그려 줘: 원료 탱크 → 원심 펌프 → 쉘앤튜브 열교환기 → 반응기. 반응기 레벨 제어 루프와 열교환기 출구 온도 제어 루프
 > 포함, ISA-5.1 태그 사용
 
 <p align="center">
-  <img src="assets/examples/pid.png" width="900" alt="A2 P&ID with rendered equipment on the lines of a reactor feed train: feed tank TK-101, centrifugal pump P-101, shell-and-tube heater E-101 and stirred reactor R-101, with level loop LT-101, LIC-101, LV-101 and temperature loop TT-201, TIC-201, TV-201, a legend, notes and a title block.">
+  <img src="assets/examples/pid.png" width="900" alt="A2 P&ID of a reactor feed train in black line work, parts drawn as their real shapes in front view: feed tank TK-101, centrifugal pump P-101, shell-and-tube heater E-101 and stirred reactor R-101, with level loop LT-101, LIC-101, LV-101 and temperature loop TT-201, TIC-201, TV-201, a legend, notes and a title block.">
 </p>
 
-You get an A2 sheet as SVG, PDF and PNG with ISA-5.1 tags, both control loops, a legend and a title block. The equipment
-and valves are renders of the 3D model that `3d-plant` builds from the same drawing, which needs Claude Code or another
-terminal agent and Blender. Without them you get the same sheet with standard symbols. The sheet above was redrawn on
-2026-12-23 to show the pictures. Sizes and set points the request did not give are marked as placeholders in the notes.
+You get an A2 sheet as SVG, PDF and PNG with ISA-5.1 tags, both control loops, a legend and a title block. The skill asks
+which style you want. Real shapes draws each part as the front projection of the 3D model that `3d-plant` builds from the same
+drawing, which needs Claude Code or another terminal agent. ISA symbols gives the same sheet with standard symbols, and it is
+what you get where no model can be built. The sheet above was redrawn on 2026-12-23 with real shapes. Sizes and set points the request did not give are marked as placeholders in the notes.
 
 **2. Equipment during a factory acceptance test (FAT)** with `lit-schematic`
 

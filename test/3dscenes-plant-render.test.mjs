@@ -284,23 +284,6 @@ ctx.check("lamps", "pass", f"above {low > 5.6} below the ceiling {low < s['room_
   assert.ok(lines.some((l) => l.includes('above True below the ceiling True')), lines.join('\n'));
 });
 
-test('render --cutouts: each part alone on a transparent ground, with its ports and its axis on the picture', { ...skipBlender, timeout: 180000 }, async () => {
-  const out = join(dir, 'cut');
-  const r = await renderPlant(dir, out, { cutouts: true, only: 'P-101A,PCV-104', samples: 4, assets: {}, log: () => {} });
-  assert.equal(r.code, 0);
-  const { schema, parts: done } = JSON.parse(readFileSync(join(out, 'parts.json'), 'utf8'));
-  assert.equal(schema, 'lit.part-pictures.v1');
-  assert.deepEqual(Object.keys(done).sort(), ['P-101A', 'PCV-104']);
-  assert.equal(done['P-101A'].role, 'equipment');
-  assert.ok(done['PCV-104'].axis.every((v) => v > 0 && v < 1), `axis ${done['PCV-104'].axis}`);
-  for (const [id, p] of Object.entries(done)) {
-    const png = readFileSync(join(out, p.file));
-    assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20), png[25]], [...p.px, 6], `${id}: the size it says, with an alpha channel`);
-    assert.ok(Math.abs(p.px[0] / p.px[1] - p.mm[0] / p.mm[1]) < 0.02, `${id}: one scale both ways`);
-  }
-  assert.ok(!existsSync(join(out, 'hero.png')), 'no plant shots in this mode');
-});
-
 test('render: a scene saved for a clip carries the wall and floor scans; a plain dry run fetches nothing', { ...skipBlender, timeout: 180000 }, async () => {
   const cached = Object.keys(ensureAssets({ fetch: false }));
   const saved = await renderPlant(dir, join(dir, 'out-scans'), { dryRun: true, fetch: false, scene: join(dir, 'scans_v1.blend'), log: () => {} });
@@ -314,7 +297,7 @@ test('render: usage errors name the missing input; the job and the recipes pass 
   const bare = mkdtempSync(join(tmpdir(), '3ds-render-bare-'));
   writeFileSync(join(bare, 'manifest.json'), JSON.stringify({ glb: 'x.glb' }));
   assert.throws(() => resolveInputs(bare), /x\.glb is missing/u);
-  for (const f of [`${SKILL}/render/plant_render.py`, `${SKILL}/render/plant_scene.py`, `${SKILL}/render/plant_room.py`, `${SKILL}/render/plant_cutouts.py`, `${LOOK}/scripts/industrial.py`, `${LOOK}/scripts/move.py`, `${LOOK}/scripts/material_swatches.py`]) {
+  for (const f of [`${SKILL}/render/plant_render.py`, `${SKILL}/render/plant_scene.py`, `${SKILL}/render/plant_room.py`, `${LOOK}/scripts/industrial.py`, `${LOOK}/scripts/move.py`, `${LOOK}/scripts/material_swatches.py`]) {
     const l = lintJob(readFileSync(f, 'utf8'));
     assert.deepEqual([l.refused, l.drift, l.viewport], [[], [], []], f);
   }

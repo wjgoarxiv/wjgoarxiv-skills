@@ -1,13 +1,13 @@
-// P&ID of a reactor feed train on an A2 sheet: feed tank, centrifugal pump, shell-and-tube heater, stirred reactor. The equipment
-// boxes hold pictures of the 3D model built from this drawing (lit-schematic's pictures.mjs); their shapes and port places come from
-// `pictures.mjs --sizes`. Sizes, flows, duty, design and set pressures are placeholders pending process data.
+// P&ID of a reactor feed train on an A2 sheet: feed tank, centrifugal pump, shell-and-tube heater, stirred reactor. The equipment,
+// valves and field instruments are shown as front projections of the 3D model built from this drawing (3d-plant's outlines.mjs writes
+// them, lit-schematic's outlines.mjs draws them); the box shapes and port places come from `outlines.mjs --sizes`. Sizes, flows, duty, design and set pressures are placeholders pending process data.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import * as S from "../../../../../figures/skills/lit-schematic/scripts/lib/pid.mjs";
 import { createSheet } from "../../../../../figures/skills/lit-schematic/scripts/lib/sheet.mjs";
 const out = resolve(process.argv[2] ?? ".");
 const sheet = createSheet({
-  size: "A2", title: "Reactor feed train: tank, pump, heater and reactor", subtitle: "Piping and instrumentation diagram with equipment pictures", number: "PID-100-001", rev: "A", date: "2026-12-23",
+  size: "A2", title: "Reactor feed train: tank, pump, heater and reactor", subtitle: "Piping and instrumentation diagram, equipment in front view", number: "PID-100-001", rev: "A", date: "2026-12-23",
   project: "3d-plant example corpus", owner: "wjgoarxiv-skills", drawn: "LS",
   notes: [
     "Line numbers read size - fluid code - sequence - piping class. FEED process feed, PRD reactor product, HW hot water supply, HWR hot water return, VG vent gas.",
@@ -15,13 +15,13 @@ const sheet = createSheet({
     "Level loop 101: LT-101, LIC-101, LV-101; LAH-101 alarms on high level so the operator can stop P-101. Temperature loop 201: TT-201, TIC-201, TV-201.",
     "PSV-101 has no block valves and discharges to the vent header. Relief cases and sizing are to be confirmed.",
     "Equipment sizes, duty, set pressure and line sizes are placeholders pending process data.",
-    "Equipment pictures are renders of the 3D model built from this drawing, each at its own scale.",
+    "Equipment, valves and field instruments are front projections of the 3D model built from this drawing. Equipment is not to a common scale.",
   ],
 });
-const tank = sheet.add(S.unit({ kind: "vessel.tank", x: 88, y: 200, w: 66, h: 107.7, tag: "TK-101", name: "Feed tank", ports: { "top-left": ["top", 0.285], top: ["top", 0.496], "right@0.9": ["right", 0.767], "bottom-left": ["bottom", 0.25] } }));
-const pump = sheet.add(S.unit({ kind: "pump.centrifugal", x: 226, y: 262, w: 56, h: 33, tag: "P-101", name: "Feed pump", ports: { suction: ["left", 0.586], discharge: ["top", 0.237] } }));
-const heater = sheet.add(S.unit({ kind: "exchanger.shelltube", x: 316, y: 196, w: 92, h: 40, tag: "E-101", name: "Feed heater", ports: { "tube-in": ["bottom", 0.021], "tube-out": ["top", 0.98], "shell-in": ["top", 0.666], "shell-out": ["bottom", 0.334] } }));
-const reactor = sheet.add(S.unit({ kind: "vessel.reactor", x: 436, y: 206, w: 47, h: 143.5, tag: "R-101", name: "Reactor", ports: { "left@0.3": ["left", 0.52], "right@0.4": ["right", 0.573], "top-right": ["top", 0.704], bottom: ["bottom", 0.5] } }));
+const tank = sheet.add(S.unit({ kind: "vessel.tank", x: 88, y: 200, w: 71.2, h: 99.9, tag: "TK-101", name: "Feed tank", ports: { "top-left": ["top", 0.256], top: ["top", 0.483], "right@0.9": ["right", 0.789], "bottom-left": ["bottom", 0.25] } }));
+const pump = sheet.add(S.unit({ kind: "pump.centrifugal", x: 226, y: 262, w: 61, h: 30.3, tag: "P-101", name: "Feed pump", ports: { suction: ["left", 0.567], discharge: ["top", 0.182] } }));
+const heater = sheet.add(S.unit({ kind: "exchanger.shelltube", x: 316, y: 196, w: 103.2, h: 35.6, tag: "E-101", name: "Feed heater", ports: { "tube-in": ["left", 0.325], "tube-out": ["right", 0.325], "shell-in": ["top", 0.673], "shell-out": ["bottom", 0.327] } }));
+const reactor = sheet.add(S.unit({ kind: "vessel.reactor", x: 436, y: 206, w: 47.5, h: 142, tag: "R-101", name: "Reactor", ports: { "left@0.3": ["left", 0.535], "right@0.4": ["right", 0.579], "top-right": ["top", 0.712], bottom: ["bottom", 0.5] } }));
 sheet.equipmentInfo(tank, ["10 m3, atmospheric", "DN 2200 x 2600 mm"]);
 sheet.equipmentInfo(pump, ["12 m3/h at 4.0 barg", "Centrifugal"]);
 sheet.equipmentInfo(heater, ["250 kW, tube side process", "Shell side: hot water"]);
@@ -32,10 +32,10 @@ const s0 = tank.port("right@0.9"), sp = pump.port("suction"), d0 = pump.port("di
 const suction = sheet.pipe({ from: s0, to: sp, via: [[188, s0.y], [188, sp.y]], kind: "process-major", number: '3"-FEED-101-A1' });
 sheet.inline(suction, S.valve, { type: "gate", at: [144, s0.y] });
 sheet.inline(suction, S.filter, { at: [168, s0.y] });
-const discharge = sheet.pipe({ from: d0, to: hi, via: [[d0.x, 224], [hi.x, 224]], kind: "process-major", number: '2"-FEED-102-A1' });
-sheet.inline(discharge, S.valve, { type: "check", at: [226, 224] });
-sheet.inline(discharge, S.valve, { type: "gate", at: [244, 224] });
-const toReactor = sheet.pipe({ from: ho, to: rf, via: [[ho.x, 158], [390, 158], [390, rf.y]], kind: "process-major", number: '2"-FEED-103-A1' });
+const discharge = sheet.pipe({ from: d0, to: hi, via: [[d0.x, 224], [257, 224], [257, hi.y]], kind: "process-major", number: '2"-FEED-102-A1' });
+sheet.inline(discharge, S.valve, { type: "check", at: [220, 224] });
+sheet.inline(discharge, S.valve, { type: "gate", at: [236, 224] });
+const toReactor = sheet.pipe({ from: ho, to: rf, via: [[375, ho.y], [375, 158], [399, 158], [399, rf.y]], kind: "process-major", number: '2"-FEED-103-A1' });
 
 // Tank connections.
 const fill = sheet.add(S.offPage({ x: 44, y: 84, text: "FEED SUPPLY" }));
@@ -68,8 +68,8 @@ const hwOut = sheet.add(S.offPage({ x: 340, y: 268, text: "HW RETURN" }));
 const hwr = sheet.pipe({ from: so, to: hwOut.port("in"), via: [[so.x, 268]], kind: "utility", number: '2"-HWR-202-B1' });
 
 // Instruments: pump discharge pressure, level loop 101 and temperature loop 201.
-const pi = sheet.add(S.instrument({ x: 262, y: 184, tag: "PI-101" }));
-sheet.connect({ from: discharge.tap([262, 224]).flip(), to: pi.port("bottom") });
+const pi = sheet.add(S.instrument({ x: 249, y: 184, tag: "PI-101" }));
+sheet.connect({ from: discharge.tap([249, 224]).flip(), to: pi.port("bottom") });
 const ln = reactor.port("right@0.4");
 const lt = sheet.add(S.instrument({ x: 500, y: ln.y, tag: "LT-101" }));
 sheet.connect({ from: ln, to: lt.port("left") });
@@ -78,9 +78,9 @@ sheet.signal({ from: lt.port("top"), to: lah.port("bottom") });
 const lic = sheet.add(S.instrument({ x: 500, y: ln.y + 34, tag: "LIC-101", fn: "shared", location: "main" }));
 sheet.signal({ from: lt.port("bottom"), to: lic.port("top") });
 sheet.signal({ from: lic.port("bottom"), to: lv.port("actuator"), via: [[500, 284], [410, 284]] });
-const tt = sheet.add(S.instrument({ x: 374, y: 118, tag: "TT-201" }));
-sheet.connect({ from: toReactor.tap([374, 158]).flip(), to: tt.port("bottom") });
-const tic = sheet.add(S.instrument({ x: 374, y: 84, tag: "TIC-201", fn: "shared", location: "main" }));
+const tt = sheet.add(S.instrument({ x: 387, y: 118, tag: "TT-201" }));
+sheet.connect({ from: toReactor.tap([387, 158]).flip(), to: tt.port("bottom") });
+const tic = sheet.add(S.instrument({ x: 387, y: 84, tag: "TIC-201", fn: "shared", location: "main" }));
 sheet.signal({ from: tt.port("top"), to: tic.port("bottom") });
 sheet.signal({ from: tic.port("left"), to: tv.port("actuator") });
 mkdirSync(out, { recursive: true });

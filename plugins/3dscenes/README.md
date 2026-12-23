@@ -13,7 +13,7 @@ critique pass, and every run leaves a `receipt.json` that says what ran, what wa
 | `3d-assets` | Models, textures and HDRIs from public APIs, with `assets.json` and `credits.md` |
 | `3d-web` | three.js scenes, interactive pages and converged browser path-traced captures |
 | `3d-review` | Frame gates, numeric audits, a critique file and a fix ledger; changes nothing |
-| `3d-plant` | An exact plant model from a P&ID, PFD or apparatus drawing: STEP AP242 named by tag, STL, glTF, renders, and a round-trip check against the drawing |
+| `3d-plant` | An exact plant model from a P&ID, PFD or apparatus drawing: STEP AP242 named by tag, STL, glTF, renders, a round-trip check against the drawing, and part outlines that put real shapes on the P&ID |
 
 ## Install
 

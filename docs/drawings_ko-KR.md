@@ -10,11 +10,11 @@
 
 | P&ID | 등각 도면 |
 | --- | --- |
-| [![공정선 위에 렌더한 장비 그림을 올린 P&ID. 메탄 실린더, 레귤레이터 둘, 질량유량 제어기, 시린지 펌프, 투명한 수조에 잠긴 뷰셀, 고무호스 두 줄로 이어진 칠러, 가스 크로마토그래프, 데이터 수집 장치가 있다.](assets/examples/view-cell-1-drawing.webp)](assets/examples/view-cell-1-drawing.webp) | [![모든 장비에 태그가 붙고 부품표가 있는 같은 장치의 등각 선 도면.](assets/examples/view-cell-2-model.webp)](assets/examples/view-cell-2-model.webp) |
+| [![모든 부품을 실제 형상의 정면도로 그린 검은 선의 P&ID. 메탄 실린더, 레귤레이터 둘, 질량유량 제어기, 시린지 펌프, 투명한 수조에 잠긴 뷰셀, 고무호스 두 줄로 이어진 칠러, 가스 크로마토그래프, 데이터 수집 장치가 있다.](assets/examples/view-cell-1-drawing.webp)](assets/examples/view-cell-1-drawing.webp) | [![모든 장비에 태그가 붙고 부품표가 있는 같은 장치의 등각 선 도면.](assets/examples/view-cell-2-model.webp)](assets/examples/view-cell-2-model.webp) |
 
 작업대 위에 놓는 실험 장치입니다. 실린더의 메탄과 시린지 펌프의 물이 고압 뷰셀로 들어가고, 뷰셀은 투명한 수조에 잠겨 있습니다. 칠러는 고무호스 두 줄과 밀폐 코일로 수조를 식힙니다. 가스 크로마토그래프가 뷰셀 위쪽 기체를 받아 조성을 재고, 릴리프 밸브는 벤트로 빠집니다. 칠러와 크로마토그래프의 겉 치수는 제조사가 공개한 값(Jeio Tech HL-10, Agilent 7890)을 따랐고, 형상은 직접 만들었으며 로고는 넣지 않았습니다.
 
-3D 모델은 이 P&ID의 배관과 태그를 읽어 만들었습니다. P&ID에 올린 장비 그림, 등각 도면, 렌더는 모두 그 모델에서 나왔으므로 같은 태그는 세 그림에서 같은 장비를 가리킵니다. 아래 그림은 같은 카메라로 본 장면이며, 왼쪽은 선 도면이고 오른쪽은 렌더입니다.
+3D 모델은 이 P&ID의 배관과 태그를 읽어 만들었습니다. P&ID의 부품 형상(숨은선을 지운 정면 투영), 등각 도면, 렌더는 모두 그 모델에서 나왔으므로 같은 태그는 세 그림에서 같은 장비를 가리킵니다. 아래 그림은 같은 카메라로 본 장면이며, 왼쪽은 선 도면이고 오른쪽은 렌더입니다.
 
 [![둘로 나눈 한 장의 그림. 왼쪽은 실린더와 시린지 펌프의 선 도면, 오른쪽은 크로마토그래프, 수조에 잠긴 뷰셀, 칠러의 렌더이며 배관과 모서리가 경계에서 그대로 이어진다.](assets/examples/view-cell-4-same-view.webp)](assets/examples/view-cell-4-same-view.webp)
 
@@ -24,15 +24,15 @@
 
 STEP 파일에서는 호스 두 줄이 곧은 관으로 들어 있고, 늘어진 호스는 렌더에만 있습니다.
 
-폴더: [`hydrate-gc`](../plugins/3dscenes/skills/3d-plant/examples/hydrate-gc/). 수조와 크로마토그래프 없이 재킷 셀만 있는 이전 버전은 [`hydrate-view-cell`](../plugins/3dscenes/skills/3d-plant/examples/hydrate-view-cell/)에 있습니다. 위 그림은 P&ID에 그림을 올리는 단계를 플러그인에 넣기 전에 만든 것이라, 폴더에 든 P&ID와 세부가 조금 다릅니다.
+폴더: [`hydrate-gc`](../plugins/3dscenes/skills/3d-plant/examples/hydrate-gc/). 수조와 크로마토그래프 없이 재킷 셀만 있는 이전 버전은 [`hydrate-view-cell`](../plugins/3dscenes/skills/3d-plant/examples/hydrate-view-cell/)에 있습니다.
 
 ## 반응기 원료 공급 설비
 
 | 도면 | 모델 렌더 |
 | --- | --- |
-| [![배관 위에 렌더한 장비 그림을 올린 A2 크기의 반응기 원료 공급 설비 P&ID. 원료 탱크, 원심 펌프, 쉘앤튜브 가열기, 교반 반응기, 빨간 핸들이 달린 파란 밸브, 노란 제어 밸브 둘, 계기 기호, 범례가 있다.](assets/examples/drawings/reactor-feed-train-drawing.webp)](assets/examples/drawings/reactor-feed-train-drawing.webp) | [![플랜트실 강철 바닥 위에 놓인 같은 설비의 렌더. 왼쪽에 원료 탱크, 가운데에 펌프와 가열기, 오른쪽에 키 큰 교반 반응기가 있다.](assets/examples/drawings/reactor-feed-train-render.webp)](assets/examples/drawings/reactor-feed-train-render.webp) |
+| [![부품을 실제 형상의 정면도로 그린 A2 크기의 반응기 원료 공급 설비 P&ID. 원료 탱크, 원심 펌프, 쉘앤튜브 가열기, 교반 반응기, 핸들 달린 게이트 밸브, 다이어프램 구동부가 달린 제어 밸브 둘, 계기 기호, 범례가 검은 선으로 그려져 있다.](assets/examples/drawings/reactor-feed-train-drawing.webp)](assets/examples/drawings/reactor-feed-train-drawing.webp) | [![플랜트실 강철 바닥 위에 놓인 같은 설비의 렌더. 왼쪽에 원료 탱크, 가운데에 펌프와 가열기, 오른쪽에 키 큰 교반 반응기가 있다.](assets/examples/drawings/reactor-feed-train-render.webp)](assets/examples/drawings/reactor-feed-train-render.webp) |
 
-원료 탱크, 원심 펌프, 쉘앤튜브 가열기, 교반 반응기에 레벨 제어 루프, 온도 제어 루프, 릴리프 밸브가 붙습니다. `3d-plant`가 이 P&ID의 배관과 태그를 읽어 모델을 만들고 부품을 하나씩 렌더하면, `lit-schematic`이 그 그림을 다시 배관 위에 올립니다. 계기 기호, 신호선, 태그, 배관 번호는 여느 P&ID와 같습니다.
+원료 탱크, 원심 펌프, 쉘앤튜브 가열기, 교반 반응기에 레벨 제어 루프, 온도 제어 루프, 릴리프 밸브가 붙습니다. `3d-plant`가 이 P&ID의 배관과 태그를 읽어 모델을 만들고 부품을 하나씩 정면에서 투영하면, `lit-schematic`이 심볼 자리에 그 외형선을 그립니다. 계기 기호, 신호선, 태그, 배관 번호는 여느 P&ID와 같습니다.
 
 폴더: [`reactor-feed-train`](../plugins/3dscenes/skills/3d-plant/examples/reactor-feed-train/)
 

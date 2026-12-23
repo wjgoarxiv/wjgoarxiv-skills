@@ -10,11 +10,11 @@ All values on the drawings (flows, pressures, set points, sizes) are invented ex
 
 | P&ID | Isometric |
 | --- | --- |
-| [![P&ID with rendered equipment on the process lines: methane cylinder, two regulators, mass flow controller, syringe pump, view cell inside a clear water bath, chiller on two rubber hoses, gas chromatograph and data logger.](assets/examples/view-cell-1-drawing.webp)](assets/examples/view-cell-1-drawing.webp) | [![Isometric line drawing of the same rig with a tag on every item and a parts table.](assets/examples/view-cell-2-model.webp)](assets/examples/view-cell-2-model.webp) |
+| [![P&ID in black line work with every part drawn as its real shape in front view: methane cylinder, two regulators, mass flow controller, syringe pump, view cell inside a clear water bath, chiller on two rubber hoses, gas chromatograph and data logger.](assets/examples/view-cell-1-drawing.webp)](assets/examples/view-cell-1-drawing.webp) | [![Isometric line drawing of the same rig with a tag on every item and a parts table.](assets/examples/view-cell-2-model.webp)](assets/examples/view-cell-2-model.webp) |
 
 A lab rig on a bench. Methane from a cylinder and water from a syringe pump go to a high-pressure view cell, which stands in a clear water bath. A chiller cools the bath through a closed coil and two rubber hoses. A gas chromatograph takes a sample from the head of the cell, and a relief valve opens to a vent. The chiller and the chromatograph follow published outside dimensions (Jeio Tech HL-10 and Agilent 7890); the shapes are our own and carry no logos.
 
-The 3D model was built from the lines and tags of this P&ID. The equipment pictures on the P&ID, the isometric and the render all come from that model, so a tag means the same item in all three. Below, the left part is the line drawing and the right part is the render, from the same camera:
+The 3D model was built from the lines and tags of this P&ID. The part shapes on the P&ID (front projections with hidden lines removed), the isometric and the render all come from that model, so a tag means the same item in all three. Below, the left part is the line drawing and the right part is the render, from the same camera:
 
 [![One picture split in two: the left part is a line drawing of the cylinder and syringe pump, the right part is the render of the chromatograph, the view cell in its water bath and the chiller; pipes and edges run straight across the split.](assets/examples/view-cell-4-same-view.webp)](assets/examples/view-cell-4-same-view.webp)
 
@@ -24,15 +24,15 @@ Finished render:
 
 In the STEP file the two hoses are rigid tubes; the sagging hoses exist only in the render.
 
-Folder: [`hydrate-gc`](../plugins/3dscenes/skills/3d-plant/examples/hydrate-gc/). An earlier, simpler version with a jacketed cell and no bath or chromatograph is in [`hydrate-view-cell`](../plugins/3dscenes/skills/3d-plant/examples/hydrate-view-cell/). The pictures above come from a run made before the picture step went into the plugin, so small details differ from the P&ID in the folder.
+Folder: [`hydrate-gc`](../plugins/3dscenes/skills/3d-plant/examples/hydrate-gc/). An earlier, simpler version with a jacketed cell and no bath or chromatograph is in [`hydrate-view-cell`](../plugins/3dscenes/skills/3d-plant/examples/hydrate-view-cell/).
 
 ## Reactor feed train
 
 | Drawing | Render of the model |
 | --- | --- |
-| [![P&ID of a reactor feed train on A2 with rendered equipment on the lines: feed tank, centrifugal pump, shell-and-tube heater and stirred reactor, blue valves with red handwheels, two yellow control valves, instrument bubbles and a legend.](assets/examples/drawings/reactor-feed-train-drawing.webp)](assets/examples/drawings/reactor-feed-train-drawing.webp) | [![Rendered view of the same plant on a steel deck in a plant room: the feed tank on the left, the pump and the heater in the middle and the tall stirred reactor on the right.](assets/examples/drawings/reactor-feed-train-render.webp)](assets/examples/drawings/reactor-feed-train-render.webp) |
+| [![P&ID of a reactor feed train on A2 in black line work, parts drawn as their real shapes in front view: feed tank, centrifugal pump, shell-and-tube heater and stirred reactor, gate valves with handwheels, two control valves with diaphragm actuators, instrument bubbles and a legend.](assets/examples/drawings/reactor-feed-train-drawing.webp)](assets/examples/drawings/reactor-feed-train-drawing.webp) | [![Rendered view of the same plant on a steel deck in a plant room: the feed tank on the left, the pump and the heater in the middle and the tall stirred reactor on the right.](assets/examples/drawings/reactor-feed-train-render.webp)](assets/examples/drawings/reactor-feed-train-render.webp) |
 
-A feed tank, a centrifugal pump, a shell-and-tube heater and a stirred reactor, with a level loop, a temperature loop and a relief valve. `3d-plant` built the model from the lines and tags of this P&ID, rendered each part on its own, and `lit-schematic` put those pictures back on the lines. Bubbles, signals, tags and line numbers stay as on any P&ID.
+A feed tank, a centrifugal pump, a shell-and-tube heater and a stirred reactor, with a level loop, a temperature loop and a relief valve. `3d-plant` built the model from the lines and tags of this P&ID and projected each part from the front, and `lit-schematic` drew those outlines on the lines in place of the symbols. Bubbles, signals, tags and line numbers stay as on any P&ID.
 
 Folder: [`reactor-feed-train`](../plugins/3dscenes/skills/3d-plant/examples/reactor-feed-train/)
 

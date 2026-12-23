@@ -5,9 +5,9 @@ with the family and the version that carries the change. The Claude app bundle h
 are folded into one bullet, and the date is the day the change was committed. Only the Claude app bundle has been
 published as a release so far (`app-v0.1.936`, 2026-12-19).
 
-## Not published yet
+## 2026-12-21 to 2026-12-23 · 3D scenes, real shapes on a P&ID, and live controls
 
-Committed here, not yet pushed.
+The Claude app bundle of this round has no release yet; the plugins update from the marketplace.
 
 - **3dscenes 0.1.0** (new plugin, seven skills). Makes 3D scenes, renders and three.js pages, and with `3d-plant` turns
   a P&ID, PFD or lab apparatus drawing into a 3D model of the plant. The skills are `3d-director` (plans the scene and

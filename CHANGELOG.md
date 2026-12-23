@@ -3,11 +3,9 @@
 What changed in each family of skills, newest first. Every family plugin has its own version number, so a bullet starts
 with the family and the version that carries the change. The Claude app bundle has its own number too. Small releases
 are folded into one bullet, and the date is the day the change was committed. Only the Claude app bundle has been
-published as a release so far (`app-v0.1.936`, 2026-12-19).
+published as releases so far (the latest is `app-v0.1.1043`, 2026-12-23).
 
 ## 2026-12-21 to 2026-12-23 · 3D scenes, real shapes on a P&ID, and live controls
-
-The Claude app bundle of this round has no release yet; the plugins update from the marketplace.
 
 - **3dscenes 0.1.0** (new plugin, seven skills). Makes 3D scenes, renders and three.js pages, and with `3d-plant` turns
   a P&ID, PFD or lab apparatus drawing into a 3D model of the plant. The skills are `3d-director` (plans the scene and
@@ -49,7 +47,7 @@ The Claude app bundle of this round has no release yet; the plugins update from 
     `lit-typographic-motion` tunes the stage live through `scripts/tune.mjs`; the renderer never loads the panel.
   - `lit-schematic`: the interactive cutaway page carries no panel; `tune: true` writes a tuning copy, and
     `qa.mjs --page --final` checks the delivered page.
-- **App bundle 0.1.1043** (next release `app-v0.1.1043`). Carries the live control panel in `frontend-ui-ux`,
+- **App bundle 0.1.1043** (released as `app-v0.1.1043` on 2026-12-23). Carries the live control panel in `frontend-ui-ux`,
   `visual-qa`, `lit-schematic` and `lit-typographic-motion`. A fix keeps a family's shared files out of the bundle when
   none of its skills are in it, so the 3D skills' `lib/` and `ATTRIBUTION.md` stay out. The bundle has no 3D skill.
   `lit-schematic` in the bundle can draw part outlines on a P&ID, but making them needs `3d-plant`, so in the Claude app a

@@ -119,7 +119,7 @@ export function bundlePlugin() {
   for (const p of extras) tree.set(p.slice(BUNDLE_EXTRAS.length + 1), join(root, p));
   const icon = tree.has('icon.png') ? { icon: './icon.png' } : {};
   return [tree,
-    { name: 'wjgoarxiv-skills-app', displayName: 'wjgoarxiv-skills', description: all.description, version: bundleVersion(), author: all.author, license: licenses.join(' AND '), keywords: all.keywords,
+    { name: 'wjgoarxiv-skills-app', displayName: 'wjgoarxiv-skills', description: 'The wjgoarxiv-skills families that run in the Claude app, in one plugin: decks, documents, figures, design, video-covers and sheets.', version: bundleVersion(), author: all.author, license: licenses.join(' AND '), keywords: all.keywords,
       homepage: REPO, repository: REPO, ...icon, documentationUrl: `${REPO}#claude-app`, supportUrl: `${REPO}/issues`,
       privacyPolicyUrl: `${REPO}/blob/main/${BUNDLE_DIR}/README.md#data-and-network`, network: { hosts: BUNDLE_HOSTS }, skills: './skills' }];
 }

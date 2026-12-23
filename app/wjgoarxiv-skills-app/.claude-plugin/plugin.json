@@ -1,7 +1,7 @@
 {
   "name": "wjgoarxiv-skills-app",
   "displayName": "wjgoarxiv-skills",
-  "description": "Installs every wjgoarxiv-skills family at once: decks, documents, figures, design, video-covers and sheets, and in Claude Code also 3dscenes.",
+  "description": "The wjgoarxiv-skills families that run in the Claude app, in one plugin: decks, documents, figures, design, video-covers and sheets.",
   "version": "0.1.1043",
   "author": {
     "name": "wjgoarxiv"

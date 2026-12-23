@@ -1,0 +1,12 @@
+{
+  "name": "3d-web",
+  "version": "0.1.2",
+  "description": "3d-web for Grok Build, one skill: Build three.js pages and 3D viewers.",
+  "author": {
+    "name": "wjgoarxiv"
+  },
+  "license": "MIT",
+  "skills": [
+    "./"
+  ]
+}

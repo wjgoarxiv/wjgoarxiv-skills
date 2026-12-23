@@ -1,6 +1,0 @@
-interface:
-  display_name: "3d-assets"
-  short_description: "Fetch licensed 3D models, textures and HDRIs"
-  default_prompt: "Use $3d-assets to find and fetch a licensed HDRI for my scene."
-policy:
-  allow_implicit_invocation: true

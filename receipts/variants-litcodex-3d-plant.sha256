@@ -87,7 +87,7 @@ eae9f7c506b8f7678bc83aa7c18e0de0038bac759b1defd69d79ea2e0bbe2944  plugins/3dscen
 8dbe1b73c0e9625abd9de23086ad80eef082f7e215f16ff0704340f324ce456c  plugins/3dscenes/skills/3d-lookdev/scripts/variants.mjs  variants/litcodex/3d-plant/skills/3d-lookdev/scripts/variants.mjs
 6e4f6c3d48fdc07ff88e3fb983c569a1a48cc49c6f5c37adb3724716acb81bc9  plugins/3dscenes/skills/3d-plant/SKILL.md  variants/litcodex/3d-plant/SKILL.md
 7a30c7cc390a57a36a2ec338c8ada15b50ae6c5d08230e000f04831a46b02c64  plugins/3dscenes/skills/3d-plant/data/standards.mjs  variants/litcodex/3d-plant/skills/3d-plant/data/standards.mjs
-e3e59cc059f98d34377fcefdde81fc3eb3b829909af5e8a56d7cee7f805fbb5c  plugins/3dscenes/skills/3d-plant/examples/README.md  variants/litcodex/3d-plant/skills/3d-plant/examples/README.md
+4a3aef249f499f92b5c8976d7d25547278731edef3d3a7bde74caf29eb2961e1  plugins/3dscenes/skills/3d-plant/examples/README.md  variants/litcodex/3d-plant/skills/3d-plant/examples/README.md
 6501c90d615faac0daf3e8e08c8ce18bed95ed54c06790be42492e358ba9ec87  plugins/3dscenes/skills/3d-plant/examples/adsorption-rig/journal-adsorption-rig.png  variants/litcodex/3d-plant/skills/3d-plant/examples/adsorption-rig/journal-adsorption-rig.png
 9a2b031056e15971330e5eff99ab42621a87e7655a99fca58036df7dfd341a60  plugins/3dscenes/skills/3d-plant/examples/adsorption-rig/journal-adsorption-rig.svg  variants/litcodex/3d-plant/skills/3d-plant/examples/adsorption-rig/journal-adsorption-rig.svg
 4616630d0141a6de14258cfb2200faf7e48d819e7d3b5236d5c0315424e8569f  plugins/3dscenes/skills/3d-plant/examples/adsorption-rig/plant.json  variants/litcodex/3d-plant/skills/3d-plant/examples/adsorption-rig/plant.json

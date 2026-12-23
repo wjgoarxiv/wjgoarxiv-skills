@@ -1,6 +1,6 @@
 ---
 name: 3d-build
-description: Models and edits geometry headless in Blender - a single object or prop modelled at real size, procedural geometry nodes, sculpt-like detail through modifiers, layout and placement, edits to a .blend the user already has (as versioned copies, never in place), repair of flipped normals, wrong scale, unapplied modifiers and floating or sunken objects, glTF export checked by importing it back, and exact solid parts (gears, brackets, enclosures) through a solid modeller. Use when someone asks for a model without a picture, or to add, move, arrange, clean up, fix or export objects in a .blend, or says 모델링, 블렌더 파일 수정, 배치해줘, glb로 내보내기. Not for a new scene or product that must end as a rendered picture (start with 3d-director), camera, light, materials or renders of a scene that exists (3d-lookdev), a report without fixes (3d-review), ready-made assets (3d-assets), three.js pages (3d-web), models from a P&ID or drawing (3d-plant), or flat diagrams (lit-schematic).
+description: Models and edits geometry headless in Blender - a single object or prop modelled at real size, procedural geometry nodes, sculpt-like detail through modifiers, layout and placement, edits to a .blend the user already has (as versioned copies, never in place), repair of flipped normals, wrong scale, unapplied modifiers and floating or sunken objects, glTF export checked by importing it back, and exact solid parts (gears, brackets, enclosures) through a solid modeller. Use when someone asks for a model without a picture, or to add, move, arrange, clean up, fix or export objects in a .blend, or says 모델링, 블렌더 파일 수정, 배치해줘, glb로 내보내기. Not for a new scene or product that must end as a rendered picture (start with 3d-director), camera, light, materials or renders of a scene that exists (3d-lookdev), a report without fixes (3d-review), ready-made assets (3d-assets), three.js pages (3d-web), models from a P&ID or drawing (3d-plant), or flat diagrams (figures).
 ---
 
 # 3d-build
@@ -9,7 +9,7 @@ Every change to a scene goes through one launcher, runs headless, and leaves a n
 user's own file is never written. A step is done when its numbers say so: the geometry check passes and the measured
 sizes match the brief, not when the script ran without an error.
 
-`P` below is this skill's top folder (two levels up from this file). Every command is a plain `node` call.
+`P` below is this plugin's folder (two levels up from this file). Every command is a plain `node` call.
 
 ## The loop
 
@@ -116,7 +116,7 @@ triangle counts, materials and UVs. A 100x size difference means a unit mistake.
 ## Edits to a scene the user has open
 
 This skill works on saved files. If the user is editing the scene live and has unsaved changes, ask them to save
-first; changes inside a running Blender session need a live bridge this skill does not ship.
+first; changes inside a running Blender session need a live bridge this plugin does not ship.
 
 ## Siblings
 

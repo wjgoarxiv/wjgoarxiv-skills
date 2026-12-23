@@ -1,6 +1,0 @@
-interface:
-  display_name: "3d-plant"
-  short_description: "Turn a P&ID or apparatus drawing into 3D CAD and STEP"
-  default_prompt: "Use $3d-plant to turn my P&ID into a 3D plant model with a STEP file."
-policy:
-  allow_implicit_invocation: true

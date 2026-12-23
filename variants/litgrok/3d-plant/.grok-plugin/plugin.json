@@ -1,0 +1,12 @@
+{
+  "name": "3d-plant",
+  "version": "0.1.2",
+  "description": "3d-plant for Grok Build, one skill: Turn a P&ID or apparatus drawing into 3D CAD and STEP.",
+  "author": {
+    "name": "wjgoarxiv"
+  },
+  "license": "MIT",
+  "skills": [
+    "./"
+  ]
+}

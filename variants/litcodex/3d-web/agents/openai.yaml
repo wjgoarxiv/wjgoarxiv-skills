@@ -1,0 +1,6 @@
+interface:
+  display_name: "3d-web"
+  short_description: "Build three.js pages and 3D viewers"
+  default_prompt: "Use $3d-web to build an interactive three.js product viewer."
+policy:
+  allow_implicit_invocation: true

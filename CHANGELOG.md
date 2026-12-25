@@ -13,6 +13,7 @@ published as releases so far (the latest is `app-v0.1.1145`, 2026-12-25).
   and the place of every line is compared with the page. Windows has not been tried.
   - `lit-pptx`: embedded fonts now work on a computer that does not have them. PowerPoint for Mac showed a font warning
     or drew Calibri instead. Compile an older deck again to get the fix.
+    The editions for the other six agents under `variants/` do not have it yet.
 - **decks 0.3.0**. New skill `deck-director` for a talk built on figures you already have: conference and project talks,
   thesis defences, job talks, lectures. It collects pictures from old slides, papers and photos, writes the spoken text
   page by page, lays research pages out as boards, steps, columns or matrices under a topic title and a one-line result, has the `figures` and `3dscenes` skills draw what is missing, shows sample pages first, builds HTML and

@@ -12,14 +12,14 @@ const T = {
     sub: 'Each skill makes one kind of file. Charts and diagrams flow into decks and documents, a chosen direction into the page build, and a drawing into a 3D model.',
     fam: { figures: 'figures · 3 skills', documents: 'documents', decks: 'decks · 2 skills', sheets: 'sheets', design: 'design · 4 skills', video: 'video-covers · 6 skills', three: '3dscenes · 7 skills' },
     cc: 'Claude Code only',
-    lab: { chart: 'chart PNG', diagram: 'diagram PNG', built: 'built interface', cover: 'cover loop', world: 'locked world', pid: 'P&ID SVG', brief: 'scene brief', scene: 'scene .blend', still: 'still, clip', lib: 'models, HDRIs' },
+    lab: { figs: 'charts, diagrams', chart: 'chart PNG', diagram: 'diagram PNG', built: 'built interface', cover: 'cover loop', world: 'locked world', pid: 'P&ID SVG', brief: 'scene brief', scene: 'scene .blend', still: 'still, clip', lib: 'models, HDRIs' },
     which: ['Which figure skill?', 'Measured data → the plot', 'An idea or a system → diagram', 'Real hardware → schematic'],
     legend: ['Reading the map', 'A handoff the skill names', 'A pairing that suits a README', 'output', 'The file the skill makes'],
     note: ['Claude Code only', 'The marked skills have no edition for the other six agents, which get the other 17.'],
     s: {
       sciviz: ['Plots of measured data', 'publication figure'], diagram: ['Pictures of ideas and systems', 'diagram SVG + PNG'],
       schematic: ['Real equipment and piping', 'P&ID · cutaway SVG'], docx: ['Reports, briefs, manuscripts', 'document .docx'],
-      talk: ['A talk from your own figures', 'HTML · PDF · script'],
+      talk: ['A talk from your own figures', 'talk .pptx · PDF'],
       pptx: ['Decks with native charts', 'deck .pptx'], xlsx: ['Workbooks with live formulas', 'workbook .xlsx'],
       uiux: ['Builds pages and app screens', 'interface'], vqa: ['Checks a built interface', 'visual QA report'],
       dir: ['Settles the concept before the build', 'three directions · world'], crit: ['Judges the result, blind', 'five notes · verdict'],
@@ -36,14 +36,14 @@ const T = {
     sub: '스킬마다 만드는 파일이 정해져 있습니다. 차트와 다이어그램은 발표자료와 문서로, 고른 방향은 화면 제작으로, 도면은 3D 모델로 넘어갑니다.',
     fam: { figures: 'figures · 그림', documents: 'documents · 문서', decks: 'decks · 발표자료 · 스킬 2개', sheets: 'sheets · 엑셀', design: 'design · 디자인 · 스킬 4개', video: 'video-covers · 영상과 커버 · 스킬 6개', three: '3dscenes · 3D · 스킬 7개' },
     cc: 'Claude Code 전용',
-    lab: { chart: '차트 PNG', diagram: '다이어그램 PNG', built: '완성된 화면', cover: '커버 루프', world: '고정한 world', pid: 'P&ID SVG', brief: '장면 브리프', scene: '장면 .blend', still: '스틸, 클립', lib: '모델, HDRI' },
+    lab: { figs: '차트, 다이어그램', chart: '차트 PNG', diagram: '다이어그램 PNG', built: '완성된 화면', cover: '커버 루프', world: '고정한 world', pid: 'P&ID SVG', brief: '장면 브리프', scene: '장면 .blend', still: '스틸, 클립', lib: '모델, HDRI' },
     which: ['어떤 그림 스킬을 쓸까', '측정한 데이터라면 → 플롯', '아이디어나 시스템 → 다이어그램', '실제 장비와 배관 → 설비 도면'],
     legend: ['지도 읽는 법', '스킬 문서가 직접 넘기는 결과물', 'README에 함께 쓰면 좋은 조합', '결과물', '스킬이 만들어 내는 파일'],
     note: ['Claude Code 전용', '표시된 스킬은 다른 여섯 에이전트용 에디션이 없습니다. 그쪽에는 나머지 17개가 들어갑니다.'],
     s: {
       sciviz: ['측정한 데이터로 그린 출판용 그림', '출판용 그림'], diagram: ['아이디어와 시스템의 구조도', '다이어그램 SVG + PNG'],
       schematic: ['실제 장비, 배관, 계기', 'P&ID · 단면도 SVG'], docx: ['보고서, 기획서, 논문 원고', '문서 .docx'],
-      talk: ['가진 그림으로 만드는 발표', 'HTML · PDF · 대본'],
+      talk: ['가진 그림으로 만드는 발표', '발표 .pptx · PDF'],
       pptx: ['편집 가능한 차트가 든 발표자료', '발표자료 .pptx'], xlsx: ['수식이 살아 있는 엑셀 파일', '엑셀 .xlsx'],
       uiux: ['페이지와 앱 화면 만들기', '인터페이스'], vqa: ['만든 화면을 여러 크기로 점검', '시각 QA 보고서'],
       dir: ['만들기 전에 컨셉을 정하기', '방향 셋 · world'], crit: ['결과를 블라인드로 평가', '메모 다섯 · 판정'],
@@ -69,9 +69,9 @@ const MAP = {
 // slice palette (the family pictures keep their own look)
 const SLICE = {
   light: { bg: '#f7f7f3', title: '#202c2f', text: '#5b6b6f', card: '#ffffff',
-    fam: { design: ['#2e7d7a', '#ddefec', '#2a706d'], video: ['#8c4a86', '#f1e2ef', '#8c4a86'], sheets: ['#3f8a45', '#e1efdf', '#2f6b33'], three: ['#b0413e', '#f4e0de', '#9a3532'] } },
+    fam: { figures: ['#4a5bab', '#e3e6f5', '#4a5bab'], decks: ['#b85c43', '#f4e6de', '#9a452f'], design: ['#2e7d7a', '#ddefec', '#2a706d'], video: ['#8c4a86', '#f1e2ef', '#8c4a86'], sheets: ['#3f8a45', '#e1efdf', '#2f6b33'], three: ['#b0413e', '#f4e0de', '#9a3532'] } },
   dark: { bg: '#172327', title: '#f1f3ee', text: '#a8b4b2', card: '#1d2b2f',
-    fam: { design: ['#6cc4bd', '#1f3b3a', '#6cc4bd'], video: ['#d493cb', '#3a2738', '#d493cb'], sheets: ['#8ccf8e', '#22392a', '#8ccf8e'], three: ['#ef8f88', '#3d2526', '#ef8f88'] } },
+    fam: { figures: ['#9aa8ee', '#262f4d', '#9aa8ee'], decks: ['#eb9a80', '#3d2a24', '#eb9a80'], design: ['#6cc4bd', '#1f3b3a', '#6cc4bd'], video: ['#d493cb', '#3a2738', '#d493cb'], sheets: ['#8ccf8e', '#22392a', '#8ccf8e'], three: ['#ef8f88', '#3d2526', '#ef8f88'] } },
 };
 
 const CW = 280, CH = 104;
@@ -171,9 +171,11 @@ function mapHTML(lang, theme) {
   svg += path(`M326,214 L468,214`, F.figures[0], A);
   svg += path(`M326,242 L356,242 L356,384 L468,384`, F.figures[0], A);
   svg += path(`M326,420 L468,420`, F.figures[0], A);
+  svg += path(`M356,384 L356,522 L468,522`, F.figures[0], A);
   h += label(360, 192, t.lab.chart, P0.text, 13.5, 600, 'width:100px;text-align:center');
   h += label(364, 362, t.lab.chart, P0.text, 13.5, 600, 'width:100px;text-align:center');
   h += label(340, 398, t.lab.diagram, P0.text, 13.5, 600, 'width:130px;text-align:center');
+  h += label(342, 532, t.lab.figs, P0.text, 13.5, 600, 'width:112px;text-align:center');
   // right: design
   const dP = { ...P0, pillFill: F.design[1], boxFill: F.design[1] };
   h += label(864, 112, t.fam.design, F.design[0]);
@@ -192,6 +194,22 @@ function mapHTML(lang, theme) {
   svg += path(`M326,766 L398,766 L398,${by + 22 + CH / 2} L330,${by + 22 + CH / 2}`, F.figures[0], A);
   h += label(406, 766, t.lab.pid, P0.text, 13.5, 600, 'transform:rotate(90deg);transform-origin:0 0;margin-left:20px');
   return page(W, FULL_H, P0.bg, h, `<defs>${arrowDefs([...famCol, P0.legendArrow])}</defs>${svg}`);
+}
+
+// decks slice: both figure skills on the left feed both deck skills on the right
+function decksHTML(lang, theme) {
+  const t = T[lang], S = SLICE[theme], F = S.fam, x2 = 22 + CW + 160, y2 = 58 + CH + 34, W = x2 + CW + 22, H = y2 + CH + 38;
+  const a = F.figures[0], tx = 22 + CW + 112, y = [58 + CH / 2, y2 + CH / 2];
+  let h = '', svg = '';
+  [['figures', ['sciviz', 'diagram'], 22], ['decks', ['pptx', 'talk'], x2]].forEach(([k, keys, x]) => {
+    h += box(x - 16, 34, CW + 32, H - 40, F[k][1]) + label(x, 12, k === 'figures' ? k : t.fam[k], F[k][2], 14, 700);
+    keys.forEach((key, i) => { h += card(t, key, x, [58, y2][i], F[k][0], { ...S, pillFill: F[k][1] }); });
+  });
+  y.forEach((v) => { svg += path(`M${22 + CW},${v} L${x2 - 2},${v}`, a, 0); });
+  svg += path(`M${tx},${y[0]} L${tx},${y[1]}`, a, null);
+  h += label(22 + CW + 16, y[0] - 24, t.lab.chart, S.text, 13, 600, 'width:96px;text-align:center')
+    + label(22 + CW + 16, y[1] - 24, t.lab.diagram, S.text, 13, 600, 'width:96px;text-align:center');
+  return page(W, H, S.bg, h, `<defs>${arrowDefs([a])}</defs>${svg}`);
 }
 
 function sliceHTML(kind, lang, theme) {
@@ -231,6 +249,7 @@ async function shot(html, file) {
 }
 for (const lang of ['en', 'ko']) for (const theme of ['light', 'dark']) {
   await shot(mapHTML(lang, theme), `skill-map.${lang}.${theme}.png`);
+  await shot(decksHTML(lang, theme), `decks.${lang}.${theme}.png`);
   for (const [k, f] of [['design', 'design'], ['video', 'video-covers'], ['sheets', 'sheets'], ['three', '3dscenes']]) await shot(sliceHTML(k, lang, theme), `${f}.${lang}.${theme}.png`);
 }
 await browser.close();

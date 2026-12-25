@@ -10,7 +10,7 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/skill-map.ko.dark.png">
-    <img src="assets/diagrams/skill-map.ko.light.png" width="900" alt="일곱 패밀리로 묶은 스물네 스킬과 각자 만드는 결과물. lit-scientific-visualization의 차트 PNG는 lit-docx와 lit-pptx로, lit-diagram-drawer의 다이어그램 PNG는 lit-pptx로, lit-schematic의 P&ID SVG는 3d-plant로 가고, lit-typographic-motion의 커버 루프는 readme-studio와 짝을 이룬다. design에서는 ui-direction이 고정한 world를 frontend-ui-ux에 넘기고, 완성된 화면은 visual-qa와 design-critique로 간다. 3dscenes에서는 3d-director의 장면 브리프가 3d-build로 가고, 3d-assets가 모델과 HDRI를 보태며, 3d-lookdev가 렌더하고 3d-review가 결과를 점검한다. Claude Code 전용으로 표시된 스킬은 일곱 개다. deck-director, ui-direction, design-critique, video, lit-strobe-reel, agentvfx, video-review.">
+    <img src="assets/diagrams/skill-map.ko.light.png" width="900" alt="일곱 패밀리로 묶은 스물네 스킬과 각자 만드는 결과물. lit-scientific-visualization의 차트 PNG는 lit-docx와 lit-pptx로, lit-diagram-drawer의 다이어그램 PNG는 lit-pptx로, 차트와 다이어그램은 deck-director로도, lit-schematic의 P&ID SVG는 3d-plant로 가고, lit-typographic-motion의 커버 루프는 readme-studio와 짝을 이룬다. design에서는 ui-direction이 고정한 world를 frontend-ui-ux에 넘기고, 완성된 화면은 visual-qa와 design-critique로 간다. 3dscenes에서는 3d-director의 장면 브리프가 3d-build로 가고, 3d-assets가 모델과 HDRI를 보태며, 3d-lookdev가 렌더하고 3d-review가 결과를 점검한다. Claude Code 전용으로 표시된 스킬은 일곱 개다. deck-director, ui-direction, design-critique, video, lit-strobe-reel, agentvfx, video-review.">
   </picture>
 </p>
 
@@ -40,7 +40,8 @@
 <summary>어떤 스킬이 무엇을 어디로 넘기나</summary>
 
 차트 PNG는 `lit-scientific-visualization`에서 `lit-docx`와 `lit-pptx`로, 다이어그램 PNG는 `lit-diagram-drawer`에서
-`lit-pptx`로, 완성된 화면은 `frontend-ui-ux`에서 `visual-qa`로 갑니다. `lit-typographic-motion`의 커버 루프는
+`lit-pptx`로, 완성된 화면은 `frontend-ui-ux`에서 `visual-qa`로 갑니다. `deck-director`는 발표에 빠진 그림을 `figures`와
+`3dscenes` 스킬에 맡겨 그립니다. `lit-typographic-motion`의 커버 루프는
 `readme-studio`와 짝을 이룹니다. `lit-schematic`의 P&ID SVG는 `3d-plant`로 갑니다. `3dscenes` 안에서는 `3d-director`, `3d-build`,
 `3d-lookdev`, `3d-review` 순으로 작업이 이어지고, `3d-assets`가 에셋을 보탭니다.
 
@@ -129,7 +130,7 @@ ISA-5.1 태그, 제어 루프 두 개, 범례, 표제란이 들어간 A2 도면�
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/families/decks.ko.dark.png">
-    <img src="assets/families/decks.ko.light.png" width="640" alt="스킬 지도의 일부: lit-diagram-drawer의 다이어그램 PNG와 lit-scientific-visualization의 차트 PNG가 lit-pptx로 들어가 .pptx 발표자료가 된다.">
+    <img src="assets/families/decks.ko.light.png" width="640" alt="스킬 지도의 일부: lit-scientific-visualization의 차트와 lit-diagram-drawer의 다이어그램이 lit-pptx로 들어가 .pptx 발표자료가 되고, Claude Code 전용 deck-director로도 들어가 .pptx와 PDF 발표가 된다.">
   </picture>
 </p>
 

@@ -10,7 +10,7 @@ skill's own `SKILL.md` names the handoff; the dashed one is just a pairing that 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/skill-map.en.dark.png">
-    <img src="assets/diagrams/skill-map.en.light.png" width="900" alt="Map of 24 skills in seven families and what each produces. lit-scientific-visualization hands chart PNGs to lit-docx and lit-pptx, lit-diagram-drawer hands diagram PNGs to lit-pptx, lit-schematic hands a P&ID SVG to 3d-plant, and a lit-typographic-motion cover loop pairs with readme-studio. In design, ui-direction hands a locked world to frontend-ui-ux, whose built interface goes to visual-qa and design-critique. In 3dscenes, 3d-director hands a scene brief to 3d-build, 3d-assets adds models and HDRIs, 3d-lookdev renders the scene and 3d-review checks the result. Seven skills are marked Claude Code only: deck-director, ui-direction, design-critique, video, lit-strobe-reel, agentvfx and video-review.">
+    <img src="assets/diagrams/skill-map.en.light.png" width="900" alt="Map of 24 skills in seven families and what each produces. lit-scientific-visualization hands chart PNGs to lit-docx and lit-pptx, lit-diagram-drawer hands diagram PNGs to lit-pptx, charts and diagrams also go to deck-director, lit-schematic hands a P&ID SVG to 3d-plant, and a lit-typographic-motion cover loop pairs with readme-studio. In design, ui-direction hands a locked world to frontend-ui-ux, whose built interface goes to visual-qa and design-critique. In 3dscenes, 3d-director hands a scene brief to 3d-build, 3d-assets adds models and HDRIs, 3d-lookdev renders the scene and 3d-review checks the result. Seven skills are marked Claude Code only: deck-director, ui-direction, design-critique, video, lit-strobe-reel, agentvfx and video-review.">
   </picture>
 </p>
 
@@ -40,8 +40,8 @@ skill's own `SKILL.md` names the handoff; the dashed one is just a pairing that 
 <summary>Which skill hands what to which</summary>
 
 Chart PNGs go from `lit-scientific-visualization` to `lit-docx` and `lit-pptx`, diagram PNGs from `lit-diagram-drawer`
-to `lit-pptx`, and a built interface from `frontend-ui-ux` to `visual-qa`. A `lit-typographic-motion` cover loop pairs
-with `readme-studio`. A P&ID SVG from `lit-schematic` goes to `3d-plant`; inside `3dscenes`, work runs from
+to `lit-pptx`. `deck-director` has the `figures` and `3dscenes` skills draw what a talk is missing. A built interface
+goes from `frontend-ui-ux` to `visual-qa`. A `lit-typographic-motion` cover loop pairs with `readme-studio`. A P&ID SVG from `lit-schematic` goes to `3d-plant`; inside `3dscenes`, work runs from
 `3d-director` to `3d-build`, `3d-lookdev` and `3d-review`, and `3d-assets` feeds the build.
 
 </details>
@@ -129,7 +129,7 @@ embedded Pretendard fonts. Charts can come in from `lit-scientific-visualization
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/families/decks.en.dark.png">
-    <img src="assets/families/decks.en.light.png" width="640" alt="Slice of the skill map: lit-diagram-drawer sends a diagram PNG and lit-scientific-visualization a chart PNG into lit-pptx, which makes a .pptx deck.">
+    <img src="assets/families/decks.en.light.png" width="640" alt="Slice of the skill map: charts from lit-scientific-visualization and diagrams from lit-diagram-drawer go to lit-pptx, which makes a .pptx deck, and to deck-director (Claude Code only), which makes a talk as .pptx and PDF.">
   </picture>
 </p>
 
@@ -146,9 +146,9 @@ embedded Pretendard fonts. Charts can come in from `lit-scientific-visualization
 </details>
 
 `deck-director` (Claude Code only) is for a talk someone will stand up and give: a conference or project talk, a thesis
-defence, a job talk, a lecture made from old slides, papers and photos. A plain deck, or one whose charts
-you want to edit in PowerPoint, goes to `lit-pptx`. `deck-director` works in HTML and delivers an editable `.pptx` and a PDF; its charts and
-drawings arrive in PowerPoint as pictures.
+defence, a job talk, a lecture made from old slides, papers and photos. A plain deck, or one whose
+charts you want to edit in PowerPoint, goes to `lit-pptx`. `deck-director` works in HTML and delivers an editable
+`.pptx` and a PDF; its charts and drawings arrive in PowerPoint as pictures.
 
 <details>
 <summary>How deck-director builds a talk</summary>

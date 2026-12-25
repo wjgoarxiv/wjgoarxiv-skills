@@ -101,7 +101,7 @@ NX, Creo, SolidWorks, FreeCAD에서 열리는 STEP 파일과 렌더, 그리고 �
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/diagrams/skill-map.ko.dark.png">
-    <img src="docs/assets/diagrams/skill-map.ko.light.png" width="900" alt="일곱 패밀리로 묶은 스물네 스킬의 지도. 차트와 다이어그램은 figures 스킬에서 lit-docx와 lit-pptx로, 고른 방향은 ui-direction에서 frontend-ui-ux를 거쳐 visual-qa와 design-critique로, P&ID는 lit-schematic에서 3d-plant로 간다. 3dscenes에서는 3d-director, 3d-build, 3d-lookdev, 3d-review 순으로 이어진다.">
+    <img src="docs/assets/diagrams/skill-map.ko.light.png" width="900" alt="일곱 패밀리로 묶은 스물네 스킬의 지도. 차트와 다이어그램은 figures 스킬에서 lit-docx, lit-pptx, deck-director로, 고른 방향은 ui-direction에서 frontend-ui-ux를 거쳐 visual-qa와 design-critique로, P&ID는 lit-schematic에서 3d-plant로 간다. 3dscenes에서는 3d-director, 3d-build, 3d-lookdev, 3d-review 순으로 이어진다.">
   </picture>
 </p>
 
@@ -152,8 +152,8 @@ claude.ai와 데스크톱 앱용이며 터미널이 필요 없습니다.
 2. `wjgoarxiv-skills-app`을 설치합니다. 플러그인 하나에 스킬 열두 개가 들어 있습니다.
 3. 새 대화를 열고 "예산표를 .xlsx로 만들어 줘"처럼 파일 형식을 넣어 부탁합니다.
 
-3D 스킬과 `deck-director`, Claude Code 전용 영상 스킬 네 개는 앱에서 돌아가지 않거나 아직 시험하지 않아서 뺐습니다. 마켓플레이스를 추가할 수
-없다면
+3D 스킬과 `deck-director`, Claude Code 전용 영상 스킬 네 개는 앱에서 돌아가지 않거나 아직 시험하지 않아서 뺐습니다.
+마켓플레이스를 추가할 수 없다면
 [`wjgoarxiv-skills-app.zip`](https://github.com/wjgoarxiv/wjgoarxiv-skills/releases/latest/download/wjgoarxiv-skills-app.zip)을
 받아 올리면 됩니다. 화면 캡처와 주의할 점은 [설치 안내의 Claude 앱](docs/install_ko-KR.md#claude-앱)에 있습니다.
 
@@ -172,7 +172,10 @@ Codex CLI, OpenCode, Grok Build, Muse Code, Antigravity CLI, Hermes Agent에는 
 ## 알아 둘 점
 
 - **다른 프로그램이 필요한 스킬이 있습니다.** 3D 렌더에는 Blender 5.1 이상과 ffmpeg가, `lit-xlsx`에는 LibreOffice가
-  필요합니다. 그 밖의 실행 환경은 스킬이 처음 필요할 때 내려받습니다.
+  필요합니다. `deck-director`에는 Node.js와 Google Chrome 또는 Chromium이 필요합니다. 그 밖의 실행 환경은 스킬이 처음 필요할 때 내려받습니다.
+- **발표 파일에는 글꼴이 들어 있습니다.** Pretendard를 파일 안에 넣고, Mac용 PowerPoint에서 확인했습니다. Windows에서는 아직
+  확인하지 않았습니다. `decks` 0.3.1 이전에 만든 발표는 Pretendard가 없는 컴퓨터에서 글꼴이 바뀔 수 있으니 다시 만드세요. 다른 여섯
+  에이전트용 `lit-pptx`에는 이 수정이 아직 없습니다.
 - **번쩍이는 영상이 있습니다.** `lit-strobe-reel`은 점멸 효과를 만들고 점멸 안전 검사를 하지 않습니다. 빛에 민감한 사람이 볼
   수 있는 곳에는 쓰지 마세요. `lit-typographic-motion`은 만든 영상을 검사합니다.
 - **3D 에셋에는 각자의 라이선스가 있습니다.** 장면마다 `credits.md`에 적어 둡니다. 기본 설정은 비상업적 사용을 전제로 하니,

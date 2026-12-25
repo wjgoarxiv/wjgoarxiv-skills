@@ -102,7 +102,7 @@ More requests and their results, and how each family checks its work: [What each
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/diagrams/skill-map.en.dark.png">
-    <img src="docs/assets/diagrams/skill-map.en.light.png" width="900" alt="Map of 24 skills in seven families. Charts and diagrams go from the figures skills to lit-docx and lit-pptx, a direction goes from ui-direction to frontend-ui-ux and on to visual-qa and design-critique, a P&ID goes from lit-schematic to 3d-plant, and in 3dscenes work runs from 3d-director to 3d-build to 3d-lookdev to 3d-review.">
+    <img src="docs/assets/diagrams/skill-map.en.light.png" width="900" alt="Map of 24 skills in seven families. Charts and diagrams go from the figures skills to lit-docx, lit-pptx and deck-director, a direction goes from ui-direction to frontend-ui-ux and on to visual-qa and design-critique, a P&ID goes from lit-schematic to 3d-plant, and in 3dscenes work runs from 3d-director to 3d-build to 3d-lookdev to 3d-review.">
   </picture>
 </p>
 
@@ -153,8 +153,8 @@ For claude.ai and the desktop app. No terminal needed:
 2. Install `wjgoarxiv-skills-app`. It is one plugin with twelve skills inside.
 3. Start a new chat and ask for a file by its type, for example "a budget as .xlsx".
 
-The 3D skills, `deck-director` and the four Claude Code video skills are left out, because the app cannot run or has not been tested with
-them. If you cannot add a marketplace, upload
+The 3D skills, `deck-director` and the four Claude Code video skills are left out, because the app cannot run them or
+they have not been tried there. If you cannot add a marketplace, upload
 [`wjgoarxiv-skills-app.zip`](https://github.com/wjgoarxiv/wjgoarxiv-skills/releases/latest/download/wjgoarxiv-skills-app.zip)
 instead. Captures and notes: [Claude app in the install guide](docs/install.md#claude-app).
 
@@ -172,7 +172,10 @@ Codex CLI, OpenCode, Grok Build, Muse Code, Antigravity CLI and Hermes Agent eac
 ## Good to know
 
 - **Some skills need other programs.** 3D renders need Blender 5.1 or later and ffmpeg, and `lit-xlsx` needs
-  LibreOffice. Other runtimes are downloaded the first time a skill needs them.
+  LibreOffice. `deck-director` needs Node.js and Google Chrome or Chromium. Other runtimes are downloaded the first time a skill needs them.
+- **Fonts in a PowerPoint file.** Decks carry their Pretendard fonts inside the file, checked in PowerPoint for Mac and
+  not yet on Windows. Before `decks` 0.3.1 the fonts could be replaced on a computer without them, so make an older deck
+  again. The `lit-pptx` editions for the other six agents do not have this fix yet.
 - **Some films flash.** `lit-strobe-reel` makes strobe effects and runs no flash check. Do not use it where viewers may
   be sensitive to flashing light; `lit-typographic-motion` checks its films.
 - **3D assets keep their own licences.** Each scene lists them in `credits.md`. The default setting assumes

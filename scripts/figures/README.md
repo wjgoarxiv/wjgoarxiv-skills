@@ -10,7 +10,7 @@ set `CHROME` to a Chromium executable if playwright's own browser is not install
 
 | Script | Makes | Goes to |
 | --- | --- | --- |
-| `node map.mjs [outdir]` | `skill-map.{en,ko}.{light,dark}.png` and the family slices `{design,video-covers,sheets,3dscenes,...}.{en,ko}.{light,dark}.png` | `docs/assets/diagrams/`, `docs/assets/families/` |
+| `node map.mjs [outdir]` | `skill-map.{en,ko}.{light,dark}.png` and the family slices `{decks,design,video-covers,sheets,3dscenes}.{en,ko}.{light,dark}.png` | `docs/assets/diagrams/`, `docs/assets/families/` |
 | `node cover.mjs stills` | four still frames per theme in `stills/`, for checking | not committed |
 | `node cover.mjs frames`, then `sh encode.sh` | 252 frames per theme (8.4 s at 30 fps), then `cover-{dark,light}.{mp4,webp}` | `docs/assets/cover/` |
 | `node plant.mjs [outdir]` | `skill-plant.{en,ko}{,.dark}.png` | `docs/assets/schematic/` |

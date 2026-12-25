@@ -153,6 +153,9 @@ function main() {
     const dir = resolve(root, process.argv[treeAt + 1] ?? BUNDLE_DIR);
     writeTree(dir, files, plugin);
     console.log(`${dir} (${plugin.name} ${plugin.version})`);
+    // A new file is left out until git knows it, and the copy would then miss what its neighbours import.
+    const left = git(['ls-files', '-z', '--others', '--exclude-standard', 'plugins']).split('\0').filter(Boolean);
+    if (left.length) console.error(`LEFT OUT, not in git yet: ${left.join(', ')}\nRun git add on them, then this command again, before you commit.`);
     return;
   }
   for (const [name, tree, plugin] of jobs) console.log(writeZip(out, name, tree, plugin));

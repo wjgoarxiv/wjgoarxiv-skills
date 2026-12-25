@@ -3,7 +3,7 @@
 What changed in each family of skills, newest first. Every family plugin has its own version number, so a bullet starts
 with the family and the version that carries the change. The Claude app bundle has its own number too. Small releases
 are folded into one bullet, and the date is the day the change was committed. Only the Claude app bundle has been
-published as releases so far (the latest is `app-v0.1.1043`, 2026-12-23).
+published as releases so far (the latest is `app-v0.1.1145`, 2026-12-25).
 
 ## 2026-12-25 · A director for talks
 
@@ -26,6 +26,7 @@ published as releases so far (the latest is `app-v0.1.1043`, 2026-12-23).
 - **figures 0.1.9**. A Gantt chart marks each task as confirmed, expected or undecided, and `verify-type.mjs` checks every
   bar against its dates. `lit-scientific-visualization` draws every plot in a closed frame of four spines.
 - **design 0.3.6**. `frontend-ui-ux` says that slides made with `deck-director` follow that skill's own rules.
+- **App bundle 0.1.1145** (released as `app-v0.1.1145` on 2026-12-25). Carries the changes above, without `deck-director`.
 
 ## 2026-12-21 to 2026-12-23 · 3D scenes, real shapes on a P&ID, and live controls
 

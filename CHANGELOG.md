@@ -7,6 +7,17 @@ published as releases so far (the latest is `app-v0.1.1145`, 2026-12-25).
 
 ## 2026-12-25 · A director for talks
 
+- **figures 0.1.10**, **3dscenes 0.1.3**, **design 0.3.7**, **decks 0.3.3**. The skills that draw for a talk now share its look.
+  - `lit-schematic`, `lit-diagram-drawer` and `lit-scientific-visualization` read the colours and the font from the deck's
+    `deck-tokens.json`. A schematic can be a teaching figure with few parts and large labels. A plot is drawn at the size
+    of its place on the slide with text of 16 pt or more, and can name the table it was redrawn from.
+  - `lit-diagram-drawer` exports a diagram as PowerPoint shapes whose text you can edit, and has a layout for a course.
+  - `3d-lookdev` renders several objects in one run under one camera and light, on a clear ground, and measures a picture
+    before it says how long the run takes.
+  - `design-critique` judges a deck in sections of eight to ten pages. `visual-qa` can fail when two pictures of a page
+    differ by more than a stated share. `frontend-ui-ux` sends talks to `deck-director`.
+  - `deck-director` has a guide for Korean slide text and finds more words that only the maker of a deck needs.
+    A check no longer stops with an error when Chrome's temporary folder cannot be removed on a busy computer.
 - **decks 0.3.2**. `deck-director` takes your remarks on the page itself: open the deck in a browser, click
   a part and write what you want. A remark is closed with a picture of the page before and after. When one kind of
   remark comes up twice, the skill looks for the same fault on every other page, and it reports a repair that was undone.

@@ -389,4 +389,23 @@
   글꼴은 이제 EOT 머리말로 감싸 넣습니다. 감싸지 않으면 그 글꼴이 없는 컴퓨터의
   Mac용 PowerPoint가 .otf에는 경고를 띄우고 .ttf는 Calibri로 바꿔 그렸습니다.
 
+`figures` 0.1.10 (여기서 고친 내용. 발표 색을 따르는 그림):
+- `skills/lit-schematic/scripts/lib/iso.mjs`, `skills/lit-schematic/scripts/lib/figure.mjs`,
+  `skills/lit-schematic/scripts/lib/theme.mjs`, `skills/lit-schematic/scripts/lib/qa-core.mjs`,
+  `skills/lit-schematic/scripts/render.mjs`, `skills/lit-schematic/scripts/qa.mjs`,
+  `skills/lit-schematic/scripts/scaffold.mjs`, `skills/lit-schematic/SKILL.md`,
+  `skills/lit-schematic/references/isometric-craft.md`, `skills/lit-schematic/references/verification.md`
+  `skills/lit-schematic/references/kit-api.md`: 부품이 적고
+  글자가 큰 설명용 그림, `deck-tokens.json`의 색, 종이 바탕 없는 그림.
+- `skills/lit-diagram-drawer/scripts/visual-quality.mjs`, `skills/lit-diagram-drawer/scripts/verify-type.mjs`,
+  `skills/lit-diagram-drawer/scripts/verify-all.mjs`, `skills/lit-diagram-drawer/SKILL.md`,
+  `skills/lit-diagram-drawer/references/type-process.md`, `skills/lit-diagram-drawer/references/office-pptx-docx.md`
+  `skills/lit-diagram-drawer/references/verifier-guide.md`: 교육 과정용 배치,
+  상자 사이 빈칸에 놓는 화살표, PowerPoint 내보내기와 발표 색 안내.
+- `skills/lit-scientific-visualization/SKILL.md`: 슬라이드용 스타일과 표에서 다시 그린 그래프를 안내합니다.
+
+`design` 0.3.7 (여기서 고친 내용. 발표자료):
+- `skills/visual-qa/scripts/cli.mjs`, `skills/visual-qa/SKILL.md`: `image-diff --max-diff` 옵션과 발표자료 보는 법.
+- `skills/frontend-ui-ux/SKILL.md`: 발표는 `deck-director`로 보냅니다. 슬라이드처럼 쓰는 웹 페이지의 조건도 적었습니다.
+
 </details>

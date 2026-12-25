@@ -27,6 +27,12 @@ The last change is judged like any other. Do not lift midtones or add a curve by
 shadows and turns a sunlit room hazy. A picture that is too dark gets more light or exposure and a new render; then
 put old and new side by side and keep the one with solid darks and clean whites.
 
+## Pictures on a clear ground
+
+`post.mjs apply --alpha` keeps the transparency of a picture that `render.py` made with `"transparent": true`. Colour is
+softened together with its alpha, so no dark rim appears, and grain falls on the object only. Vignette and chromatic
+aberration belong to a whole frame and are skipped. It writes PNG only; without `--alpha` the ground turns black.
+
 ## Diffs
 
 Every pass takes `"off": true`. To show what a pass does, render once, then apply the config twice, with and without

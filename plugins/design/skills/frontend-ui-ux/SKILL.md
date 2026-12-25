@@ -18,6 +18,12 @@ Use Claude Code to carry an authorized interface request through working code an
 
 A standalone architecture, process, schema, timeline, or other conceptual diagram for a slide or document belongs to `lit-diagram-drawer`; this skill owns pages and interfaces.
 
+A talk, a slide deck or lecture slides belong to `decks:deck-director` when it is installed (figures, a story, PDF and
+PowerPoint), and a plain deck made from notes to `decks:lit-pptx`. Hand the request over and say so. Only when the person asks for
+a web page that acts as slides, build it here: one fixed 1280 by 720 stage scaled to the window, one `<section>` per slide,
+arrow keys and Page Up / Page Down (what a clicker sends) to turn, the slide number in the address, `@page { size: 1280px 720px; margin: 0 }`
+with one slide per printed page in its finished state, and no text under 12 px. The mobile sizes do not apply to it.
+
 ## #contract.inputs
 
 | Field | Required contract |

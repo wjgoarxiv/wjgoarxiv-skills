@@ -10,7 +10,7 @@
 //   node qa.mjs page.html --page --final          the page you hand over: also fails (exit 5) on any trace of the live control panel
 //   node qa.mjs --codes                           list every check code and what it means
 //
-// Options: --mode pid|pfd|journal|iso|figure (default: the root's data-schematic-mode),
+// Options: --mode pid|pfd|journal|iso|teaching|figure (default: the root's data-schematic-mode),
 // --min-pt <n> minimum text size at print, --min-stroke-mm <n>.
 
 import { readFileSync } from "node:fs";
@@ -71,7 +71,7 @@ function main(argv) {
   const flagged = new Set(["--mode", "--min-pt", "--min-stroke-mm", "--png", "--pdf", "--dpi"]);
   const input = args.find((a, i) => !a.startsWith("--") && !flagged.has(args[i - 1]));
   if (!input) {
-    console.error("Usage: node qa.mjs drawing.svg|page.html [--json] [--page [--final]] [--mode pid|pfd|journal|iso|figure] [--min-pt 6] [--png file --pdf file --dpi 600] | --codes");
+    console.error("Usage: node qa.mjs drawing.svg|page.html [--json] [--page [--final]] [--mode pid|pfd|journal|iso|teaching|figure] [--min-pt 6] [--png file --pdf file --dpi 600] | --codes");
     return 2;
   }
   if (args.includes("--page")) {

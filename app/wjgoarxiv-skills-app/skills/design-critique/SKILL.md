@@ -80,6 +80,32 @@ The orchestrator fills `pair.previous`; the critic fills `pair.better`.
 - Two rounds at most. Open notes after that go to the person.
 - `ship` ends the loop and starts the subtraction pass.
 
+## A slide deck
+
+A deck is too long for five notes, so it is judged in sections of eight to ten pages. The five notes and the two rounds
+count for each section. A deck under eight pages is one section.
+
+The packet changes:
+
+- Every page of the section at 1280 x 720, and one sheet with all pages of the deck, for its rhythm. No 390 view.
+- Who listens, for how long and where: the audience and minutes from `brief.md`, or from the person.
+- The person's earlier remarks on this deck (`notes.json` or the chat), each with its page. A remark that is not met any
+  more is the first note. These are the person's words; the builder's notes still stay out.
+- The `Message` line of each page from `story.md`, in a second file. The critic first says what each page tells, then
+  opens it and compares.
+
+Use section 5 of the rubric too. The round file lists the sections, and each note names its page:
+
+```json
+{ "round": 1, "pages": 18, "sections": [
+  { "pages": [1, 9], "verdict": "fix", "rejected": [],
+    "notes": [{ "id": 1, "page": 4, "text": "…", "evidence": { "contract": "Message of page 4", "runtime": "page 4, right half", "correction": "…" } }] },
+  { "pages": [10, 18], "verdict": "ship", "rejected": [], "notes": [] }] }
+```
+
+Round 2 holds only the sections that are still open, each with its own blind pair. In a `deck-director` deck folder its review
+rounds check facts, order and speech; this critique adds the look, and its accepted notes go into the same `rounds.json`.
+
 ## Subtraction pass
 
 After `ship`, and only then: change alignment, spacing, weight, contrast, or remove something. Add

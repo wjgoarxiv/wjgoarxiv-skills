@@ -81,7 +81,8 @@ its pictures, at least three and on a study page four or more, and write which s
 
 **Titles and leads.** Read all titles as a table of contents. Each is a noun phrase that names the topic ("수행 연구 I:
 소성 온도별 인 흡착량"), never a sentence with the result ("800 °C에서 가장 많이 붙잡는다"). The result stands in the
-`Lead`, one line under the title.
+`Lead`, one line under the title. For a deck in Korean read `references/slide-korean.md` first: endings for each place, a term
+explained in six words, and audience words for maker's words.
 
 ### 4 Samples
 

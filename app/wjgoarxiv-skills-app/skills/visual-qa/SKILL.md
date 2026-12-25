@@ -41,6 +41,21 @@ This LitClaude surface validates evidence; it does not create a browser or prove
 4. Use separate fresh reviewer contexts over the same immutable inputs. A self-attested reviewer is not independent.
 5. Emit the highest-precedence honest verdict; BLOCKED outranks FAIL, and neither can become PASS by prose.
 
+### A slide deck
+
+Slides have one size, 1280 by 720, so the viewport sizes above do not apply. For a deck folder made by `deck-director`
+(plugin `decks`, when installed) use its own commands; it is the only checker of slides here:
+
+- `deck.mjs check <deck folder>` opens every page in its finished state, measures it and lists what is wrong by page.
+- `deck.mjs snapshot <deck folder>` before a large change, and `deck.mjs pdf` before and after, give the two versions of every page.
+- `deck.mjs convert` compares the PowerPoint file with the pages.
+
+To compare two pictures of one page, `node scripts/cli.mjs image-diff before.png after.png --max-diff 0.02` exits 1 when more
+than that share of the pixels changed or the sizes differ. Without the option the comparison stays advisory and exits 0. Use
+it to prove that a page nobody meant to change is unchanged; it cannot say whether a change is good. Motion is looked at
+at its start, its middle and its end. Without `deck-director`, print or capture every page once, look at each, and say
+that nothing was measured.
+
 ## #contract.outputs
 
 Return FAIL with measured findings or exact blockers such as `BLOCKED_RENDERER_UNAVAILABLE`, `BLOCKED_AUTH_UNAVAILABLE`, `BLOCKED_EVIDENCE_STALE`, `BLOCKED_EVIDENCE_FRESHNESS_UNPROVEN`, `BLOCKED_EVIDENCE_ROOT_UNPROVEN`, and `BLOCKED_INDEPENDENT_REVIEW_UNAVAILABLE` plus cleanup status. Public JSON, touched mtimes, and caller-provided source strings cannot establish host capture or root provenance, so the current pathname CLI cannot return evidence-eligible PASS. v1alpha1 always returns a blocked legacy diagnostic; full and reference-fidelity additionally require host-owned reviewer provenance.

@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { analyzeFile, root } from './diagram-metrics.mjs';
 import { buildBlockRegistry } from './block-registry.mjs';
-import { sequenceQuality } from './visual-quality.mjs';
+import { parseRoutes, rectangles, sequenceQuality } from './visual-quality.mjs';
 
 const args=process.argv.slice(2);
 const typeArg=args.find((x)=>x.startsWith('--type='));
@@ -44,7 +44,20 @@ if(type==='tree-block-decomposition'){
 if(type==='policy-trace-animated'&&!/(rule|policy|allow|deny)/i.test(source)) issues.push('POLICY_TRACE_SEMANTIC_MISSING');
 if(type==='queue-animated'&&!/(queue|buffer|drain|fan-in)/i.test(source)) issues.push('QUEUE_SEMANTIC_MISSING');
 if(type==='paved-road-animated'&&!/(boundary|guardrail|secure|policy)/i.test(source)) issues.push('PAVED_ROAD_SEMANTIC_MISSING');
+if(type==='process'&&/\bdata-layout\s*=\s*["']curriculum["']/i.test(source)) issues.push(...curriculumIssues(source));
 if(type==='gantt') issues.push(...ganttIssues(source));
+// Curriculum: the steps of a course in order, without owners, with the step of today marked in colour and in words.
+function curriculumIssues(html){
+  const svg=html.match(/<svg\b[^>]*>[\s\S]*?<\/svg>/i)?.[0]||'',steps=rectangles(svg),routes=parseRoutes(svg),found=[];
+  if(steps.length<3||steps.length>12)found.push('CURRICULUM_STEP_COUNT '+steps.length+' steps; draw 3 to 12');
+  const focal=[...svg.matchAll(/<rect\b[^>]*\bdata-focal="true"[^>]*>/gi)].map((m)=>m[0].match(/\bdata-node-id="([^"]*)"/i)?.[1]);
+  if(focal.length!==1)found.push('CURRICULUM_FOCAL_COUNT '+focal.length+' marked steps; mark exactly one with data-focal="true"');
+  for(const id of focal)if(![...svg.matchAll(/<text\b[^>]*\bdata-focal-label="([^"]*)"[^>]*>\s*[^<\s]/gi)].some((m)=>m[1]===id))found.push('CURRICULUM_FOCAL_UNNAMED '+id+' needs a visible text data-focal-label="'+id+'", colour alone is not enough');
+  const order=steps.slice(1).map((step,i)=>steps[i].id+'|'+step.id),drawn=routes.map((route)=>route.from+'|'+route.to);
+  for(const pair of order)if(!drawn.includes(pair))found.push('CURRICULUM_ARROW_MISSING '+pair);
+  for(const pair of drawn)if(!order.includes(pair))found.push('CURRICULUM_ARROW_EXTRA '+pair+' is not the next step');
+  return found;
+}
 // Gantt: the dates written on each bar must agree with where the bar is drawn. See references/type-gantt.md.
 function ganttIssues(html){
   const svg=html.replace(/<!--[\s\S]*?-->/g,'');

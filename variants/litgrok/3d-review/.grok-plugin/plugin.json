@@ -1,6 +1,6 @@
 {
   "name": "3d-review",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "3d-review for Grok Build, one skill: Check a 3D render or scene without changing it.",
   "author": {
     "name": "wjgoarxiv"

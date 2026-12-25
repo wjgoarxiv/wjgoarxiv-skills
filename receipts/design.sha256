@@ -236,7 +236,7 @@ fca65cdcf3ae4b6c4323c11d6aada6235fd6e5ff7f8dfd044680eeb2fc75ba5c  plugins/litcla
 a08531cf2fece7b4cf4a7290cb7afbdbf90b72c0cf6cd0101df86986da86b517  plugins/litclaude/skills/frontend-ui-ux/scripts/search.mjs  plugins/design/skills/frontend-ui-ux/scripts/search.mjs
 2c24537a8b9f2161c1d06e42e7d5d44ab921b083f41d93d3e44da835cf932fb8  plugins/litclaude/skills/frontend-ui-ux/scripts/source-replay.mjs  plugins/design/skills/frontend-ui-ux/scripts/source-replay.mjs
 f05997c3836764b9f6326efe457b91fe187ca5735bb0ce10f54f14b5b1ca0e3a  plugins/litclaude/skills/frontend-ui-ux/scripts/validate-design-contract.mjs  plugins/design/skills/frontend-ui-ux/scripts/validate-design-contract.mjs
-a3971f86b4f60ea6480ee0a83a4bf87632b79abe6d709d38f0548753d3aeb31f  plugins/litclaude/skills/frontend-ui-ux/SKILL.md  plugins/design/skills/frontend-ui-ux/SKILL.md  edited-from:b5c82a6ae64314bd00bd84cf1996b3550344290f2130a19cf4dd9f8be9284a4e
+667f753ef48814f33828d9c4c22bc960b1a8478befc748fb4b6034720de33c70  plugins/litclaude/skills/frontend-ui-ux/SKILL.md  plugins/design/skills/frontend-ui-ux/SKILL.md  edited-from:b5c82a6ae64314bd00bd84cf1996b3550344290f2130a19cf4dd9f8be9284a4e
 9adf471d95aaf17e7866e1c7674cb1a101daae9abdab87c71c96a60f2a58e6fa  plugins/litclaude/skills/frontend-ui-ux/SOURCE-MANIFEST.json  plugins/design/skills/frontend-ui-ux/SOURCE-MANIFEST.json
 ca1e7d88104177450ff848296cf9340f5f69aa421c4f215673a72a33c03c927e  plugins/litclaude/skills/frontend-ui-ux/THIRD-PARTY-NOTICE.txt  plugins/design/skills/frontend-ui-ux/THIRD-PARTY-NOTICE.txt
 b04538c9abec39a3db75108cf0af0fd9c77032fe8aa2cf38345b4d250e98e38e  plugins/litclaude/skills/lit-diagram-drawer/assets/fonts/OFL.txt  plugins/design/skills/lit-diagram-drawer/assets/fonts/OFL.txt
@@ -252,7 +252,7 @@ e0cbd9feae0737f621080b0ec3123ddf065ca8de3d07b4ccbd089eb30311a6df  plugins/litcla
 0262cea75747bb168ac8cae38f51585cb882059891fab70ad0ca8014e257ba1e  plugins/litclaude/skills/visual-qa/schemas/evidence-manifest-v1beta1.schema.json  plugins/design/skills/visual-qa/schemas/evidence-manifest-v1beta1.schema.json
 23f23ca9d67443597acd2c02a292fed332035e3a4f139405d8c04b2e0c744cce  plugins/litclaude/skills/visual-qa/schemas/review-receipt-v1alpha1.schema.json  plugins/design/skills/visual-qa/schemas/review-receipt-v1alpha1.schema.json
 8d6e2f3881093538a96040ec8fea28285754e28ceac1b1f1da1e6d5024eeacfd  plugins/litclaude/skills/visual-qa/scripts/ansi.ts  plugins/design/skills/visual-qa/scripts/ansi.ts
-d79091953584aa9f8c25708850db3eddc7555d116569fdc0dbb71a2e34ad8592  plugins/litclaude/skills/visual-qa/scripts/cli.mjs  plugins/design/skills/visual-qa/scripts/cli.mjs
+2dac4021485f7e4602c321015ef2302a798e09a35e28c55bc9e740eac94829bd  plugins/litclaude/skills/visual-qa/scripts/cli.mjs  plugins/design/skills/visual-qa/scripts/cli.mjs  edited-from:d79091953584aa9f8c25708850db3eddc7555d116569fdc0dbb71a2e34ad8592
 0dc05cf89afbd8df5371722229ada00751ba58eda633405457964ccd8bc6ac23  plugins/litclaude/skills/visual-qa/scripts/cli.ts  plugins/design/skills/visual-qa/scripts/cli.ts
 ec3f7e98579fae4ec0eef53f2a5443b2dadf6c1b1977ce0d56bd9484813671d8  plugins/litclaude/skills/visual-qa/scripts/design-contract-shape.mjs  plugins/design/skills/visual-qa/scripts/design-contract-shape.mjs
 8cd4ac48a57bad794639be581f7dd2b52105ad258d090b403a74a46b10a83952  plugins/litclaude/skills/visual-qa/scripts/east-asian-width.ts  plugins/design/skills/visual-qa/scripts/east-asian-width.ts
@@ -273,4 +273,4 @@ bebe7653e24a4dbe4f59f6791ab5ee1cad82a9bbdfa572a938f26104f77c77c0  plugins/litcla
 8273d3a8b7db3fb7cce60ee24388767c43500f03f1ac03f950b53ca5bc974ddb  plugins/litclaude/skills/visual-qa/scripts/tui-check.mjs  plugins/design/skills/visual-qa/scripts/tui-check.mjs
 63a0db7624eda98cfd37434552f9e56a48195bbeab8a9bbdd017c97b369bf58c  plugins/litclaude/skills/visual-qa/scripts/tui-grid.ts  plugins/design/skills/visual-qa/scripts/tui-grid.ts
 ef5ee3c9adfeb2d92138b2ce543232a8323247d5b9dbdde13b26f3197ee13c62  plugins/litclaude/skills/visual-qa/scripts/types.ts  plugins/design/skills/visual-qa/scripts/types.ts
-ed19350052f43eeb1cac740d9950f4c22634d96a4393573f4ea4ba1e8c9d22dd  plugins/litclaude/skills/visual-qa/SKILL.md  plugins/design/skills/visual-qa/SKILL.md
+faf9171121de7042a7474b34f8db2b0e39bbe1a526b80a4780f2ce13e75e736c  plugins/litclaude/skills/visual-qa/SKILL.md  plugins/design/skills/visual-qa/SKILL.md  edited-from:ed19350052f43eeb1cac740d9950f4c22634d96a4393573f4ea4ba1e8c9d22dd

@@ -9,7 +9,7 @@ Use Process when order, responsible actor, and the data or tool passed between s
 
 ## Exclusions
 
-Do not use this matrix for unowned serial steps, arbitrary many-to-many dependencies, or a static ownership census. It is limited to six lanes and twelve steps. A grid cell with no activity stays empty; no connector should imply a task that the input does not declare.
+Do not use this matrix for unowned serial steps (the curriculum layout below is the one exception), arbitrary many-to-many dependencies, or a static ownership census. It is limited to six lanes and twelve steps. A grid cell with no activity stays empty; no connector should imply a task that the input does not declare.
 
 ## Content schema
 
@@ -28,6 +28,16 @@ The schema has 1–6 named lanes, 1–12 ordered steps, explicit occupied cells,
 ## Deterministic layout recipe
 
 Use `label_col_w=140`, `step_slot_w=112`, `right_pad=28`, `header_h=36`, and `lane_h=80`. Set canvas width to `140 + 112×step_count + 28`; height to `36 + 80×lane_count + legend_height`, with a 100px legend only when a concern-color row is present, otherwise 80px. Lane `k` starts at `36+80k`; step `j` center is `140+8+112j+50`. Place 100×64 nodes centered in their step slot, with 8px vertical lane inset. Empty cells render nothing. Route cross-lane arrows with one right-angle bend: exit the source right edge, travel in the corridor before the destination, then enter its top or bottom. Same-lane adjacent steps may use a horizontal line. Draw all arrows before all nodes. If routes cross, reorder the steps or split; do not invent extra bends.
+
+## Curriculum layout
+
+The steps of a course, a term or a workshop in order, with the step of today marked. Nobody owns a step, so there are no lanes. Write `data-layout="curriculum"` beside `data-type="process"`; `examples/09-curriculum-flow/after.html` is the worked build.
+
+- Three to twelve steps, equal boxes, one row up to six; seven or more go in two rows that both read left to right, with the arrow between the rows drawn as a bound route.
+- In each box: the week or hour, the step name, two or three topics, and what the learner makes. The same order in every box.
+- Mark exactly one step with `data-focal="true"`. Name it in words too, in a text with `data-focal-label="<step name>"` ("이번 시간"): colour alone does not reach every reader.
+- Between neighbours use a centred arrow: a `<line>` or `<path>` with `data-from`, `data-to` and `data-gap-arrow="true"`. It touches neither box. The space before its tail and after its tip differs by 2px at most, is at least 4px, and the arrow runs on the middle line of the side the boxes share. On 1280 x 720 a 40px gap takes a 24px arrow with 8px on each side.
+- `verify-type.mjs --type=process` checks the count, the one mark and its words, and that each step has its arrow to the next.
 
 ## Encoding rules
 

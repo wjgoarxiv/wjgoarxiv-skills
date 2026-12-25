@@ -43,7 +43,7 @@ function parseRoutes(svg){
         else {cmd='';while(i<parts.length&&!/^[a-z]$/i.test(parts[i]))i++;}
       }
     }
-    if(segments.length)routes.push({from:a['data-from'],to:a['data-to'],label:a['data-label']||'',segments,markerStart:a['marker-start']||'',markerEnd:a['marker-end']||'',strokeWidth:Number(a['stroke-width']||1),async:a['data-async']==='true'});
+    if(segments.length)routes.push({from:a['data-from'],to:a['data-to'],label:a['data-label']||'',segments,markerStart:a['marker-start']||'',markerEnd:a['marker-end']||'',strokeWidth:Number(a['stroke-width']||1),async:a['data-async']==='true',gapArrow:a['data-gap-arrow']==='true'});
   }
   return routes;
 }
@@ -180,6 +180,28 @@ function decisionBranchQuality(nodes,routes){
     for(const outcome of node.outcomes)if(!labels.has(outcome))issues.push('DECISION_OUTCOME_MISSING '+node.id+' '+outcome);
     for(const label of labels)if(!node.outcomes.includes(label))issues.push('DECISION_OUTCOME_UNDECLARED '+node.id+' '+label);
   }
+  return issues;
+}
+
+// An arrow marked data-gap-arrow="true" stands free in the middle of the gap between two boxes: one straight segment, the
+// same distance to both boxes, on the middle line of the side they share.
+const GAP_ARROW_TOLERANCE=2;
+const GAP_ARROW_MIN_GAP=4;
+function gapArrowQuality(route,nodes,markers){
+  const name=route.from+'->'+route.to,from=nodes.find((node)=>node.id===route.from),to=nodes.find((node)=>node.id===route.to);
+  if(!from||!to)return ['GAP_ARROW_UNBOUND '+name+' needs both boxes as data-node-id'];
+  if(route.segments.length!==1)return ['GAP_ARROW_BENT '+name+' must be one straight segment'];
+  const [x1,y1,x2,y2]=route.segments[0],flat=Math.abs(y1-y2)<=.5;
+  if(!flat&&Math.abs(x1-x2)>.5)return ['GAP_ARROW_BENT '+name+' must run level or upright'];
+  const [at,size,cross,crossSize]=flat?['x','w','y','h']:['y','h','x','w'];
+  const forward=(flat?x2-x1:y2-y1)>0,tail=forward?from[at]+from[size]:from[at],head=forward?to[at]:to[at]+to[size],k=flat?0:1;
+  const tailEnd=route.markerStart?markerTip(route,markerFor(route,'start',markers),'start')[k]:route.segments[0][k];
+  const tip=route.markerEnd?markerTip(route,markerFor(route,'end',markers),'end')[k]:route.segments[0][k+2];
+  const sign=forward?1:-1,before=(tailEnd-tail)*sign,after=(head-tip)*sign,issues=[];
+  if(Math.min(before,after)<GAP_ARROW_MIN_GAP)issues.push('GAP_ARROW_TOUCHES '+name+' gaps='+before.toFixed(1)+'/'+after.toFixed(1)+'px min='+GAP_ARROW_MIN_GAP+'px');
+  if(Math.abs(before-after)>GAP_ARROW_TOLERANCE)issues.push('GAP_ARROW_OFF_CENTRE '+name+' gaps='+before.toFixed(1)+'/'+after.toFixed(1)+'px may differ by '+GAP_ARROW_TOLERANCE+'px');
+  const low=Math.max(from[cross],to[cross]),high=Math.min(from[cross]+from[crossSize],to[cross]+to[crossSize]),line=flat?y1:x1;
+  if(high<=low||Math.abs(line-(low+high)/2)>GAP_ARROW_TOLERANCE)issues.push('GAP_ARROW_OFF_AXIS '+name+' at '+line.toFixed(1)+', the middle of the shared side is '+((low+high)/2).toFixed(1));
   return issues;
 }
 
@@ -349,7 +371,8 @@ function visualQuality(source,{enforceCanvas=false,scale=null}={}){
       if(!marker)issues.push('ARROWHEAD_GEOMETRY_MISSING '+route.from+'->'+route.to+' '+edge);
       else if(length+0.01<minimum)issues.push('ARROWHEAD_SIZE_FLOOR '+route.from+'->'+route.to+' '+edge+'='+length.toFixed(1)+'px min='+minimum.toFixed(1)+'px (12/1080 canvas, 5x stroke)');
     }
-    if(route.markerEnd&&target&&!sequenceDiagram){
+    if(route.gapArrow)issues.push(...gapArrowQuality(route,nodes,markers));
+    else if(route.markerEnd&&target&&!sequenceDiagram){
       const marker=markerFor(route,'end',markers),tip=markerTip(route,marker,'end');
       if(tip&&distanceToBoxBoundary(tip,target)>ARROWHEAD_TARGET_TOLERANCE)issues.push('ARROWHEAD_TIP_MISSED_TARGET '+route.from+'->'+route.to+' gap='+distanceToBoxBoundary(tip,target).toFixed(1)+'px max='+ARROWHEAD_TARGET_TOLERANCE+'px');
     }
@@ -385,4 +408,4 @@ function visualQuality(source,{enforceCanvas=false,scale=null}={}){
   }
   return {issues,advisories,contaminated,fonts:fontFailures,nodes:nodes.length,edges:routes.length,edgeLabelMaxAnchorDistance:MAX_EDGE_LABEL_ANCHOR_DISTANCE,arrowheadFloor:{canvas:ARROWHEAD_CANVAS_FLOOR,strokeMultiple:ARROWHEAD_STROKE_MULTIPLE,targetTolerance:ARROWHEAD_TARGET_TOLERANCE},boundaryTexts:boundaryTexts.length};
 }
-export { visualQuality, visibleSvgText, parseRoutes, rectangles, boundaryOutlines, sequenceQuality };
+export { markerDefinitions, markerTip, markerHeadLength, visualQuality, visibleSvgText, parseRoutes, rectangles, boundaryOutlines, sequenceQuality };

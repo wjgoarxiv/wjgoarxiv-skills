@@ -28,7 +28,46 @@ Use 3× PNG for raster delivery. For a 1280 × 720 source canvas, that produces 
 
 Use SVG when users need crisp vector scaling. The Office-safe mode applies the conservative SVG rules in references/export.md and embeds the bundled font when possible. It strips unsupported filters, external references, CSS variables in presentation attributes, and remote resources. Keep colors as explicit hex values and opacity attributes.
 
-The export check creates and normalizes a small PPTX fixture with the SVG relationship and transparent PNG fallback, then opens it in the available Office renderer when that check is supported. Inspect the rendered page; a ZIP entry alone proves packaging, not visual fidelity. If an Office installation does not render the embedded font or SVG, report the limitation and supply the 3× PNG.
+No script opens the SVG in Office. Place it in the document, open the document in PowerPoint or Word and look at the page. If the font or the SVG does not show there, say so and supply the 3× PNG.
+
+## Editable PowerPoint shapes
+
+When the user wants to change the diagram in PowerPoint, write it as shapes:
+
+```bash
+node "$SKILL_ROOT/scripts/export-pptx.mjs" diagram.html --out diagram.pptx
+```
+
+The result is one slide with the size of the drawing. Copy it into a deck, or select all and copy the shapes.
+
+- Boxes, circles, lines, arrows and text become shapes with the same position, colour and size. A box and the text inside it are one group.
+- An arrow with `data-from` and `data-to` that is straight or has one or two square bends stays connected: move a box and it follows. A centred arrow (`data-gap-arrow`) keeps its place until a box moves; then PowerPoint draws it from edge to edge.
+- `UNCONNECTED` in the output names an arrow that became a freeform (a curve, three bends or more).
+- `PICTURE` names what has no shape here: gradients, patterns, clips, rotated text, arcs. Each stays at its place as a transparent PNG, which needs the renderer that `doctor.mjs` checks. Tell the user which parts cannot be edited.
+- Colours, strokes and sizes must be attributes in the SVG; a style sheet inside the SVG is refused.
+- The font is named and not embedded. A computer without Pretendard shows another font: say so, or let the deck skill embed it.
+- Weights below 600 become regular and the others bold.
+
+Open the file in PowerPoint and compare it with the drawing before handing it over.
+
+## Deck colours: `--tokens`
+
+`deck-tokens.json` holds the look of the slides the diagram will stand on:
+
+```json
+{
+  "stage": { "width": 1280, "height": 720 },
+  "color": { "ground": "#ffffff", "ink": "#1b2a2a", "muted": "#55625f", "line": "#cdd6d4", "accent": "#0b7a75", "accent2": "#c4572a" },
+  "font": { "body": "Pretendard", "mono": "JetBrains Mono" },
+  "size": { "title": 38, "lead": 20, "body": 15, "label": 13, "source": 12 }
+}
+```
+
+`color` (six colours, written `#rrggbb`) and `font.body` are used; the rest is for the slides. `node "$SKILL_ROOT/scripts/apply-tokens.mjs" diagram.html --tokens deck-tokens.json --out deck-diagram.html` writes a recoloured copy, and `export-pptx.mjs --tokens deck-tokens.json` does the same on the way to PowerPoint.
+
+- Greys go to the nearest of `ground`, `line`, `muted` and `ink`. The hue of the marked step, else the first hue drawn, becomes `accent`, a second hue `accent2`; a pale fill stays a pale fill of its accent.
+- A drawing with three hues or more is refused, because the deck has two. Give the extra zones a grey fill and a name.
+- Run `verify-diagram.mjs` on the recoloured copy: the contrast may have changed.
 
 ## Word figures
 
@@ -39,4 +78,4 @@ The export check creates and normalizes a small PPTX fixture with the SVG relati
 
 ## Placement note
 
-SVG and PNG exports contain the diagram itself. They do not include editor controls or a decorative web-page header. Place the result as a picture and keep the source HTML or SVG beside the document for later edits.
+SVG and PNG exports contain the diagram itself. They do not include editor controls or a decorative web-page header. Place the result as a picture (or as shapes, see above) and keep the source HTML or SVG beside the document for later edits.

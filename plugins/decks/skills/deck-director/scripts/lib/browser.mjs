@@ -165,8 +165,16 @@ export class Browser {
       else this.child.once("exit", resolve);
     });
     if (!this.closed) this.send("Browser.close").catch(() => {});
-    await limit(exited, 5000, "slow").catch(() => this.child.kill("SIGKILL"));
-    rmSync(this.profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    await limit(exited, 5000, "slow").catch(() => {
+      this.child.kill("SIGKILL");
+      return limit(exited, 5000, "slow").catch(() => {});
+    });
+    // On a busy computer Chrome's helpers may still write here: a folder left behind must not fail the check.
+    try {
+      rmSync(this.profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    } catch (error) {
+      console.error(`note: the temporary folder ${this.profile} could not be removed (${error.code})`);
+    }
   }
 }
 

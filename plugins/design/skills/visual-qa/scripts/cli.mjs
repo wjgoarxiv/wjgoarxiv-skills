@@ -37,10 +37,13 @@ function readPng(path) {
 }
 
 function imageDiff(args) {
-  if (!args[0] || !args[1]) {
-    throw new VisualQaError("INVALID_ARGUMENT", "usage: image-diff <reference.png> <actual.png>");
+  const limited = args.includes("--max-diff");
+  const maxDiff = Number(valueAfter(args, "--max-diff") || NaN);
+  if (!args[0] || !args[1] || (limited && !(maxDiff >= 0 && maxDiff <= 1))) {
+    throw new VisualQaError("INVALID_ARGUMENT", "usage: image-diff <reference.png> <actual.png> [--max-diff <share of pixels, 0 to 1>]");
   }
-  return diffImages(readPng(args[0]), readPng(args[1]));
+  const report = diffImages(readPng(args[0]), readPng(args[1]));
+  return limited ? { ...report, maxDiff, withinLimit: report.dimensionsMatch && report.diffRatio <= maxDiff } : report;
 }
 
 function tuiCheck(args) {
@@ -91,6 +94,7 @@ function main() {
     const report = run(process.argv.slice(2));
     process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
     if (report.verdict && report.verdict !== "PASS") process.exitCode = 2;
+    if (report.withinLimit === false) process.exitCode = 1;
   } catch (error) {
     const code = error instanceof VisualQaError ? error.code : "VISUAL_QA_FAILED";
     process.stderr.write(`${code}: ${messageOf(error)}\n`);

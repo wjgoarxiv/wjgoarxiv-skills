@@ -56,7 +56,12 @@ checked, and what needs eyes is handed to the user as unverified.
 8. **Final.** For a still, `render.py --tier final --args '{"still":"final.png"}'`. For a sequence, first
    `--args '{"sequence":"frames","estimate_only":true}'`: it prints `estimate: <s>/frame x <n> frames`. Tell the user
    the estimate and go on when it fits; the full run resumes from the frames already on disk.
-9. **Post and encode.** `post.mjs apply --in final.png --out final_post.png --config post.json` (grain last), and for a
+   **Several objects in one style** (props for slides, a set of icons, parts of one machine): build them all at the same
+   place and render them in one run, `--args '{"objects":["Cup","Bowl"],"hide":["Floor"],"transparent":true}'`. Each gets
+   its own PNG under the same camera, light, seed and exposure, on a clear ground. An object of another size gets its own
+   camera only when the set need not show the sizes. With `"estimate_only":true` the time counts the objects too.
+9. **Post and encode.** `post.mjs apply --in final.png --out final_post.png --config post.json` (grain last; add `--alpha` for a picture
+   on a clear ground, or its transparency is lost), and for a
    film `skills/3d-lookdev/scripts/encode.mjs --frames frames/frame_%04d.png --start 1 --end N --fps 24 --out film.mp4`, which refuses a
    sequence with a missing, black or flickering frame and confirms the video with ffprobe.
 10. **Hand over** the image or film, the receipt lines and the contact sheet. 3d-review (when installed) judges it
@@ -74,7 +79,7 @@ outside its params is refused. Show the sheet, take the user's pick (or none), a
 
 ## What the checks print
 
-Each check prints lines starting with its name (`camera:`, `lights:`, `materials:`, `budget:`, `estimate:`, `render:`,
+Each check prints lines starting with its name (`camera:`, `lights:`, `materials:`, `budget:`, `estimate:`, `objects:`, `render:`,
 `move:`, `path:`, `post:`, `encode:`, `variants:`, `exposure:`, `fireflies:`, `frame:`, `studio_env:`, `atmosphere:`). Quote the failing lines in the reply
 with what you changed. A check that could not run is reported as not run, never as passed.
 

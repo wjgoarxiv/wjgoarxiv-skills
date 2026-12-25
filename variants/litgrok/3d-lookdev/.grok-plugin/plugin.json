@@ -1,6 +1,6 @@
 {
   "name": "3d-lookdev",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "3d-lookdev for Grok Build, one skill: Light and render a 3D scene like a photograph.",
   "author": {
     "name": "wjgoarxiv"

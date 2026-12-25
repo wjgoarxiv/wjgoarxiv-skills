@@ -408,4 +408,23 @@ and its `status` runs from the plugin. The editions under `variants/` were alrea
   `deck-director`. The fonts are now wrapped in an EOT header: on a computer without the font, PowerPoint for Mac warned
   about a bare .otf and drew a bare .ttf as Calibri.
 
+`figures` 0.1.10 (changes made here: figures that follow a deck):
+- `skills/lit-schematic/scripts/lib/iso.mjs`, `skills/lit-schematic/scripts/lib/figure.mjs`,
+  `skills/lit-schematic/scripts/lib/theme.mjs`, `skills/lit-schematic/scripts/lib/qa-core.mjs`,
+  `skills/lit-schematic/scripts/render.mjs`, `skills/lit-schematic/scripts/qa.mjs`,
+  `skills/lit-schematic/scripts/scaffold.mjs`, `skills/lit-schematic/SKILL.md`,
+  `skills/lit-schematic/references/isometric-craft.md`, `skills/lit-schematic/references/verification.md` and
+  `skills/lit-schematic/references/kit-api.md`: a teaching figure with few parts and large labels, the colours of
+  `deck-tokens.json`, and a drawing without its page.
+- `skills/lit-diagram-drawer/scripts/visual-quality.mjs`, `skills/lit-diagram-drawer/scripts/verify-type.mjs`,
+  `skills/lit-diagram-drawer/scripts/verify-all.mjs`, `skills/lit-diagram-drawer/SKILL.md`,
+  `skills/lit-diagram-drawer/references/type-process.md`, `skills/lit-diagram-drawer/references/office-pptx-docx.md` and
+  `skills/lit-diagram-drawer/references/verifier-guide.md`: a layout for a course or programme, an arrow in the gap between
+  two boxes, and the pointers to the PowerPoint export and the deck colours.
+- `skills/lit-scientific-visualization/SKILL.md`: points to the slide style and to plots redrawn from a table.
+
+`design` 0.3.7 (changes made here: decks):
+- `skills/visual-qa/scripts/cli.mjs` and `skills/visual-qa/SKILL.md`: `image-diff --max-diff`, and how to look at a deck.
+- `skills/frontend-ui-ux/SKILL.md`: a talk goes to `deck-director`, and what a page that acts as slides needs.
+
 </details>

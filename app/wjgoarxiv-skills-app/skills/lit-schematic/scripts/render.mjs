@@ -5,6 +5,7 @@
 //   node render.mjs drawing.svg --pdf drawing.pdf                   vector PDF at the SVG's mm size
 //   node render.mjs drawing.svg --crop x,y,w,h --png close.png      one region (viewBox mm) at --dpi
 //   node render.mjs drawing.svg --sheet sweep.png [--grid 3x2]      close-up contact sheet of the whole drawing
+//   node render.mjs drawing.svg --transparent --svg clear.svg --png clear.png   without the page behind the drawing
 //
 // It never installs anything. Without Chrome it exits 2 with RENDERER_REQUIRED and the setup
 // line for the user to run. Every launch uses a throwaway profile, a mock keychain and a basic
@@ -87,8 +88,17 @@ function fontFace() {
 
 const stripProlog = (svg) => svg.replace(/^\s*<\?xml[^>]*>\s*/u, "");
 
-function page({ svg, widthMm, heightMm, body }) {
-  return `<!doctype html><html><head><meta charset="utf-8"><style>${fontFace()}@page{size:${widthMm}mm ${heightMm}mm;margin:0}html,body{margin:0;padding:0;background:#ffffff}svg{display:block}</style></head><body>${body ?? stripProlog(svg)}</body></html>`;
+// The drawing without its page: the first rectangle, when it covers the whole viewBox.
+export function withoutPage(svg) {
+  const [x, y, w, h] = svgSize(svg).view;
+  const rect = svg.match(/<rect\b[^>]*>/u)?.[0] ?? "";
+  const get = (name) => Number(rect.match(new RegExp(`\\s${name}="([^"]+)"`, "u"))?.[1]);
+  if (get("x") !== x || get("y") !== y || get("width") !== w || get("height") !== h) throw new Error("NO_PAGE the drawing has no page rectangle to leave out");
+  return svg.replace(rect, "");
+}
+
+function page({ svg, widthMm, heightMm, body, clear = false }) {
+  return `<!doctype html><html><head><meta charset="utf-8"><style>${fontFace()}@page{size:${widthMm}mm ${heightMm}mm;margin:0}html,body{margin:0;padding:0;background:${clear ? "transparent" : "#ffffff"}}svg{display:block}</style></head><body>${body ?? stripProlog(svg)}</body></html>`;
 }
 
 function runChrome(chrome, args, html, work) {
@@ -109,8 +119,10 @@ function runChrome(chrome, args, html, work) {
 
 // `verify: false` skips the reference render, for film frames far below the size that can fail.
 // `tag: false` leaves the generator tag off, for working frames that never leave the run.
-export function renderPng({ chrome, svg, out, dpi = 600, crop = null, verify = true, tag = true }) {
+export function renderPng({ chrome, svg, out, dpi = 600, crop = null, verify = true, tag = true, transparent = false }) {
   const size = svgSize(svg);
+  if (transparent) svg = withoutPage(svg);
+  const ground = transparent ? ["--default-background-color=00000000"] : [];
   let source = svg;
   let widthMm = size.width;
   let heightMm = size.height;
@@ -129,18 +141,20 @@ export function renderPng({ chrome, svg, out, dpi = 600, crop = null, verify = t
   const work = mkdtempSync(join(tmpdir(), "lit-schematic-render-"));
   try {
     const raw = join(work, "raw.png");
-    const html = page({ svg: source, widthMm, heightMm });
+    const html = page({ svg: source, widthMm, heightMm, clear: transparent });
     // A small reference render shows where ink belongs; a cell inked there and blank in the full
     // render means the browser stopped painting part of the page. That limit depends on the
     // drawing as well as the size, so step the dpi down until the whole page arrives.
     const ref = join(work, "ref.png");
-    if (verify) runChrome(chrome, ["--force-device-scale-factor=0.5", `--window-size=${cssW},${cssH}`, `--screenshot=${ref}`], html, work);
-    const reference = verify ? inkGrid(readFileSync(ref)) : null;
+    if (verify) runChrome(chrome, [...ground, "--force-device-scale-factor=0.5", `--window-size=${cssW},${cssH}`, `--screenshot=${ref}`], html, work);
+    // Two grids: a label edge that barely enters a cell of one lies well inside a cell of the other, a cut render is blank in both.
+    const GRIDS = [6, 5];
+    const reference = verify ? GRIDS.map((g) => inkGrid(readFileSync(ref), g, g)) : null;
     let { dpi: used } = rasterScale(cssW, cssH, dpi);
     for (let attempt = 0; ; attempt++) {
-      runChrome(chrome, [`--force-device-scale-factor=${used / 96}`, `--window-size=${cssW},${cssH}`, `--screenshot=${raw}`], html, work);
-      const blank = verify ? missingInk(reference, inkGrid(readFileSync(raw))) : [];
-      if (!blank.length) break;
+      runChrome(chrome, [...ground, `--force-device-scale-factor=${used / 96}`, `--window-size=${cssW},${cssH}`, `--screenshot=${raw}`], html, work);
+      const [blank, again] = verify ? GRIDS.map((g, i) => missingInk(reference[i], inkGrid(readFileSync(raw), g, g))) : [[], []];
+      if (!blank.length || !again.length) break;
       if (attempt === 3) throw new Error(`RENDER_INCOMPLETE ${blank.length} of 36 regions came out blank at ${used} dpi though they hold ink; render --crop regions instead`);
       used = Math.floor(used * 0.85);
     }
@@ -204,10 +218,20 @@ export function renderSheet({ chrome, svg, out, grid = [3, 2], cellPx = 640 }) {
 function main(argv) {
   const args = argv.slice(2);
   const value = (flag) => { const i = args.indexOf(flag); return i >= 0 ? args[i + 1] : undefined; };
-  const input = args.find((a, i) => !a.startsWith("--") && !(i > 0 && args[i - 1].startsWith("--") && args[i - 1] !== "--help"));
+  const input = args.find((a, i) => !a.startsWith("--") && !(i > 0 && args[i - 1].startsWith("--") && !["--help", "--transparent"].includes(args[i - 1])));
   if (!input || args.includes("--help")) {
-    console.error("Usage: node render.mjs drawing.svg [--png out.png] [--dpi 600] [--pdf out.pdf] [--crop x,y,w,h] [--sheet sweep.png --grid 3x2]");
+    console.error("Usage: node render.mjs drawing.svg [--png out.png] [--dpi 600] [--pdf out.pdf] [--crop x,y,w,h] [--sheet sweep.png --grid 3x2] [--transparent [--svg out.svg]]");
     return 2;
+  }
+  const transparent = args.includes("--transparent");
+  let did = false;
+  if (value("--svg")) {
+    if (!transparent) throw new Error("--svg writes the drawing without its page; add --transparent");
+    if (resolve(value("--svg")) === resolve(input)) throw new Error("--svg must name another file than the drawing");
+    writeFileSync(resolve(value("--svg")), withoutPage(readFileSync(resolve(input), "utf8")));
+    console.log(`RENDER_SVG ${resolve(value("--svg"))} without its page`);
+    did = true;
+    if (!["--png", "--pdf", "--sheet"].some((flag) => args.includes(flag))) return 0;
   }
   const chrome = findChrome();
   if (!chrome) {
@@ -217,9 +241,8 @@ function main(argv) {
   const svg = readFileSync(resolve(input), "utf8");
   const dpi = Number(value("--dpi") ?? 600);
   const crop = value("--crop")?.split(",").map(Number);
-  let did = false;
   if (value("--png")) {
-    const r = renderPng({ chrome, svg, out: resolve(value("--png")), dpi, crop });
+    const r = renderPng({ chrome, svg, out: resolve(value("--png")), dpi, crop, transparent });
     console.log(`RENDER_PNG ${r.out} ${r.width}x${r.height} px ${r.dpi} dpi${r.dpi < dpi ? ` (reduced from ${dpi}: the image would exceed what one browser frame paints; render crops for more)` : ""}`);
     did = true;
   }

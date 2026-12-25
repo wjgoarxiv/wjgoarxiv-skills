@@ -52,7 +52,7 @@ for(const item of paths){
   if(/<script\b|\bon[a-z]+\s*=|https?:\/\//i.test(result.visibleText))add(item.file,'UNSAFE_TEXT');
 }
 if(paths.filter((x)=>x.kind==='template').length!==183)add(root,'TEMPLATE_COUNT');
-if(paths.filter((x)=>x.kind==='after').length!==8)add(root,'AFTER_COUNT');
+if(paths.filter((x)=>x.kind==='after').length!==9)add(root,'AFTER_COUNT');
 const out={templates:paths.filter((x)=>x.kind==='template').length,afterExamples:paths.filter((x)=>x.kind==='after').length,failures:issues};
 console.log(JSON.stringify(out,null,2));
 if(issues.length)process.exitCode=1;

@@ -4,6 +4,9 @@
 //   node scaffold.mjs pid <dir>        P&ID on an A3 sheet (examples/pid-dosing-skid)
 //   node scaffold.mjs journal <dir>    two-panel journal figure (examples/journal-adsorption-rig)
 //   node scaffold.mjs iso <dir>        isometric cutaway (examples/iso-heat-exchanger)
+//   node scaffold.mjs teaching <dir>   small figure for a slide (examples/teaching-sand-filter)
+//   node scaffold.mjs reservoir <dir>  teaching scene: layered ground with a well (examples/scene-reservoir)
+//   node scaffold.mjs offshore <dir>   teaching scene: a platform at sea (examples/scene-offshore)
 //
 // It writes <dir>/build.mjs (and every other module of the example, such as the iso scene.mjs)
 // with the kit imports pointing at this installed skill, never overwrites an existing file, and
@@ -18,6 +21,9 @@ export const TEMPLATES = Object.freeze({
   pid: "pid-dosing-skid",
   journal: "journal-adsorption-rig",
   iso: "iso-heat-exchanger",
+  teaching: "teaching-sand-filter",
+  reservoir: "scene-reservoir",
+  offshore: "scene-offshore",
 });
 
 export function scaffold(kind, dir) {
@@ -45,7 +51,7 @@ export function scaffold(kind, dir) {
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const [kind, dir] = process.argv.slice(2);
   if (!kind || !dir) {
-    console.error("Usage: node scaffold.mjs pid|journal|iso <dir>");
+    console.error(`Usage: node scaffold.mjs ${Object.keys(TEMPLATES).join("|")} <dir>`);
     process.exitCode = 2;
   } else {
     try {

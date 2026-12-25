@@ -13,6 +13,7 @@
 
 import { el, esc, n, pathOf, textBox } from "./svg.mjs";
 import { FONT_LATIN, ISO, MATERIAL, fontFor } from "./theme.mjs";
+import { tokenFont, tokenInk, tokenRamps } from "./tokens.mjs";
 
 const RAD = Math.PI / 180;
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
@@ -141,8 +142,13 @@ export function vesselProfile(R, straight, { bottom = "ellipse", top = "ellipse"
 
 // ------------------------------------------------------------------ the view
 
-export function createIsoView({ azimuth = 45, elevation = 30, light = null, palette = "material" } = {}) {
-  const ramps = PALETTES[palette];
+const DEFAULT_INK = ISO;
+
+// `tokens` (readTokens of a deck-tokens.json) takes the place of the palette, the outlines and the label font.
+export function createIsoView({ azimuth = 45, elevation = 30, light = null, palette = "material", tokens = null } = {}) {
+  const ISO = tokens ? tokenInk(tokens, DEFAULT_INK) : DEFAULT_INK;
+  const labelFont = tokens ? () => tokenFont(tokens) : fontFor;
+  const ramps = tokens ? tokenRamps(tokens) : PALETTES[palette];
   if (!ramps) throw new Error(`createIsoView: unknown palette "${palette}"; use ${PALETTE_NAMES.join(" or ")}`);
   const paint = (tone, t) => rampColor(ramps, tone, t);
   const A = azimuth * RAD;
@@ -343,7 +349,7 @@ export function createIsoView({ azimuth = 45, elevation = 30, light = null, pale
   }
 
   // A prism: any floor outline (counter-clockwise points) extruded from z to z + h.
-  function prism({ name, ring, z = 0, h, tone = "mid", bias = 0, layer = 0, outline = true, into = null, group = null }) {
+  function prism({ name, ring, z = 0, h, tone = "mid", bias = 0, layer = 0, outline = true, opacity = 1, into = null, group = null }) {
     const top = ring.map(([x, y]) => [x, y, z + h]);
     const bottom = ring.map(([x, y]) => [x, y, z]);
     const cx = ring.reduce((s, p) => s + p[0], 0) / ring.length;
@@ -368,7 +374,7 @@ export function createIsoView({ azimuth = 45, elevation = 30, light = null, pale
         }
         faces.sort((p, q) => p.key - q.key);
         const topColor = shade([0, 0, 1], tone);
-        return el("g", { "data-part": name, "data-hull": hull(screen).map(([x, y]) => `${n(x)},${n(y)}`).join(" ") },
+        return el("g", { "data-part": name, "data-hull": hull(screen).map(([x, y]) => `${n(x)},${n(y)}`).join(" "), opacity: opacity < 1 ? opacity : undefined },
           el("path", { d: outlinePath, fill: ISO.paper, stroke: "none" }),
           faces.map((f) => el("path", { d: f.d, fill: f.color, stroke: f.color, "stroke-width": 0.09 })),
           el("path", { d: pathOf(top.map(project), true), fill: topColor, stroke: ISO.mid, "stroke-width": 0.12, "stroke-linejoin": "round" }),
@@ -646,7 +652,7 @@ export function createIsoView({ azimuth = 45, elevation = 30, light = null, pale
         const id = `C${c.index + 1}`;
         out.push(el("path", { d: pathOf([[side === "left" ? bx[2] + 0.6 : bx[0] - 0.6, elbowY], [elbowX, elbowY], c.anchor]), fill: "none", stroke: ISO.hi, "stroke-width": 0.14, "stroke-linecap": "round", "data-leader": id, "data-target": c.part ?? undefined }));
         out.push(el("circle", { cx: c.anchor[0], cy: c.anchor[1], r: 0.55, fill: ISO.hi, stroke: ISO.paper, "stroke-width": 0.12, "data-leader-dot": id }));
-        out.push(el("text", { x: tx, y: ty, "font-family": fontFor(label), "font-size": size, "text-anchor": anchorText, fill: ISO.hi, "data-label": "callout", "data-for-leader": id }, esc(label)));
+        out.push(el("text", { x: tx, y: ty, "font-family": labelFont(label), "font-size": size, "text-anchor": anchorText, fill: ISO.hi, "data-label": "callout", "data-for-leader": id }, esc(label)));
       });
     }
     return el("g", { "data-callouts": "1" }, out);

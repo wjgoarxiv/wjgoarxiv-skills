@@ -67,6 +67,11 @@ verdicts: [PASS, DEGRADED, FAIL, BLOCKED]
    - **Inset.** When the data has a region that matters at a different scale (low-pressure slope, an onset, a tail), add an inset axis with `indicate_inset_zoom`, or a marginal distribution or residual strip for fitted data.
    - **Multi-panel context.** When the data supports more than one view (the raw measurement and a derived quantity, per-condition panels, a fit and its residuals), build a multi-panel figure with shared axes where they share units and bold panel labels (a), (b), (c) at the top left.
    - **Every layer stays true.** Annotations quote only values computed from the data; error bars or bands show the replicate spread when replicates exist; the layer never adds fake precision or a line through unordered observations.
+   - **Slides.** For a plot that will stand on a slide, read [slide plots](references/slide-plots.md) and start from
+     `scripts/slide_style.py` of this skill instead of `rcparams()`: drawn at its real size on the slide, 16 pt text or larger, ticks on
+     all four sides, the deck's colours from `deck-tokens.json`, and one point per plot rather than insets and extra panels.
+   - **Redrawn tables.** A plot of numbers from a published table carries "출처: <author year>, Table n, 다시 그림" on the
+     figure and is delivered with the data file it was drawn from; the same reference has the steps.
    A minimal figure (no grid, no annotations, one panel; still four spines) is produced only when the user asks for minimal, clean, simple or a journal's bare style.
 8. Save to an explicit output path the user chose or approved. The immutable source examples save to fixed names such as `figure1.pdf`, `figure1.png`, and `multi_panel.pdf`; copying those literally writes into the user's working directory. Never overwrite an existing file that this task did not create — check first, and ask when the intended name is already taken.
 9. Report dependency status, exact outputs, verification observations, and residual limitations.

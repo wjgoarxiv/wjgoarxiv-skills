@@ -45,6 +45,9 @@
 `readme-studio`와 짝을 이룹니다. `lit-schematic`의 P&ID SVG는 `3d-plant`로 갑니다. `3dscenes` 안에서는 `3d-director`, `3d-build`,
 `3d-lookdev`, `3d-review` 순으로 작업이 이어지고, `3d-assets`가 에셋을 보탭니다.
 
+발표에 쓸 때는 `figures`의 세 스킬이 발표의 `deck-tokens.json`에서 색과 글꼴을 읽고, `3d-lookdev`는 배경 없이 물체를
+그립니다. 그래서 네 가지 그림이 한 쪽에 같은 모습으로 놓입니다.
+
 </details>
 
 이 문서들에 있는 그림도 견본입니다. [README](../README_ko-KR.md) 맨 위의 커버가 바로 `video-covers`가 만드는 종류, 소리 없이 끊김 없이 도는

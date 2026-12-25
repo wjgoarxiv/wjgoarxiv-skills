@@ -44,6 +44,9 @@ to `lit-pptx`. `deck-director` has the `figures` and `3dscenes` skills draw what
 goes from `frontend-ui-ux` to `visual-qa`. A `lit-typographic-motion` cover loop pairs with `readme-studio`. A P&ID SVG from `lit-schematic` goes to `3d-plant`; inside `3dscenes`, work runs from
 `3d-director` to `3d-build`, `3d-lookdev` and `3d-review`, and `3d-assets` feeds the build.
 
+For a talk, the three `figures` skills read the colours and the font of the deck from its `deck-tokens.json`, and
+`3d-lookdev` renders objects on a clear ground, so one page can hold all four kinds of picture in one look.
+
 </details>
 
 The pictures in these docs are samples too. The cover at the top of the [README](../README.md) is a silent, seamless README cover loop, exactly the

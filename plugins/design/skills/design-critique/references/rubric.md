@@ -42,6 +42,17 @@ No scores: a score of 3 says nothing a builder can act on. The answers feed the 
 - Colour: does the accent do more than mark buttons? Is there a colour with no job?
 - Details the contract listed under FINISH: selection, focus, scrollbar, the one moving thing.
 
+## 5. Figure and explanation (slides only)
+
+- What does the page tell after ten seconds? Compare that with its `Message` line. When they differ, that is the note.
+- Does the figure show what the words beside it say: the same part, value, direction and order? Point at the place.
+- Could a listener from another field name what is drawn? If a label is needed to know that it is a tank, the drawing
+  has failed.
+- Is the figure large enough to carry the page, and is each label readable from the last row?
+- Does each picture do a job of its own, or does one repeat what another already shows?
+- Is an area empty because the page is calm, or because something is missing there?
+- Do pages of one kind look like one kind, and does the accent colour mean the same thing on every page?
+
 ## What to leave to other checks
 
 Contrast, overflow, touch targets, focus order, reduced motion: the interface probe measures these.

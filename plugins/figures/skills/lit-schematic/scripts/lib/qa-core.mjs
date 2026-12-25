@@ -8,6 +8,7 @@
 import { boxesOverlap, collinearOverlap, contains, dist, insideLength, overlapArea, pointIn, pointSegmentDistance, segmentIntersection, segmentsOf } from "./geom.mjs";
 import { parseEquipmentTag, parseInstrumentTag, parseLineNumber } from "./isa.mjs";
 import { mmToPt, textBox } from "./svg.mjs";
+import { TEACHING } from "./theme.mjs";
 
 // Two leaders closer than this at print size merge into one stroke for the eye.
 const LEADER_GAP_MM = 1.2;
@@ -56,6 +57,7 @@ export const CODES = Object.freeze({
   "LOOP.SPARE": "A loop drives one machine of a duty/standby pair (P-101A, P-101B) but not the other.",
   "NOZZLE.PAIRS": "A fluid has an inlet but no outlet, or an outlet but no inlet (parts named '<fluid> inlet' / '<fluid> outlet').",
   "FLOW.PANELS": "The same unit is fed from the top in one panel and from the bottom in another.",
+  "PARTS.TEACHING": "A teaching figure has fewer than 8 or more than 25 differently named parts.",
 });
 
 const ADVISORY = new Set(["LINE.CROSSING", "FONT.FAMILIES"]);
@@ -685,6 +687,11 @@ export function check(svgText, options = {}) {
         add("FLOW.PANELS", `${unitName} is fed from the ${list[0].top ? "top" : "bottom"} in panel ${list[0].panel} and from the ${list[0].top ? "bottom" : "top"} in panel ${list.find((x) => x.top !== list[0].top).panel}`);
       }
     }
+  }
+  if (mode === "teaching") {
+    const parts = new Set(c.parts.map((p) => p.name.replace(/#\d+$/u, "")));
+    const [least, most] = TEACHING.parts;
+    if (parts.size < least || parts.size > most) add("PARTS.TEACHING", `${parts.size} named parts; a teaching figure has ${least} to ${most}. Repeated pieces of one thing (legs, bolts) share a name`);
   }
   // Legend and title block (sheets).
   if (mode === "pid" || mode === "pfd") {

@@ -61,6 +61,7 @@ QA is necessary, never sufficient: it reads geometry and markers, not appearance
 | `LOOP.SPARE` | A loop drives one machine of a duty/standby pair (P-101A, P-101B: same tag, last letter differs) and not the other, so the standby runs uncontrolled. | Signal both machines, or draw the selector or switch that hands the output over. |
 | `NOZZLE.PAIRS` | A part named `<fluid> inlet` has no `<fluid> outlet`, or the reverse: the fluid goes in and never leaves. | Draw the missing nozzle and name both with the same fluid word (`shell inlet` / `shell outlet`). |
 | `FLOW.PANELS` | The same unit is fed from the top in one panel and from the bottom in another. Panels compare streams that enter or leave a named symbol (`name: "Column"`) with parts named `column inlet` / `column outlet`. | Make one panel follow the other; the process truth says which way the flow goes. |
+| `PARTS.TEACHING` | A teaching figure has fewer than 8 or more than 25 differently named parts. | Give pieces of one thing one name; add the missing real parts, or draw the ordinary figure. |
 
 ## 3. Render and look
 
@@ -93,7 +94,7 @@ Open the PNG at a size where the whole drawing fits, then read it in this order:
 - [ ] Line weights follow the hierarchy; text sizes meet the floor at print size.
 
 **Isometric**
-- [ ] It reads as the real equipment; 40+ parts; each part in its real material colour (grey only on request), at most one accent; halo under the base.
+- [ ] It reads as the real equipment; 40+ parts (a teaching figure: 8–25); each part in its real material colour (grey only on request), at most one accent; halo under the base.
 - [ ] Painter's order correct everywhere; interleaving parts split.
 - [ ] Leaders end on visible faces of their parts; none cross.
 

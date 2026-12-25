@@ -4,11 +4,14 @@
 
 import { createCanvas } from "./sheet.mjs";
 import { el, esc, n, pathOf, ptToMm, svgDocument } from "./svg.mjs";
-import { JOURNAL, STREAM, fontFor } from "./theme.mjs";
+import { JOURNAL, STREAM, TEACHING, fontFor } from "./theme.mjs";
+import { tokenFont } from "./tokens.mjs";
 
 export const WIDTHS = JOURNAL.width;
 
-export function createFigure({ width = "double", height, title, desc = "", lang = "en", mode = "journal", labelStyle = "paren", textPt = JOURNAL.textPt } = {}) {
+export function createFigure({ width = "double", height, title, desc = "", lang = "en", mode = "journal", labelStyle = "paren", textPt = mode === "teaching" ? TEACHING.textPt : JOURNAL.textPt, tokens = null } = {}) {
+  const face = tokens ? () => tokenFont(tokens) : fontFor;
+  const ink = tokens?.color.ink ?? "#000000";
   const w = typeof width === "number" ? width : WIDTHS[width];
   if (!w) throw new Error(`createFigure: width must be a number of mm or one of ${Object.keys(WIDTHS).join(", ")}`);
   if (!height) throw new Error("createFigure: height in mm is required");
@@ -28,6 +31,7 @@ export function createFigure({ width = "double", height, title, desc = "", lang 
       inner,
       label,
       canvas: (options = {}) => {
+        if (tokens) throw new Error("canvas: deck tokens colour isometric panels only; build this panel without them");
         const c = createCanvas({ box: options.box ?? inner, style: "journal", ...options });
         entry.body.push(() => c.render());
         entry.canvas = c;
@@ -39,8 +43,8 @@ export function createFigure({ width = "double", height, title, desc = "", lang 
         entry.body.push(() => view.render() + view.renderCallouts({ box: target, size: calloutSize }));
         return fitted;
       },
-      text: (tx, ty, content, { size = text, anchor = "start", bold = false, color = "#000000", kind = "note" } = {}) => {
-        entry.body.push(() => el("text", { x: tx, y: ty, "font-family": fontFor(content), "font-size": size, "text-anchor": anchor, "font-weight": bold ? "bold" : undefined, fill: color, "data-label": kind }, esc(content)));
+      text: (tx, ty, content, { size = text, anchor = "start", bold = false, color = ink, kind = "note" } = {}) => {
+        entry.body.push(() => el("text", { x: tx, y: ty, "font-family": face(content), "font-size": size, "text-anchor": anchor, "font-weight": bold ? "bold" : undefined, fill: color, "data-label": kind }, esc(content)));
       },
       raw: (svg) => entry.body.push(() => svg),
     };
@@ -48,6 +52,7 @@ export function createFigure({ width = "double", height, title, desc = "", lang 
 
   // A key of stream roles: a short line swatch and its name, one row each.
   function key(roles, [x, y], { columns = 1, colWidth = 34, rowHeight = text + 1.6 } = {}) {
+    if (tokens) throw new Error("key: stream colours are not deck colours; name the parts with callouts");
     const rows = roles.map((role, i) => {
       const spec = STREAM[role];
       if (!spec) throw new Error(`key: unknown stream role ${role}`);
@@ -61,7 +66,7 @@ export function createFigure({ width = "double", height, title, desc = "", lang 
   }
 
   function render() {
-    const body = [el("rect", { x: 0, y: 0, width: w, height, fill: "#ffffff" })];
+    const body = [el("rect", { x: 0, y: 0, width: w, height, fill: tokens?.color.ground ?? "#ffffff" })];
     panels.forEach((p) => {
       if (p.label === null) {
         body.push(el("g", { "data-figure-body": "1" }, p.body.map((f) => f())));
@@ -70,11 +75,11 @@ export function createFigure({ width = "double", height, title, desc = "", lang 
       const [x0, y0] = p.box;
       const shown = labelStyle === "paren" ? `(${p.label})` : labelStyle === "bold" ? p.label : p.label.toUpperCase();
       body.push(el("g", { "data-panel": p.label, "data-panel-box": p.box.map(n).join(" ") },
-        el("text", { x: x0 + 0.2, y: y0 + panelText * 0.8, "font-family": fontFor(shown), "font-size": panelText, "font-weight": "bold", fill: "#000000", "data-label": "panel-label" }, esc(shown)),
+        el("text", { x: x0 + 0.2, y: y0 + panelText * 0.8, "font-family": face(shown), "font-size": panelText, "font-weight": "bold", fill: ink, "data-label": "panel-label" }, esc(shown)),
         p.body.map((f) => f())));
     });
     body.push(...layers);
-    return svgDocument({ width: w, height, title, desc, mode, lang, body: body.join(""), extra: { "data-min-text-pt": JOURNAL.minTextPt } });
+    return svgDocument({ width: w, height, title, desc, mode, lang, body: body.join(""), extra: { "data-min-text-pt": mode === "teaching" ? TEACHING.minTextPt : JOURNAL.minTextPt } });
   }
 
   return { width: w, height, text, panel, key, render, warnings: () => panels.flatMap((p) => [...(p.canvas?.warnings ?? []), ...(p.view?.warnings ?? [])]) };

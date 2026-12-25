@@ -1,5 +1,5 @@
 // The visible text of a PPTX, slide by slide in playing order. Read only; nothing in the file is run or followed.
-import { readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { inflateRawSync } from "node:zlib";
 import { DeckError } from "./stage.mjs";
@@ -30,6 +30,7 @@ function unzip(file) {
 const plain = (s) => s.replace(/&(?:#x([\da-f]+)|#(\d+)|(amp|lt|gt|quot|apos));/giu, (_, h, d, n) => (n ? { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" }[n] : String.fromCodePoint(parseInt(h ?? d, h ? 16 : 10))));
 
 export function pptxTexts(file) {
+  if (!existsSync(file)) throw new DeckError(`there is no file ${file}`);
   if (statSync(file).size > MAX_FILE) throw new DeckError(`${path.basename(file)} is larger than 500 MB`);
   try {
     const read = unzip(readFileSync(file));

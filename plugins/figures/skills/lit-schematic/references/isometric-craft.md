@@ -18,14 +18,14 @@ An isometric illustration explains equipment by showing it as the real, well-mad
 ## 1. What a good figure has
 
 1. **A real object.** Model the actual equipment from its real proportions (shell diameter to length, nozzle sizes, flange thickness). Take mood and finish from references; never trace one.
-2. **Many small, precise parts.** A single-machine figure has 40–80 parts; a dense one 80–150. Density comes from structure (saddles, flanges, bolts, nozzles, brackets, baffles), never from texture.
+2. **Many small, precise parts.** A single-machine figure has 40–80 parts; a dense one 80–150. The one exception is a teaching figure for a slide, 8–25 (`teaching-figures.md`). Density comes from structure (saddles, flanges, bolts, nozzles, brackets, baffles), never from texture.
 3. **Volume.** Every part has thickness, shaded faces and a lighter top; a soft halo sits under the base.
 4. **Material colour.** Thin outlines (0.2 mm) over the full-colour material palette, the default of `createIsoView`: every part wears the finish it really has (painted steel, stainless, copper tubes, brass fittings, cast iron, concrete, glass, insulation cladding), so the reader tells parts apart by what they are made of. Signal red (`tone: "accent"`) marks the one part the text is about when its own material would not stand out. The grey palette (`createIsoView({ palette: "grey" })`) is opt-in, for a request that asks for a quiet, monochrome or print-grey figure.
 5. **Truth.** Dimensions and counts that the caption states are the ones drawn (12 tubes, 4 baffles, 26 mm ID).
 
 ## 2. Size it, then write the parts list
 
-Name the size before drawing: **Figure** (one machine, 40–80 parts) or **Hero** (a machine with its piping and skid, 80–150). A whole plant in 3D is a package: propose one unit.
+Name the size before drawing: **Figure** (one machine, 40–80 parts) or **Hero** (a machine with its piping and skid, 80–150); on a slide, **Teaching** (one apparatus or place, 8–25, `teaching-figures.md`). A whole plant in 3D is a package: propose one unit.
 
 Write the parts list in the build script header before any geometry, grouped:
 
@@ -92,7 +92,7 @@ Give every part its assembly with `group` (shell, internals, drive, heads, suppo
 
 ## 11. Anti-patterns
 
-- Abstract stacks: floating slabs or boxes standing for units read as nothing; draw the real equipment.
+- Abstract stacks: floating slabs or boxes standing for units read as nothing; draw the real equipment. Layers of ground and a body of water are slabs in reality, so the `reservoir` and `offshore` scenes may stack them.
 - One big plain body: a shell with nothing on it is unfinished; add flanges, nozzles, supports, seams.
 - Labels or leader balloons over the object.
 - Colour that names no material: a hue on a part must be its real finish, a fluid, or the one accent; never paint parts in rainbow categories.

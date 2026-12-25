@@ -73,6 +73,10 @@ export const JOURNAL = Object.freeze({
   get line() { return ptToMm(this.linePt); },
 });
 
+// Teaching figures stand on a slide 1280 px wide (338.7 mm), so 1 mm is 3.78 px of the slide: labels of 14 px, 12 px at
+// least. Few parts, so that the back row sees each of them.
+export const TEACHING = Object.freeze({ width: 160, textPt: 10.5, minTextPt: 9, parts: Object.freeze([8, 25]) });
+
 // Isometric illustration tokens, light paper. These are the grey palette's shades (the opt-in
 // quiet look) and the strokes, outlines and halo shared by every palette.
 export const ISO = Object.freeze({

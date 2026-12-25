@@ -355,4 +355,33 @@
 - `skills/lit-schematic/scripts/lib/pid.mjs`: `unit()`이 `kind`를 받아, 상자가 탱크나 펌프를 나타낼 수 있습니다.
 - `skills/lit-schematic/scripts/lib/sheet.mjs`: `pipe({ hose: true })`가 고무호스를 선에 표시합니다.
 
+`decks` 0.3.0 (여기서 고친 내용. 그림이 많은 발표를 위한 규칙. `skills/deck-director/`는 여기서 새로 써서 영수증 행 없음):
+- `skills/lit-pptx/scripts/compile-deck.js`, `skills/lit-pptx/scripts/lib/template-registry.js`,
+  `skills/lit-pptx/scripts/lib/layout-resolver.js`, `skills/lit-pptx/scripts/lib/render-pack.js`,
+  `skills/lit-pptx/scripts/craft_extras.py`, `skills/lit-pptx/references/title-treatments.md`: `profile: academic`이면
+  제목 처리를 하나로 통일하고 다양성 규칙은 권고로 바꿉니다. `tokens:`는 색을 파일에서 읽습니다.
+- `skills/lit-pptx/scripts/lib/render-adapter-pptx.js`, `skills/lit-pptx/scripts/lib/render-pack.js`: WebP 그림은 PNG로
+  바꿉니다. 읽을 수 없는 그림이나 그림을 빠뜨리는 레이아웃은 컴파일을 멈춥니다. `photo-grid`에는 여섯 장까지 들어가고,
+  발표자 메모가 파일에 들어갑니다.
+- `skills/lit-pptx/scripts/qa_deck.py`: 온도 3도를 그림 번호로 읽지 않습니다.
+- `skills/lit-pptx/SKILL.md`, `skills/lit-pptx/references/authoring-guide.md`,
+  `skills/lit-pptx/references/layout-families.md`, `skills/lit-pptx/references/tonalities/atlas.md`,
+  `skills/lit-pptx/references/stages/autopilot.md`, `skills/lit-pptx/references/stages/plan.md`,
+  `skills/lit-pptx/references/agents/analyst.md`, `skills/lit-pptx/references/agents/antithesis.md`,
+  `skills/lit-pptx/references/agents/architect.md`, `skills/lit-pptx/references/agents/thesis.md`: 같은 규칙을
+  적었고, 예전 다섯 레이아웃 대신 레이아웃 패밀리를 가리킵니다.
+
+`figures` 0.1.9 (여기서 고친 내용. 검사할 수 있는 간트 차트):
+- `skills/lit-diagram-drawer/scripts/verify-type.mjs`, `skills/lit-diagram-drawer/references/type-gantt.md`,
+  `skills/lit-diagram-drawer/assets/examples/type-gantt-light.html`,
+  `skills/lit-diagram-drawer/assets/examples/type-gantt-dark.html` and
+  `skills/lit-diagram-drawer/assets/examples/type-gantt-full.html`: 작업 상태 세 가지, 막대마다 적는 날짜,
+  막대가 날짜에 맞는 자리에 있는지 보는 검사.
+- `skills/lit-diagram-drawer/references/type-flowchart.md`: 어떤 스크립트가 무엇을 검사하는지 적었습니다.
+- `skills/lit-scientific-visualization/SKILL.md`: 모든 그래프가 축선 네 변을 모두 그립니다.
+
+`design` 0.3.6 (여기서 고친 내용):
+- `skills/frontend-ui-ux/references/brand-and-imagery.md`, `skills/frontend-ui-ux/references/slop-register.md`: `deck-director`로
+  만든 슬라이드는 그 스킬의 프로필을 따릅니다.
+
 </details>

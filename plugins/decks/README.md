@@ -1,10 +1,11 @@
-# decks: PowerPoint decks
+# decks: PowerPoint decks and talks
 
 A family of [wjgoarxiv-skills](https://github.com/wjgoarxiv/wjgoarxiv-skills). Turns a request, notes or source files into a finished `.pptx` deck: a design direction chosen for the audience, Markdown slide source, native editable charts, embedded fonts, a QA gate for overflow and contrast, and a look at every rendered slide before delivery.
 
 | Skill | Makes |
 | --- | --- |
 | `lit-pptx` | Slides and presentations as a `.pptx` file |
+| `deck-director` | A talk built on figures you already have, as HTML and PDF with the spoken text; Claude Code only, needs Node.js and Google Chrome or Chromium, and the `figures` and `3dscenes` families for new drawings |
 
 ## Install
 

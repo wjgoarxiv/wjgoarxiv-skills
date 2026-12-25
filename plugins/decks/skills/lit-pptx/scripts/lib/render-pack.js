@@ -1454,8 +1454,18 @@ const PLANS = {
     const images = visuals.flatMap((v) => (v.type === "image-grid" ? (v.content.images || []).map((im) => ({ type: "image", content: im })) : v.type === "image" ? [v] : []));
     if (images.length < 2) return PLANS["image-split"](ctx);
     const textH = texts.length ? stack(texts, Z, S, state).bottom - Z.y + state.blockGap : 0;
-    const parts = equalParts(S, { ...Z, bottom: Z.bottom - textH }, Math.min(3, images.length));
-    const out = images.slice(0, 3).flatMap((im, i) => stack([im], parts[i], S, state).placed);
+    const R = { ...Z, bottom: Z.bottom - textH };
+    // Up to three stand in one row; four make two by two, five and six two rows of three.
+    const perRow = images.length <= 3 ? images.length : images.length === 4 ? 2 : 3;
+    const rows = Math.ceil(images.length / perRow);
+    const rowH = (R.bottom - R.y - S.grid.gutter * (rows - 1)) / rows;
+    const cells = Array.from({ length: rows }, (_, i) => {
+      const y = R.y + i * (rowH + S.grid.gutter);
+      return equalParts(S, { ...R, y, bottom: y + rowH }, perRow);
+    }).flat();
+    const out = images.flatMap((im, i) => stack([im], cells[i], S, state).placed);
+    // A picture in two rows keeps to its cell, under the height a lone picture would ask for.
+    if (rows > 1) for (const p of out) p.h = rowH;
     if (texts.length) out.push(...stack(texts, { ...Z, y: Z.bottom - textH + state.blockGap }, S, state).placed);
     return out;
   },
@@ -2973,7 +2983,9 @@ function stripParts(facts) {
 
 function coverImage(slide, box, src, sourceDir) {
   const file = shared().resolveImagePath(src.src, sourceDir);
-  slide.addImage({ path: file, ...croppedTo(file, box), altText: src.caption || path.basename(file) });
+  // Here the picture is decoration: it is described without the figure number and the source line of its own slide.
+  const about = String(src.caption || "").split("|")[0].replace(/^\s*(?:그림|도표|도|figure|fig\.)\s*\d+[.:]?\s*/iu, "").trim();
+  slide.addImage({ path: file, ...croppedTo(file, box), altText: about || path.basename(file) });
 }
 
 /**
@@ -3315,6 +3327,11 @@ function packNotice(slide, S, text) {
   });
 }
 
+/** A slide's blocks, with those inside columns. */
+function flatBlocks(blocks) {
+  return (blocks || []).flatMap((b) => (b.type === "columns" ? b.columns.flatMap((c) => flatBlocks(c.blocks)) : [b]));
+}
+
 async function renderPack(resolved, templateObj, outputPath) {
   const A = shared();
   const pack = templateObj.pack;
@@ -3326,7 +3343,7 @@ async function renderPack(resolved, templateObj, outputPath) {
   pptx.defineLayout({ name: "LIT_PACK", width: IN(S.grid.W), height: IN(S.grid.H) });
   pptx.layout = "LIT_PACK";
   pptx.title = (resolved.deck && resolved.deck.title) || "Presentation";
-  pptx.subject = `lit-pptx tonality=${pack.id} density=${pack.dials.density} grid=${S.grid.name} variance=${pack.dials.variance}`;
+  pptx.subject = `lit-pptx tonality=${pack.id} density=${pack.dials.density} grid=${S.grid.name} variance=${pack.dials.variance}${pack.profile ? ` profile=${pack.profile}` : ""}`;
   const meta = (resolved.deck && resolved.deck.metadata) || {};
   const notice = typeof meta.notice === "string" && meta.notice.trim() ? meta.notice.trim() : null;
   const log = [...(resolved.notes || []).map((n) => `note: ${n}`)];
@@ -3364,7 +3381,8 @@ async function renderPack(resolved, templateObj, outputPath) {
     deck.prev = chosen.t;
     choices.set(spec, chosen);
   }
-  for (const line of spreadTreatments(choices, S, pack, (resolved.slides || []).length)) log.push(line);
+  // A profile keeps one title treatment, so nothing is moved for variety.
+  if (!pack.profile) for (const line of spreadTreatments(choices, S, pack, (resolved.slides || []).length)) log.push(line);
   for (const spec of resolved.slides || []) {
     if (spec.kind === "poster") spec.poster = await preparePoster(spec, S, resolved.sourceDir, log);
   }
@@ -3372,6 +3390,9 @@ async function renderPack(resolved, templateObj, outputPath) {
   for (const spec of resolved.slides || []) {
     const slide = pptx.addSlide();
     slide.background = { color: S.colour("ground") };
+    const drawn = [];
+    const addImage = slide.addImage;
+    slide.addImage = (options) => { drawn.push(options.path); return addImage.call(slide, options); };
     const stamped = A.stampFamily(slide, spec.family);
     A.renderPlacements(slide, spec.placements || [], "under", placementCtx);
     const withDir = { ...spec, sourceDir: resolved.sourceDir };
@@ -3392,6 +3413,19 @@ async function renderPack(resolved, templateObj, outputPath) {
     // The marks read on the ground; a statement page may be drenched in the field, so it goes without.
     if (spec.kind === "content" && chosenBy[spec.index] !== "statement" && S.deco.has("grid-marks")) gridMarks(slide, S, spec.index + 1, (resolved.slides || []).length);
     if (notice) packNotice(slide, S, notice);
+    const blocks = flatBlocks(spec.blocks);
+    // No layout may lose a picture of the source slide: each one has to be among those just drawn.
+    for (const { src } of blocks.filter((b) => b.type === "image" && b.src)) {
+      const file = A.resolveImagePath(src, resolved.sourceDir);
+      let at = drawn.indexOf(file);
+      if (at < 0) at = drawn.indexOf(forGround(file, S));
+      if (at < 0) {
+        throw new Error(`Slide ${spec.index + 1}: the ${spec.family} layout leaves out the picture ${src}. Use a layout that draws it (photo-grid takes up to six) or split the slide`);
+      }
+      drawn.splice(at, 1);
+    }
+    const spoken = blocks.filter((b) => b.type === "notes").map((b) => String(b.content || "").trim()).filter(Boolean);
+    if (spoken.length) slide.addNotes(spoken.join("\n"));
   }
   for (const line of log) console.log(line);
   console.log(`Treatments: ${Object.entries(chosenBy).map(([i, t]) => `${Number(i) + 1}:${t}`).join(" ")}`);

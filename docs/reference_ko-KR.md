@@ -47,7 +47,8 @@ LitClaude판 스킬은 자기 폴더 밖의 파일을 읽는 경우가 많아서
 프로그램(`office-runtime.mjs`와 잠금 파일), Python 부트스트랩, 데이터, 무결성, 렌더, 마크 도우미와 이들이 불러오는
 모듈입니다. `documents`에도 lit-docx용으로 같은 16개 파일이 들어 있습니다. LitClaude는 이제 오피스 런타임을 직접
 배포하지 않습니다. lit-pptx는 `decks` 0.2.0부터 여기서 바뀝니다. `scripts/poster_checks.py`와
-`scripts/lib/poster-scrim.js`는 여기서 새로 썼고 영수증 줄이 없습니다.
+`scripts/lib/poster-scrim.js`는 여기서 새로 썼고 영수증 줄이 없습니다. `skills/deck-director/`는 Claude Code 전용으로 여기서
+새로 써서 영수증 줄과 `variants/` 폴더가 없고, Claude 앱 묶음에서도 빠집니다.
 
 | 항목 | 내용 |
 | --- | --- |

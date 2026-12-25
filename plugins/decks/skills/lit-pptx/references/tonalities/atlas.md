@@ -91,7 +91,7 @@ and the dated next step.
 ## Avoid
 
 Avoid text placed straight on a photograph without the panel, images in card frames, and more than
-three images in one row. Never deliver a deck with grey sample boxes in place of the real pictures.
+three images in one row. Under `profile: academic` pictures may stand in frames, and up to six in a grid. Never deliver a deck with grey sample boxes in place of the real pictures.
 Keep the `statement` family for a pull quote; claims belong in the first fact or the caption of the
 picture that proves them, never in the title.
 

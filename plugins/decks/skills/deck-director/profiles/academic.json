@@ -1,0 +1,8 @@
+{
+  "about": "A talk that rests on papers, data and figures. The reasons and exceptions stand in references/profile-academic.md.",
+  "size": { "title": 38, "lead": 20, "body": 15, "label": 13, "source": 12 },
+  "keyPhrase": { "perCard": 1, "style": "bold and highlighted" },
+  "source": { "place": "directly under its box", "lines": 1, "form": "First author et al., Journal, year" },
+  "motion": { "completeWithinMs": 350, "pageTransition": false },
+  "check": { "thin": { "fail": 0.7, "warn": 0.74, "letters": 450, "fewLetters": 300 }, "nopic": { "pictures": 3 }, "lead": true }
+}

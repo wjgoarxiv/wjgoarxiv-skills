@@ -39,7 +39,7 @@ script, add `--yes` to skip the question. If the command prints its plan and sto
 older version: update it, or add `--yes`. One `y` installed `lit-pptx` through each of the seven products in a
 throwaway home folder on 2026-12-19. Add `--from <path to your wjgoarxiv-skills clone>` to install from your own clone
 instead of the product's.
-The six Claude-only skills (`ui-direction`, `design-critique`, `video`, `lit-strobe-reel`, `agentvfx`, `video-review`) are not among
+The seven Claude-only skills (`deck-director`, `ui-direction`, `design-critique`, `video`, `lit-strobe-reel`, `agentvfx`, `video-review`) are not among
 the 17; on Claude Code they come with their family plugin. The seven `3d-*` skills are among them since the product
 releases of 2026-12-23; if your product does not list them, update it first. Updating and removing are under
 [Update and remove](#update-and-remove).
@@ -267,8 +267,8 @@ redrawn.</sub></p>
   latest release and upload it again for a new version.
 - **Updates:** sync asks for the Claude GitHub app's access to the repository; without it, use Check for updates.
 - **Each chat has a fresh sandbox.** The first film in a chat installs the film runtime there first.
-- **`wjgoarxiv-skills-app` leaves out `video`, `lit-strobe-reel`, `agentvfx` and `video-review`.** The first three need Blender or the agentvfx
-  npm engine, which the chat sandbox does not have, and `video-review` was written for Claude Code and has not been tried there. Films in the app come from `lit-typographic-motion`. A
+- **`wjgoarxiv-skills-app` leaves out `video`, `lit-strobe-reel`, `agentvfx`, `video-review` and `deck-director`.** The first three need Blender or the agentvfx
+  npm engine, which the chat sandbox does not have, and `video-review` was written for Claude Code and has not been tried there. `deck-director` drives a browser on your computer. Films in the app come from `lit-typographic-motion`. A
   `video-covers` family install still carries the four, and they were not tested in the app.
 - In the app, lit-xlsx, lit-docx, lit-pptx, lit-scientific-visualization, lit-schematic (a P&ID and a cutaway),
   frontend-ui-ux and lit-typographic-motion made their files and passed their own checks.

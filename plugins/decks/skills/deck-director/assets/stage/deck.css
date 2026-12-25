@@ -1,0 +1,27 @@
+/* The stage: 1280 by 720, one slide at a time. Looks belong in css/; this file only holds the stage. */
+@font-face { font-family: Pretendard; font-weight: 400; src: url("fonts/Pretendard-Regular.otf"); }
+@font-face { font-family: Pretendard; font-weight: 700; src: url("fonts/Pretendard-Bold.otf"); }
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #111; overflow: hidden; }
+.deck { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; transform: translate(-50%, -50%) scale(var(--fit, 1)); }
+.slide { position: absolute; inset: 0; display: none; overflow: hidden; background: #fff; color: #1d2433; font-family: Pretendard, sans-serif; word-break: keep-all; }
+.slide.on { display: block; }
+.slide img, .slide video, .slide svg { display: block; max-width: 100%; }
+
+/* Entrances: 0.2 s, started at most 0.15 s late, so a page is complete within 0.35 s. */
+@media (prefers-reduced-motion: no-preference) {
+  .slide.on [data-in] { animation: deck-in 0.2s ease-out both; }
+  .slide.on [data-step="1"] { animation-delay: 0.05s; }
+  .slide.on [data-step="2"] { animation-delay: 0.1s; }
+  .slide.on [data-step="3"] { animation-delay: 0.15s; }
+}
+@keyframes deck-in { from { opacity: 0; translate: 0 8px; } }
+
+@media print {
+  html, body { height: auto; overflow: visible; background: none; }
+  .deck { position: static; transform: none; height: auto; }
+  .slide { display: block; position: relative; inset: auto; width: 1280px; height: 720px; break-after: page; break-inside: avoid; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .slide:last-of-type { break-after: auto; }
+  .slide [data-in] { animation: none; }
+}

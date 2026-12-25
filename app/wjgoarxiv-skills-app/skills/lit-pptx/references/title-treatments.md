@@ -32,7 +32,8 @@ keeps the role default when the body fills to the density band; otherwise it tak
 that leaves the smallest empty band, with a cost for repeating the previous slide's treatment and a
 cap so that no fill-chosen treatment covers more than about a third of the deck. The variance dial
 caps how many distinct treatments one deck mixes. The compile log names every slide whose
-treatment moved away from the role default.
+treatment moved away from the role default. Under `profile: academic` the whole deck takes the one treatment that most
+of its slides can carry.
 
 To pin one slide, put a `title:` key on the line after `layout:`. It must name a treatment the pack
 and the family both allow, or the compile stops with the allowed list:
@@ -97,7 +98,7 @@ engine also writes the intended treatment into the title shape's name, and the g
 two; the written name alone is never taken as evidence.
 
 - **OF-110** fails on a deck of eight or more slides when fewer than three treatments are used
-  (cover and section titles not counted) or more than the variance dial allows. On a deck of any
+  (cover and section titles not counted) or more than the variance dial allows (an advisory under `profile: academic`). On a deck of any
   length it fails when a title fits none of the eight, or when a title is drawn as a different
   treatment than its name says.
 - **OF-113** fails a title frame more than 1 pt off the deck's shared frame, whatever its treatment:

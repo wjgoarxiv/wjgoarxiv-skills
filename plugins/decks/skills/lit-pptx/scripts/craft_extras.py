@@ -429,6 +429,8 @@ OUTPUT = {
 }
 DIGITS = re.compile(r"\d+(?:[.:/-]\d+)?\.?")
 STAMP = re.compile(r"\blit-pptx tonality=(\S+) density=(\d+) grid=(\w+) variance=(\d+)")
+# A deck that follows a profile (`profile: academic`) keeps one frame on purpose.
+PROFILE = re.compile(r"\blit-pptx tonality=.* profile=academic\b")
 MARGIN = {960: {"airy": 60.0, "standard": 48.0, "dense": 36.0, "compact": 24.0}, 720: {"airy": 54.0, "standard": 42.0, "dense": 30.0, "compact": 24.0}}
 
 
@@ -662,6 +664,7 @@ def read_deck(prs) -> dict:
             s["signature"] = composition(title, treatment, els, W, H, margin)
         slides.append(s)
     return {"W": W, "H": H, "stamp": stamp, "density": density, "variance": variance, "margin": margin, "slides": slides,
+            "profile": bool(PROFILE.search(prs.core_properties.subject or "")),
             "legacy": any(s["written"] == "legacy" for s in slides), "engine": any(s["written"] for s in slides)}
 
 
@@ -671,7 +674,8 @@ def analyse_output(prs) -> list:
     W, H, stamp, density, variance, slides = deck["W"], deck["H"], deck["stamp"], deck["density"], deck["variance"], deck["slides"]
     if not deck["engine"]:
         return []  # not built by this engine: nothing to compare against
-    variety = "MEDIUM" if deck["legacy"] else "HIGH"
+    median_rank = "MEDIUM" if deck["legacy"] else "HIGH"
+    variety = "MEDIUM" if deck["legacy"] or deck["profile"] else "HIGH"
     found = []
     for s in slides:
         if s["written"] in TREATMENTS and s["treatment"] not in (None, s["written"]):
@@ -733,7 +737,7 @@ def analyse_output(prs) -> list:
         if median > OUTPUT["band_deck_max"]:
             # A legacy template has no fill policies: its sparse pages could only be "fixed" with
             # padding, so the median is advisory there and OF-109 still blocks a hollow slide.
-            found.append(_finding("OF-112", variety, None, None, f"median empty band {median:.2f} over {len(bands)} slides (limit {OUTPUT['band_deck_max']:.2f})",
+            found.append(_finding("OF-112", median_rank, None, None, f"median empty band {median:.2f} over {len(bands)} slides (limit {OUTPUT['band_deck_max']:.2f})",
                                   "Give the content slides content that reaches the floor: a takeaway under a table, the next step under an ask, a supporting fact under a claim."))
     # OF-113: every content title on one frame and every display title (a statement, a quote, a closing
     # statement) on another, whatever its treatment: a treatment changes the look, never the place. A title

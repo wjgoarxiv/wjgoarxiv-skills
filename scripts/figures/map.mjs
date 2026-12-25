@@ -8,9 +8,9 @@ const CHROME = process.env.CHROME; // Chromium path; unset uses playwright's own
 
 const T = {
   en: {
-    title: '23 skills, seven families, and what they hand each other',
+    title: '24 skills, seven families, and what they hand each other',
     sub: 'Each skill makes one kind of file. Charts and diagrams flow into decks and documents, a chosen direction into the page build, and a drawing into a 3D model.',
-    fam: { figures: 'figures · 3 skills', documents: 'documents', decks: 'decks', sheets: 'sheets', design: 'design · 4 skills', video: 'video-covers · 6 skills', three: '3dscenes · 7 skills' },
+    fam: { figures: 'figures · 3 skills', documents: 'documents', decks: 'decks · 2 skills', sheets: 'sheets', design: 'design · 4 skills', video: 'video-covers · 6 skills', three: '3dscenes · 7 skills' },
     cc: 'Claude Code only',
     lab: { chart: 'chart PNG', diagram: 'diagram PNG', built: 'built interface', cover: 'cover loop', world: 'locked world', pid: 'P&ID SVG', brief: 'scene brief', scene: 'scene .blend', still: 'still, clip', lib: 'models, HDRIs' },
     which: ['Which figure skill?', 'Measured data → the plot', 'An idea or a system → diagram', 'Real hardware → schematic'],
@@ -19,6 +19,7 @@ const T = {
     s: {
       sciviz: ['Plots of measured data', 'publication figure'], diagram: ['Pictures of ideas and systems', 'diagram SVG + PNG'],
       schematic: ['Real equipment and piping', 'P&ID · cutaway SVG'], docx: ['Reports, briefs, manuscripts', 'document .docx'],
+      talk: ['A talk from your own figures', 'HTML · PDF · script'],
       pptx: ['Decks with native charts', 'deck .pptx'], xlsx: ['Workbooks with live formulas', 'workbook .xlsx'],
       uiux: ['Builds pages and app screens', 'interface'], vqa: ['Checks a built interface', 'visual QA report'],
       dir: ['Settles the concept before the build', 'three directions · world'], crit: ['Judges the result, blind', 'five notes · verdict'],
@@ -31,9 +32,9 @@ const T = {
     },
   },
   ko: {
-    title: '일곱 패밀리, 스물세 스킬, 그리고 서로 주고받는 것',
+    title: '일곱 패밀리, 스물네 스킬, 그리고 서로 주고받는 것',
     sub: '스킬마다 만드는 파일이 정해져 있습니다. 차트와 다이어그램은 발표자료와 문서로, 고른 방향은 화면 제작으로, 도면은 3D 모델로 넘어갑니다.',
-    fam: { figures: 'figures · 그림', documents: 'documents · 문서', decks: 'decks · 발표자료', sheets: 'sheets · 엑셀', design: 'design · 디자인 · 스킬 4개', video: 'video-covers · 영상과 커버 · 스킬 6개', three: '3dscenes · 3D · 스킬 7개' },
+    fam: { figures: 'figures · 그림', documents: 'documents · 문서', decks: 'decks · 발표자료 · 스킬 2개', sheets: 'sheets · 엑셀', design: 'design · 디자인 · 스킬 4개', video: 'video-covers · 영상과 커버 · 스킬 6개', three: '3dscenes · 3D · 스킬 7개' },
     cc: 'Claude Code 전용',
     lab: { chart: '차트 PNG', diagram: '다이어그램 PNG', built: '완성된 화면', cover: '커버 루프', world: '고정한 world', pid: 'P&ID SVG', brief: '장면 브리프', scene: '장면 .blend', still: '스틸, 클립', lib: '모델, HDRI' },
     which: ['어떤 그림 스킬을 쓸까', '측정한 데이터라면 → 플롯', '아이디어나 시스템 → 다이어그램', '실제 장비와 배관 → 설비 도면'],
@@ -42,6 +43,7 @@ const T = {
     s: {
       sciviz: ['측정한 데이터로 그린 출판용 그림', '출판용 그림'], diagram: ['아이디어와 시스템의 구조도', '다이어그램 SVG + PNG'],
       schematic: ['실제 장비, 배관, 계기', 'P&ID · 단면도 SVG'], docx: ['보고서, 기획서, 논문 원고', '문서 .docx'],
+      talk: ['가진 그림으로 만드는 발표', 'HTML · PDF · 대본'],
       pptx: ['편집 가능한 차트가 든 발표자료', '발표자료 .pptx'], xlsx: ['수식이 살아 있는 엑셀 파일', '엑셀 .xlsx'],
       uiux: ['페이지와 앱 화면 만들기', '인터페이스'], vqa: ['만든 화면을 여러 크기로 점검', '시각 QA 보고서'],
       dir: ['만들기 전에 컨셉을 정하기', '방향 셋 · world'], crit: ['결과를 블라인드로 평가', '메모 다섯 · 판정'],
@@ -54,8 +56,8 @@ const T = {
     },
   },
 };
-const NAME = { sciviz: 'lit-scientific-visualization', diagram: 'lit-diagram-drawer', schematic: 'lit-schematic', docx: 'lit-docx', pptx: 'lit-pptx', xlsx: 'lit-xlsx', uiux: 'frontend-ui-ux', vqa: 'visual-qa', dir: 'ui-direction', crit: 'design-critique', motion: 'lit-typographic-motion', readme: 'readme-studio', video: 'video', vfx: 'agentvfx', strobe: 'lit-strobe-reel', vreview: 'video-review', plant: '3d-plant', director: '3d-director', build: '3d-build', look: '3d-lookdev', assets: '3d-assets', web: '3d-web', review3: '3d-review' };
-const CC = new Set(['dir', 'crit', 'video', 'vfx', 'strobe', 'vreview']);
+const NAME = { sciviz: 'lit-scientific-visualization', diagram: 'lit-diagram-drawer', schematic: 'lit-schematic', docx: 'lit-docx', pptx: 'lit-pptx', talk: 'deck-director', xlsx: 'lit-xlsx', uiux: 'frontend-ui-ux', vqa: 'visual-qa', dir: 'ui-direction', crit: 'design-critique', motion: 'lit-typographic-motion', readme: 'readme-studio', video: 'video', vfx: 'agentvfx', strobe: 'lit-strobe-reel', vreview: 'video-review', plant: '3d-plant', director: '3d-director', build: '3d-build', look: '3d-lookdev', assets: '3d-assets', web: '3d-web', review3: '3d-review' };
+const CC = new Set(['talk', 'dir', 'crit', 'video', 'vfx', 'strobe', 'vreview']);
 
 // Tokyo Night day / night for the map
 const MAP = {
@@ -110,8 +112,8 @@ function designBlock(t, P, col, ox, oy, arrowIdx) {
   h += label(x1 + CW / 2 + 20, jy - 22, t.lab.built, P.text, 13.5, 600, `background:${P.boxFill};padding:0 6px`);
   return { h, svg, w: x2 + CW - ox, hgt: y2 + CH - oy };
 }
-function videoBlock(t, P, col, ox, oy, arrowIdx) {
-  const x1 = ox, x2 = ox + CW + 116, gy = 60;
+function videoBlock(t, P, col, ox, oy, arrowIdx, gy = 60) {
+  const x1 = ox, x2 = ox + CW + 116;
   const ys = [oy, oy + CH + gy, oy + 2 * (CH + gy)];
   let h = card(t, 'motion', x1, ys[0], col, P) + card(t, 'video', x2, ys[0], col, P) + card(t, 'readme', x1, ys[1], col, P)
     + card(t, 'vfx', x2, ys[1], col, P) + card(t, 'strobe', x1, ys[2], col, P) + card(t, 'vreview', x2, ys[2], col, P);
@@ -137,7 +139,7 @@ function threeBlock(t, P, col, ox, oy, arrowIdx, note) {
 
 function mapHTML(lang, theme) {
   const t = T[lang], P0 = MAP[theme], F = P0.fam;
-  const W = 1600, H = 1012, FULL_H = 1366; // H ends the upper part; the 3dscenes band sits below it
+  const W = 1600, H = 1138, FULL_H = 1492; // H ends the upper part; the 3dscenes band sits below it
   const famCol = Object.values(F).map((v) => v[0]);
   const ai = (k) => Object.keys(F).indexOf(k);
   let h = '', svg = '';
@@ -146,14 +148,15 @@ function mapHTML(lang, theme) {
   // left: figures
   const fP = { ...P0, pillFill: F.figures[1] };
   h += label(48, 112, t.fam.figures, F.figures[0]);
-  h += box(32, 140, 308, 556, F.figures[1]);
-  h += card(t, 'sciviz', 48, 162, F.figures[0], fP) + card(t, 'diagram', 48, 348, F.figures[0], fP) + card(t, 'schematic', 48, 572, F.figures[0], fP);
-  h += `<div class="box" style="left:32px;top:720px;width:308px;height:${H - 760}px;background:${P0.legendFill};border:1.5px solid ${P0.legendLine};padding:18px 16px;color:${P0.text};font-size:14.5px;line-height:2.15"><b style="color:${P0.title}">${esc(t.which[0])}</b><br>${t.which.slice(1).map(esc).join('<br>')}</div>`;
+  h += box(32, 140, 308, 682, F.figures[1]);
+  h += card(t, 'sciviz', 48, 162, F.figures[0], fP) + card(t, 'diagram', 48, 348, F.figures[0], fP) + card(t, 'schematic', 48, 698, F.figures[0], fP);
+  h += `<div class="box" style="left:32px;top:846px;width:308px;height:${H - 886}px;background:${P0.legendFill};border:1.5px solid ${P0.legendLine};padding:18px 16px;color:${P0.text};font-size:14.5px;line-height:2.15"><b style="color:${P0.title}">${esc(t.which[0])}</b><br>${t.which.slice(1).map(esc).join('<br>')}</div>`;
   // middle
   const mid = (k, key, y) => { const p = { ...P0, pillFill: F[k][1] }; h += label(472, y - 28, t.fam[k], F[k][0]); h += box(456, y, 308, 148, F[k][1]); h += card(t, key, 470, y + 22, F[k][0], p); };
-  mid('documents', 'docx', 140); mid('decks', 'pptx', 322); mid('sheets', 'xlsx', 504);
+  mid('documents', 'docx', 140); mid('decks', 'pptx', 322); mid('sheets', 'xlsx', 630);
+  h += box(456, 456, 308, 140, F.decks[1]) + card(t, 'talk', 470, 470, F.decks[0], { ...P0, pillFill: F.decks[1] });
   // legend
-  const ly = 676; const lg = t.legend;
+  const ly = 802; const lg = t.legend;
   let leg = `<div class="box" style="left:456px;top:${ly}px;width:308px;height:${H - 40 - ly}px;background:${P0.legendFill};border:1.5px solid ${P0.legendLine}"></div>`;
   leg += label(472, ly + 16, lg[0], P0.title, 14.5, 700);
   leg += label(530, ly + 50, lg[1], P0.text, 14, 500) + label(530, ly + 80, lg[2], P0.text, 14, 500);
@@ -180,14 +183,14 @@ function mapHTML(lang, theme) {
   const vP = { ...P0, pillFill: F.video[1] };
   h += label(864, 482, t.fam.video, F.video[0]);
   h += box(848, 510, 720, H - 40 - 510, F.video[1]);
-  const v = videoBlock(t, vP, F.video[0], 870, 530, ai('video')); h += v.h; svg += v.svg;
+  const v = videoBlock(t, vP, F.video[0], 870, 530, ai('video'), 123); h += v.h; svg += v.svg;
   // bottom: 3dscenes
-  const tP = { ...P0, pillFill: F.three[1] }, by = 1022;
+  const tP = { ...P0, pillFill: F.three[1] }, by = 1148;
   h += label(48, by - 28, t.fam.three, F.three[0]);
   h += box(32, by, 1536, 308, F.three[1]);
   const b = threeBlock(t, tP, F.three[0], 48, by + 22, ai('three'), P0); h += b.h; svg += b.svg;
-  svg += path(`M326,640 L398,640 L398,${by + 22 + CH / 2} L330,${by + 22 + CH / 2}`, F.figures[0], A);
-  h += label(406, 640, t.lab.pid, P0.text, 13.5, 600, 'transform:rotate(90deg);transform-origin:0 0;margin-left:20px');
+  svg += path(`M326,766 L398,766 L398,${by + 22 + CH / 2} L330,${by + 22 + CH / 2}`, F.figures[0], A);
+  h += label(406, 766, t.lab.pid, P0.text, 13.5, 600, 'transform:rotate(90deg);transform-origin:0 0;margin-left:20px');
   return page(W, FULL_H, P0.bg, h, `<defs>${arrowDefs([...famCol, P0.legendArrow])}</defs>${svg}`);
 }
 

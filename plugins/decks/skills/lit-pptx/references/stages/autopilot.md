@@ -22,7 +22,7 @@ node "$SKILL_ROOT"/scripts/compile-deck.js deck.md --template <TEMPLATE> --pptx 
 python3 "$SKILL_ROOT"/scripts/qa_deck.py output.pptx
 
 # 4c. Visual self-critique — render rendered pages and LOOK at them
-python3 "$LITCLAUDE_LIB/render_pages.py" output.pptx --out-dir renders --pages 5
+python3 "$LITCLAUDE_LIB/render_pages.py" output.pptx --out-dir renders --pages 999   # every page
 #   → open renders/page-*.png; check for overflow/overlap/empty regions the gate can't see
 ```
 If 4b fails or the rendered pages reveal problems:

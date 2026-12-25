@@ -94,29 +94,55 @@ function resolveImagePath(src, sourceDir) {
   if (!found) {
     throw new Error(`Image not found: ${src}. Checked: ${candidates.join(", ")}`);
   }
-  return found;
+  return converted.get(found) || found;
 }
 
 function readImageSize(filePath) {
-  const buf = fs.readFileSync(filePath);
-  if (buf.length >= 24 && buf.toString("ascii", 1, 4) === "PNG") {
-    return { width: buf.readUInt32BE(16), height: buf.readUInt32BE(20) };
+  let size = null;
+  try { size = runtimeRequire("image-size").imageSize(fs.readFileSync(filePath)); } catch { /* reported below */ }
+  if (!size || !(size.width > 0) || !(size.height > 0)) {
+    throw new Error(`Unreadable picture format: ${filePath}. Use PNG, JPEG, GIF, WebP or SVG`);
   }
-  if (buf.length >= 4 && buf[0] === 0xff && buf[1] === 0xd8) {
-    let offset = 2;
-    while (offset + 9 < buf.length) {
-      if (buf[offset] !== 0xff) { offset++; continue; }
-      const marker = buf[offset + 1];
-      const length = buf.readUInt16BE(offset + 2);
-      if (length < 2) break;
-      if ((marker >= 0xc0 && marker <= 0xc3) || (marker >= 0xc5 && marker <= 0xc7) ||
-          (marker >= 0xc9 && marker <= 0xcb) || (marker >= 0xcd && marker <= 0xcf)) {
-        return { width: buf.readUInt16BE(offset + 7), height: buf.readUInt16BE(offset + 5) };
-      }
-      offset += 2 + length;
-    }
+  return { width: size.width, height: size.height };
+}
+
+/** Pictures PowerPoint cannot take as they are, by resolved path, with the PNG that stands in for each. */
+const converted = new Map();
+
+/** Turn every WebP picture the deck names (and its dark-ground variant) into a PNG before anything is drawn. */
+async function convertPictures(resolved) {
+  const sources = new Set();
+  const walk = (node) => {
+    if (!node || typeof node !== "object") return;
+    if (typeof node.src === "string" && node.src) sources.add(node.src);
+    Object.values(node).forEach(walk);
+  };
+  walk(resolved.slides);
+  let dir = null;
+  let count = 0;
+  const convert = async (file, name) => {
+    let type = null;
+    try { type = runtimeRequire("image-size").imageSize(fs.readFileSync(file)).type; } catch { /* the draw reports it */ }
+    if (type !== "webp") return null;
+    dir = dir || fs.mkdtempSync(path.join(os.tmpdir(), "lit-pptx-pictures-"));
+    const sub = path.join(dir, String(count++));
+    fs.mkdirSync(sub);
+    const out = path.join(sub, `${name}.png`);
+    await runtimeRequire("sharp")(file).png().toFile(out);
+    return out;
+  };
+  for (const src of sources) {
+    let file;
+    try { file = resolveImagePath(src, resolved.sourceDir); } catch { continue; }
+    const ext = path.extname(file);
+    const stem = path.basename(file, ext);
+    const png = await convert(file, stem);
+    if (!png) continue;
+    converted.set(file, png);
+    const dark = path.join(path.dirname(file), `${stem}.dark${ext}`);
+    const darkPng = fs.existsSync(dark) ? await convert(dark, `${stem}.dark`) : null;
+    if (darkPng) fs.copyFileSync(darkPng, path.join(path.dirname(png), `${stem}.dark.png`));
   }
-  return null;
 }
 
 function containBox(x, y, w, h, imageSize) {
@@ -2066,6 +2092,7 @@ function stampFamily(slide, family) {
 
 async function render(resolved, templateObj, outputPath) {
   const pack = (templateObj && templateObj.pack) || null;
+  await convertPictures(resolved);
   if (pack && !pack.legacy) return require("./render-pack").renderPack(resolved, templateObj, outputPath);
   applyTokens(pack && pack.tokens);
   const fontRoles = buildFontRoles(templateObj);

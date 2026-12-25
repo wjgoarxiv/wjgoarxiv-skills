@@ -10,13 +10,14 @@ skill's own `SKILL.md` names the handoff; the dashed one is just a pairing that 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/skill-map.en.dark.png">
-    <img src="assets/diagrams/skill-map.en.light.png" width="900" alt="Map of 23 skills in seven families and what each produces. lit-scientific-visualization hands chart PNGs to lit-docx and lit-pptx, lit-diagram-drawer hands diagram PNGs to lit-pptx, lit-schematic hands a P&ID SVG to 3d-plant, and a lit-typographic-motion cover loop pairs with readme-studio. In design, ui-direction hands a locked world to frontend-ui-ux, whose built interface goes to visual-qa and design-critique. In 3dscenes, 3d-director hands a scene brief to 3d-build, 3d-assets adds models and HDRIs, 3d-lookdev renders the scene and 3d-review checks the result. Six skills are marked Claude Code only: ui-direction, design-critique, video, lit-strobe-reel, agentvfx and video-review.">
+    <img src="assets/diagrams/skill-map.en.light.png" width="900" alt="Map of 24 skills in seven families and what each produces. lit-scientific-visualization hands chart PNGs to lit-docx and lit-pptx, lit-diagram-drawer hands diagram PNGs to lit-pptx, lit-schematic hands a P&ID SVG to 3d-plant, and a lit-typographic-motion cover loop pairs with readme-studio. In design, ui-direction hands a locked world to frontend-ui-ux, whose built interface goes to visual-qa and design-critique. In 3dscenes, 3d-director hands a scene brief to 3d-build, 3d-assets adds models and HDRIs, 3d-lookdev renders the scene and 3d-review checks the result. Seven skills are marked Claude Code only: deck-director, ui-direction, design-critique, video, lit-strobe-reel, agentvfx and video-review.">
   </picture>
 </p>
 
 | Ask for | Skill (family) | You get |
 | --- | --- | --- |
 | A slide deck | `lit-pptx` (`decks`) | An editable `.pptx` deck |
+| A talk you will give, built on figures you already have | `deck-director` (`decks`, Claude Code only) | A deck as HTML and PDF, with the spoken text of every page and a source for every number |
 | A report, memo or manuscript | `lit-docx` (`documents`) | A `.docx`, clean Markdown or a PDF |
 | A spreadsheet, model or Excel dashboard | `lit-xlsx` (`sheets`) | An `.xlsx` with live formulas, recalculated, audited and looked at sheet by sheet |
 | A plot of measured data | `lit-scientific-visualization` (`figures`) | A publication plot |
@@ -141,6 +142,26 @@ embedded Pretendard fonts. Charts can come in from `lit-scientific-visualization
    `poster-image` (one statement at poster size on a colour field or a full-bleed picture) has its own four checks,
    and a deck may hold at most two in a row and one in four.
 4. The rendered pages get a review before the deck counts as done.
+
+</details>
+
+`deck-director` (Claude Code only) is for a talk someone will stand up and give: a conference or project talk, a thesis
+defence, a job talk, a lecture made from old slides, papers and photos. A plain deck, or anything that must be an
+editable `.pptx`, goes to `lit-pptx`. `deck-director` makes HTML and PDF, not a PowerPoint file.
+
+<details>
+<summary>How deck-director builds a talk</summary>
+
+1. It takes the brief, then collects the pictures you already have from old slides, papers and photo folders.
+2. It writes the talk page by page before any slide: one message, the spoken text and the bridge to the next page. Every
+   number goes into a list with its source. New drawings are made by the `figures` and `3dscenes` skills, so install those
+   families too.
+3. It finishes three or four different pages and shows them to you, and builds the rest after you choose.
+4. A check opens each page in a browser and reports cut pictures, small or overlapping text, weak contrast, large empty
+   areas, thin pages, pages without a picture and numbers without a source.
+5. It prints the PDF. The check finds faults, not a dull page, so look at the pages yourself.
+
+It needs Node.js and Google Chrome or Chromium.
 
 </details>
 

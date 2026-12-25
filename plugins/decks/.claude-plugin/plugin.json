@@ -1,7 +1,7 @@
 {
   "name": "decks",
-  "description": "lit-pptx, moved unchanged from LitClaude: design direction, Markdown slide source, native charts, embedded fonts and a QA gate.",
-  "version": "0.2.1",
+  "description": "lit-pptx makes PowerPoint decks: design direction, Markdown slide source, native charts, embedded fonts and a QA gate. deck-director makes talks built on existing figures, as HTML and PDF.",
+  "version": "0.3.0",
   "author": { "name": "wjgoarxiv" },
   "homepage": "https://github.com/wjgoarxiv/wjgoarxiv-skills",
   "repository": "https://github.com/wjgoarxiv/wjgoarxiv-skills",

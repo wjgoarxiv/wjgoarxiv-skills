@@ -87,6 +87,12 @@ Frontmatter keys for the direction: `tonality:`, and `density:` / `variance:` on
 moves a dial. Slide keys after `layout:`: `title: <treatment>` pins one slide's title treatment
 (`title-treatments.md`); `variant:` belongs to legacy templates.
 
+`profile: academic` in the frontmatter suits a talk full of figures and sources. The deck then keeps one title
+treatment (statement, quote, closing statement and full-bleed picture pages keep their own), and OF-110's count of treatments and
+OF-111 become advisories, so repeated layouts pass. Overflow, contrast, sentence titles, empty pages and missing
+sources still fail. With it, `tokens: deck-tokens.json` (a path from the source file) sets the colours; weak contrast
+there stops the compile. Without the profile line nothing changes.
+
 ## 3. Layout families
 
 Under a tonality, `layout:` names a family (the slide's job) or a cover, section or closing variant.
@@ -149,7 +155,7 @@ A clean gate is defect-absence, not quality — read the rendered pages. See `re
 python3 "$SKILL_ROOT/scripts/learn_template.py" corporate.pptx --name MY-BRAND   # extracts fonts/palette/geometry, closed-set verified
 node "$SKILL_ROOT/scripts/compile-deck.js" deck.md --template MY-BRAND --pptx out.pptx --embed-fonts
 ```
-The learned template only references fonts/colors/assets present in your source (off-brand-by-construction).
+What is learned from the source deck is its fonts, its colour names (palette) and its page size. The title, body, picture and closing regions are fixed ratios of that page, not positions read from your slides.
 
 ## Run-in labels
 

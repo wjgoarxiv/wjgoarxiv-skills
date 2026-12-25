@@ -47,7 +47,7 @@ Each row says what the family is for, what the source gives it, and which packs 
 | `method` | a figure or formula with its definitions | an image or a text line, then `- **term** meaning` bullets | chalk, paper, night |
 | `image-full` | one picture as the slide, title on a panel | an image with a caption (`도 1. … \| 출처: …`) | atlas, studio |
 | `image-split` | a picture beside its explanation | an image, then bullets | signal, atlas, chalk, studio |
-| `photo-grid` | two or three pictures compared | two or three images on consecutive lines, then one line of text | atlas, studio |
+| `photo-grid` | two to six pictures compared; four stand two by two, five or six in two rows of three | two to six images on consecutive lines, then one line of text | atlas, studio |
 | `figure-pair` | before and after, or two conditions | two images, then one line of text | atlas, paper |
 | `figure-academic` | a numbered figure with its reading | an image with a numbered caption and source, then observation, basis, implication bullets | paper |
 | `asymmetric-feature` | a feature told by one large element and a narrow text column | an image or a one-cell figure, then bullets | signal, atlas, studio |

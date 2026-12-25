@@ -44,5 +44,53 @@ if(type==='tree-block-decomposition'){
 if(type==='policy-trace-animated'&&!/(rule|policy|allow|deny)/i.test(source)) issues.push('POLICY_TRACE_SEMANTIC_MISSING');
 if(type==='queue-animated'&&!/(queue|buffer|drain|fan-in)/i.test(source)) issues.push('QUEUE_SEMANTIC_MISSING');
 if(type==='paved-road-animated'&&!/(boundary|guardrail|secure|policy)/i.test(source)) issues.push('PAVED_ROAD_SEMANTIC_MISSING');
+if(type==='gantt') issues.push(...ganttIssues(source));
+// Gantt: the dates written on each bar must agree with where the bar is drawn. See references/type-gantt.md.
+function ganttIssues(html){
+  const svg=html.replace(/<!--[\s\S]*?-->/g,'');
+  const attrs=(tag)=>Object.fromEntries([...tag.matchAll(/\s([\w:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)].map((m)=>[m[1],m[2]??m[3]]));
+  const tags=(name)=>[...svg.matchAll(new RegExp('<'+name+'\\b[^>]*>','g'))].map((m)=>attrs(m[0]));
+  const texts=[...svg.matchAll(/(<text\b[^>]*>)([\s\S]*?)<\/text>/g)].map((m)=>({...attrs(m[1]),label:m[2].replace(/<[^>]*>/g,'').trim()}));
+  const day=(value)=>{
+    const time=/^\d{4}-\d{2}-\d{2}$/.test(value??'')?Date.parse(value+'T00:00:00Z'):NaN;
+    return Number.isFinite(time)&&new Date(time).toISOString().startsWith(value)?time/86400000:null;
+  };
+  const found=[];
+  const drawing=tags('svg')[0]||{};
+  const from=day(drawing['data-range-start']),to=day(drawing['data-range-end']);
+  const hasRange=from!==null&&to!==null&&to>from;
+  if(!hasRange)found.push('GANTT_RANGE_INVALID svg needs data-range-start and a later data-range-end (YYYY-MM-DD)');
+  const axis=tags('line').find((line)=>line['data-time-axis']!==undefined);
+  const left=Number(axis?.x1),right=Number(axis?.x2);
+  const hasAxis=right>left;
+  if(!hasAxis)found.push('GANTT_AXIS_MISSING one line needs data-time-axis with x1 at the range start and x2 at the range end');
+  const at=(value)=>left+(value-from)/(to-from)*(right-left);
+  const bars=tags('rect').filter((rect)=>rect['data-task']!==undefined);
+  if(bars.length<3||bars.length>12)found.push('GANTT_TASK_COUNT '+bars.length+' tasks; draw 3 to 12');
+  const states=new Set();
+  for(const bar of bars){
+    const id=bar['data-task'],state=bar['data-state'];
+    if(!['confirmed','expected','undecided'].includes(state)){found.push('GANTT_STATE_INVALID '+id+' data-state must be confirmed, expected or undecided');continue;}
+    states.add(state);
+    const open=state==='undecided'&&bar['data-end']===undefined;
+    const start=day(bar['data-start']),end=open?null:day(bar['data-end']);
+    if(start===null||(!open&&end===null)){found.push('GANTT_DATE_INVALID '+id+' needs real YYYY-MM-DD dates');continue;}
+    if(!open&&end<start){found.push('GANTT_END_BEFORE_START '+id);continue;}
+    const x=Number(bar.x),width=Number(bar.width);
+    if(end===start||!(width>0)){found.push('GANTT_ZERO_WIDTH_BAR '+id+' draw a point event as a data-milestone mark');continue;}
+    if(open&&(!(Number.parseFloat(bar['stroke-dasharray'])>0)||!texts.some((text)=>text['data-for']===id&&text.label.includes('미정'))))
+      found.push('GANTT_OPEN_BAR_UNMARKED '+id+' a bar without an end date needs stroke-dasharray and a text data-for="'+id+'" reading 미정');
+    if(!hasRange)continue;
+    if(start<from||start>=to||(!open&&end>to)){found.push('GANTT_OUT_OF_RANGE '+id);continue;}
+    if(!hasAxis)continue;
+    // An open bar has no end to map, so it only has to stay on the scale.
+    const widthWrong=open?x+width>right+1:!(Math.abs(width-(at(end)-at(start)))<=1);
+    if(!(Math.abs(x-at(start))<=1)||widthWrong)found.push('GANTT_BAR_MISPLACED '+id+' x='+bar.x+' width='+bar.width+' expected x='+at(start).toFixed(1)+(open?'':' width='+(at(end)-at(start)).toFixed(1)));
+  }
+  const focal=bars.filter((bar)=>bar['data-focal']==='true').length;
+  if(focal>1)found.push('GANTT_FOCAL_COUNT '+focal+' focal bars; at most one');
+  if(states.size>1)for(const state of states)if(!texts.some((text)=>text['data-legend']===state&&text.label))found.push('GANTT_LEGEND_MISSING '+state);
+  return found;
+}
 if(issues.length){console.error('TYPE_FAIL '+type+' '+file);for(const issue of issues)console.error('- '+issue);process.exitCode=1;}
 else console.log('TYPE_PASS '+type+' family='+entry.family);

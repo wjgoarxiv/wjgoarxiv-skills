@@ -1,0 +1,20 @@
+{
+  "settleMs": 450,
+  "crop": { "visible": 0.985, "px": 1 },
+  "low": { "scale": 1.1, "wideScreen": 1.5 },
+  "dup": { "width": 60 },
+  "clip": { "px": 2 },
+  "safe": { "bottom": 681 },
+  "small": { "px": 12 },
+  "empty": { "body": [56, 168, 1224, 672], "cell": 8, "range": 7, "minCells": [6, 4], "fail": 0.15, "warn": 0.08 },
+  "thin": { "cell": 24, "fail": 0, "warn": 0.7, "letters": 0, "fewLetters": 0, "excused": 0.25 },
+  "nopic": { "share": 0.06, "side": 48, "icon": 96, "pictures": 0 },
+  "lead": false,
+  "overlap": { "px": 2 },
+  "contrast": { "text": 4.5, "large": 3, "largePx": 24, "largeBoldPx": 18.7 },
+  "center": { "px": 3, "share": 0.06 },
+  "pad": { "px": 8, "ratio": 1.5 },
+  "rank": { "px": 0.5 },
+  "emph": { "hangul": 60, "words": 25, "marked": 0.25 },
+  "knownAbbreviations": ["AI", "CD", "CPU", "DC", "AC", "DNA", "RNA", "GPS", "GPU", "HTML", "IT", "LED", "PC", "PDF", "PNG", "TV", "UK", "UN", "US", "USA", "USB", "EU", "UV", "PH", "OK", "QR", "VS", "KR", "II", "III", "IV", "VI"]
+}

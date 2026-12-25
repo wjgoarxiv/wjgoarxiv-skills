@@ -1,0 +1,83 @@
+#!/usr/bin/env node
+// One command for a deck folder. Exit 0 done, 1 the deck needs work, 2 blocked or wrong use.
+import { BlockedError } from "./lib/browser.mjs";
+import { check, checkText, report } from "./lib/check.mjs";
+import { harvest } from "./lib/harvest.mjs";
+import { lint, makers, status } from "./lib/ledger.mjs";
+import { DeckError, build, init, pdf, snapshot } from "./lib/stage.mjs";
+
+const USAGE = `usage: node deck.mjs <command> <deck folder> [options]
+  init                 make the work folder and its empty ledgers
+  harvest FILE ...     collect pictures from PPTX, PDF, folders and pictures
+  ledger               check brief, story, facts, pictures and tokens
+  status               the stage reached, what is open and the next step
+  build [--lane NAME]  join slides/ into out/index.html, or one lane into a preview
+  check [PAGES]        measure every page, or pages such as 3,5-7; also takes a built .html file
+        [--json] [--profile NAME] [--text FILE.pptx]
+  pdf                  print out/deck.pdf, one page per slide
+  snapshot             copy slides, css and ledgers to .history/`;
+
+const [command, dir, ...rest] = process.argv.slice(2);
+const option = (name) => {
+  const i = rest.indexOf(`--${name}`);
+  if (i < 0) return null;
+  if (!rest[i + 1]) throw new DeckError(`--${name} needs a value`);
+  return rest[i + 1];
+};
+
+const COMMANDS = {
+  init: () => {
+    init(dir);
+    return `made ${dir}`;
+  },
+  harvest: () => {
+    process.exitCode = harvest(dir, rest);
+  },
+  ledger: () => {
+    const problems = lint(dir);
+    if (problems.length) process.exitCode = 1;
+    return problems.length ? problems.map((p) => `ledger: fail ${p}`).join("\n") : `pictures: ${makers(dir)}\nledger: pass`;
+  },
+  status: () => {
+    const s = status(dir);
+    return [`reached: ${s.reached}`, ...s.open.map((p) => `open: ${p}`), `next: ${s.next}`].join("\n");
+  },
+  build: () => {
+    const r = build(dir, { lane: option("lane") });
+    return `${r.slides} slides: ${r.file}`;
+  },
+  check: async () => {
+    const text = option("text");
+    const profile = option("profile") ?? undefined;
+    const values = [text, profile];
+    const pages = rest.find((a) => !a.startsWith("--") && !values.includes(a)) ?? null;
+    let r;
+    try {
+      r = text ? checkText(dir, text, { profile }) : await check(dir, { pages, profile });
+    } catch (error) {
+      // A deck that cannot be read was not checked, which is not the same as a deck with failures.
+      throw error instanceof DeckError ? new BlockedError(error.message) : error;
+    }
+    if (r.findings.some((f) => f.level === "fail")) process.exitCode = 1;
+    return rest.includes("--json") ? JSON.stringify(r, null, 2) : report(r);
+  },
+  pdf: async () => {
+    const r = await pdf(dir);
+    return `${r.slides} pages: ${r.file}`;
+  },
+  snapshot: () => `saved ${snapshot(dir)}`,
+};
+
+if (!Object.hasOwn(COMMANDS, command ?? "") || !dir) {
+  console.error(USAGE);
+  process.exitCode = 2;
+} else {
+  try {
+    const said = await COMMANDS[command]();
+    if (said) console.log(said);
+  } catch (error) {
+    if (!(error instanceof BlockedError || error instanceof DeckError)) throw error;
+    console.error(error instanceof BlockedError ? `BLOCKED: ${error.message}` : error.message);
+    process.exitCode = error instanceof BlockedError ? 2 : 1;
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "about": "Words about how a deck was made. They do not belong on a slide.",
+  "words": ["3D 렌더", "렌더링 이미지", "예시 값", "예시값", "저자 구분", "확정본", "최종본", "검수 완료", "수정본", "임시 그림", "추후 교체", "placeholder", "lorem ipsum", "AI 생성", "AI-generated"],
+  "patterns": ["\\b(?:TODO|FIXME|TBD|WIP)\\b", "\\bFB-?\\d+\\b", "슬라이드 ?\\d+", "\\bslide \\d+\\b"],
+  "maybe": { "words": ["더미", "녹화", "승인", "초안"], "patterns": ["\\bv\\d+\\.\\d+"] }
+}

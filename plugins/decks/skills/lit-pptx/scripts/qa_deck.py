@@ -461,11 +461,13 @@ def check_figure_table_occlusion(path: Path) -> dict[str, Any]:
     return {"pass": not violations, "violations": violations[:30]}
 
 
+# A numbered figure reference. A Hangul letter directly before the word makes it part of another one (온도 3도, 속도 30).
+_FIGURE_REF = r"(?<![A-Za-z가-힣])(?:그림|도표|도|figure|fig\.)\s*\d+"
 _EVIDENCE_MARKER = re.compile(
-    r"(?:^|\b)(?:figure|evidence|source[ -]?capture|그림|도표|근거|출처\s*캡처)\s*(?::|\d|\b)",
+    r"(?:^|\b)(?:figure|evidence|source[ -]?capture|그림|도표|근거|출처\s*캡처)\s*(?::|\d|\b)|" + _FIGURE_REF,
     re.IGNORECASE,
 )
-_CAPTION_MARKER = re.compile(r"(?:그림|도|figure|fig\.)\s*\d+", re.IGNORECASE)
+_CAPTION_MARKER = re.compile(_FIGURE_REF, re.IGNORECASE)
 _SOURCE_MARKER = re.compile(r"(?:출처|source)\s*:", re.IGNORECASE)
 
 

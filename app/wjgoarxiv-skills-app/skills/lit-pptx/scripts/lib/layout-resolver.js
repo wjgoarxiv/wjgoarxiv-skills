@@ -1067,6 +1067,9 @@ function resolvePack(ast, templateObj) {
       notes.push(`slide ${n}: ${family} is not a ${pack.id} layout family (${families.join(", ")}); drawn with its own geometry`);
     }
     const items = packItems(slide.blocks, numbering, CHART_FAMILIES.has(family));
+    const pictures = items.reduce((total, i) => total + (i.type === "image" ? 1 : i.type === "image-grid" ? i.content.images.length : 0), 0);
+    if (family === "figure-pair" && pictures > 2) throw new Error(`Slide ${n}: figure-pair takes two pictures and this slide has ${pictures}; use photo-grid`);
+    if (family === "photo-grid" && pictures > 6) throw new Error(`Slide ${n}: photo-grid holds six pictures at most and this slide has ${pictures}; split the slide`);
     const paras = slide.blocks.filter((b) => b.type === "body").flatMap((b) => b.items || []);
     // A closing is not part of a section, so it never carries the part number.
     const closing = grid.VARIANTS.closing.includes(family);
@@ -1114,6 +1117,9 @@ function resolvePack(ast, templateObj) {
       role,
       treatment,
       candidates,
+      // Under a profile the deck has one title treatment; these are the ones this slide could take.
+      ...(pack.profile && !meta.title && !display && !allow.includes("overlay")
+        ? { shared: pack.treatments.filter((t) => allow.includes(t) && t !== "statement" && applicable(t) === true) } : {}),
       ctx,
       statementText,
       supportText,
@@ -1122,7 +1128,23 @@ function resolvePack(ast, templateObj) {
     };
   });
 
+  if (pack.profile) oneTreatment(slides, pack, notes);
   return { deck: { ...ast.deck }, slides, notes };
+}
+
+/** A profile keeps one title treatment through the deck: the one most slides can take, the pack's content default on a tie. */
+function oneTreatment(slides, pack, notes) {
+  const open = slides.filter((s) => s.shared);
+  if (!open.length) return;
+  const own = pack["role-defaults"].content;
+  const fits = (t) => open.filter((s) => s.shared.includes(t)).length;
+  const order = [own, ...pack.treatments.filter((t) => t !== own)].filter((t) => !["statement", "overlay", "kicker-numeral"].includes(t));
+  const best = order.reduce((a, b) => (fits(b) > fits(a) ? b : a));
+  for (const s of open) {
+    if (!s.shared.includes(best)) notes.push(`slide ${s.index + 1}: ${s.family} rarely takes the ${best} title; drawn with it because the profile keeps one title treatment`);
+    s.treatment = best;
+    s.candidates = [best];
+  }
 }
 
 // ---------------------------------------------------------------------------

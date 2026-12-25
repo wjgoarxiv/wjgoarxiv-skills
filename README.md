@@ -7,7 +7,7 @@
       <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/cover/poster-light.webp">
       <source media="(prefers-color-scheme: dark)" srcset="docs/assets/cover/cover-dark.webp">
       <source media="(prefers-color-scheme: light)" srcset="docs/assets/cover/cover-light.webp">
-      <img src="docs/assets/cover/cover-dark.webp" width="960" alt="A shelf of 23 skills in seven families (decks, documents, figures, design, video covers, sheets, 3dscenes) sends one skill at a time along a wire to one of seven coding agents: Claude Code, Codex CLI, OpenCode, Grok Build, Muse Code, Antigravity and Hermes Agent. Six dashed skills are Claude Code only.">
+      <img src="docs/assets/cover/cover-dark.webp" width="960" alt="A shelf of 24 skills in seven families (decks, documents, figures, design, video covers, sheets, 3dscenes) sends one skill at a time along a wire to one of seven coding agents: Claude Code, Codex CLI, OpenCode, Grok Build, Muse Code, Antigravity and Hermes Agent. Seven dashed skills are Claude Code only.">
     </picture>
   </a>
 </p>
@@ -21,7 +21,7 @@
 # LitFamily Extensions
 
 A coding agent can write a slide deck or draw a pipe diagram on its own, but the result often needs fixing by hand.
-Each skill here teaches it one kind of file: how to make it, and what to check before handing it over. There are 23
+Each skill here teaches it one kind of file: how to make it, and what to check before handing it over. There are 24
 skills in seven families, and you install only the ones you need.
 
 LitFamily is my set of add-ons for coding agents. These skills go with it, and they work without it too.
@@ -64,7 +64,7 @@ projection of the model, in plain line work; ask for symbols and you get the sam
 
 | Family | Ask for | Skills | You get |
 | --- | --- | --- | --- |
-| [`decks`](docs/skills.md#decks) | A presentation | `lit-pptx` | `.pptx` with charts you can edit |
+| [`decks`](docs/skills.md#decks) | A presentation, or a talk built on your own figures | `lit-pptx`, `deck-director`\* | `.pptx` with charts you can edit; HTML and PDF from `deck-director` |
 | [`documents`](docs/skills.md#documents) | A report, memo or manuscript | `lit-docx` | `.docx`, PDF or Markdown |
 | [`sheets`](docs/skills.md#sheets) | A budget, model or dashboard | `lit-xlsx` | `.xlsx` with live formulas |
 | [`figures`](docs/skills.md#figures) | A plot, a diagram, a P&ID or a cutaway | `lit-scientific-visualization`, `lit-diagram-drawer`, `lit-schematic` | SVG, PDF and PNG |
@@ -72,7 +72,7 @@ projection of the model, in plain line work; ask for symbols and you get the sam
 | [`video-covers`](docs/skills.md#video-covers) | A short film, a README cover, a music clip | `lit-typographic-motion`, `readme-studio`, `video`\*, `lit-strobe-reel`\*, `agentvfx`\*, `video-review`\* | MP4, WebP, a README |
 | [`3dscenes`](docs/skills.md#3dscenes) | A 3D scene, a render, a drawing in 3D | `3d-director`, `3d-build`, `3d-lookdev`, `3d-assets`, `3d-web`, `3d-review`, `3d-plant` | `.blend`, STEP, stills, clips, three.js pages |
 
-<sub>\* Claude only. `ui-direction` and `design-critique` run in Claude Code and the Claude app, the other four in Claude
+<sub>\* Claude only. `ui-direction` and `design-critique` run in Claude Code and the Claude app, the other five in Claude
 Code. The remaining 17 skills have an edition for every agent.</sub>
 
 <table>
@@ -102,7 +102,7 @@ More requests and their results, and how each family checks its work: [What each
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/diagrams/skill-map.en.dark.png">
-    <img src="docs/assets/diagrams/skill-map.en.light.png" width="900" alt="Map of 23 skills in seven families. Charts and diagrams go from the figures skills to lit-docx and lit-pptx, a direction goes from ui-direction to frontend-ui-ux and on to visual-qa and design-critique, a P&ID goes from lit-schematic to 3d-plant, and in 3dscenes work runs from 3d-director to 3d-build to 3d-lookdev to 3d-review.">
+    <img src="docs/assets/diagrams/skill-map.en.light.png" width="900" alt="Map of 24 skills in seven families. Charts and diagrams go from the figures skills to lit-docx and lit-pptx, a direction goes from ui-direction to frontend-ui-ux and on to visual-qa and design-critique, a P&ID goes from lit-schematic to 3d-plant, and in 3dscenes work runs from 3d-director to 3d-build to 3d-lookdev to 3d-review.">
   </picture>
 </p>
 
@@ -153,7 +153,7 @@ For claude.ai and the desktop app. No terminal needed:
 2. Install `wjgoarxiv-skills-app`. It is one plugin with twelve skills inside.
 3. Start a new chat and ask for a file by its type, for example "a budget as .xlsx".
 
-The 3D skills and the four Claude Code video skills are left out, because the app cannot run or has not been tested with
+The 3D skills, `deck-director` and the four Claude Code video skills are left out, because the app cannot run or has not been tested with
 them. If you cannot add a marketplace, upload
 [`wjgoarxiv-skills-app.zip`](https://github.com/wjgoarxiv/wjgoarxiv-skills/releases/latest/download/wjgoarxiv-skills-app.zip)
 instead. Captures and notes: [Claude app in the install guide](docs/install.md#claude-app).
@@ -201,7 +201,7 @@ the licence its files came under, in `plugins/<family>/LICENSE`, and declares it
 
 | Plugin | Declared licence | Where it comes from |
 | --- | --- | --- |
-| `decks` | MIT | LitClaude's own files |
+| `decks` | MIT | LitClaude's own files; `deck-director` is written here |
 | `documents` | MIT | LitClaude's own files |
 | `figures` | MIT | LitClaude's own files; the copies under `vendor/` keep their own provenance and licence files |
 | `design` | MIT AND Apache-2.0 | frontend-ui-ux's `LICENSE` (MIT) and `THIRD-PARTY-NOTICE.txt` cover its design data, and its `references/_canonical-corpus/legal/` holds the Apache-2.0 licence of the reference corpus |

@@ -47,7 +47,8 @@ at the same relative places. Folders listed here without a `SKILL.md` are suppor
 its lockfiles), the Python bootstrap, the data, integrity, render and mark helpers, and the modules they import.
 `documents` carries the same 16 files for lit-docx. LitClaude itself no longer ships the office runtime.
 lit-pptx changes here from `decks` 0.2.0: `scripts/poster_checks.py` and `scripts/lib/poster-scrim.js` were written
-here and have no receipt rows.
+here and have no receipt rows. `skills/deck-director/` was written here for Claude Code alone, so it has no receipt
+rows and no folders under `variants/`, and the Claude app bundle leaves it out.
 
 | Fact | Detail |
 | --- | --- |

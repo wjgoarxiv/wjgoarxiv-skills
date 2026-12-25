@@ -54,11 +54,20 @@ verdicts: [PASS, DEGRADED, FAIL, BLOCKED]
      rcparams()
      plt.rcParams.update({"axes.grid": True, "axes.grid.which": "major", "axes.axisbelow": True, "grid.linewidth": 0.4, "grid.alpha": 0.35, "grid.color": "#9a9a9a"})
      ```
+   - **Four spines.** Every plot keeps its closed frame: left, bottom, top and right spines visible, at one width, in the
+     text colour. Skip the `sns.despine()` and `spines[...].set_visible(False)` lines of the source examples and add no
+     style that removes a spine. Before the export, check it on every axes that holds data:
+     ```python
+     for ax in fig.axes:
+         if ax.axison:
+             for s in ax.spines.values(): s.set(visible=True, linewidth=1.0)
+     ```
+     An inset or twin axes keeps its frame too; a polar plot or a drawing with the axes off has none.
    - **Direct annotation.** Label series at their line ends or in place instead of a detached legend when it fits; mark the values a reader will ask about (maxima, crossovers, thresholds, a fitted parameter with its uncertainty and units) with short arrowed or offset notes that never sit on data.
    - **Inset.** When the data has a region that matters at a different scale (low-pressure slope, an onset, a tail), add an inset axis with `indicate_inset_zoom`, or a marginal distribution or residual strip for fitted data.
    - **Multi-panel context.** When the data supports more than one view (the raw measurement and a derived quantity, per-condition panels, a fit and its residuals), build a multi-panel figure with shared axes where they share units and bold panel labels (a), (b), (c) at the top left.
    - **Every layer stays true.** Annotations quote only values computed from the data; error bars or bands show the replicate spread when replicates exist; the layer never adds fake precision or a line through unordered observations.
-   A minimal figure (no grid, no annotations, one panel) is produced only when the user asks for minimal, clean, simple or a journal's bare style.
+   A minimal figure (no grid, no annotations, one panel; still four spines) is produced only when the user asks for minimal, clean, simple or a journal's bare style.
 8. Save to an explicit output path the user chose or approved. The immutable source examples save to fixed names such as `figure1.pdf`, `figure1.png`, and `multi_panel.pdf`; copying those literally writes into the user's working directory. Never overwrite an existing file that this task did not create — check first, and ask when the intended name is already taken.
 9. Report dependency status, exact outputs, verification observations, and residual limitations.
 

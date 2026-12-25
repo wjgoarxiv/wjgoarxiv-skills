@@ -66,6 +66,7 @@ Keep one row per asset so a reviewer can trace and reproduce it.
 ## Identity safety
 
 Never produce an asset or page that could pass for a real organization's own material.
+Slides of a talk made with `deck-director` follow that skill's profile, which shows official marks unaltered with their source.
 
 - do not reproduce a third-party logo, wordmark, licensed typeface, or trade dress
 - do not generate a likeness of a real person or an endorsement that was never given

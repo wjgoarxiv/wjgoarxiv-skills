@@ -374,4 +374,33 @@ and its `status` runs from the plugin. The editions under `variants/` were alrea
 - `skills/lit-schematic/scripts/lib/pid.mjs`: `unit()` takes a `kind`, so a box can stand for a tank or a pump.
 - `skills/lit-schematic/scripts/lib/sheet.mjs`: `pipe({ hose: true })` marks a rubber hose on the line.
 
+`decks` 0.3.0 (changes made here: rules for talks full of figures; `skills/deck-director/` is new, written here, no receipt row):
+- `skills/lit-pptx/scripts/compile-deck.js`, `skills/lit-pptx/scripts/lib/template-registry.js`,
+  `skills/lit-pptx/scripts/lib/layout-resolver.js`, `skills/lit-pptx/scripts/lib/render-pack.js`,
+  `skills/lit-pptx/scripts/craft_extras.py` and `skills/lit-pptx/references/title-treatments.md`: `profile: academic` keeps
+  one title treatment and makes the variety rules advisory; `tokens:` reads the colours from a file.
+- `skills/lit-pptx/scripts/lib/render-adapter-pptx.js` and `skills/lit-pptx/scripts/lib/render-pack.js`: WebP pictures become
+  PNG, an unreadable picture and a layout that would drop one stop the compile, `photo-grid` holds six, and
+  speaker notes reach the file.
+- `skills/lit-pptx/scripts/qa_deck.py`: 온도 3도 is not a figure number.
+- `skills/lit-pptx/SKILL.md`, `skills/lit-pptx/references/authoring-guide.md`,
+  `skills/lit-pptx/references/layout-families.md`, `skills/lit-pptx/references/tonalities/atlas.md`,
+  `skills/lit-pptx/references/stages/autopilot.md`, `skills/lit-pptx/references/stages/plan.md`,
+  `skills/lit-pptx/references/agents/analyst.md`, `skills/lit-pptx/references/agents/antithesis.md`,
+  `skills/lit-pptx/references/agents/architect.md` and `skills/lit-pptx/references/agents/thesis.md`: the same rules, and the
+  layout families named in place of the old five layouts.
+
+`figures` 0.1.9 (changes made here: a Gantt chart that can be checked):
+- `skills/lit-diagram-drawer/scripts/verify-type.mjs`, `skills/lit-diagram-drawer/references/type-gantt.md`,
+  `skills/lit-diagram-drawer/assets/examples/type-gantt-light.html`,
+  `skills/lit-diagram-drawer/assets/examples/type-gantt-dark.html` and
+  `skills/lit-diagram-drawer/assets/examples/type-gantt-full.html`: three task states, dates written on each bar, and a check
+  that the bar sits where its dates say.
+- `skills/lit-diagram-drawer/references/type-flowchart.md`: says which script checks what.
+- `skills/lit-scientific-visualization/SKILL.md`: every plot keeps all four spines.
+
+`design` 0.3.6 (changes made here):
+- `skills/frontend-ui-ux/references/brand-and-imagery.md` and `skills/frontend-ui-ux/references/slop-register.md`: slides made
+  with `deck-director` follow that skill's profile.
+
 </details>

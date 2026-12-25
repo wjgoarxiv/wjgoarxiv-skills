@@ -57,6 +57,7 @@ const ICON = {
   readme:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M6 9h3M6 12h3M15 9h3M15 12h3"/>',
   xlsx:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/>',
   dir:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+  talk:'<path d="M4 4h16v10H4zM12 14v3M8 21l4-4 4 4"/>',
   crit:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8"/>',
   video:'<path d="M4 9h16v11H4z"/><path d="M4 9l2-5 15 0-1 5M9 4l-2 5M14 4l-2 5"/>',
   strobe:'<path d="M13 2L5 14h6l-1 8 8-12h-6z"/>',
@@ -65,7 +66,7 @@ const ICON = {
 };
 const svg = (k, c) => `<svg viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>`;
 const FAM = [
-  {k:'decks', label:'decks', chips:[['pptx','pptx']]},
+  {k:'decks', label:'decks', chips:[['pptx','pptx'],['talk','director',1]]},
   {k:'documents', label:'documents', chips:[['docx','docx']]},
   {k:'figures', label:'figures', chips:[['diagram','diagram'],['schematic','schematic'],['sciviz','sciviz']]},
   {k:'design', label:'design', chips:[['dir','direction',1],['uiux','ui-ux'],['vqa','visual-qa'],['crit','critique',1]]},
@@ -84,7 +85,7 @@ let html = '';
 html += `<div class="abs title">wjgoarxiv<b>-</b><i>skills</i></div>`;
 html += `<div class="abs tag">One shelf of skills for seven coding agents.</div>`;
 html += `<div class="abs tagko">스킬 한 선반을 일곱 코딩 에이전트에, 한 번에 하나씩.</div>`;
-[['23','skills','var(--decks)',792],['7','families','var(--accent)',938],['7','agents','var(--design)',1094]].forEach(([n,l,c,x])=>{
+[['24','skills','var(--decks)',792],['7','families','var(--accent)',938],['7','agents','var(--design)',1094]].forEach(([n,l,c,x])=>{
   html += `<div class="abs stat" style="left:${x}px"><b style="color:${c}">${n}</b>${l}</div>`;});
 html += `<div class="abs small" style="left:794px;top:132px;letter-spacing:.5px;font-size:14px">claude plugin · or one folder per agent</div>`;
 html += `<div class="abs small" style="left:56px;top:190px">SHELF</div><div class="abs small" style="left:794px;top:190px">YOUR AGENT</div>`;

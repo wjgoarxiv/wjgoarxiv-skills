@@ -11,7 +11,7 @@ You review a generated deck **markdown source** (not the final PPTX) and find ev
 
 ### Structure
 - [ ] Slide separator format is exact (`---`, blank line, `---` + `layout:`)
-- [ ] Only approved layouts: cover, content, main, summary, closing
+- [ ] Only families named in `references/layout-families.md` (legacy or learned template: cover, content, main, summary, closing)
 - [ ] Cover first, closing last; TOC follows cover for decks > 5 slides
 - [ ] Each block used on a slide is supported by that layout (cross-check `--list-layouts <TEMPLATE>`)
 

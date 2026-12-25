@@ -5,6 +5,22 @@ with the family and the version that carries the change. The Claude app bundle h
 are folded into one bullet, and the date is the day the change was committed. Only the Claude app bundle has been
 published as releases so far (the latest is `app-v0.1.1043`, 2026-12-23).
 
+## 2026-12-25 · A director for talks
+
+- **decks 0.3.0**. New skill `deck-director` for a talk built on figures you already have: conference and project talks,
+  thesis defences, job talks, lectures. It collects pictures from old slides, papers and photos, writes the spoken text
+  page by page, lays research pages out as boards, steps, columns or matrices under a topic title and a one-line result, has the `figures` and `3dscenes` skills draw what is missing, shows sample pages first, builds HTML and
+  prints a PDF. Its check reports cut pictures, small or
+  overlapping text, weak contrast, empty areas, thin pages, titles written as sentences, pages without a picture and numbers without a source. It makes no
+  PowerPoint file; `lit-pptx` still does. Claude Code only; needs Node.js and Google Chrome or Chromium.
+  - `lit-pptx`: `profile: academic` keeps one title treatment and turns the layout-variety rules into advice, and
+    `tokens:` takes the deck's colours from a file. `photo-grid` holds up to six pictures. WebP pictures are converted.
+    A layout that would drop a picture now stops the compile. Speaker notes now reach the PowerPoint file; they were
+    left out before. A Korean phrase such as 온도 3도 is no longer read as a figure number.
+- **figures 0.1.9**. A Gantt chart marks each task as confirmed, expected or undecided, and `verify-type.mjs` checks every
+  bar against its dates. `lit-scientific-visualization` draws every plot in a closed frame of four spines.
+- **design 0.3.6**. `frontend-ui-ux` says that slides made with `deck-director` follow that skill's own rules.
+
 ## 2026-12-21 to 2026-12-23 · 3D scenes, real shapes on a P&ID, and live controls
 
 - **3dscenes 0.1.0** (new plugin, seven skills). Makes 3D scenes, renders and three.js pages, and with `3d-plant` turns

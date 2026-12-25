@@ -10,13 +10,14 @@
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/diagrams/skill-map.ko.dark.png">
-    <img src="assets/diagrams/skill-map.ko.light.png" width="900" alt="일곱 패밀리로 묶은 스물세 스킬과 각자 만드는 결과물. lit-scientific-visualization의 차트 PNG는 lit-docx와 lit-pptx로, lit-diagram-drawer의 다이어그램 PNG는 lit-pptx로, lit-schematic의 P&ID SVG는 3d-plant로 가고, lit-typographic-motion의 커버 루프는 readme-studio와 짝을 이룬다. design에서는 ui-direction이 고정한 world를 frontend-ui-ux에 넘기고, 완성된 화면은 visual-qa와 design-critique로 간다. 3dscenes에서는 3d-director의 장면 브리프가 3d-build로 가고, 3d-assets가 모델과 HDRI를 보태며, 3d-lookdev가 렌더하고 3d-review가 결과를 점검한다. Claude Code 전용으로 표시된 스킬은 여섯 개다. ui-direction, design-critique, video, lit-strobe-reel, agentvfx, video-review.">
+    <img src="assets/diagrams/skill-map.ko.light.png" width="900" alt="일곱 패밀리로 묶은 스물네 스킬과 각자 만드는 결과물. lit-scientific-visualization의 차트 PNG는 lit-docx와 lit-pptx로, lit-diagram-drawer의 다이어그램 PNG는 lit-pptx로, lit-schematic의 P&ID SVG는 3d-plant로 가고, lit-typographic-motion의 커버 루프는 readme-studio와 짝을 이룬다. design에서는 ui-direction이 고정한 world를 frontend-ui-ux에 넘기고, 완성된 화면은 visual-qa와 design-critique로 간다. 3dscenes에서는 3d-director의 장면 브리프가 3d-build로 가고, 3d-assets가 모델과 HDRI를 보태며, 3d-lookdev가 렌더하고 3d-review가 결과를 점검한다. Claude Code 전용으로 표시된 스킬은 일곱 개다. deck-director, ui-direction, design-critique, video, lit-strobe-reel, agentvfx, video-review.">
   </picture>
 </p>
 
 | 부탁할 것 | 스킬(패밀리) | 받는 것 |
 | --- | --- | --- |
 | 발표자료 | `lit-pptx` (`decks`) | 고칠 수 있는 `.pptx` |
+| 가지고 있는 그림으로 만드는, 직접 설 발표 | `deck-director` (`decks`, Claude Code 전용) | HTML과 PDF 덱. 쪽마다 말할 대본이 있고 숫자마다 출처가 있음 |
 | 보고서, 메모, 원고 | `lit-docx` (`documents`) | `.docx`, 깔끔한 Markdown, PDF |
 | 3D 씬, 실사 렌더, three.js 페이지 | `3d-director` (`3dscenes`). 상황에 맞게 `3d-build`, `3d-lookdev`, `3d-assets`, `3d-web`, `3d-review`, `3d-plant` 중 하나를 고름 | `.blend` 버전 사슬, 검사를 통과한 스틸이나 클립, three.js 페이지나 캡처, 그리고 영수증·비평 파일·에셋 출처 |
 | P&ID, PFD, 실험 장치 도면을 3D 모델로, 또는 스키드·장치의 STEP 파일 | `3d-plant` (`3dscenes`) | 태그 이름이 붙은 STEP AP242 조립품, STL, glTF, 가정 목록, 엔지니어용 README, 렌더. 도면의 모든 배관·밸브·태그가 모델에 있는지 왕복 검사로 확인 |
@@ -141,6 +142,25 @@ ISA-5.1 태그, 제어 루프 두 개, 범례, 표제란이 들어간 A2 도면�
    슬라이드(색면이나 전면 사진 위에 포스터 크기 문장 하나)는 전용 검사 네 가지를 받고, 덱 안에서 연속 두 장, 전체의
    4분의 1까지만 쓸 수 있습니다.
 4. 렌더링한 페이지까지 직접 확인해야 완성으로 칩니다.
+
+</details>
+
+`deck-director`(Claude Code 전용)는 사람이 직접 서서 하는 발표에 씁니다. 학회나 과제 발표, 학위 심사, 채용 발표, 예전
+슬라이드와 논문, 사진으로 만드는 강의가 여기에 듭니다. 평범한 발표자료나 고칠 수 있는 `.pptx`가 필요한 일은 `lit-pptx`가
+맡습니다. `deck-director`의 결과물은 HTML과 PDF이고, PowerPoint 파일은 만들지 않습니다.
+
+<details>
+<summary>deck-director가 발표를 만드는 순서</summary>
+
+1. 요청을 정리한 뒤, 예전 슬라이드와 논문, 사진 폴더에서 이미 있는 그림을 모읍니다.
+2. 슬라이드보다 먼저 쪽마다 전할 말 하나, 말할 대본, 다음 쪽으로 잇는 말을 씁니다. 숫자는 모두 출처와 함께 목록에
+   적습니다. 새 그림은 `figures`와 `3dscenes` 스킬이 그리므로 두 패밀리도 함께 설치하세요.
+3. 성격이 다른 서너 쪽을 완성해 보여 주고, 고른 다음에 나머지를 만듭니다.
+4. 검사가 쪽마다 브라우저로 열어 잘린 그림, 작거나 겹친 글자, 약한 대비, 넓은 빈 곳, 내용이 적은 쪽, 그림 없는 쪽, 출처 없는 숫자를
+   알려 줍니다.
+5. PDF로 뽑습니다. 검사는 결함만 찾고 밋밋한 쪽은 찾지 못하니, 쪽마다 직접 보세요.
+
+Node.js와 Google Chrome 또는 Chromium이 필요합니다.
 
 </details>
 

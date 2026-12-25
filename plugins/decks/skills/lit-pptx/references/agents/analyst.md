@@ -16,7 +16,7 @@ Extract structured requirements from a user's presentation request, separating w
 - Who views it (executives, engineers, external partners, mixed)? Setting (meeting, conference, email, standalone)? What do they already know? What decision should follow?
 
 ### 3. Structure & Scope
-- Slide count (stated or implied)? Sections to cover? Layout needs (cover/content/main/summary/closing)?
+- Slide count (stated or implied)? Sections to cover? Layout needs (families of `references/layout-families.md`)?
 - **Template & brand**: did the user name a template or font (e.g. BOILERPLATE-PRETENDARD, BOILERPLATE-A2Z/에이투지체, or a learned brand template)? Do they have an existing branded `.pptx` to learn from (`scripts/learn_template.py`)? If unspecified, the direction step chooses a tonality from the deck type and the content signals (`references/direction-step.md`); report the signals you see.
 
 ### 4. Data & Evidence

@@ -147,8 +147,11 @@ async function resolveAndRender(ast, templateName, outputs, options = {}) {
   // template loads as a legacy pack and keeps its own look.
   const meta = (ast.deck && ast.deck.metadata) || {};
   const tonality = options.tonality || meta.tonality || null;
+  // Colours from a deck-tokens.json beside the source, under a profile only.
+  const tokens = meta.profile && meta.tokens ? path.resolve(options.sourceDir || process.cwd(), meta.tokens) : null;
+  if (meta.tokens && !tokens) console.log("tokens: not read; it needs a profile line");
   const templateObj = tonality
-    ? templateRegistry.loadTonality(tonality, { density: meta.density, variance: meta.variance, canvas: meta.canvas, faces: options.faces || meta.faces, hero: meta.hero, decoration: meta.decoration })
+    ? templateRegistry.loadTonality(tonality, { density: meta.density, variance: meta.variance, canvas: meta.canvas, faces: options.faces || meta.faces, hero: meta.hero, decoration: meta.decoration, profile: meta.profile, tokens })
     : templateRegistry.loadTemplate(templateName);
   if (tonality) {
     const d = templateObj.pack.dials;

@@ -7,7 +7,7 @@
       <source media="(prefers-reduced-motion: reduce)" srcset="docs/assets/cover/poster-light.webp">
       <source media="(prefers-color-scheme: dark)" srcset="docs/assets/cover/cover-dark.webp">
       <source media="(prefers-color-scheme: light)" srcset="docs/assets/cover/cover-light.webp">
-      <img src="docs/assets/cover/cover-dark.webp" width="960" alt="스킬 스물세 개가 일곱 패밀리(발표자료, 문서, 그림, 디자인, 영상 커버, 엑셀, 3D)로 놓인 선반에서 한 번에 하나씩 선을 따라 일곱 코딩 에이전트(Claude Code, Codex CLI, OpenCode, Grok Build, Muse Code, Antigravity, Hermes Agent) 중 하나로 설치되는 모습. 점선으로 그린 여섯 스킬은 Claude Code 전용이다.">
+      <img src="docs/assets/cover/cover-dark.webp" width="960" alt="스킬 스물네 개가 일곱 패밀리(발표자료, 문서, 그림, 디자인, 영상 커버, 엑셀, 3D)로 놓인 선반에서 한 번에 하나씩 선을 따라 일곱 코딩 에이전트(Claude Code, Codex CLI, OpenCode, Grok Build, Muse Code, Antigravity, Hermes Agent) 중 하나로 설치되는 모습. 점선으로 그린 일곱 스킬은 Claude Code 전용이다.">
     </picture>
   </a>
 </p>
@@ -21,7 +21,7 @@
 # LitFamily Extensions
 
 코딩 에이전트는 혼자서도 발표자료를 만들고 배관 도면을 그리지만, 결과물을 사람이 다시 손봐야 할 때가 많습니다. 여기 있는
-스킬은 파일 종류마다 만드는 방법과 넘기기 전에 검사할 항목을 에이전트에게 가르쳐 줍니다. 일곱 패밀리에 스킬 스물세 개가
+스킬은 파일 종류마다 만드는 방법과 넘기기 전에 검사할 항목을 에이전트에게 가르쳐 줍니다. 일곱 패밀리에 스킬 스물네 개가
 있고, 필요한 것만 골라 설치하면 됩니다.
 
 LitFamily는 제가 만든 코딩 에이전트용 애드온 묶음입니다. 이 스킬들은 LitFamily와 함께 쓰도록 만들었지만, 없어도 잘 돌아갑니다.
@@ -63,7 +63,7 @@ NX, Creo, SolidWorks, FreeCAD에서 열리는 STEP 파일과 렌더, 그리고 �
 
 | 패밀리 | 이런 걸 부탁하세요 | 스킬 | 받는 것 |
 | --- | --- | --- | --- |
-| [`decks`](docs/skills_ko-KR.md#decks) | 발표자료 | `lit-pptx` | 차트를 고칠 수 있는 `.pptx` |
+| [`decks`](docs/skills_ko-KR.md#decks) | 발표자료, 가진 그림으로 만드는 발표 | `lit-pptx`, `deck-director`\* | 차트를 고칠 수 있는 `.pptx`. `deck-director`는 HTML과 PDF |
 | [`documents`](docs/skills_ko-KR.md#documents) | 보고서, 메모, 논문 원고 | `lit-docx` | `.docx`, PDF, Markdown |
 | [`sheets`](docs/skills_ko-KR.md#sheets) | 예산표, 재무 모델, 대시보드 | `lit-xlsx` | 수식이 살아 있는 `.xlsx` |
 | [`figures`](docs/skills_ko-KR.md#figures) | 그래프, 다이어그램, P&ID, 컷어웨이 | `lit-scientific-visualization`, `lit-diagram-drawer`, `lit-schematic` | SVG, PDF, PNG |
@@ -71,7 +71,7 @@ NX, Creo, SolidWorks, FreeCAD에서 열리는 STEP 파일과 렌더, 그리고 �
 | [`video-covers`](docs/skills_ko-KR.md#video-covers) | 짧은 영상, README 커버, 음악 클립 | `lit-typographic-motion`, `readme-studio`, `video`\*, `lit-strobe-reel`\*, `agentvfx`\*, `video-review`\* | MP4, WebP, README |
 | [`3dscenes`](docs/skills_ko-KR.md#3dscenes) | 3D 장면, 렌더, 도면의 3D 모델 | `3d-director`, `3d-build`, `3d-lookdev`, `3d-assets`, `3d-web`, `3d-review`, `3d-plant` | `.blend`, STEP, 스틸, 클립, three.js 페이지 |
 
-<sub>\* Claude 전용입니다. `ui-direction`과 `design-critique`는 Claude Code와 Claude 앱에서, 나머지 넷은 Claude Code에서
+<sub>\* Claude 전용입니다. `ui-direction`과 `design-critique`는 Claude Code와 Claude 앱에서, 나머지 다섯은 Claude Code에서
 돌아갑니다. 다른 스킬 열일곱 개는 에이전트마다 에디션이 있습니다.</sub>
 
 <table>
@@ -101,7 +101,7 @@ NX, Creo, SolidWorks, FreeCAD에서 열리는 STEP 파일과 렌더, 그리고 �
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/assets/diagrams/skill-map.ko.dark.png">
-    <img src="docs/assets/diagrams/skill-map.ko.light.png" width="900" alt="일곱 패밀리로 묶은 스물세 스킬의 지도. 차트와 다이어그램은 figures 스킬에서 lit-docx와 lit-pptx로, 고른 방향은 ui-direction에서 frontend-ui-ux를 거쳐 visual-qa와 design-critique로, P&ID는 lit-schematic에서 3d-plant로 간다. 3dscenes에서는 3d-director, 3d-build, 3d-lookdev, 3d-review 순으로 이어진다.">
+    <img src="docs/assets/diagrams/skill-map.ko.light.png" width="900" alt="일곱 패밀리로 묶은 스물네 스킬의 지도. 차트와 다이어그램은 figures 스킬에서 lit-docx와 lit-pptx로, 고른 방향은 ui-direction에서 frontend-ui-ux를 거쳐 visual-qa와 design-critique로, P&ID는 lit-schematic에서 3d-plant로 간다. 3dscenes에서는 3d-director, 3d-build, 3d-lookdev, 3d-review 순으로 이어진다.">
   </picture>
 </p>
 
@@ -152,7 +152,7 @@ claude.ai와 데스크톱 앱용이며 터미널이 필요 없습니다.
 2. `wjgoarxiv-skills-app`을 설치합니다. 플러그인 하나에 스킬 열두 개가 들어 있습니다.
 3. 새 대화를 열고 "예산표를 .xlsx로 만들어 줘"처럼 파일 형식을 넣어 부탁합니다.
 
-3D 스킬과 Claude Code 전용 영상 스킬 네 개는 앱에서 돌아가지 않거나 아직 시험하지 않아서 뺐습니다. 마켓플레이스를 추가할 수
+3D 스킬과 `deck-director`, Claude Code 전용 영상 스킬 네 개는 앱에서 돌아가지 않거나 아직 시험하지 않아서 뺐습니다. 마켓플레이스를 추가할 수
 없다면
 [`wjgoarxiv-skills-app.zip`](https://github.com/wjgoarxiv/wjgoarxiv-skills/releases/latest/download/wjgoarxiv-skills-app.zip)을
 받아 올리면 됩니다. 화면 캡처와 주의할 점은 [설치 안내의 Claude 앱](docs/install_ko-KR.md#claude-앱)에 있습니다.

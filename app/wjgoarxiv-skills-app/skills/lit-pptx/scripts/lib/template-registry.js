@@ -661,12 +661,44 @@ function hasCapability(templateObj, capability) {
   return Boolean(templateObj && templateObj.pack && (templateObj.pack.capabilities || []).includes(capability));
 }
 
+/** `a` moved toward `b` by `t` (0-1), as #RRGGBB. */
+function blend(a, b, t) {
+  const part = (h, i) => parseInt(h.slice(i, i + 2), 16);
+  return `#${[1, 3, 5].map((i) => Math.round(part(a, i) + (part(b, i) - part(a, i)) * t).toString(16).padStart(2, "0")).join("").toUpperCase()}`;
+}
+
+/**
+ * The pack in the colours of a deck-tokens.json file (`color`: ground, ink, muted, line, accent, accent2). The
+ * roles the file does not name are mixed from those it does, and the result meets the same contrast rules as a pack.
+ */
+function applyDeckTokens(pack, file) {
+  let given;
+  try { given = JSON.parse(fs.readFileSync(file, "utf-8")).color; } catch (error) { throw new Error(`tokens: cannot read ${file}: ${error.message}`); }
+  const c = {};
+  for (const key of ["ground", "ink", "muted", "line", "accent", "accent2"]) {
+    c[key] = given && given[key];
+    if (!/^#[0-9A-Fa-f]{6}$/u.test(String(c[key]))) throw new Error(`tokens: ${file}: color.${key} must be #RRGGBB`);
+  }
+  const deep = blend(c.accent, c.ink, 0.45);
+  const palette = {
+    ...pack.palette, ground: c.ground, ink: c.ink, "ink-muted": c.muted, line: c.line, accent: c.accent,
+    surface: blend(c.ground, c.ink, 0.04), "accent-deep": deep, "accent-tint": blend(c.ground, c.accent, 0.1),
+    field: deep, "on-field": c.ground, series: [c.accent, c.accent2],
+  };
+  return validatePack({ ...pack, palette }, file);
+}
+
+// Named rule sets a deck may follow with `profile:` in its frontmatter (references/authoring-guide.md).
+const PROFILES = ["academic"];
+
 /**
  * Load a tonality pack as the template object the resolver and renderer read. The dials come from
  * the deck (frontmatter or flags) or the pack defaults; the renderer never sees the pack's name.
  */
 function loadTonality(id, options = {}) {
-  const pack = loadPack(id);
+  const profile = options.profile || null;
+  if (profile && !PROFILES.includes(profile)) throw new Error(`Unknown profile "${profile}". Profiles: ${PROFILES.join(", ")}`);
+  const pack = options.tokens ? applyDeckTokens(loadPack(id), options.tokens) : loadPack(id);
   const density = grid.clampDial(options.density != null ? options.density : pack.density, pack.density);
   const variance = grid.clampDial(options.variance != null ? options.variance : pack.variance, pack.variance);
   const canvas = options.canvas || pack.canvas[0];
@@ -711,6 +743,7 @@ function loadTonality(id, options = {}) {
     capabilities: { font_roles: {} },
     pack: {
       ...pack,
+      profile,
       decoration,
       hero,
       legacy: false,

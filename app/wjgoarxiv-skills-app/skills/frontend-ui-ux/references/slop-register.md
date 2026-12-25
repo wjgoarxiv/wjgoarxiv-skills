@@ -22,7 +22,7 @@ How to use it:
 - **Fix with the cheapest tool**: delete, then use the platform, then reuse, then correct a
   value, then add.
 - **Page type decides nothing.** Every surface, from a form to a marketing page, gets the same
-  register.
+  register. Slides of a talk made with `deck-director` are not a page: they follow that skill's profile.
 
 Coverage column: *probe* (rendered check), *static* (source check without a browser), *both*,
 or *checklist* (review by eye).

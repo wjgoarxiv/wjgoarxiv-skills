@@ -1,0 +1,61 @@
+/* The start look of an academic talk. init copies it to css/base.css; change it there. The colours come from
+   deck-tokens.json, which the build turns into --ground, --ink, --muted, --line, --accent and --accent2. */
+.slide { background: var(--ground, #fff); color: var(--ink, #101828); word-break: keep-all; font-variant-numeric: tabular-nums; --panel: color-mix(in srgb, var(--ink, #101828) 5%, var(--ground, #fff)); --soft: color-mix(in srgb, var(--accent, #0b6e69) 24%, transparent); }
+.slide *, .slide *::before, .slide *::after { box-sizing: border-box; margin: 0; }
+
+/* Head: part and page, title, lead. */
+.strip { position: absolute; left: 56px; right: 56px; top: 24px; display: flex; justify-content: space-between; font-size: 13px; line-height: 1.4; color: var(--muted, #475467); }
+.strip b { color: var(--accent, #0b6e69); margin-right: 8px; }
+.slide h2 { position: absolute; left: 56px; right: 56px; top: 58px; font-size: 38px; line-height: 1.25; font-weight: 400; letter-spacing: -.02em; white-space: nowrap; }
+.slide h2 b { font-weight: 700; }
+.lead { position: absolute; left: 56px; right: 56px; top: 115px; padding-left: 40px; font-size: 20px; line-height: 1.4; white-space: nowrap; }
+.lead::before { content: ""; position: absolute; left: 0; top: 13px; width: 28px; height: 2px; background: var(--accent, #0b6e69); }
+
+/* Body: x 56 to 1224, y 160 to 676. The last row is as high as its band. */
+.body { position: absolute; left: 56px; top: 160px; width: 1168px; height: 516px; display: grid; gap: 12px; grid-template-rows: minmax(0, 1fr) auto; }
+.body > * { min-width: 0; min-height: 0; }
+.card { min-width: 0; min-height: 0; padding: 14px 16px; border: 1px solid var(--line, #d0d5dd); border-radius: 10px; background: var(--ground, #fff); display: flex; flex-direction: column; gap: 8px; }
+.card.flat { background: var(--panel); border-color: transparent; }
+.card h3 { font-size: 16px; line-height: 1.35; }
+:where(.card, .band) :where(p, li) { font-size: 15px; line-height: 1.5; }
+.card ul { padding-left: 18px; }
+.sub { font-size: 13px; line-height: 1.4; color: var(--muted, #475467); }
+mark.key { color: inherit; font-weight: 700; background: linear-gradient(transparent 58%, var(--soft) 58%); }
+
+/* A picture takes the room its box has and is never cut. Its caption says what it shows, its source where it is from. */
+.slide figure { min-width: 0; min-height: 0; flex: 1 1 0; display: flex; flex-direction: column; gap: 4px; }
+.slide figure img { flex: 1 1 0; min-height: 0; width: 100%; object-fit: contain; object-position: center bottom; }
+.slide figcaption { font-size: 13px; line-height: 1.35; }
+.src { font-size: 12px; line-height: 1.35; color: var(--muted, #475467); }
+.figs { min-width: 0; min-height: 0; flex: 1 1 0; display: grid; gap: 10px 12px; grid-auto-rows: minmax(0, 1fr); }
+
+/* 1 evidence board: cards of material or method on the left, many figures on the right. */
+.board { display: grid; grid-template-columns: 268px minmax(0, 1fr); gap: 14px; }
+.stack { display: grid; gap: 10px; grid-auto-rows: minmax(0, 1fr); min-height: 0; }
+
+/* 2 steps: numbered cards, text beside pictures, an arrow in the gap of each row. */
+.steps { display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(0, 1fr); gap: 12px 32px; }
+.step { position: relative; display: grid; grid-template-columns: 172px minmax(0, 1fr); gap: 14px; }
+.step > div:first-child { display: flex; flex-direction: column; gap: 8px; }
+.step:nth-child(odd)::after { content: ""; position: absolute; right: -26px; top: 50%; width: 20px; height: 20px; margin-top: -10px; background: var(--accent, #0b6e69); clip-path: polygon(0 32%, 50% 32%, 50% 0, 100% 50%, 50% 100%, 50% 68%, 0 68%); }
+.no { width: 26px; height: 26px; border-radius: 50%; background: var(--ink, #101828); color: var(--ground, #fff); font-size: 14px; line-height: 1; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+
+/* 3 columns: the same order in each: heading, two lines, picture. */
+.columns { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 14px; }
+
+/* 4 matrix: things against criteria, a picture at both ends of each row. */
+.matrix { width: 100%; height: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.45; }
+.matrix th { font-size: 16px; text-align: left; padding: 6px 12px; border-bottom: 2px solid var(--ink, #101828); }
+.matrix td { padding: 3px 12px; border-bottom: 1px solid var(--line, #d0d5dd); vertical-align: middle; }
+.matrix td img { display: block; width: 212px; height: 130px; object-fit: contain; }
+
+/* The band closes a page: what follows from it, in two to four cells. .light joins the page to its neighbours. */
+.band { display: flex; align-items: center; gap: 24px; padding: 12px 20px; border-radius: 10px; background: var(--ink, #101828); color: var(--ground, #fff); }
+.band > h3 { flex: none; font-size: 16px; line-height: 1.4; }
+.band > p { flex: 1 1 0; padding-left: 20px; border-left: 1px solid color-mix(in srgb, var(--ground, #fff) 35%, transparent); }
+.band mark.key { background: linear-gradient(transparent 58%, color-mix(in srgb, var(--accent, #0b6e69) 85%, transparent) 58%); }
+.band.light { background: var(--panel); color: inherit; }
+.band.light > h3 { color: var(--accent, #0b6e69); }
+.band.light mark.key { background: linear-gradient(transparent 58%, var(--soft) 58%); }
+
+.cover h1 { font-size: 52px; line-height: 1.25; letter-spacing: -.025em; }

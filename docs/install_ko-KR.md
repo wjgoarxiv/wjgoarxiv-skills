@@ -38,7 +38,7 @@ npx @litfamily/litcodex extensions list
 제품을 업데이트하거나 `--yes`를 붙이세요. 2026-12-19에 임시 홈 폴더에서 일곱 제품 모두 `y` 한 번으로 `lit-pptx`가
 설치되는 것을 확인했습니다.
 제품이 받아 둔 저장소 대신 내 클론에서 설치하려면 `--from <path to your wjgoarxiv-skills clone>`을 붙입니다. Claude
-전용 스킬 여섯 개(`ui-direction`, `design-critique`, `video`, `lit-strobe-reel`, `agentvfx`, `video-review`)는 이 17개에 들어 있지
+전용 스킬 일곱 개(`deck-director`, `ui-direction`, `design-critique`, `video`, `lit-strobe-reel`, `agentvfx`, `video-review`)는 이 17개에 들어 있지
 않고, Claude Code에서는 각자의 패밀리 플러그인과 함께 설치됩니다. `3d-*` 스킬 일곱 개는 2026-12-23에
 나온 제품 버전부터 들어 있습니다. 목록에 보이지 않으면 제품을 먼저 업데이트하세요. 업데이트와 제거는
 [업데이트와 제거](#업데이트와-제거)에 있습니다.
@@ -265,8 +265,8 @@ Claude 앱(claude.ai와 데스크톱 앱)도 같은 마켓플레이스에서 플
   나올 때 최신 릴리스를 받아 다시 올리세요.
 - **업데이트:** 동기화를 켜려면 Claude GitHub 앱에 저장소 접근 권한을 줘야 합니다. 권한 없이는 업데이트 확인을 씁니다.
 - **채팅마다 샌드박스가 새로 만들어집니다.** 채팅에서 처음 영상을 만들 때는 영상 런타임부터 그 자리에서 설치합니다.
-- **`wjgoarxiv-skills-app`에는 `video`, `lit-strobe-reel`, `agentvfx`, `video-review`가 없습니다.** 앞의 셋은 Blender나 agentvfx npm 엔진이
-  필요한데, 채팅 샌드박스에는 둘 다 없습니다. `video-review`는 Claude Code용으로 만들었고 앱에서는 아직 돌려 보지 않았습니다. 앱에서 영상은 `lit-typographic-motion`이 만듭니다. `video-covers` 패밀리를
+- **`wjgoarxiv-skills-app`에는 `video`, `lit-strobe-reel`, `agentvfx`, `video-review`, `deck-director`가 없습니다.** 앞의 셋은 Blender나 agentvfx npm 엔진이
+  필요한데, 채팅 샌드박스에는 둘 다 없습니다. `video-review`는 Claude Code용으로 만들었고 앱에서는 아직 돌려 보지 않았습니다. `deck-director`는 컴퓨터에 있는 브라우저를 움직여야 합니다. 앱에서 영상은 `lit-typographic-motion`이 만듭니다. `video-covers` 패밀리를
   따로 설치하면 넷도 함께 들어오지만, 앱에서는 시험하지 않았습니다.
 - 앱에서 lit-xlsx, lit-docx, lit-pptx, lit-scientific-visualization, lit-schematic(P&ID와 컷어웨이), frontend-ui-ux,
   lit-typographic-motion이 파일을 만들고 자체 검사를 통과했습니다.

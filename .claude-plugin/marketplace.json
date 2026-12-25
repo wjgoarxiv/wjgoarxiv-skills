@@ -21,7 +21,7 @@
     {
       "name": "decks",
       "source": "./plugins/decks",
-      "description": "lit-pptx: finished PowerPoint decks from a request, notes or source files, with its own office runtime."
+      "description": "lit-pptx: finished PowerPoint decks from a request, notes or source files, with its own office runtime. deck-director: a talk built on figures you already have, as HTML and PDF (Claude Code)."
     },
     {
       "name": "documents",

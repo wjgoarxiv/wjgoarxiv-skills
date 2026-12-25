@@ -34,7 +34,7 @@ Include a textual step list with the decision branches, because a static image c
 
 ## Verifier gates
 
-Run scripts/verify-diagram.mjs for node collision, branch-label clipping, contrast, accessibility, and visible text. Run scripts/verify-type.mjs --type=flowchart for node-shape grammar, branch labels, decision exits, reachability, and edge budgets. See [Verifier guide](verifier-guide.md).
+Run scripts/verify-diagram.mjs for node collision, branch-label binding, contrast, accessibility, and visible text; on a decision node marked `data-node-type="decision"` with `data-outcomes`, it also checks that each declared outcome labels an edge. Run scripts/verify-type.mjs --type=flowchart for the type ID and variant marker. Neither script checks node shapes, reachability, or edge budgets; check those by hand. See [Verifier guide](verifier-guide.md).
 
 ## Anti-patterns
 

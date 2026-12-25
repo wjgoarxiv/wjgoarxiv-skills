@@ -2,7 +2,7 @@
   "name": "wjgoarxiv-skills-app",
   "displayName": "wjgoarxiv-skills",
   "description": "The wjgoarxiv-skills families that run in the Claude app, in one plugin: decks, documents, figures, design, video-covers and sheets.",
-  "version": "0.1.1144",
+  "version": "0.1.1145",
   "author": {
     "name": "wjgoarxiv"
   },

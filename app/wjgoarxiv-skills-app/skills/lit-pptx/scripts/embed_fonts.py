@@ -26,6 +26,7 @@ import os
 import re
 import sys
 import shutil
+import struct
 import zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -82,6 +83,39 @@ def resolve_family(typeface):
     return {}
 
 
+def eot(font):
+    """The font file inside an uncompressed EOT header (version 0x00020001).
+
+    PowerPoint for Mac draws with an embedded font only in this form; the bare
+    .otf or .ttf bytes are replaced by Calibri on a computer without the font.
+    Every header field comes from the font's own tables."""
+    tables = {}
+    for i in range(12, 12 + 16 * struct.unpack(">H", font[4:6])[0], 16):
+        tables[font[i:i + 4]] = struct.unpack(">I", font[i + 8:i + 12])[0]
+    os2, head, name = tables[b"OS/2"], tables[b"head"], tables[b"name"]
+    version, _, weight, _, fs_type = struct.unpack(">HhHHH", font[os2:os2 + 10])
+    if fs_type & 0x0002:
+        raise ValueError("the font's licence bits forbid embedding")
+    ranges = struct.unpack(">4I", font[os2 + 42:os2 + 58])
+    pages = struct.unpack(">2I", font[os2 + 78:os2 + 86]) if version >= 1 else (0, 0)
+    adjustment = struct.unpack(">I", font[head + 8:head + 12])[0]
+    count, strings = struct.unpack(">HH", font[name + 2:name + 6])
+    names = {}
+    for i in range(name + 6, name + 6 + 12 * count, 12):
+        platform, _, language, key, length, offset = struct.unpack(">6H", font[i:i + 12])
+        if platform == 3 and (language == 0x409 or key not in names):
+            names[key] = font[name + strings + offset:name + strings + offset + length].decode("utf-16-be")
+
+    def text(key):  # padding, length in bytes, little-endian text
+        value = names.get(key, "").encode("utf-16-le")
+        return struct.pack("<HH", 0, len(value)) + value
+
+    body = font[os2 + 32:os2 + 42] + struct.pack("<BBIHH", 1, 0, weight, fs_type, 0x504C)
+    body += struct.pack("<11I", *ranges, *pages, adjustment, 0, 0, 0, 0)
+    body += b"".join(text(key) for key in (1, 2, 5, 4)) + struct.pack("<HH", 0, 0)
+    return struct.pack("<4I", 16 + len(body) + len(font), len(font), 0x00020001, 0) + body + font
+
+
 def scan_typefaces(z):
     faces = set()
     for n in z.namelist():
@@ -91,7 +125,8 @@ def scan_typefaces(z):
     return faces
 
 
-def embed(in_path, out_path=None):
+def embed(in_path, out_path=None, files=None):
+    """`files` maps a typeface to its own {slot: path}, ahead of the bundled fonts."""
     out_path = out_path or in_path
     with zipfile.ZipFile(in_path) as z:
         names = z.namelist()
@@ -102,7 +137,7 @@ def embed(in_path, out_path=None):
     plan = {}
     skipped = []
     for tf in sorted(faces):
-        slots = resolve_family(tf)
+        slots = (files or {}).get(tf) or resolve_family(tf)
         if slots:
             plan[tf] = slots
         else:
@@ -133,7 +168,7 @@ def embed(in_path, out_path=None):
             part_name = f"ppt/fonts/font{part_idx}.fntdata"
             part_idx += 1
             with open(slots[slot], "rb") as fh:
-                font_parts.append((part_name, fh.read()))
+                font_parts.append((part_name, eot(fh.read())))
             rid = f"rId{next_id}"
             next_id += 1
             new_rels.append((rid, "fonts/" + os.path.basename(part_name)))

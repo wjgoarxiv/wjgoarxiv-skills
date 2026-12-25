@@ -17,7 +17,7 @@ skill's own `SKILL.md` names the handoff; the dashed one is just a pairing that 
 | Ask for | Skill (family) | You get |
 | --- | --- | --- |
 | A slide deck | `lit-pptx` (`decks`) | An editable `.pptx` deck |
-| A talk you will give, built on figures you already have | `deck-director` (`decks`, Claude Code only) | A deck as HTML and PDF, with the spoken text of every page and a source for every number |
+| A talk you will give, built on figures you already have | `deck-director` (`decks`, Claude Code only) | An editable `.pptx` and a PDF, with the spoken text of every page and a source for every number |
 | A report, memo or manuscript | `lit-docx` (`documents`) | A `.docx`, clean Markdown or a PDF |
 | A spreadsheet, model or Excel dashboard | `lit-xlsx` (`sheets`) | An `.xlsx` with live formulas, recalculated, audited and looked at sheet by sheet |
 | A plot of measured data | `lit-scientific-visualization` (`figures`) | A publication plot |
@@ -146,8 +146,9 @@ embedded Pretendard fonts. Charts can come in from `lit-scientific-visualization
 </details>
 
 `deck-director` (Claude Code only) is for a talk someone will stand up and give: a conference or project talk, a thesis
-defence, a job talk, a lecture made from old slides, papers and photos. A plain deck, or anything that must be an
-editable `.pptx`, goes to `lit-pptx`. `deck-director` makes HTML and PDF, not a PowerPoint file.
+defence, a job talk, a lecture made from old slides, papers and photos. A plain deck, or one whose charts
+you want to edit in PowerPoint, goes to `lit-pptx`. `deck-director` works in HTML and delivers an editable `.pptx` and a PDF; its charts and
+drawings arrive in PowerPoint as pictures.
 
 <details>
 <summary>How deck-director builds a talk</summary>
@@ -159,9 +160,11 @@ editable `.pptx`, goes to `lit-pptx`. `deck-director` makes HTML and PDF, not a 
 3. It finishes three or four different pages and shows them to you, and builds the rest after you choose.
 4. A check opens each page in a browser and reports cut pictures, small or overlapping text, weak contrast, large empty
    areas, thin pages, pages without a picture and numbers without a source.
-5. It prints the PDF. The check finds faults, not a dull page, so look at the pages yourself.
+5. It delivers the PowerPoint file, the PDF and the fonts. Text and boxes stay editable, the spoken text goes into the
+   speaker notes, and with PowerPoint for Mac installed it opens the file there and measures where the text stands.
+   Windows has not been tried. The check finds faults, not a dull page, so look at the pages yourself.
 
-It needs Node.js and Google Chrome or Chromium.
+It needs Node.js and Google Chrome or Chromium, and for the PowerPoint file the same office runtime as `lit-pptx`.
 
 </details>
 

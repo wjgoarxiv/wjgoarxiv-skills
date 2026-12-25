@@ -7,6 +7,12 @@ published as releases so far (the latest is `app-v0.1.1043`, 2026-12-23).
 
 ## 2026-12-25 · A director for talks
 
+- **decks 0.3.1**. `deck-director` now delivers an editable PowerPoint file next to the PDF, with the fonts in a folder.
+  Text and boxes stay editable, the spoken text goes into the speaker notes, films start by themselves and one key press
+  leaves a page. Charts and drawings arrive as pictures. Where PowerPoint for Mac is installed, the file is opened there
+  and the place of every line is compared with the page. Windows has not been tried.
+  - `lit-pptx`: embedded fonts now work on a computer that does not have them. PowerPoint for Mac showed a font warning
+    or drew Calibri instead. Compile an older deck again to get the fix.
 - **decks 0.3.0**. New skill `deck-director` for a talk built on figures you already have: conference and project talks,
   thesis defences, job talks, lectures. It collects pictures from old slides, papers and photos, writes the spoken text
   page by page, lays research pages out as boards, steps, columns or matrices under a topic title and a one-line result, has the `figures` and `3dscenes` skills draw what is missing, shows sample pages first, builds HTML and

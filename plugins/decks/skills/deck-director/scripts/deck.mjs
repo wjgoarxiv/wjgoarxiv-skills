@@ -1,5 +1,7 @@
 #!/usr/bin/env node
 // One command for a deck folder. Exit 0 done, 1 the deck needs work, 2 blocked or wrong use.
+import { convert } from "./convert/convert.mjs";
+import { deliver } from "./convert/deliver.mjs";
 import { BlockedError } from "./lib/browser.mjs";
 import { check, checkText, report } from "./lib/check.mjs";
 import { harvest } from "./lib/harvest.mjs";
@@ -15,6 +17,8 @@ const USAGE = `usage: node deck.mjs <command> <deck folder> [options]
   check [PAGES]        measure every page, or pages such as 3,5-7; also takes a built .html file
         [--json] [--profile NAME] [--text FILE.pptx]
   pdf                  print out/deck.pdf, one page per slide
+  convert              make out/deck.pptx, editable, and check it against the pages
+  deliver              put the PowerPoint file, the PDF and the fonts into 전달/ and try them in PowerPoint
   snapshot             copy slides, css and ledgers to .history/`;
 
 const [command, dir, ...rest] = process.argv.slice(2);
@@ -64,6 +68,17 @@ const COMMANDS = {
   pdf: async () => {
     const r = await pdf(dir);
     return `${r.slides} pages: ${r.file}`;
+  },
+  convert: async () => {
+    const r = await convert(dir);
+    if (!r.pass) process.exitCode = 1;
+    const kept = Object.entries(r.text_as_picture).flatMap(([page, texts]) => texts.map((t) => `text kept as a picture ${page}: ${t}`));
+    return [...kept, r.report, `${r.slides} slides: ${r.file}`].join("\n");
+  },
+  deliver: async () => {
+    const r = await deliver(dir);
+    process.exitCode = r.code;
+    return r.text;
   },
   snapshot: () => `saved ${snapshot(dir)}`,
 };

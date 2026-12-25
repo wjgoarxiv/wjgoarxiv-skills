@@ -27,7 +27,7 @@ test('every file and command the front door names exists', () => {
   for (const [, file] of md.matchAll(/`(references\/[^`\s]+)`/gu)) assert.ok(existsSync(join(dir, file)), file);
   const usage = readFileSync(join(dir, 'scripts/deck.mjs'), 'utf8');
   const commands = new Set([...md.matchAll(/deck\.mjs ([a-z]+)/gu)].map((m) => m[1]));
-  for (const c of ['status', 'init', 'harvest', 'build', 'check', 'pdf', 'snapshot']) assert.ok(commands.has(c), c);
+  for (const c of ['status', 'init', 'harvest', 'build', 'check', 'pdf', 'deliver', 'snapshot']) assert.ok(commands.has(c), c);
   for (const c of commands) assert.match(usage, new RegExp(`^  ${c} `, 'mu'), c);
 });
 
@@ -35,5 +35,5 @@ test('every step names the file it leaves and what lets it pass', () => {
   const rows = read('deck-director').split('\n').filter((l) => /^\| [1-8] /u.test(l)).map((l) => l.split('|').map((c) => c.trim()));
   assert.equal(rows.length, 8);
   for (const r of rows) assert.ok(r[3] && r[4], r[1]);
-  assert.match(read('deck-director'), /ends in HTML and PDF/u);
+  assert.match(read('deck-director'), /ends in a PDF and an editable PowerPoint file/u);
 });

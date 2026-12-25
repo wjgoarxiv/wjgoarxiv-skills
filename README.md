@@ -64,7 +64,7 @@ projection of the model, in plain line work; ask for symbols and you get the sam
 
 | Family | Ask for | Skills | You get |
 | --- | --- | --- | --- |
-| [`decks`](docs/skills.md#decks) | A presentation, or a talk built on your own figures | `lit-pptx`, `deck-director`\* | `.pptx` with charts you can edit; HTML and PDF from `deck-director` |
+| [`decks`](docs/skills.md#decks) | A presentation, or a talk built on your own figures | `lit-pptx`, `deck-director`\* | `.pptx` with charts you can edit; from `deck-director` an editable `.pptx` and a PDF |
 | [`documents`](docs/skills.md#documents) | A report, memo or manuscript | `lit-docx` | `.docx`, PDF or Markdown |
 | [`sheets`](docs/skills.md#sheets) | A budget, model or dashboard | `lit-xlsx` | `.xlsx` with live formulas |
 | [`figures`](docs/skills.md#figures) | A plot, a diagram, a P&ID or a cutaway | `lit-scientific-visualization`, `lit-diagram-drawer`, `lit-schematic` | SVG, PDF and PNG |

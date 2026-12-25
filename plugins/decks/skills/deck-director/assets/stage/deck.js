@@ -44,11 +44,19 @@
     at = next;
     slides.forEach((s, i) => {
       s.classList.toggle("on", i === at);
+      const marks = [...s.querySelectorAll("[data-at]")];
       for (const v of s.querySelectorAll("video")) {
+        // <div data-at="2.5"> comes up 2.5 s into the film of its page. Without the film it is simply there.
+        const mark = (all) => marks.forEach((m) => m.classList.toggle("later", !all && v.currentTime < Number(m.dataset.at)));
+        v.ontimeupdate = v.onended = () => mark(still.matches || i !== at || v.ended);
         if (i === at) {
           v.currentTime = 0;
-          v.play().catch(() => {});
-        } else v.pause();
+          mark(still.matches);
+          v.play().catch(() => mark(true));
+        } else {
+          v.pause();
+          mark(true);
+        }
       }
     });
     slides[at].querySelectorAll("[data-count]").forEach(count);

@@ -63,7 +63,7 @@ NX, Creo, SolidWorks, FreeCAD에서 열리는 STEP 파일과 렌더, 그리고 �
 
 | 패밀리 | 이런 걸 부탁하세요 | 스킬 | 받는 것 |
 | --- | --- | --- | --- |
-| [`decks`](docs/skills_ko-KR.md#decks) | 발표자료, 가진 그림으로 만드는 발표 | `lit-pptx`, `deck-director`\* | 차트를 고칠 수 있는 `.pptx`. `deck-director`는 HTML과 PDF |
+| [`decks`](docs/skills_ko-KR.md#decks) | 발표자료, 가진 그림으로 만드는 발표 | `lit-pptx`, `deck-director`\* | 차트를 고칠 수 있는 `.pptx`. `deck-director`는 글과 도형을 고칠 수 있는 `.pptx`와 PDF |
 | [`documents`](docs/skills_ko-KR.md#documents) | 보고서, 메모, 논문 원고 | `lit-docx` | `.docx`, PDF, Markdown |
 | [`sheets`](docs/skills_ko-KR.md#sheets) | 예산표, 재무 모델, 대시보드 | `lit-xlsx` | 수식이 살아 있는 `.xlsx` |
 | [`figures`](docs/skills_ko-KR.md#figures) | 그래프, 다이어그램, P&ID, 컷어웨이 | `lit-scientific-visualization`, `lit-diagram-drawer`, `lit-schematic` | SVG, PDF, PNG |

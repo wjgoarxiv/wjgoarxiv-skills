@@ -5,7 +5,7 @@ A family of [wjgoarxiv-skills](https://github.com/wjgoarxiv/wjgoarxiv-skills). T
 | Skill | Makes |
 | --- | --- |
 | `lit-pptx` | Slides and presentations as a `.pptx` file |
-| `deck-director` | A talk built on figures you already have, as HTML and PDF with the spoken text; Claude Code only, needs Node.js and Google Chrome or Chromium, and the `figures` and `3dscenes` families for new drawings |
+| `deck-director` | A talk built on figures you already have, as an editable PowerPoint file and a PDF with the spoken text in the notes; Claude Code only, needs Node.js and Google Chrome or Chromium, and the `figures` and `3dscenes` families for new drawings |
 
 ## Install
 

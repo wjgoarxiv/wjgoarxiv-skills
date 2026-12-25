@@ -384,4 +384,9 @@
 - `skills/frontend-ui-ux/references/brand-and-imagery.md`, `skills/frontend-ui-ux/references/slop-register.md`: `deck-director`로
   만든 슬라이드는 그 스킬의 프로필을 따릅니다.
 
+`decks` 0.3.1 (여기서 고친 내용. PowerPoint가 받아들이는 글꼴):
+- `skills/lit-pptx/scripts/embed_fonts.py`: `embed()`가 발표 자체의 글꼴 파일도 받습니다. `deck-director`의 변환기가 씁니다.
+  글꼴은 이제 EOT 머리말로 감싸 넣습니다. 감싸지 않으면 그 글꼴이 없는 컴퓨터의
+  Mac용 PowerPoint가 .otf에는 경고를 띄우고 .ttf는 Calibri로 바꿔 그렸습니다.
+
 </details>

@@ -403,4 +403,9 @@ and its `status` runs from the plugin. The editions under `variants/` were alrea
 - `skills/frontend-ui-ux/references/brand-and-imagery.md` and `skills/frontend-ui-ux/references/slop-register.md`: slides made
   with `deck-director` follow that skill's profile.
 
+`decks` 0.3.1 (changes made here: fonts that PowerPoint accepts):
+- `skills/lit-pptx/scripts/embed_fonts.py`: `embed()` also takes the font files of the deck itself, for the converter of
+  `deck-director`. The fonts are now wrapped in an EOT header: on a computer without the font, PowerPoint for Mac warned
+  about a bare .otf and drew a bare .ttf as Calibri.
+
 </details>

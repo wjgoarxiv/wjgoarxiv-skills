@@ -36,6 +36,7 @@ The page is 1280 by 720. Keep text above y 680. `#5` in the address opens page 5
 | `data-fact="id"` | This number comes from that row of `facts.json`. |
 | `data-count` | The number runs up to its written value in 0.3 s. |
 | `data-in`, with `data-step="1｜2｜3"` | The element enters, 0.05 to 0.15 s after the first ones. |
+| `data-at="2.5"` | A highlight that comes up 2.5 s into the film of its page. |
 | `data-nopic="reason"` | This content page has no picture on purpose. |
 | `data-ok="CODE: reason"` | A finding of the checker is accepted here. The report prints it. |
 
@@ -44,3 +45,6 @@ The page is 1280 by 720. Keep text above y 680. `#5` in the address opens page 5
 Entrances take 0.2 s and start at most 0.15 s late, so a page is complete within 0.35 s. There is no
 page transition. With reduced motion, in print and on a second visit a page shows the same finished text.
 Write the final value in the file; never write a half-way state.
+
+A film starts by itself. Give it a `poster`, an `alt` and an `.mp4` file; one film per page. A highlight
+with `data-at` marks something that is already on the page, so a speaker who moves on early loses no text.

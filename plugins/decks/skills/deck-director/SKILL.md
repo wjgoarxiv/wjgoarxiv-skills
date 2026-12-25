@@ -1,6 +1,6 @@
 ---
 name: deck-director
-description: Directs a talk that someone will stand up and give, when it is built on many existing figures or needs its own layout - a job talk, thesis defence, conference or project talk, seminar or lecture made from old slides, papers and photos. It takes the brief, harvests the pictures the user already has, writes the spoken story page by page, shows three or four sample pages first, then builds every page as HTML, checks each one for cut pictures, small text, empty areas and unsourced numbers, and prints a PDF. Use when someone says 학회 발표 자료 만들어줘 with figures or papers in hand, 발표 준비 도와줘, 논문 그림으로 슬라이드, 채용 발표, 학위 심사 발표, 강의 슬라이드, or wants an old talk rebuilt around its figures, or a deck folder with story.md already exists. Not for a plain deck, business report or pitch made from notes, a quick PPT or any request that needs an editable .pptx now (lit-pptx), one figure or diagram (figures), a Word report (lit-docx), a film (video-covers) or a web page (design).
+description: Directs a talk that someone will stand up and give, when it is built on many existing figures or needs its own layout - a job talk, thesis defence, conference or project talk, seminar or lecture made from old slides, papers and photos. It takes the brief, harvests the pictures the user already has, writes the spoken story page by page, shows three or four sample pages first, then builds every page as HTML, checks each one for cut pictures, small text, empty areas and unsourced numbers, and delivers a PDF and an editable PowerPoint file. Use when someone says 학회 발표 자료 만들어줘 with figures or papers in hand, 발표 준비 도와줘, 논문 그림으로 슬라이드, 채용 발표, 학위 심사 발표, 강의 슬라이드, or wants an old talk rebuilt around its figures, or a deck folder with story.md already exists. Not for a plain deck, business report or pitch made from notes, or a quick PPT (lit-pptx), one figure or diagram (figures), a Word report (lit-docx), a film (video-covers) or a web page (design).
 ---
 
 # deck-director
@@ -21,12 +21,12 @@ Say the lane in one line, then go.
 
 | The request | Lane |
 | --- | --- |
-| A short report, a pitch, a deck from notes, or an editable `.pptx` needed now | Composition: load `decks:lit-pptx` and stop here |
+| A short report, a pitch, a deck from notes, or native charts to edit in PowerPoint | Composition: load `decks:lit-pptx` and stop here |
 | A talk to be given, many figures, a layout of its own | Production: the steps below |
 
-The production lane ends in HTML and PDF. It does not make a PowerPoint file. Say so before starting; when the user
-needs an editable PPTX today, take the composition lane, with `profile: academic` in its frontmatter for a talk full of
-figures and sources.
+The production lane works in HTML and ends in a PDF and an editable PowerPoint file made from the same pages. Charts and
+drawings made as SVG arrive in PowerPoint as pictures. When the user wants native charts to edit there, take the
+composition lane, with `profile: academic` in its frontmatter for a talk full of figures and sources.
 
 The drawings come from other skills: `figures:lit-schematic`, `figures:lit-diagram-drawer`,
 `figures:lit-scientific-visualization` and `3dscenes:3d-director`. Look whether they are listed before you start. When one is
@@ -46,7 +46,7 @@ Each step leaves files. Do not start the next one before its check passes.
 | 5 Build | The remaining pages | `slides/`, `css/` | `ledger` and `check` exit 0 |
 | 6 Review | One pass over the finished draft | the corrected pages | no blocking finding, and both commands pass again |
 | 7 Notes | Work through the user's remarks | the corrected pages | the user has no open remark |
-| 8 Deliver | `deck.mjs pdf` | `out/index.html`, `out/deck.pdf` | every page of the PDF was looked at |
+| 8 Deliver | `deck.mjs deliver` | `전달/발표.pptx`, `전달/발표.pdf`, `전달/글꼴/` | it exits 0 (2 without PowerPoint for Mac), and every page of both files was looked at |
 
 ### 1 Intake
 
@@ -119,8 +119,11 @@ back three times, offer to make it a rule of the deck.
 
 ### 8 Deliver
 
-`deck.mjs pdf my-deck`, then open the PDF and look at every page. Hand over the one file the brief asks for, without a
-version number in its name, and say where the deck folder is.
+Read `references/convert.md`, then run `deck.mjs deliver my-deck`. It makes the PowerPoint file and the PDF, checks them, and
+opens the PowerPoint file in PowerPoint for Mac when that is installed. Look at every page of both. Pass on what it
+prints: the size, pictures with unknown rights, text that stayed a picture, what was not checked, and what to try on the
+computer of the talk. Exit 2 means that PowerPoint did not check the file; the files are there. When the brief asks for
+a PDF only, `deck.mjs pdf my-deck` is enough. Say where the deck folder is.
 
 ## 3. Report
 

@@ -126,6 +126,9 @@ test('a fresh folder names every empty field and keeps a ledger that is there', 
   for (const k of ['Audience', 'Minutes', 'Place', 'Format', 'Deadline', 'Forbidden', 'requirement table', 'no page yet', 'color.ink']) assert.ok(found.includes(k), k);
   assert.equal(status(dir).reached, 'nothing');
   assert.equal(status(dir).next, 'fill brief.md');
+  const full = deck();
+  writeFileSync(join(dir, 'brief.md'), readFileSync(join(full, 'brief.md'), 'utf8'));
+  assert.deepEqual([status(dir).reached, status(dir).next], ['brief', 'write story.md, one block per page'], 'the brief can be finished before the story');
 });
 
 test('status follows the files: slides, then build, then stale again', () => {

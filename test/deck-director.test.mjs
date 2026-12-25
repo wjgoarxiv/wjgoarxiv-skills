@@ -27,7 +27,7 @@ test('every file and command the front door names exists', () => {
   for (const [, file] of md.matchAll(/`(references\/[^`\s]+)`/gu)) assert.ok(existsSync(join(dir, file)), file);
   const usage = readFileSync(join(dir, 'scripts/deck.mjs'), 'utf8');
   const commands = new Set([...md.matchAll(/deck\.mjs ([a-z]+)/gu)].map((m) => m[1]));
-  for (const c of ['status', 'init', 'harvest', 'build', 'check', 'pdf', 'deliver', 'snapshot']) assert.ok(commands.has(c), c);
+  for (const c of ['status', 'init', 'harvest', 'build', 'check', 'rounds', 'notes', 'pdf', 'deliver', 'snapshot']) assert.ok(commands.has(c), c);
   for (const c of commands) assert.match(usage, new RegExp(`^  ${c} `, 'mu'), c);
 });
 

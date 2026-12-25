@@ -40,7 +40,7 @@ Draw: tank-cutaway.svg = figures:lit-schematic, the tank opened to show the filt
 the listener should keep, in a full sentence; it is not shown. `Profile: academic` asks for a `Lead` and for three pictures
 on every content page.
 
-`Draw` is optional and plans new pictures (`pictures.md`). `Kind` is `cover`, `content`, `divider` or `closing`; content is the default. Every page but the last needs a `Bridge`.
+`Draw` is optional and plans new pictures (`pictures.md`): one line per page, several pictures separated by `;`. `Kind` is `cover`, `content`, `divider` or `closing`; content is the default. Every page but the last needs a `Bridge`.
 A content page needs a `Question`, and either pictures or `Figures: none: reason`. The minutes may not add up to more
 than the brief allows.
 
@@ -71,6 +71,14 @@ with open fields until a page uses them.
 
 The look, read by every skill that draws for the deck: `stage` (`width`, `height`), `color` (`ground`, `ink`, `muted`,
 `line`, `accent`, `accent2`), `font` (`body`, `mono`), `size` (`title`, `lead`, `body`, `label`, `source`).
+
+## rounds.json
+
+What each review round found (`review.md`).
+
+## notes.json
+
+The user's remarks, written by `deck.mjs notes` (`notes.md`).
 
 ## private.json
 

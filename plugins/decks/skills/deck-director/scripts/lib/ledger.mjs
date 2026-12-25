@@ -154,7 +154,7 @@ export function lint(dir) {
     else if (!filled(where)) out.push(`${at} has no page`);
     else if (where.trim() === "omitted") {
       if (!filled(reason)) out.push(`${at} is omitted without a reason`);
-    } else known(at, list(where));
+    } else if (pages.length) known(at, list(where)); // the brief comes first; the story names the pages later
   }
 
   if (!pages.length) out.push("story.md: no page yet");

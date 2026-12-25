@@ -125,7 +125,7 @@ export function judge(pages, { profile, words, terms = [], facts = null }) {
       if (level) out.push({ code: "EMPTY", level, where: `x ${p.empty.box[0]} to ${p.empty.box[2]}, y ${p.empty.box[1]} to ${p.empty.box[3]}`, note: `${pct(p.empty.share)} of the body is one empty rectangle`, ok: p.ok });
     }
     if (content && p.filled !== undefined && p.filled < profile.thin.warn) {
-      out.push({ code: "THIN", level: p.filled < profile.thin.fail ? "fail" : "warn", where: "page", note: `${pct(p.filled)} of the body carries something, at least ${pct(profile.thin.warn)}`, ok: p.ok });
+      out.push({ code: "THIN", level: p.filled < profile.thin.fail ? "fail" : "warn", where: "page", note: `${pct(p.filled)} of the body carries something, at least ${pct(p.filled < profile.thin.fail ? profile.thin.fail : profile.thin.warn)}`, ok: p.ok });
     }
     const letters = spoken.reduce((n, b) => n + b.text.replace(/\s/gu, "").length, 0);
     // Lettering inside a picture is mostly outlines and cannot be counted; the limits were measured the same way.

@@ -6,6 +6,9 @@ import { BlockedError } from "./lib/browser.mjs";
 import { check, checkText, report } from "./lib/check.mjs";
 import { harvest } from "./lib/harvest.mjs";
 import { lint, makers, status } from "./lib/ledger.mjs";
+import { mark, openNotes, regress, sweep } from "./lib/notes.mjs";
+import { serve } from "./lib/notes-server.mjs";
+import { rounds } from "./lib/rounds.mjs";
 import { DeckError, build, init, pdf, snapshot } from "./lib/stage.mjs";
 
 const USAGE = `usage: node deck.mjs <command> <deck folder> [options]
@@ -16,6 +19,12 @@ const USAGE = `usage: node deck.mjs <command> <deck folder> [options]
   build [--lane NAME]  join slides/ into out/index.html, or one lane into a preview
   check [PAGES]        measure every page, or pages such as 3,5-7; also takes a built .html file
         [--json] [--profile NAME] [--text FILE.pptx]
+  rounds               count the review rounds; exit 0 when the review may stop
+  notes                open the deck in a browser for the user to write notes on; runs until it is stopped
+        --open         what is still open; exit 1 until nothing is
+        --mark ID [--state open|done|ask|hold] [--type TYPE] [--code CODE|none] [--say TEXT]
+        --sweep        pages with the same fault as a type of note that came up twice
+        --regress      whether every repair still stands
   pdf                  print out/deck.pdf, one page per slide
   convert              make out/deck.pptx, editable, and check it against the pages
   deliver              put the PowerPoint file, the PDF and the fonts into 전달/ and try them in PowerPoint
@@ -65,6 +74,26 @@ const COMMANDS = {
     if (r.findings.some((f) => f.level === "fail")) process.exitCode = 1;
     return rest.includes("--json") ? JSON.stringify(r, null, 2) : report(r);
   },
+  rounds: () => {
+    const r = rounds(dir);
+    process.exitCode = r.code;
+    return r.text;
+  },
+  notes: async () => {
+    const id = option("mark");
+    if (id) return mark(dir, id, { state: option("state"), type: option("type"), code: option("code"), say: option("say") });
+    const report = { "--open": openNotes, "--sweep": sweep, "--regress": regress }[rest[0]];
+    if (rest.length && !report) throw new DeckError(`notes does not know ${rest[0]}`);
+    if (report) {
+      const r = await report(dir);
+      process.exitCode = r.code;
+      return r.text;
+    }
+    build(dir);
+    const { url } = await serve(dir);
+    for (const signal of ["SIGINT", "SIGTERM"]) process.once(signal, () => process.exit(0));
+    return `notes: ${url}`;
+  },
   pdf: async () => {
     const r = await pdf(dir);
     return `${r.slides} pages: ${r.file}`;
@@ -83,7 +112,7 @@ const COMMANDS = {
   snapshot: () => `saved ${snapshot(dir)}`,
 };
 
-if (!Object.hasOwn(COMMANDS, command ?? "") || !dir) {
+if (!Object.hasOwn(COMMANDS, command ?? "") || !dir || dir.startsWith("-")) {
   console.error(USAGE);
   process.exitCode = 2;
 } else {

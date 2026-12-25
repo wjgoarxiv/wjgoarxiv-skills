@@ -1,6 +1,6 @@
 // A made-up 12-page talk: the water loop of a greenhouse that does not exist. Every number is
 // invented for the tests, and every picture is drawn here.
-// usage: node make.mjs <empty folder> [--plant CODE | --plant all]
+// usage: node make.mjs <empty folder> [--plant CODE | --plant all | --plant review]
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -244,14 +244,23 @@ const PLANTS = {
 };
 export const PLANTED = Object.keys(PLANTS);
 
+/** Faults only a reader can see: another tank size on page 9, a flow against its text on page 6, an overfull page 8. */
+const REVIEW = {
+  uv: [6, (h) => h.replace("그대로입니다.", "그대로입니다. 물은 왼쪽으로 들어와 오른쪽으로 나갑니다.")],
+  dew: [8, (h) => h.replace("바로 섞을 수 있습니다.", "바로 섞을 수 있습니다. 이슬은 지붕 유리의 안쪽 면이 바깥 공기에 식어 이슬점보다 차가워질 때 맺히고, 유리의 기울기를 따라 처마 쪽 홈통으로 흘러 거름망과 역류 막이를 거쳐 저장조 윗부분으로 들어갑니다.").replace("함께 줄어듭니다.", "함께 줄어듭니다. 홈통의 기울기, 거름망의 틈, 배관의 지름, 청소 주기, 겨울철 얼음 막이, 넘침 배관의 높이를 함께 정해야 하며, 유리를 닦는 세제가 섞이지 않게 청소하는 날에는 밸브를 돌려 물을 버립니다.").replaceAll('<p data-role="body"', '<p style="font-size:15px;line-height:1.5" data-role="body"')],
+  loop: [9, (h) => h.replace("저장조가 하루를", "10세제곱미터 저장조가 하루를")],
+};
+
 /** Write the deck into `dir`, with one planted defect, all of them, or none. Returns the number of pages. */
 export function make(dir, plant = null) {
-  const defects = plant === "all" ? PLANTED : plant ? [plant] : [];
-  if (defects.some((c) => !PLANTS[c])) throw new Error(`no plant ${plant}; there are ${PLANTED.join(", ")}`);
+  const review = plant === "review";
+  const table = review ? REVIEW : PLANTS;
+  const defects = review ? Object.keys(REVIEW) : plant === "all" ? PLANTED : plant ? [plant] : [];
+  if (defects.some((c) => !table[c])) throw new Error(`no plant ${plant}; there are ${PLANTED.join(", ")}`);
   if (existsSync(path.join(dir, "slides"))) throw new Error(`${dir} already holds a deck`);
   for (const d of ["slides", "css", "assets"]) mkdirSync(path.join(dir, d), { recursive: true });
-  PAGES.forEach(([name, html], i) => writeFileSync(path.join(dir, "slides", `${String(i + 1).padStart(2, "0")}-${name}.html`), `${defects.filter((c) => PLANTS[c][0] === i + 1).reduce((h, c) => {
-    const next = PLANTS[c][1](h);
+  PAGES.forEach(([name, html], i) => writeFileSync(path.join(dir, "slides", `${String(i + 1).padStart(2, "0")}-${name}.html`), `${defects.filter((c) => table[c][0] === i + 1).reduce((h, c) => {
+    const next = table[c][1](h);
     if (next === h) throw new Error(`${c} was not planted`);
     return next;
   }, html)}\n`));
@@ -259,6 +268,10 @@ export function make(dir, plant = null) {
   writeFileSync(path.join(dir, "css/base.css"), CSS);
   writeFileSync(path.join(dir, "assets/leaf-map.png"), leafMap());
   for (const [name, body] of Object.entries(FIGURES)) writeFileSync(path.join(dir, "assets", name), body);
+  if (review) {
+    const uv = FIGURES["uv.svg"].replace("</svg>", `<path d="M600 250H566M560 250l14-8v16ZM74 250H40M34 250l14-8v16Z" fill="#d1495b" stroke="#d1495b" stroke-width="4"/>${text(590, 200, "들어옴", 16)}${text(48, 200, "나감", 16)}</svg>`);
+    writeFileSync(path.join(dir, "assets/uv.svg"), uv);
+  }
   for (const [name, body] of Object.entries(ledgers())) writeFileSync(path.join(dir, name), typeof body === "string" ? body : `${JSON.stringify(body, null, 2)}\n`);
   return PAGES.length;
 }

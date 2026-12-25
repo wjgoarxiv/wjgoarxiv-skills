@@ -147,3 +147,10 @@ test('counting numbers end on the written text, also when the page is left half 
     await browser.close();
   }
 });
+
+test('an option in place of the deck folder prints the usage and makes nothing', () => {
+  const r = spawnSync(process.execPath, [CLI, 'init', '--help'], { encoding: 'utf8', cwd: tmp });
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /^usage:/u);
+  assert.equal(existsSync(join(tmp, '--help')), false);
+});

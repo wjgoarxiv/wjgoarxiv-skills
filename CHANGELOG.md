@@ -7,6 +7,12 @@ published as releases so far (the latest is `app-v0.1.1145`, 2026-12-25).
 
 ## 2026-12-25 · A director for talks
 
+- **decks 0.3.2**. `deck-director` takes your remarks on the page itself: open the deck in a browser, click
+  a part and write what you want. A remark is closed with a picture of the page before and after. When one kind of
+  remark comes up twice, the skill looks for the same fault on every other page, and it reports a repair that was undone.
+  The finished draft is read in two or three review rounds with fixed questions; a second reader checks every finding,
+  and the review stops when half of what it finds comes from its own repairs. Figures drawn on a PDF page with a coloured
+  ground are now found, and the brief can be finished before the story exists.
 - **decks 0.3.1**. `deck-director` now delivers an editable PowerPoint file next to the PDF, with the fonts in a folder.
   Text and boxes stay editable, the spoken text goes into the speaker notes, films start by themselves and one key press
   leaves a page. Charts and drawings arrive as pictures. Where PowerPoint for Mac is installed, the file is opened there

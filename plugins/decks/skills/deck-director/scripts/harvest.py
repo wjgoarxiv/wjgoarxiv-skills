@@ -123,8 +123,10 @@ def from_pdf(path: Path):
             blocks = [(pymupdf.Rect(b[:4]), b[4]) for b in page.get_text("blocks") if b[6] == 0 and b[4].strip()]
             captions = [(r, t, m[1]) for r, t in blocks if (m := CAPTION.match(t))]
             rasters = [(pymupdf.Rect(i["bbox"]) & page.rect, i["xref"]) for i in page.get_image_info(xrefs=True) if min(i["width"], i["height"]) >= MIN_SIDE]
+            # A coloured page ground would join every figure into one the size of the page.
+            shapes = [d for d in page.get_drawings() if d["rect"].get_area() < 0.9 * page.rect.get_area()]
             # A thin rectangle has no area for PyMuPDF, so lines are given half a point each way.
-            drawn = [r + (-0.5, -0.5, 0.5, 0.5) for r in page.cluster_drawings()]
+            drawn = [r + (-0.5, -0.5, 0.5, 0.5) for r in page.cluster_drawings(drawings=shapes)]
             parts = [r for r, _ in rasters] + drawn
             known: dict[int, tuple[str, str]] = {}
             for box, text, number in captions:

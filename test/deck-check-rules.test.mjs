@@ -54,6 +54,7 @@ test('the academic profile fails an airy page', () => {
   const long = study;
   assert.deepEqual(codes(run(long, { profile: academic })), []);
   assert.deepEqual(codes(run((p) => { long(p); p.filled = 0.5; }, { profile: academic })), ['fail THIN']);
+  for (const [filled, limit] of [[0.69, '70 %'], [0.72, '74 %']]) assert.match(run((p) => { long(p); p.filled = filled; }, { profile: academic }).findings[0].note, new RegExp(`at least ${limit}$`, 'u'));
   assert.deepEqual(codes(run((p) => { study(p); p.blocks[1].text = '가'.repeat(400); }, { profile: academic })), ['warn THIN']);
   assert.deepEqual(codes(run((p) => { study(p); p.blocks[1].text = '짧은 글'; }, { profile: academic })), ['fail THIN']);
 });

@@ -37,6 +37,7 @@ prs.save(os.path.join(root, "old-talk.pptx"))
 
 doc = pymupdf.open()
 page = doc.new_page()
+page.draw_rect(page.rect, color=None, fill=(1, 1, 0.97))  # a coloured ground, as some publishers print it
 page.insert_textbox((72, 40, 520, 90), "The loop was watched for one season. As shown in Fig. 2, the filter clogs in summer.", fontsize=11)
 page.insert_image((72, 110, 272, 260), stream=green)
 page.insert_text((72, 278), "Figure 1. The bench before the change.", fontsize=9)

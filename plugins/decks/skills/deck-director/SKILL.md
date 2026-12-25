@@ -44,8 +44,8 @@ Each step leaves files. Do not start the next one before its check passes.
 | 3 Story | One block per page, to be spoken; then the picture plan | `story.md`, `facts.json` | the story reader finds no break, every content page has a layout and its pictures planned |
 | 4 Samples | Finish 3 or 4 pages of different kinds | `slides/`, `css/base.css`, `deck-tokens.json` | `check` exits 0, the picture reader is right, the user chose |
 | 5 Build | The remaining pages | `slides/`, `css/` | `ledger` and `check` exit 0 |
-| 6 Review | One pass over the finished draft | the corrected pages | no blocking finding, and both commands pass again |
-| 7 Notes | Work through the user's remarks | the corrected pages | the user has no open remark |
+| 6 Review | Two or three rounds over the finished draft | `rounds.json`, the corrected pages | `rounds`, `ledger` and `check` exit 0 |
+| 7 Notes | Work through the user's remarks | `notes.json`, the corrected pages | `notes --open` and `notes --regress` exit 0 |
 | 8 Deliver | `deck.mjs deliver` | `전달/발표.pptx`, `전달/발표.pdf`, `전달/글꼴/` | it exits 0 (2 without PowerPoint for Mac), and every page of both files was looked at |
 
 ### 1 Intake
@@ -107,15 +107,23 @@ Do not accept a finding with `data-ok` only to make the check pass; the reason i
 
 ### 6 Review
 
-Give the finished draft to one fresh reviewer with three questions: is each page understood in 10 seconds; does the
-spoken text flow from page to page; does each figure show what is said beside it. Mend, then look again at what was
-mended, because a repair can break the next page.
+Read `references/review.md`. Run a round: fresh readers, three at most at once, look through six fixed lenses; a refuter
+opens the source of every finding; the result goes into `rounds.json`. Mend what was accepted, then `deck.mjs rounds my-deck`
+says whether another round pays. Two or three rounds, never more. Questions only the user can answer are asked together
+and change nothing.
 
 ### 7 Notes
 
-Collect the user's remarks by page, answer each one in its page, and run both checks again. A remark about one part is
-meant for every part of its kind: mend them on all pages. When the same wish comes
-back three times, offer to make it a rule of the deck.
+Read `references/notes.md`, run `deck.mjs notes my-deck` in the background and give the user the address it prints: they
+click a part of a page and write what they want. Remarks from the chat go into the same list. For each one, mend the page,
+then `deck.mjs notes my-deck --mark ID --state done --type TYPE`.
+
+- `--sweep` after the first repairs: when a type of remark has come up twice, mend **every** page with that fault, without
+  waiting to be told, and report which pages those were.
+- `--regress` after each build: it names a repair that was undone.
+- `--open` ends the step: it exits 0 only when nothing is open. A question to the user counts as open.
+
+When `--sweep` offers a type as a rule, ask the user; never write a new default yourself.
 
 ### 8 Deliver
 

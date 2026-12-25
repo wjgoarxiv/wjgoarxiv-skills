@@ -160,7 +160,9 @@ charts you want to edit in PowerPoint, goes to `lit-pptx`. `deck-director` works
 3. It finishes three or four different pages and shows them to you, and builds the rest after you choose.
 4. A check opens each page in a browser and reports cut pictures, small or overlapping text, weak contrast, large empty
    areas, thin pages, pages without a picture and numbers without a source.
-5. It delivers the PowerPoint file, the PDF and the fonts. Text and boxes stay editable, the spoken text goes into the
+5. Fresh readers go through the draft in two or three rounds, and a second one checks every finding. Then you open the deck in
+   a browser, click what you want changed and write it down. Your remarks stay on this computer.
+6. It delivers the PowerPoint file, the PDF and the fonts. Text and boxes stay editable, the spoken text goes into the
    speaker notes, and with PowerPoint for Mac installed it opens the file there and measures where the text stands.
    Windows has not been tried. The check finds faults, not a dull page, so look at the pages yourself.
 

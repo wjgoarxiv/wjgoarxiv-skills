@@ -1,0 +1,6 @@
+{
+  "about": "A briefing for people who decide. Only what differs from default.json; the reasons stand in references/profile-briefing.md.",
+  "size": { "title": 38, "lead": 22, "body": 19, "label": 16, "source": 12 },
+  "check": { "small": { "body": 18 }, "thin": { "fail": 0.4, "warn": 0.5 }, "nopic": { "pictures": 1 }, "lead": true },
+  "order": "decision first"
+}

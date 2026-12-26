@@ -156,7 +156,9 @@ charts you want to edit in PowerPoint, goes to `lit-pptx`. `deck-director` works
 <details>
 <summary>How deck-director builds a talk</summary>
 
-1. It takes the brief, then collects the pictures you already have from old slides, papers and photo folders.
+1. It takes the brief and says which kind of talk it builds: `academic` for people who judge the evidence, `lecture` for
+   people who learn (larger type, a scene before any table) or `briefing` for people who decide (the decision first). A
+   plain briefing goes to `lit-pptx`. With a deadline it says how many samples and review rounds fit. Then it collects the pictures you already have from old slides, papers and photo folders.
 2. It writes the talk page by page before any slide: one message, the spoken text and the bridge to the next page. Every
    number goes into a list with its source. New drawings are made by the `figures` and `3dscenes` skills, so install those
    families too.
@@ -167,7 +169,8 @@ charts you want to edit in PowerPoint, goes to `lit-pptx`. `deck-director` works
    a browser, click what you want changed and write it down. Your remarks stay on this computer.
 6. It delivers the PowerPoint file, the PDF and the fonts. Text and boxes stay editable, the spoken text goes into the
    speaker notes, and with PowerPoint for Mac installed it opens the file there and measures where the text stands.
-   Windows has not been tried. The check finds faults, not a dull page, so look at the pages yourself.
+   Windows has not been tried. On request it also prints a speaker's pack: each slide with its minutes, the spoken text,
+   the bridge to the next page and a likely question with its answer. The check finds faults, not a dull page, so look at the pages yourself.
 
 It needs Node.js and Google Chrome or Chromium, and for the PowerPoint file the same office runtime as `lit-pptx`.
 

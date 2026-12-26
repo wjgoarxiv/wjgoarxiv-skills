@@ -30,7 +30,7 @@ for (const [name, file, change, wanted] of [
   ['an omitted requirement with no reason', 'brief.md', (s) => s.replace('지어낸 온실이라 비용 자료가 없음', ''), [/omitted without a reason/u]],
   ['a content page with neither picture nor reason', 'story.md', (s) => s.replace('Figures: tank.svg', 'Figures:'), [/^story\.md: 04-tank: no picture under Figures/u]],
   ['a brief with no profile', 'brief.md', (s) => s.replace('- Profile: default\n', ''), [/^brief\.md: Profile is empty$/u]],
-  ['a profile nobody knows', 'brief.md', (s) => s.replace('Profile: default', 'Profile: loose'), [/^brief\.md: Profile must be academic or default$/u]],
+  ['a profile nobody knows', 'brief.md', (s) => s.replace('Profile: default', 'Profile: loose'), [/^brief\.md: Profile must be one of academic, briefing, default, lecture$/u]],
   ['drawings made by hand while a skill was there', 'assets.json', (rows) => rows.map((r) => ({ ...r, made: 'hand: the kit has no plants' })), [/^assets\.json: 11 of 11 drawings made by hand/u]],
   ['a page with no Bridge', 'story.md', (s) => s.replace(/Bridge: 버려지는 물부터.*\n/u, ''), [/^story\.md: 03-loss: no Bridge/u]],
   ['more minutes than the talk has', 'brief.md', (s) => s.replace('Minutes: 12', 'Minutes: 10'), [/^story\.md: 11 minutes planned, the talk has 10$/u]],

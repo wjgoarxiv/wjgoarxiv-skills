@@ -1,10 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { png } from './fixtures/deck/make.mjs';
+import { findChrome } from '../plugins/decks/skills/deck-director/scripts/lib/browser.mjs';
+import { loadProfile, profileOf } from '../plugins/decks/skills/deck-director/scripts/lib/check.mjs';
+import { PROFILES, lint } from '../plugins/decks/skills/deck-director/scripts/lib/ledger.mjs';
+import { init } from '../plugins/decks/skills/deck-director/scripts/lib/stage.mjs';
 
 // `profile: academic` in a lit-pptx deck: one title treatment throughout is accepted, while every
 // other gate rule stays. Needs the office runtime, like the other tests that compile decks; without it they skip.
@@ -146,4 +150,76 @@ test('the profile text covers every default, and its file only changes known thr
   assert.ok(profile.size.body > profile.size.source);
   const text = readFileSync(join(director, 'references/profile-academic.md'), 'utf8');
   for (const head of ['Pictures', 'Empty space', 'Order of size', 'Emphasis', 'Sources', 'Logos', 'Words', 'Colour and line', 'Scope', 'Teaching scenes', 'Motion', 'Files']) assert.match(text, new RegExp(`^\\| ${head} \\|`, 'mu'), head);
+});
+
+const json = (file) => JSON.parse(readFileSync(file, 'utf8'));
+const started = (profile) => {
+  const dir = join(scratch(), 'talk');
+  const r = run(process.execPath, [join(director, 'scripts/deck.mjs'), 'init', dir, ...(profile ? ['--profile', profile] : [])]);
+  assert.equal(r.status, 0, r.stderr);
+  return dir;
+};
+
+test('init starts each kind of talk with its own profile, sizes and look', () => {
+  assert.deepEqual(PROFILES, ['academic', 'briefing', 'default', 'lecture']);
+  const size = {};
+  for (const [asked, name, look] of [[null, 'academic', false], ['academic', 'academic', false], ['default', 'default', false], ['lecture', 'lecture', true], ['briefing', 'briefing', true]]) {
+    const dir = started(asked);
+    assert.equal(profileOf(dir), name);
+    assert.equal(existsSync(join(dir, 'css/profile.css')), look, name);
+    size[name] = json(join(dir, 'deck-tokens.json')).size;
+  }
+  assert.deepEqual(size.academic, { title: 38, lead: 20, body: 15, label: 13, source: 12 });
+  assert.ok(size.lecture.body > size.briefing.body && size.briefing.body > size.academic.body);
+  assert.throws(() => init(join(scratch(), 'x'), { profile: 'loose' }), /no profile loose; there are academic, briefing, default, lecture/u);
+});
+
+test('lecture and briefing change only what differs, and academic stays as it was', () => {
+  const base = loadProfile();
+  for (const name of ['lecture', 'briefing']) {
+    const { check } = json(join(director, `profiles/${name}.json`));
+    assert.deepEqual(Object.keys(check).sort(), ['lead', 'nopic', 'small', 'thin']);
+    const got = loadProfile(name);
+    for (const key of Object.keys(base)) if (!(key in check)) assert.deepEqual(got[key], base[key], key);
+    assert.equal(got.small.px, base.small.px);
+    assert.ok(got.thin.fail < loadProfile('academic').thin.fail);
+  }
+  const { size, check } = json(join(director, 'profiles/academic.json'));
+  assert.deepEqual(size, { title: 38, lead: 20, body: 15, label: 13, source: 12 });
+  assert.deepEqual(check, { thin: { fail: 0.7, warn: 0.74, letters: 450, fewLetters: 300 }, nopic: { pictures: 3 }, lead: true });
+});
+
+test('a lecture shows a scene before its first table, a briefing asks for the decision first', () => {
+  const order = (profile, ...bodies) => {
+    const dir = started(profile);
+    bodies.forEach((body, i) => writeFileSync(join(dir, `slides/0${i + 1}-page.html`), `<section class="slide" data-kind="content">${body}</section>`));
+    return lint(dir).filter((l) => /scene|decision/u.test(l));
+  };
+  const table = '<table><tr><td>1</td></tr></table>';
+  const scene = '<figure data-scene></figure>';
+  const ask = '<div data-decision></div>';
+  assert.match(order('lecture', '<p></p>', table, scene).join(), /^slides\/02-page\.html: a table before any scene/u);
+  assert.deepEqual(order('lecture', scene, table), []);
+  assert.deepEqual(order('lecture', '<p></p>'), []);
+  assert.match(order('briefing', table, ask).join(), /^slides\/01-page\.html: the first content page asks for no decision/u);
+  assert.deepEqual(order('briefing', ask, table), []);
+  for (const other of [null, 'academic', 'default']) assert.deepEqual(order(other, table), []);
+});
+
+test('the page printed for each new profile passes its own check; small body text fails', { skip: findChrome() ? false : 'needs Chrome' }, () => {
+  const blocks = (file) => [...readFileSync(join(director, 'references', file), 'utf8').matchAll(/```html\n([\s\S]*?)```/gu)].map((m) => m[1]);
+  const [head] = blocks('page-layouts.md');
+  for (const [name, least] of [['lecture', 20], ['briefing', 18]]) {
+    const dir = started(name);
+    const [body] = blocks(`profile-${name}.md`);
+    writeFileSync(join(dir, 'slides/01-page.html'), `<section class="slide" data-kind="content">\n${head}${body}</section>\n`);
+    for (const [i, f] of [...'abcd'].entries()) writeFileSync(join(dir, `assets/${f}.svg`), `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">${Array.from({ length: 108 }, (_, k) => `<rect x="${26 + (k % 12) * 29}" y="${20 + Math.floor(k / 12) * 29}" width="24" height="24" fill="hsl(${150 + i * 20} 40% ${35 + ((k * 7) % 40)}%)"/>`).join('')}</svg>`);
+    writeFileSync(join(dir, 'facts.json'), JSON.stringify([{ id: 'best', value: 800, unit: '°C', pages: [], source: 's', quote: 'q', read: '2026-12-25', state: 'current' }]));
+    const check = () => JSON.parse(run(process.execPath, [join(director, 'scripts/deck.mjs'), 'check', dir, '--json']).stdout);
+    const good = check();
+    assert.equal(good.profile, name);
+    assert.deepEqual(good.findings.filter((f) => f.level === 'fail'), []);
+    writeFileSync(join(dir, 'css/zz.css'), `.slide p[data-role="body"] { font-size: ${least - 1}px; }`);
+    assert.ok(check().findings.some((f) => f.code === 'SMALL' && f.level === 'fail' && f.note.endsWith(`at least ${least}`)), name);
+  }
 });

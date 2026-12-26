@@ -53,5 +53,5 @@ export async function deliver(dir, { exporter = "powerpoint.sh" } = {}) {
   }
   lines.push("thin light lines between shapes in a PDF exported by PowerPoint are made by that export; the slides do not have them",
     "try on the computer of the talk: no repair message, Korean text in the same font as 발표.pdf (else install 글꼴/), one key press per page, films start by themselves");
-  return { code, text: lines.join("\n") };
+  return { code, slides: made.slides, text: lines.join("\n") };
 }

@@ -71,8 +71,9 @@ class Page {
     const { data } = await this.send("Page.captureScreenshot", { format: "png", ...(clip ? { clip: { scale: 1, ...clip } } : {}) });
     return Buffer.from(data, "base64");
   }
-  async pdf(widthPx, heightPx) {
-    const { data } = await this.send("Page.printToPDF", { printBackground: true, preferCSSPageSize: false, paperWidth: widthPx / 96, paperHeight: heightPx / 96, marginTop: 0, marginBottom: 0, marginLeft: 0, marginRight: 0 });
+  /** Paper size in CSS pixels, margin in inches. */
+  async pdf(widthPx, heightPx, margin = 0) {
+    const { data } = await this.send("Page.printToPDF", { printBackground: true, preferCSSPageSize: false, paperWidth: widthPx / 96, paperHeight: heightPx / 96, marginTop: margin, marginBottom: margin, marginLeft: margin, marginRight: margin });
     return Buffer.from(data, "base64");
   }
   close() {

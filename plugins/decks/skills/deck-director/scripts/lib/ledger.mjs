@@ -1,12 +1,16 @@
 // The ledgers are the only state of a deck: brief.md, story.md, facts.json, assets.json,
 // deck-tokens.json and the local private.json. This file reads them; only init writes them.
-import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { sentenceTitle } from "./check-rules.mjs";
 import { fragments } from "./stage.mjs";
 
 const BRIEF = ["Audience", "Minutes", "Place", "Format", "Profile", "Deadline", "Forbidden"];
-const PROFILES = ["academic", "default"];
+const FOLDER = fileURLToPath(new URL("../../profiles/", import.meta.url));
+/** One file per kind of talk; maker-words.json is the word list. */
+export const PROFILES = readdirSync(FOLDER).filter((f) => f.endsWith(".json") && f !== "maker-words.json").map((f) => f.slice(0, -5)).sort();
+const readProfile = (name) => (PROFILES.includes(name) ? JSON.parse(readFileSync(path.join(FOLDER, `${name}.json`), "utf8")) : {});
 const STORY = ["Kind", "Title", "Lead", "Message", "Say", "Bridge", "Question", "Minutes", "Figures", "Draw"];
 const KINDS = ["cover", "content", "divider", "closing"];
 const STATES = ["current", "planned", "withdrawn"];
@@ -17,8 +21,8 @@ const TOKENS = {
   size: ["title", "lead", "body", "label", "source"],
 };
 
-const EMPTY = {
-  "brief.md": `# Brief\n\n${BRIEF.map((k) => `- ${k}:${k === "Profile" ? " academic" : ""}`).join("\n")}\n\n## Requirements\n\nEvery sentence of the request, word for word. Slides: page names, or "omitted" with a reason.\n\n| Requirement | Slides | Reason |\n| --- | --- | --- |\n`,
+const empty = (profile) => ({
+  "brief.md": `# Brief\n\n${BRIEF.map((k) => `- ${k}:${k === "Profile" ? ` ${profile}` : ""}`).join("\n")}\n\n## Requirements\n\nEvery sentence of the request, word for word. Slides: page names, or "omitted" with a reason.\n\n| Requirement | Slides | Reason |\n| --- | --- | --- |\n`,
   "story.md": "# Story\n\nOne block per page, headed with the page's file name without .html.\n\n## Terms\n\n| Term | Explanation | First page |\n| --- | --- | --- |\n",
   "facts.json": "[]\n",
   "assets.json": "[]\n",
@@ -26,13 +30,13 @@ const EMPTY = {
     stage: { width: 1280, height: 720 },
     color: Object.fromEntries(TOKENS.color.map((k) => [k, ""])),
     font: { body: "Pretendard", mono: "JetBrains Mono" },
-    size: { title: 38, lead: 20, body: 15, label: 13, source: 12 },
+    size: readProfile(profile).size ?? { title: 38, lead: 20, body: 15, label: 13, source: 12 },
   }, null, 2)}\n`,
   "private.json": `${JSON.stringify({ words: [], pictures: [] }, null, 2)}\n`,
-};
+});
 
-export function writeEmptyLedgers(dir) {
-  for (const [file, text] of Object.entries(EMPTY)) if (!existsSync(path.join(dir, file))) writeFileSync(path.join(dir, file), text);
+export function writeEmptyLedgers(dir, profile = "academic") {
+  for (const [file, text] of Object.entries(empty(profile))) if (!existsSync(path.join(dir, file))) writeFileSync(path.join(dir, file), text);
 }
 
 const filled = (v) => (typeof v === "number" ? Number.isFinite(v) : typeof v === "string" && v.trim() !== "");
@@ -127,6 +131,9 @@ function readSlides(dir) {
   return fragments(dir).map(({ file, html }) => ({
     page: file.replace(/\.html$/u, ""),
     kind: html.match(/<section\b[^>]*\bdata-kind\s*=\s*["']([^"']+)/iu)?.[1] ?? "content",
+    table: /<table\b/iu.test(html),
+    scene: /<\w+\b[^>]*\bdata-scene\b/iu.test(html),
+    decision: /<\w+\b[^>]*\bdata-decision\b/iu.test(html),
     facts: [...html.matchAll(/<(\w+)\b[^>]*\bdata-fact\s*=\s*["']([^"']+)["'][^>]*>([\s\S]*?)<\/\1>/giu)].map((m) => ({ id: m[2], text: plain(m[3]) })),
     shapes: Math.max(0, ...[...html.matchAll(/<svg\b[\s\S]*?<\/svg>/giu)].map((m) => (m[0].match(/<(?:path|rect|circle|ellipse|line|poly\w+|use)\b/giu) ?? []).length)),
     pictures: [...new Set([...html.matchAll(/(?:src|href|poster)\s*=\s*["']\.\.\/assets\/([^"'#?]+)/giu)].map((m) => decodeURIComponent(m[1])))],
@@ -144,7 +151,7 @@ export function lint(dir) {
   };
 
   for (const k of BRIEF) if (!filled(L.brief[k])) out.push(`brief.md: ${k} is empty${k === "Forbidden" ? ' (write "none" when nothing is)' : ""}`);
-  if (filled(L.brief.Profile) && !PROFILES.includes(L.brief.Profile.trim())) out.push(`brief.md: Profile must be ${PROFILES.join(" or ")}`);
+  if (filled(L.brief.Profile) && !PROFILES.includes(L.brief.Profile.trim())) out.push(`brief.md: Profile must be one of ${PROFILES.join(", ")}`);
   const budget = minutes(L.brief.Minutes);
   if (filled(L.brief.Minutes) && !(budget > 0)) out.push("brief.md: Minutes must be a number");
   if (!L.brief.requirements.length) out.push("brief.md: the requirement table is empty");
@@ -159,7 +166,8 @@ export function lint(dir) {
 
   if (!pages.length) out.push("story.md: no page yet");
   for (const p of new Set(pages.filter((n, i) => pages.indexOf(n) !== i))) out.push(`story.md: page ${p} is written twice`);
-  const academic = L.brief.Profile?.trim() === "academic";
+  const profile = readProfile(L.brief.Profile?.trim());
+  const least = profile.check?.nopic?.pictures ?? 0;
   let spoken = 0;
   L.pages.forEach((p, i) => {
     const at = `story.md: ${p.page}`;
@@ -175,11 +183,11 @@ export function lint(dir) {
     if (kind === "content") {
       if (!filled(p.Question)) out.push(`${at}: Question is empty`);
       if (!filled(p.Figures) || /^none:?\s*$/iu.test(p.Figures.trim())) out.push(`${at}: no picture under Figures and no reason ("none: why")`);
-      else if (academic && !/^none\b/iu.test(p.Figures.trim())) {
+      else if (least && !/^none\b/iu.test(p.Figures.trim())) {
         const planned = new Set([...list(p.Figures), ...[...(p.Draw ?? "").matchAll(/([\w.-]+)\s*=/gu)].map((m) => m[1])]);
-        if (planned.size < 3) out.push(`${at}: ${planned.size} planned under Figures and Draw; a page has at least three pictures, a study four or more`);
+        if (planned.size < least) out.push(`${at}: ${planned.size} planned under Figures and Draw; a page has at least ${least === 3 ? "three" : least} pictures, a study four or more`);
       }
-      if (academic && !filled(p.Lead)) out.push(`${at}: Lead is empty`);
+      if (profile.check?.lead && !filled(p.Lead)) out.push(`${at}: Lead is empty`);
     }
     if (filled(p.Figures) && !/^none\b/iu.test(p.Figures.trim())) {
       for (const f of list(p.Figures)) if (!L.assets.some((a) => a.file === f)) out.push(`${at}: figure ${f} has no row in assets.json`);
@@ -235,6 +243,13 @@ export function lint(dir) {
     const open = plotSides(readFileSync(file, "utf8")).filter((n) => n < 4);
     if (open.length) out.push(`assets.json: ${a.file} has a plot with ${Math.min(...open)} of 4 sides; draw all four spines, or give the reason as "frame"`);
   }
+
+  const content = slides.filter((s) => s.kind === "content");
+  if (profile.order === "scene before table") {
+    const first = content.findIndex((s) => s.table);
+    if (first >= 0 && !content.slice(0, first + 1).some((s) => s.scene)) out.push(`slides/${content[first].page}.html: a table before any scene; show the thing being done first and mark that picture with data-scene`);
+  }
+  if (profile.order === "decision first" && content.length && !content[0].decision) out.push(`slides/${content[0].page}.html: the first content page asks for no decision; put it there and mark it with data-decision`);
 
   for (const s of slides) {
     if (!pages.includes(s.page)) out.push(`slides/${s.page}.html: no block in story.md`);

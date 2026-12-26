@@ -116,8 +116,9 @@ export function judge(pages, { profile, words, terms = [], facts = null }) {
       const over = Math.max(...b.runs.map((r) => r.cut));
       if (over > profile.clip.px) out.push({ code: "CLIP", where: named(b), note: `${px(over)} of the text cut off`, ok: b.ok });
       if (b.box && b.box[3] > profile.safe.bottom) out.push({ code: "SAFE", where: named(b), note: `ends at y ${Math.round(b.box[3])}, limit ${profile.safe.bottom - 1}`, ok: b.ok });
-      const tiny = b.runs.filter((r) => !r.small && r.size < profile.small.px);
-      if (tiny.length) out.push({ code: "SMALL", where: named(b), note: `${px(Math.min(...tiny.map((r) => r.size)))}, at least ${profile.small.px}`, ok: b.ok });
+      const smallest = Math.max(profile.small.px, b.role === "body" ? profile.small.body ?? 0 : 0);
+      const tiny = b.runs.filter((r) => !r.small && r.size < smallest);
+      if (tiny.length) out.push({ code: "SMALL", where: named(b), note: `${px(Math.min(...tiny.map((r) => r.size)))}, at least ${smallest}`, ok: b.ok });
     }
 
     if (content && p.empty) {

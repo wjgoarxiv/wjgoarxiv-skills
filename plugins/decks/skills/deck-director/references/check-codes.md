@@ -18,9 +18,9 @@ Exit 0: no failure (warnings allowed). 1: at least one failure. 2: no Chrome, or
 | DUP | one picture stands twice on a page | drop one |
 | CLIP | over 2 px of a text is cut off | shorten the text or enlarge the box |
 | SAFE | text ends below y 680 | move it up |
-| SMALL | text under 12 px | enlarge it |
+| SMALL | text under 12 px; body text under 20 px in a `lecture` and 18 px in a `briefing` | enlarge it |
 | EMPTY | one empty rectangle takes over 15 % of the body; a warning over 8 % | enlarge the picture or add a second one |
-| THIN | under `Profile: academic`, under 70 % of the body holds anything or under 300 letters stand outside the pictures; a warning under 74 % and 450 letters | a second piece of evidence, the conditions, the key values; see `pictures.md` |
+| THIN | under `Profile: academic`, under 70 % of the body holds anything or under 300 letters stand outside the pictures; a warning under 74 % and 450 letters. In a `lecture` or a `briefing` under 40 %, a warning under 50 % | a second piece of evidence, the conditions, the key values; see `pictures.md` |
 | NOPIC | the pictures of a content page cover under 6 % of it together; a picture under 48 px on a side does not count. Under `Profile: academic` also under three pictures | harvest one, or write `data-nopic="reason"` |
 | OVERLAP | two texts cover each other | move one |
 | CONTRAST | under 4.5 to 1, or 3 from 24 px (bold from 18.7 px) | darken the text or calm the ground |
@@ -29,7 +29,7 @@ Exit 0: no failure (warnings allowed). 1: at least one failure. 2: no Chrome, or
 | RANK | source text as large as body text, or one role in two sizes on content pages | use the size in `deck-tokens.json` |
 | EMPH | a long card (60 Hangul letters or 25 English words) has no key phrase, or several; a warning when over 25 % is marked | mark one phrase |
 | TITLE | a title is a sentence or a claim: a Korean ending such as -다, -니다, -요, -음, -함 or -됨, an English finite verb or final period | name the topic; the claim goes into the lead. A warning for a card or plot heading |
-| LEAD | a content page has no `data-role="lead"`, under `Profile: academic`; a warning when it runs over one line | write the result of the page in one line under the title |
+| LEAD | a content page has no `data-role="lead"`, under every profile but `default`; a warning when it runs over one line | write the result of the page in one line under the title |
 | WORD | a word about making the deck, a private word or picture, or an abbreviation not explained at first use (a warning for a built deck without a ledger); a warning for words a talk may well be about, such as approval, draft and recording | reword; explain it in brackets or under Terms |
 | STATE | the still page, the end of the motion and the second visit show different text, reported once per page | write the final text into the file |
 | FACT | a number with a unit has no `data-fact`, or differs from `facts.json`; a warning for bare numbers of three digits | add the row and its source |

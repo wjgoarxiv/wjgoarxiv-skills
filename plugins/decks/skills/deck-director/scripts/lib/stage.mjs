@@ -4,7 +4,7 @@ import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, readdirSync,
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { Browser } from "./browser.mjs";
-import { writeEmptyLedgers } from "./ledger.mjs";
+import { PROFILES, writeEmptyLedgers } from "./ledger.mjs";
 
 const SKILL = fileURLToPath(new URL("../../", import.meta.url));
 const FONTS = path.join(SKILL, "../lit-pptx/fonts/pretendard");
@@ -19,12 +19,15 @@ export function writeWhole(file, data) {
   renameSync(tmp, file);
 }
 
-export function init(dir) {
+export function init(dir, { profile = "academic" } = {}) {
+  if (!PROFILES.includes(profile)) throw new DeckError(`there is no profile ${profile}; there are ${PROFILES.join(", ")}`);
   if (existsSync(path.join(dir, "slides"))) throw new DeckError(`${dir} already holds a deck; nothing was changed`);
   for (const d of ["slides", "css", "assets"]) mkdirSync(path.join(dir, d), { recursive: true });
   writeFileSync(path.join(dir, ".gitignore"), "private.json\nout/\n.history/\n", { flag: "wx" });
   copyFileSync(path.join(SKILL, "assets/stage/academic.css"), path.join(dir, "css/base.css"));
-  writeEmptyLedgers(dir);
+  const look = path.join(SKILL, "assets/stage", `${profile}.css`);
+  if (profile !== "academic" && existsSync(look)) copyFileSync(look, path.join(dir, "css/profile.css"));
+  writeEmptyLedgers(dir, profile);
 }
 
 /** The fragments in file order, each checked to hold exactly one slide. */
@@ -42,7 +45,7 @@ export function fragments(dir) {
   });
 }
 
-const escape = (s) => s.replace(/[&<>"]/gu, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+export const escape = (s) => s.replace(/[&<>"]/gu, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
 /** The colours of deck-tokens.json as CSS variables, so slides and drawings share one palette. */
 function palette(dir) {
@@ -67,7 +70,7 @@ export function build(dir, { lane = null, title = path.basename(path.resolve(dir
   for (const f of ["deck.css", "deck.js"]) copyFileSync(path.join(SKILL, "assets/stage", f), path.join(out, f));
   for (const f of ["Pretendard-Regular.otf", "Pretendard-Bold.otf"]) copyFileSync(path.join(FONTS, f), path.join(out, "fonts", f));
   const cssDir = path.join(dir, "css");
-  const sheets = existsSync(cssDir) ? readdirSync(cssDir).filter((f) => f.endsWith(".css") && (!lane || f === `${lane}.css` || f === "base.css")).sort() : [];
+  const sheets = existsSync(cssDir) ? readdirSync(cssDir).filter((f) => f.endsWith(".css") && (!lane || [`${lane}.css`, "base.css", "profile.css"].includes(f))).sort() : [];
   const file = path.join(out, lane ? `preview-${lane}.html` : "index.html");
   writeWhole(file, `<!doctype html>
 <html lang="ko">

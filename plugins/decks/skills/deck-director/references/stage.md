@@ -31,6 +31,8 @@ The page is 1280 by 720. Keep text above y 680. `#5` in the address opens page 5
 | --- | --- |
 | `data-kind="cover｜content｜divider｜closing"` | Kind of page. Only `content` pages must carry a picture. |
 | `data-role="title｜lead｜heading｜body｜label｜source｜card"` | What a text or box is, so sizes can be compared between pages. |
+| `data-scene` | The picture of a `lecture` that shows the thing being done. |
+| `data-decision` | The box of a `briefing` that says what is asked. |
 | `var(--accent)` and the other colours | The build sets them from `deck-tokens.json`. |
 | `<mark class="key">` | The key phrase of a card, one per card. |
 | `data-fact="id"` | This number comes from that row of `facts.json`. |

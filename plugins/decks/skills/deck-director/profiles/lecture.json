@@ -1,0 +1,6 @@
+{
+  "about": "A lecture or a class: people who learn it now. Only what differs from default.json; the reasons stand in references/profile-lecture.md.",
+  "size": { "title": 40, "lead": 24, "body": 22, "label": 18, "source": 13 },
+  "check": { "small": { "body": 20 }, "thin": { "fail": 0.4, "warn": 0.5 }, "nopic": { "pictures": 1 }, "lead": true },
+  "order": "scene before table"
+}

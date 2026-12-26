@@ -5,6 +5,17 @@ with the family and the version that carries the change. The Claude app bundle h
 are folded into one bullet, and the date is the day the change was committed. Only the Claude app bundle has been
 published as releases so far (the latest is `app-v0.1.1145`, 2026-12-25).
 
+## 2026-12-26 · Lectures and briefings
+
+- **decks 0.3.4**. `deck-director` now makes three kinds of talk and says which one it picked.
+  - `lecture` has larger type, one idea a page and fewer sources, and shows the thing being done before any table.
+    `briefing` puts the decision on the first page, then the options, the evidence and the open risks; a plain briefing
+    goes to `lit-pptx`. `academic` is unchanged and stays the default.
+  - `deck.mjs presenter` prints a speaker's pack as a PDF: each slide with its minutes and the running clock, the spoken
+    text, the bridge to the next page and a likely question with its answer.
+  - `deck.mjs status --until TIME` says how many samples, review rounds and conversion checks fit before a deadline. The
+    checks for facts and cut pictures stay in every plan.
+
 ## 2026-12-25 · A director for talks
 
 - **figures 0.1.10**, **3dscenes 0.1.3**, **design 0.3.7**, **decks 0.3.3**. The skills that draw for a talk now share its look.

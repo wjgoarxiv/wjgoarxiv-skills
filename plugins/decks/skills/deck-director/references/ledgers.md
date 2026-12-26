@@ -9,8 +9,8 @@ the ledgers too; `ledger` names every place that was missed.
 
 ## brief.md
 
-Seven lines: `Audience`, `Minutes`, `Place`, `Format`, `Profile` (`academic` for a talk that rests on papers, data or
-figures, else `default`; `check` reads it), `Deadline`, `Forbidden` (write `none` when nothing is forbidden).
+Seven lines: `Audience`, `Minutes`, `Place`, `Format`, `Profile` (`academic`, `lecture`, `briefing` or
+`default`; `ledger` and `check` read it), `Deadline`, `Forbidden` (write `none` when nothing is forbidden).
 Below them a table with every sentence of the request, word for word:
 
 | Requirement | Slides | Reason |
@@ -38,7 +38,8 @@ Draw: tank-cutaway.svg = figures:lit-schematic, the tank opened to show the filt
 
 `Title` names the topic and is no sentence. `Lead` is the one line below it that carries the result. `Message` is what
 the listener should keep, in a full sentence; it is not shown. `Profile: academic` asks for a `Lead` and for three pictures
-on every content page.
+on every content page, `lecture` and `briefing` for a `Lead` and one picture. A `lecture` needs a picture marked
+`data-scene` before its first table, and the first content page of a `briefing` a box marked `data-decision`.
 
 `Draw` is optional and plans new pictures (`pictures.md`): one line per page, several pictures separated by `;`. `Kind` is `cover`, `content`, `divider` or `closing`; content is the default. Every page but the last needs a `Bridge`.
 A content page needs a `Question`, and either pictures or `Figures: none: reason`. The minutes may not add up to more

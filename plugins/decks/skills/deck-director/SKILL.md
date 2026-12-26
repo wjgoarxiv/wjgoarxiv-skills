@@ -22,11 +22,22 @@ Say the lane in one line, then go.
 | The request | Lane |
 | --- | --- |
 | A short report, a pitch, a deck from notes, or native charts to edit in PowerPoint | Composition: load `decks:lit-pptx` and stop here |
+| A briefing for people who decide | Composition too, in the order of `references/profile-briefing.md`; production when it rests on many figures |
 | A talk to be given, many figures, a layout of its own | Production: the steps below |
 
 The production lane works in HTML and ends in a PDF and an editable PowerPoint file made from the same pages. Charts and
 drawings made as SVG arrive in PowerPoint as pictures. When the user wants native charts to edit there, take the
 composition lane, with `profile: academic` in its frontmatter for a talk full of figures and sources.
+
+Pick the kind of talk from the request and say it in the same line, for example "강의용으로 만듭니다: 글자가 크고, 표보다
+장면이 먼저 나옵니다." The user may change it with a word.
+
+| The listeners | Profile | What differs |
+| --- | --- | --- |
+| Judge the evidence: conference, defence, job or project talk; also when unsure | `academic` | `references/profile-academic.md` |
+| Learn it now: lecture, class, workshop, training | `lecture` | `references/profile-lecture.md`: a scene before any table, larger type, fewer sources |
+| Decide: a report upwards, a request for money or approval | `briefing` | `references/profile-briefing.md`: the decision on the first page, options, open risks |
+| Something else, without papers, data or figures | `default` | Does not judge how full a page is |
 
 The drawings come from other skills: `figures:lit-schematic`, `figures:lit-diagram-drawer`,
 `figures:lit-scientific-visualization` and `3dscenes:3d-director`. Look whether they are listed before you start. When one is
@@ -39,7 +50,7 @@ Each step leaves files. Do not start the next one before its check passes.
 
 | Step | Do | Leaves | Passes when |
 | --- | --- | --- | --- |
-| 1 Intake | `deck.mjs init`, then fill the brief | `brief.md` | `status` no longer names `brief.md` |
+| 1 Intake | `deck.mjs init my-deck --profile NAME`, then fill the brief | `brief.md` | `status` no longer names `brief.md` |
 | 2 Harvest | Collect existing pictures | `assets.json`, `out/harvest-1.png` | every topic has a candidate picture or a reason for none |
 | 3 Story | One block per page, to be spoken; then the picture plan | `story.md`, `facts.json` | the story reader finds no break, every content page has a layout and its pictures planned |
 | 4 Samples | Finish 3 or 4 pages of different kinds | `slides/`, `css/base.css`, `deck-tokens.json` | `check` exits 0, the picture reader is right, the user chose |
@@ -56,8 +67,11 @@ Make the deck folder where the user will keep the talk, never in a temporary fol
 Take from the request what it already says, and ask in one go only for what is missing: audience, minutes, place, final
 format, deadline, what must not appear. Copy every sentence of the request into the table of `brief.md`, word for word.
 Ask where the old slides, papers and photos lie, and read only the places the user names. `references/ledgers.md` has
-the form of every file. `Profile` stands on `academic`: read `references/profile-academic.md`. Only a talk without
-papers, data or figures gets `default`, which does not judge how full a page is.
+the form of every file. `init` writes the profile of section 1 into `Profile` (`academic` without the option) and brings
+its look, so choose before. Read `references/profile-academic.md`, and for the other two their own short page after it.
+
+With a deadline in the next days, read `references/deadline.md` and run `deck.mjs status my-deck --until TIME`: it says how
+many samples, rounds and conversion checks fit. The checks for facts and cut pictures stay in every plan.
 
 ### 2 Harvest
 
@@ -133,6 +147,9 @@ opens the PowerPoint file in PowerPoint for Mac when that is installed. Look at 
 prints: the size, pictures with unknown rights, text that stayed a picture, what was not checked, and what to try on the
 computer of the talk. Exit 2 means that PowerPoint did not check the file; the files are there. When the brief asks for
 a PDF only, `deck.mjs pdf my-deck` is enough. Say where the deck folder is.
+
+Then `deck.mjs presenter my-deck` prints `out/presenter.pdf` for the speaker: one A4 page per slide with the slide, the
+spoken text, the bridge, the running clock and the likely question with its answer. It names every page without `Say`.
 
 ## 3. Report
 

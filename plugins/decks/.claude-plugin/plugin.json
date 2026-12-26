@@ -1,7 +1,7 @@
 {
   "name": "decks",
   "description": "lit-pptx makes PowerPoint decks: design direction, Markdown slide source, native charts, embedded fonts and a QA gate. deck-director makes talks built on existing figures, as an editable PowerPoint file and a PDF.",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "author": { "name": "wjgoarxiv" },
   "homepage": "https://github.com/wjgoarxiv/wjgoarxiv-skills",
   "repository": "https://github.com/wjgoarxiv/wjgoarxiv-skills",

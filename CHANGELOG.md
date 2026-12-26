@@ -3,7 +3,7 @@
 What changed in each family of skills, newest first. Every family plugin has its own version number, so a bullet starts
 with the family and the version that carries the change. The Claude app bundle has its own number too. Small releases
 are folded into one bullet, and the date is the day the change was committed. Only the Claude app bundle has been
-published as releases so far (the latest is `app-v0.1.1145`, 2026-12-25).
+published as releases so far (the latest is `app-v0.1.1152`, 2026-12-26).
 
 ## 2026-12-26 · Lectures and briefings
 
@@ -22,6 +22,8 @@ published as releases so far (the latest is `app-v0.1.1145`, 2026-12-25).
     is refused with a plain message.
   - `harvest` writes no full path of the computer into `assets.json`, gives odd file names a harmless ending, and refuses
     pictures of more than 200 megapixels.
+- **App bundle 0.1.1152** (released as `app-v0.1.1152` on 2026-12-26). Carries the figure and design changes of figures 0.1.10
+  and design 0.3.7, without `deck-director`.
 
 ## 2026-12-25 · A director for talks
 

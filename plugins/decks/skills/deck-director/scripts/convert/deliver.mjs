@@ -44,14 +44,17 @@ export async function deliver(dir, { exporter = "powerpoint.sh" } = {}) {
     const r = run("python3", "compare.py", [path.join(dir, "out/convert"), export_]);
     if (r.status) throw new DeckError(`the PowerPoint export could not be compared:\n${r.stderr.trim()}`);
     const { lines: n, median, worst, not_found } = JSON.parse(r.stdout);
-    code = Number(median > OFFSET);
-    lines.push(`PowerPoint: ${code ? "FAIL" : "opens without repair"}, ${n} lines of text, median offset ${median} px, largest ${worst[0]} px (${worst[1]})`, ...not_found.map((t) => `PowerPoint: look at this text: ${t}`));
+    const lost = not_found.length > n; // most of the text is not where the page has it, so the offset of the rest says nothing
+    code = Number(lost || median > OFFSET);
+    lines.push(lost ? `PowerPoint: FAIL, ${not_found.length} of ${n + not_found.length} lines of text were not found where the page has them`
+      : `PowerPoint: ${code ? "FAIL" : "opens without repair"}, ${n} lines of text, median offset ${median} px, largest ${worst[0]} px (${worst[1]})`, ...(lost ? [] : not_found).map((t) => `PowerPoint: look at this text: ${t}`));
   } else {
     code = shown.status === 1 ? 1 : 2;
     lines.push(`PowerPoint: ${(shown.stdout + shown.stderr).trim().split("\n").at(-1)}`);
     if (code === 2) lines.push(NOT_CHECKED);
   }
-  lines.push("thin light lines between shapes in a PDF exported by PowerPoint are made by that export; the slides do not have them",
+  lines.push("not checked: PowerPoint for Windows",
+    "thin light lines between shapes in a PDF exported by PowerPoint are made by that export; the slides do not have them",
     "try on the computer of the talk: no repair message, Korean text in the same font as 발표.pdf (else install 글꼴/), one key press per page, films start by themselves");
   return { code, slides: made.slides, text: lines.join("\n") };
 }

@@ -42,8 +42,8 @@ A
 trap 'close_copy; rm -f "$BOX/$NAME.pptx" "$BOX/$NAME.pdf"; rmdir "$BOX" 2>/dev/null' EXIT
 
 open -g -a "Microsoft PowerPoint" "$BOX/$NAME.pptx"
-# OPEN, REPAIR when a dialog that names the copy stands in the way, FONT when PowerPoint says that it
-# cannot install an embedded font. Such a dialog is closed.
+# OPEN, REPAIR when a dialog that names the copy stands in the way, FONT when that dialog is about an
+# embedded font. Such a dialog is closed. One that does not name the copy may belong to another file and stays.
 STATE=$(osascript - "$NAME" 2>&1 <<'A'
 on run {n}
   repeat 60 times
@@ -63,8 +63,10 @@ on run {n}
             if subrole of w is "AXDialog" then
               set said to (value of static texts of w) as text
               set found to ""
-              if said contains n then set found to "REPAIR"
-              if said contains "포함된 글꼴" or said contains "embedded font" or said contains "fonts that can" then set found to "FONT"
+              if said contains n then
+                set found to "REPAIR"
+                if said contains "포함된 글꼴" or said contains "embedded font" or said contains "fonts that can" then set found to "FONT"
+              end if
               if found is not "" then
                 repeat with b in buttons of w
                   if name of b is in {"취소", "Cancel", "확인", "OK"} then

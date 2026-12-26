@@ -38,7 +38,7 @@ MAX_BYTES = 500 * 1024 * 1024
 MAX_ENTRIES, MAX_RATIO, MAX_PAGES, MAX_FOLDER = 5000, 200, 1000, 2000
 MIN_SIDE = 40  # px; smaller embedded pictures are bullets and rules
 SCALE = 4
-Image.MAX_IMAGE_PIXELS = 200_000_000
+Image.MAX_IMAGE_PIXELS = 100_000_000  # Pillow refuses twice this
 CAPTION = re.compile(r"^\s*(?:그림|도|figure|fig\.?)\s*(\d+(?:[-.]\d+)?)(?![\d가-힣])", re.I)
 A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
 R = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
@@ -93,8 +93,10 @@ def from_pptx(path: Path):
                         return 0
                     return abs(t.top + t.height / 2 - shape.top - shape.height / 2) + abs(t.left + t.width / 2 - shape.left - shape.width / 2)
                 near = one_line(min(texts, key=far).text_frame.text)
+            ext = Path(str(part.partname)).suffix.lower()
             yield {
-                "data": part.blob, "ext": Path(str(part.partname)).suffix.lower(), "page": number,
+                # The name comes from the file, so an ending that is no picture never reaches the deck folder.
+                "data": part.blob, "ext": ext if ext in PICTURES | {".emf", ".wmf"} else ".bin", "page": number,
                 "name": (props.get("name") if props is not None else "") or "", "near": near,
                 "note": "cropped in PowerPoint, taken whole" if crop is not None and any(int(v) for v in crop.attrib.values()) else "",
             }
@@ -216,7 +218,8 @@ def collect(deck: Path, sources: list[Path]) -> list[dict]:
             digest = hashlib.sha256(pic["data"]).hexdigest()
             origin = pic.get("path", source)
             page = pic["page"]
-            place = f"{origin} p. {page}" if page else str(origin)
+            shown = Path(source.name, Path(origin).relative_to(source))  # no path of this computer in a shared ledger
+            place = f"{shown} p. {page}" if page else str(shown)
             row = by_hash.get(digest)
             if row is None:
                 stem = slug(Path(origin).stem)

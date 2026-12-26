@@ -56,6 +56,9 @@ def check_slide(page: dict, slide, embedded: set) -> list[str]:
     out += [f"animation step {i} is used {n} times" for i, n in steps.items() if n > 1]
     ids = {e.get("id") for e in named}
     out += [f"an animation points at shape {e.get('spid')}, which is not there" for e in xml.iter(f"{P}spTgt") if e.get("spid") not in ids]
+    enters = {t.get("spid") for c in xml.iter(f"{P}cTn") if c.get("presetClass") == "entr" for t in c.iter(f"{P}spTgt")}
+    top = [e.find(f"*/{P}cNvPr") for e in xml.cSld.spTree if e.tag != f"{P}nvGrpSpPr" and e.find(f"*/{P}cNvPr") is not None]
+    out += [f"shape {e.get('id')} ({e.get('name')}) has no entrance" for e in top if e.get("id") not in enters and not (e.get("name") or "").startswith("배경 ")]
     if any(i["type"] == "film" for i in page["items"]) and len(list(xml.iter(f"{P}cmd"))) != 1:
         out.append("the film does not start by itself")
     for pic in xml.iter(f"{P}pic"):

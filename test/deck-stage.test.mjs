@@ -37,6 +37,18 @@ test('init makes the folder once and refuses to touch a deck that exists', () =>
   assert.equal(readFileSync(join(dir, 'slides/01-a.html'), 'utf8'), 'mine');
 });
 
+test('init keeps the ignore list and the base style of a folder that is already in use', () => {
+  const dir = join(tmp, 'used');
+  mkdirSync(join(dir, 'css'), { recursive: true });
+  writeFileSync(join(dir, '.gitignore'), 'drafts/\nout/');
+  writeFileSync(join(dir, 'css/base.css'), 'mine');
+  const r = run(['init', dir]);
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(readFileSync(join(dir, '.gitignore'), 'utf8'), 'drafts/\nout/\nprivate.json\n.history/\n');
+  assert.equal(readFileSync(join(dir, 'css/base.css'), 'utf8'), 'mine');
+  assert.ok(existsSync(join(dir, 'story.md')));
+});
+
 test('twelve fragments give twelve slides in file order', () => {
   const dir = deck('order');
   const r = run(['build', dir]);

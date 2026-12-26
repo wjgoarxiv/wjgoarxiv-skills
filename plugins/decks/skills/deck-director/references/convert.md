@@ -22,14 +22,14 @@ carry their edits into the HTML first.
 ## What the check refuses
 
 Missing text, a title that is not a title, a picture without alt text, notes that differ from `story.md`, a
-font that is not in the file, a transition, a film that does not start, a doubled id, an author name, a path
+font that is not in the file, a transition, a shape without an entrance, a film that does not start, a doubled id, an author name, a path
 of this computer, and every word or picture listed in `private.json`.
 
 ## Fonts
 
 PowerPoint for Mac draws with the fonts inside the file, also on a computer without them. This was tried with
 a font under a name that no computer has. `글꼴/` holds the same files for a PowerPoint that ignores them.
-Windows was not checked: say so when you hand the file over.
+Windows was not checked: `deliver` prints that, and you say so when you hand the file over.
 
 ## In PowerPoint
 

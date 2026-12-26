@@ -81,7 +81,7 @@ export async function extract(dir) {
       if (!i.src) continue;
       i.alt ||= caption(i.src);
       if (i.type === "film") film(p, i);
-      if (i.type === "picture") i.file = fileURLToPath(i.src.split(/[?#]/u)[0]);
+      if (i.type === "picture" && !(i.file = local(i.src))) throw new DeckError(`${names[seen.indexOf(p)]}: picture ${i.src.slice(0, 80)} must be a file in assets/`);
     }
     const story = (name) => L.pages.find((p) => p.page === name) ?? {};
     const out = {

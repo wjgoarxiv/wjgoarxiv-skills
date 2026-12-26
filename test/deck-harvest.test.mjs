@@ -46,6 +46,16 @@ test('a PPTX with five pictures gives four, the cropped one whole and the double
   assert.ok(existsSync(join(dir, 'out/harvest-1.png')));
 });
 
+test('a part that is not named as a picture gets a harmless ending, and no row holds a path of this computer', { skip }, () => {
+  const { dir, code, err, rows } = harvest('odd-name.pptx', 'photos');
+  assert.equal(code, 0, err);
+  const files_ = readdirSync(join(dir, 'assets/harvest'));
+  assert.ok(files_.some((f) => f.endsWith('.bin')), files_.join());
+  assert.ok(!files_.some((f) => f.endsWith('.html')));
+  assert.ok(!JSON.stringify(rows).includes(tmp), 'a full path');
+  assert.ok(rows.some((r) => r.places.includes('photos/sub/b.png')), JSON.stringify(rows.map((r) => r.places)));
+});
+
 test('a PDF gives two pictures and two drawn figures, whole and with the right captions', { skip }, () => {
   const { rows } = harvest('paper.pdf');
   const by = Object.fromEntries(rows.map((r) => [r.figure, r]));

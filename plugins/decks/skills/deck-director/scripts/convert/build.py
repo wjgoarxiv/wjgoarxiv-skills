@@ -38,7 +38,7 @@ from PIL import Image, ImageChops, ImageCms, ImageMath
 from pptx import Presentation
 from pptx.util import Emu
 
-Image.MAX_IMAGE_PIXELS = 200_000_000
+Image.MAX_IMAGE_PIXELS = 100_000_000  # Pillow refuses twice this
 NS = " ".join(f'xmlns:{k}="http://schemas.openxmlformats.org/{v}"' for k, v in {
     "a": "drawingml/2006/main", "p": "presentationml/2006/main", "r": "officeDocument/2006/relationships"}.items())
 DECORATIVE = ('<a:extLst><a:ext uri="{C183D7F6-B498-43B3-948B-1728B52AA6E4}"><adec:decorative '
@@ -378,7 +378,10 @@ class Slide:
                 self.slide.shapes._spTree.append(group)
                 ids = [n]
             if card is None and i.get("type") != "film":
-                continue  # the background is there from the start
+                for e in es:  # the background is there from the start; verify.py knows it by this name
+                    about = e.find(f"*/{{{motion.P}}}cNvPr")
+                    about.set("name", f"배경 {about.get('id')}")
+                continue
             if self.film and i.get("at") is not None:
                 self.film["marks"].setdefault(i["at"], []).extend(ids)
                 continue

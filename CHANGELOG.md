@@ -15,6 +15,13 @@ published as releases so far (the latest is `app-v0.1.1145`, 2026-12-25).
     text, the bridge to the next page and a likely question with its answer.
   - `deck.mjs status --until TIME` says how many samples, review rounds and conversion checks fit before a deadline. The
     checks for facts and cut pictures stay in every plan.
+- **decks 0.3.5**. Fixes from a review of `deck-director`.
+  - The PowerPoint check no longer answers a dialog that may belong to another open presentation, and it fails when most
+    of the text cannot be found. A shape without an entrance is refused, and `deliver` says that Windows was not checked.
+  - `init` works in a folder that has its own `.gitignore` or `css/base.css` and keeps both. A picture linked from the web
+    is refused with a plain message.
+  - `harvest` writes no full path of the computer into `assets.json`, gives odd file names a harmless ending, and refuses
+    pictures of more than 200 megapixels.
 
 ## 2026-12-25 · A director for talks
 

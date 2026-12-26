@@ -35,6 +35,14 @@ for title, items in (("Pump room", [red, green]), ("Filter bench", [blue, red]),
             shape.crop_left = 0.3
 prs.save(os.path.join(root, "old-talk.pptx"))
 
+# The same deck with one picture part under a name that a browser would run
+with zipfile.ZipFile(os.path.join(root, "old-talk.pptx")) as a, zipfile.ZipFile(os.path.join(root, "odd-name.pptx"), "w") as b:
+    for name in a.namelist():
+        data = a.read(name)
+        if name.endswith((".rels", "[Content_Types].xml")):
+            data = data.replace(b"image1.png", b"image1.html").replace(b'Extension="png"', b'Extension="html" ContentType="image/png"/><Default Extension="png"')
+        b.writestr(name.replace("image1.png", "image1.html"), data)
+
 doc = pymupdf.open()
 page = doc.new_page()
 page.draw_rect(page.rect, color=None, fill=(1, 1, 0.97))  # a coloured ground, as some publishers print it

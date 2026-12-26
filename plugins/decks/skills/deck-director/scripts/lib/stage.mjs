@@ -23,10 +23,13 @@ export function init(dir, { profile = "academic" } = {}) {
   if (!PROFILES.includes(profile)) throw new DeckError(`there is no profile ${profile}; there are ${PROFILES.join(", ")}`);
   if (existsSync(path.join(dir, "slides"))) throw new DeckError(`${dir} already holds a deck; nothing was changed`);
   for (const d of ["slides", "css", "assets"]) mkdirSync(path.join(dir, d), { recursive: true });
-  writeFileSync(path.join(dir, ".gitignore"), "private.json\nout/\n.history/\n", { flag: "wx" });
-  copyFileSync(path.join(SKILL, "assets/stage/academic.css"), path.join(dir, "css/base.css"));
+  const ignore = path.join(dir, ".gitignore"), had = existsSync(ignore) ? readFileSync(ignore, "utf8") : "";
+  const missing = ["private.json", "out/", ".history/"].filter((line) => !had.split(/\r?\n/u).includes(line));
+  if (missing.length) writeFileSync(ignore, `${had}${had && !had.endsWith("\n") ? "\n" : ""}${missing.join("\n")}\n`);
+  const own = (from, name) => { if (!existsSync(path.join(dir, "css", name))) copyFileSync(from, path.join(dir, "css", name)); };
+  own(path.join(SKILL, "assets/stage/academic.css"), "base.css");
   const look = path.join(SKILL, "assets/stage", `${profile}.css`);
-  if (profile !== "academic" && existsSync(look)) copyFileSync(look, path.join(dir, "css/profile.css"));
+  if (profile !== "academic" && existsSync(look)) own(look, "profile.css");
   writeEmptyLedgers(dir, profile);
 }
 

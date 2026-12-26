@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { execFile, spawnSync } from 'node:child_process';
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
@@ -91,6 +92,7 @@ const FAULTS = [
   ['a path of this computer', 'ppt/slides/slide2.xml', 'name="그림', 'name="/Users/someone/그림', /holds a path/u],
   ['a transition', 'ppt/slides/slide4.xml', '</p:clrMapOvr>', '</p:clrMapOvr><p:transition/>', /has a transition/u],
   ['a doubled animation step', 'ppt/slides/slide4.xml', '<p:cTn id="6"', '<p:cTn id="5"', /animation step 5 is used 2 times/u],
+  ['a shape without an entrance', 'ppt/slides/slide4.xml', 'presetClass="entr"', 'presetClass="emph"', /has no entrance/u],
 ];
 for (const [what, part, old, next, said] of FAULTS) {
   test(`the check refuses ${what}`, { skip }, () => {
@@ -111,6 +113,21 @@ test('the check refuses a private word, also in the notes, and a private picture
   assert.match(verify(file, { words: ['따라가 봅니다'], pictures: [] }).stdout, /notesSlide\d+\.xml holds a private word/u);
   const sha = JSON.parse(py(READ, file))[0].pictures[0].sha;
   assert.match(verify(file, { words: [], pictures: [sha] }).stdout, /is a private picture/u);
+});
+
+test('a picture from the web is refused with a plain message', { skip }, () => {
+  const web = join(tmp, 'web');
+  make(web);
+  const server = createServer((_, res) => res.setHeader('content-type', 'image/png').end(readFileSync(join(web, 'assets/leaf-map.png'))));
+  return new Promise((done) => server.listen(0, '127.0.0.1', done)).then(() => {
+    const src = `http://127.0.0.1:${server.address().port}/a.png`;
+    writeFileSync(join(web, 'slides/03-loss.html'), `<section class="slide"><h2 data-role="title">웹 그림</h2><img src="${src}" alt="잎" style="position:absolute;left:60px;top:130px;width:400px"></section>`);
+    return new Promise((done) => execFile(process.execPath, [join(SCRIPTS, 'deck.mjs'), 'convert', web], (error, out, err) => done([error?.code, err])));
+  }).then(([code, err]) => {
+    assert.equal(code, 1);
+    assert.match(err, /03-loss: picture .* must be a file in assets\//u);
+    assert.doesNotMatch(err, /TypeError/u);
+  }).finally(() => server.close());
 });
 
 test('effects, turned text, lists and a deck font are carried over or named', { skip }, () => {

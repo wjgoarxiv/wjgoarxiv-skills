@@ -28,6 +28,7 @@ test('deliver puts one set of files down, moves an edited one aside and says wha
   assert.equal(first.code, 2);
   assert.match(first.text, /BLOCKED: PowerPoint for Mac was not found\nnot checked: /u);
   assert.match(first.text, /both files fit one mail/u);
+  assert.match(first.text, /not checked: PowerPoint for Windows/u);
   assert.deepEqual(readdirSync(join(dir, '전달')).map((f) => f.normalize('NFC')).sort(), ['글꼴', '발표.pdf', '발표.pptx']);
 
   appendFileSync(join(dir, '전달/발표.pptx'), 'an edit by hand');
@@ -44,4 +45,15 @@ test('deliver puts one set of files down, moves an edited one aside and says wha
   assert.equal(third.code, 0, third.text);
   assert.match(third.text, /opens without repair, 102 lines/u);
   assert.equal(readdirSync(join(dir, '전달/이전판')).length, 2);
+  assert.match(third.text, /not checked: PowerPoint for Windows/u);
+
+  // An export with the right pages and no text must not count as checked.
+  const python = spawnSync(process.execPath, [runtime, 'python'], { encoding: 'utf8' }).stdout.trim();
+  const blank = exporter('blank.sh', `"${python}" -c 'import pymupdf,sys
+d=pymupdf.open()
+for _ in range(12): d.new_page(width=960,height=540)
+d.save(sys.argv[1])' "$3"`);
+  const fourth = await deliver(dir, blank);
+  assert.equal(fourth.code, 1, fourth.text);
+  assert.match(fourth.text, /PowerPoint: FAIL, 102 of 102 lines of text were not found/u);
 });

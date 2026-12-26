@@ -22,6 +22,9 @@ published as releases so far (the latest is `app-v0.1.1152`, 2026-12-26).
     is refused with a plain message.
   - `harvest` writes no full path of the computer into `assets.json`, gives odd file names a harmless ending, and refuses
     pictures of more than 200 megapixels.
+- **decks 0.3.6**. A test deck of `deck-director` was opened in PowerPoint for Windows: no repair message, the right fonts
+  also when the computer does not have them, films that start by themselves and one key press a page. The guide says what
+  to avoid: without the font, a slide saved as a PNG gets another font, and a PDF does not.
 - **App bundle 0.1.1152** (released as `app-v0.1.1152` on 2026-12-26). Carries the figure and design changes of figures 0.1.10
   and design 0.3.7, without `deck-director`.
 

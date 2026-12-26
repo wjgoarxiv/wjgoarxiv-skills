@@ -173,8 +173,8 @@ Codex CLI, OpenCode, Grok Build, Muse Code, Antigravity CLI, Hermes Agent에는 
 
 - **다른 프로그램이 필요한 스킬이 있습니다.** 3D 렌더에는 Blender 5.1 이상과 ffmpeg가, `lit-xlsx`에는 LibreOffice가
   필요합니다. `deck-director`에는 Node.js와 Google Chrome 또는 Chromium이 필요합니다. 그 밖의 실행 환경은 스킬이 처음 필요할 때 내려받습니다.
-- **발표 파일에는 글꼴이 들어 있습니다.** Pretendard를 파일 안에 넣고, Mac용 PowerPoint에서 확인했습니다. Windows에서는 아직
-  확인하지 않았습니다. `decks` 0.3.1 이전에 만든 발표는 Pretendard가 없는 컴퓨터에서 글꼴이 바뀔 수 있으니 다시 만드세요. 다른 여섯
+- **발표 파일에는 글꼴이 들어 있습니다.** Pretendard를 파일 안에 넣고, Mac용과 Windows용 PowerPoint에서 확인했습니다. 글꼴이 없는
+  Windows 컴퓨터에서 슬라이드를 PNG로 저장하면 글꼴이 바뀌니 PDF로 저장하세요. `decks` 0.3.1 이전에 만든 발표는 Pretendard가 없는 컴퓨터에서 글꼴이 바뀔 수 있으니 다시 만드세요. 다른 여섯
   에이전트용 `lit-pptx`에는 이 수정이 아직 없습니다.
 - **번쩍이는 영상이 있습니다.** `lit-strobe-reel`은 점멸 효과를 만들고 점멸 안전 검사를 하지 않습니다. 빛에 민감한 사람이 볼
   수 있는 곳에는 쓰지 마세요. `lit-typographic-motion`은 만든 영상을 검사합니다.

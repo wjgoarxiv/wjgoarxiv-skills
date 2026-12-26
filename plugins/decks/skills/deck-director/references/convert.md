@@ -27,13 +27,17 @@ of this computer, and every word or picture listed in `private.json`.
 
 ## Fonts
 
-PowerPoint for Mac draws with the fonts inside the file, also on a computer without them. This was tried with
-a font under a name that no computer has. `글꼴/` holds the same files for a PowerPoint that ignores them.
-Windows was not checked: `deliver` prints that, and you say so when you hand the file over.
+PowerPoint for Mac and for Windows draw with the fonts inside the file, also on a computer without them. This was
+tried with a font under a name that no computer has. `글꼴/` holds the same files for a PowerPoint that ignores them.
+On Windows one test deck was opened by hand: no repair message, the films start by themselves and one key press leaves
+each page. A deck from a mail or a download (Protected View) was not tried. `deliver` opens the file on a Mac only, so it
+still prints that Windows was not checked for this deck, and you say so when you hand the file over.
 
 ## In PowerPoint
 
 - One key press leaves every page, also while a film plays.
 - `deliver` ends with 2 when PowerPoint is missing or busy. The files are there; tell the user what was not checked.
+- On a Windows computer without the font, a slide saved as a PNG gets another font and its highlights move. The slide
+  show, the editing view and a PDF are right, so make the PDF there and take pictures from it.
 - PowerPoint for Mac can draw thin light lines between shapes in its own PDF export. The slides do not have them,
   so hand over the PDF that `deliver` made.

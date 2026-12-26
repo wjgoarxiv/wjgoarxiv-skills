@@ -169,7 +169,7 @@ charts you want to edit in PowerPoint, goes to `lit-pptx`. `deck-director` works
    a browser, click what you want changed and write it down. Your remarks stay on this computer.
 6. It delivers the PowerPoint file, the PDF and the fonts. Text and boxes stay editable, the spoken text goes into the
    speaker notes, and with PowerPoint for Mac installed it opens the file there and measures where the text stands.
-   Windows has not been tried. On request it also prints a speaker's pack: each slide with its minutes, the spoken text,
+   A test deck also opened correctly in PowerPoint for Windows. On request it also prints a speaker's pack: each slide with its minutes, the spoken text,
    the bridge to the next page and a likely question with its answer. The check finds faults, not a dull page, so look at the pages yourself.
 
 It needs Node.js and Google Chrome or Chromium, and for the PowerPoint file the same office runtime as `lit-pptx`.

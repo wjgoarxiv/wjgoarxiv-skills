@@ -174,7 +174,7 @@ Codex CLI, OpenCode, Grok Build, Muse Code, Antigravity CLI and Hermes Agent eac
 - **Some skills need other programs.** 3D renders need Blender 5.1 or later and ffmpeg, and `lit-xlsx` needs
   LibreOffice. `deck-director` needs Node.js and Google Chrome or Chromium. Other runtimes are downloaded the first time a skill needs them.
 - **Fonts in a PowerPoint file.** Decks carry their Pretendard fonts inside the file, checked in PowerPoint for Mac and
-  not yet on Windows. Before `decks` 0.3.1 the fonts could be replaced on a computer without them, so make an older deck
+  for Windows. On a Windows computer without the font, save slides as a PDF: a slide saved as a PNG gets another font. Before `decks` 0.3.1 the fonts could be replaced on a computer without them, so make an older deck
   again. The `lit-pptx` editions for the other six agents do not have this fix yet.
 - **Some films flash.** `lit-strobe-reel` makes strobe effects and runs no flash check. Do not use it where viewers may
   be sensitive to flashing light; `lit-typographic-motion` checks its films.

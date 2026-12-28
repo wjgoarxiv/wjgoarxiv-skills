@@ -115,7 +115,7 @@ export async function preflight({ source, type, id, res, format, maps, o = {} })
   throw new Refusal(`get supports polyhaven and ambientcg; use the Smithsonian file links from search, or sketchfab.mjs`, 2);
 }
 
-/** Streams one file to `dest` through a .part file; verifies md5 and sniffs. Returns { sha256, bytes, md5ok }. */
+/** Streams one file to `dest` through a .part file; verifies the published md5 or sha256 and sniffs. Returns { sha256, bytes, md5ok }. */
 export async function download(file, dest, o = {}) {
   const part = `${dest}.part`;
   mkdirSync(dirname(dest), { recursive: true });
@@ -134,10 +134,12 @@ export async function download(file, dest, o = {}) {
     await new Promise((r, j) => out.end((e) => (e ? j(e) : r())));
     const digest = md5.digest('hex');
     if (file.md5 && digest !== file.md5) throw new Refusal(`md5 mismatch for ${file.rel}: got ${digest}, published ${file.md5}; deleted`, 5);
+    const sha256 = sha.digest('hex');
+    if (file.sha256 && sha256 !== file.sha256) throw new Refusal(`sha256 mismatch for ${file.rel}: got ${sha256}, published ${file.sha256}; deleted`, 5);
     const s = checkSniff(file.rel, head);
     if (!s.ok) throw new Refusal(`${s.line}; deleted`, 5);
     renameSync(part, dest);
-    return { sha256: sha.digest('hex'), bytes, md5ok: Boolean(file.md5), sniff: s.line };
+    return { sha256, bytes, md5ok: Boolean(file.md5), sniff: s.line };
   } catch (e) {
     out.destroy();
     rmSync(part, { force: true });

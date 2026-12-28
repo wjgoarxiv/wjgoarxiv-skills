@@ -17,7 +17,7 @@ export const ALLOWED = {
   'commons.wikimedia.org': /^\/w\/api\.php$/u,
   'upload.wikimedia.org': /^\/wikipedia\/commons\/thumb\//u,
   'thumb.wikimedia.org': /^\/wikipedia\/commons\/thumb\//u,
-  'huggingface.co': /^\/(api\/datasets\/allenai\/objaverse\b|datasets\/allenai\/objaverse\/resolve\/)/u,
+  'huggingface.co': /^\/(api\/datasets\/(allenai\/objaverse|nvidia\/simready-assets)\b|datasets\/(allenai\/objaverse|nvidia\/simready-assets)\/resolve\/)/u,
 };
 // File hosts whose links come only from an API response (signed or CDN links); any path, never searched directly.
 export const FILE_HOSTS = [/^sketchfab-prod-media\.s3\.amazonaws\.com$/u, /\.backblazeb2\.com$/u, /^3d-api\.si\.edu$/u, /^ids\.si\.edu$/u];

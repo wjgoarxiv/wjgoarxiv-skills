@@ -5,6 +5,14 @@ with the family and the version that carries the change. The Claude app bundle h
 are folded into one bullet, and the date is the day the change was committed. Only the Claude app bundle has been
 published as releases so far (the latest is `app-v0.1.1152`, 2026-12-26).
 
+## 2026-12-28 · NVIDIA props for 3D scenes
+
+- **3dscenes 0.1.4**. `3d-assets` now searches and fetches NVIDIA SimReady props: over 3,000 models at real size, CC-BY 4.0,
+  no login.
+  - The skill tells the agent to look there before it models a prop, without asking first. `credits.md` names NVIDIA.
+  - `simready.mjs` shows each model's size before the download, checks every file and stops at a size cap.
+  - `use_asset.py` imports USD files with their materials, as one named object that can be placed and measured.
+
 ## 2026-12-26 · Lectures and briefings
 
 - **decks 0.3.4**. `deck-director` now makes three kinds of talk and says which one it picked.

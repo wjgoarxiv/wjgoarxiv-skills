@@ -9,6 +9,7 @@ Every host 3d-assets contacts, what it is used for, and the licence of what come
 | dl.polyhaven.org | /file/... (links from /files) | Downloads, md5 published | CC0 | yes |
 | ambientcg.com | /api/v3/assets, /get?file= (links from the API) | Search and zip downloads, no checksum published | CC0 | yes |
 | huggingface.co | /api/datasets/allenai/objaverse, /datasets/allenai/objaverse/resolve/main/... | Objaverse index, metadata and GLBs | Per object (CC0, CC-BY, BY-SA, BY-NC, BY-NC-SA, ND) | yes |
+| huggingface.co | /api/datasets/nvidia/simready-assets, /datasets/nvidia/simready-assets/resolve/main/... | NVIDIA SimReady folder index, file lists with SHA-256, USD files and textures | CC-BY 4.0 | yes |
 | api.sketchfab.com | /v3/search, /v3/models | Search (public), download links (user's token) | Per model | yes, token required |
 | sketchfab-prod-media.s3.amazonaws.com | links from the download endpoint | Model files | Per model | yes, token required |
 | commons.wikimedia.org, upload.wikimedia.org, thumb.wikimedia.org | /w/api.php, /wikipedia/commons/thumb/ | Photos of real things, to look at only | CC0, CC BY, CC BY-SA, public domain; others are filtered out | search only |
@@ -25,6 +26,9 @@ Notes:
   any `.glb`, `.gltf`, `.obj` or `.zip` links it finds for the user to open; downloading them is not wired.
 - Objaverse objects are Sketchfab uploads redistributed on Hugging Face; the licence slug in each object's metadata
   decides whether it may be used in the brief's mode, and credits name the original author and model page.
+- NVIDIA SimReady needs no login or token. Each asset folder holds every texture twice (`Textures/` and `source_assets/`);
+  only the first copy is fetched, with the USD files. MDL shaders are skipped because Blender reads the UsdPreviewSurface
+  materials beside them.
 - Fab and Quixel Megascans forbid automated access: never scripted.
 - CC0 kits that are good to point users to for manual download: Kenney (kenney.nl), Quaternius (quaternius.com),
   KayKit (kaylousberg.com). The skill does not download them.

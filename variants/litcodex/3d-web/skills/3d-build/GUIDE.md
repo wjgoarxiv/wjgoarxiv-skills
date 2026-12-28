@@ -89,7 +89,8 @@ it, so map each part with its own coordinates turned to that axis.
 ## Props that read as real
 
 A prop made of a few primitives (a box book, a cone lamp shade, a cylinder mug) reads as a placeholder next to a
-scanned chair. Search the libraries first (3d-assets: Poly Haven and Objaverse hold books, lamps, mugs, plants).
+scanned chair. Search the libraries first (3d-assets: NVIDIA SimReady holds tools, crates,
+appliances, food and vehicle parts; Poly Haven and Objaverse hold books, lamps, mugs, plants).
 Model a prop only when no library model fits, and then with the parts that make it real: `references/cards/props.md`
 lists them for common props. `material_audit.py` flags hero objects with sharp edges and no bevel; fix every such
 warning on a visible prop before the render.

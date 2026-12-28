@@ -41,8 +41,8 @@ lacks. Editions for Codex, OpenCode, Grok, Hermes, Antigravity and Muse are desc
 ## Data and network
 
 Only 3d-assets reaches the network, and only documented APIs, with a User-Agent naming this plugin: api.polyhaven.com
-and dl.polyhaven.org, ambientcg.com (API and its download links), huggingface.co (the allenai/objaverse dataset),
-api.sketchfab.com (downloads only with your own `SKETCHFAB_TOKEN`), api.si.edu (search, with your `SI_API_KEY` or
+and dl.polyhaven.org, ambientcg.com (API and its download links), huggingface.co (the allenai/objaverse and
+nvidia/simready-assets datasets), api.sketchfab.com (downloads only with your own `SKETCHFAB_TOKEN`), api.si.edu (search, with your `SI_API_KEY` or
 the public demo key) and Wikimedia Commons (freely licensed photos of real things, to look at only).
 `skills/3d-assets/references/sources.md` lists every path. Caches live in
 `${XDG_CACHE_HOME:-~/.cache}/3dscenes/` (`cache.mjs clean` keeps them under a size cap). Tokens and keys are read from

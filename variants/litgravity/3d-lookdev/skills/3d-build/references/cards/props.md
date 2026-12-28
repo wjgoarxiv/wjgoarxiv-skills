@@ -1,6 +1,6 @@
 # Card: props that read as real
 
-Use only when no library model fits (3d-assets searches Poly Haven and Objaverse first). Each prop below lists the
+Use only when no library model fits (3d-assets searches NVIDIA SimReady, Poly Haven and Objaverse first). Each prop below lists the
 parts that separate it from a placeholder. Sizes are typical; take the brief's when it gives them.
 
 | Prop | Parts that make it real |

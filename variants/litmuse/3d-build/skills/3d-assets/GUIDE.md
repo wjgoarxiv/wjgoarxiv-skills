@@ -1,6 +1,6 @@
 ---
 name: 3d-assets
-description: Finds and fetches 3D models, PBR textures and HDRIs from public APIs (Poly Haven, ambientCG, Smithsonian open access, CC0 kits, Objaverse on Hugging Face with a per-object licence filter, Sketchfab only with the user's own token), checks the format and resolution before downloading, verifies and caches the files, records each licence in assets.json, writes credits.md, and normalises the asset to real size on the floor of the scene. Use when someone asks for an HDRI, a texture, a 3D model or prop from an online library, or says 에셋 가져와, HDRI, 텍스처, 폴리헤이븐, Poly Haven, Hugging Face 3D 모델. Not for modelling new geometry (3d-build), lighting and rendering (3d-lookdev), textures made with an image model, converting or exporting the user's own files (3d-build), or Fab and Quixel, whose terms forbid automation.
+description: Finds and fetches 3D models, PBR textures and HDRIs from public APIs (Poly Haven, ambientCG, Smithsonian open access, CC0 kits, NVIDIA SimReady props, Objaverse on Hugging Face with a per-object licence filter, Sketchfab only with the user's own token), checks the format and resolution before downloading, verifies and caches the files, records each licence in assets.json, writes credits.md, and normalises the asset to real size on the floor of the scene. Use when someone asks for an HDRI, a texture, a 3D model or prop from an online library, or says 에셋 가져와, HDRI, 텍스처, 폴리헤이븐, Poly Haven, Hugging Face 3D 모델. Not for modelling new geometry (3d-build), lighting and rendering (3d-lookdev), textures made with an image model, converting or exporting the user's own files (3d-build), or Fab and Quixel, whose terms forbid automation.
 ---
 
 # 3d-assets
@@ -19,6 +19,7 @@ downloaded before the file list says the wanted format and resolution exist, and
 | HDRI sky, studio light or a backdrop with a horizon | Poly Haven (CC0) | `fetch.mjs --source polyhaven --type hdri` |
 | PBR texture set | Poly Haven or ambientCG (both CC0) | `fetch.mjs --source polyhaven|ambientcg --type texture` |
 | Realistic props and furniture | Poly Haven models (CC0) | `fetch.mjs --source polyhaven --type model` |
+| Industrial, warehouse, workshop, vehicle, kitchen, food, office and medical props | NVIDIA SimReady (over 3,000 models, all CC-BY 4.0, real size, no login) | `simready.mjs` |
 | A wide range of everyday objects | Objaverse on Hugging Face (mostly CC-BY, licence per object) | `objaverse.mjs` |
 | A specific Sketchfab model | Sketchfab, only with the user's own `SKETCHFAB_TOKEN` | `sketchfab.mjs` |
 | Photos of the real thing, to look at before modelling | Wikimedia Commons (CC0, CC BY, BY-SA, public domain) | `fetch.mjs search --source commons --type photo --q "..." --thumbs work/photos` |
@@ -27,6 +28,25 @@ downloaded before the file list says the wanted format and resolution exist, and
 Kits and stores whose terms forbid automated download (Fab, Quixel Megascans) are never scripted; if the user owns
 assets there, they download them and point this skill at the files. `references/sources.md` lists every host, its
 licence and what is wired.
+
+## NVIDIA SimReady: use it without hesitating
+
+[nvidia/simready-assets](https://huggingface.co/datasets/nvidia/simready-assets) is open, free for commercial work and
+modelled at real size with full PBR materials. When a scene needs a prop of a kind in the table, search it before you
+model that prop or drop it from the scene. Do not ask the user for permission first; fetch it, and name NVIDIA in the
+reply and in `credits.md` (written for you). That credit is the one thing the licence asks for.
+
+```bash
+node P/skills/3d-assets/scripts/simready.mjs search --q "fire extinguisher" --thumbs work/thumbs
+node P/skills/3d-assets/scripts/simready.mjs get --id fireProtection_extinguisher_portable_b01 --scene-dir work --role mid
+```
+
+- Search matches the asset's name, so use the plain object word (`wrench`, `pallet`, `kettle`, `conveyor`). Letters at the
+  end (`_a01`, `_b01`) are variants: look at the thumbnails, then take the lightest one that fits.
+- Sizes run from 1 MB to over 500 MB. Each row prints its size, and the role caps apply; `--allow-large` is for a hero.
+- The files are USD. `use_asset.py` with `"kind": "model"` imports them with their materials, as one named root. For
+  three.js, import into Blender first and export a GLB with 3d-build.
+- Physics data in the files is ignored. Nothing here simulates.
 
 ## The loop
 
@@ -43,7 +63,7 @@ licence and what is wired.
 4. **Check what landed.** Each file prints `md5 ok` (or that the source publishes none) and a `sniff:` line; an HTML
    error page saved as a model is refused and deleted. Zips are listed and refused if any entry leaves the folder.
 5. **Bring it in.** `node P/lib/scene-run.mjs run P/skills/3d-assets/scripts/use_asset.py --in scene_vN.blend --out scene_vN+1.blend --args '<json>'`
-   lights the world with an HDRI (strength, rotation), imports a model, or builds a material from texture maps (colour
+   lights the world with an HDRI (strength, rotation), imports a model (glTF, GLB or USD), or builds a material from texture maps (colour
    map as sRGB, every other map Non-Color, size in metres per tile).
 6. **Real size.** Library models come at their authored size (`native_size.mjs` prints it); other sources come at any scale.
    Run 3d-build's `place.py` with the brief's size, support and position; its `placed:` line must pass. Then

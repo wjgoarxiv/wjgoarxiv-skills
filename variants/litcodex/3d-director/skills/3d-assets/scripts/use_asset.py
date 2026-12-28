@@ -2,6 +2,7 @@
 --out scene_vN+1.blend --args '<json>':
     {"kind": "hdri", "file": "/abs/sky_1k.hdr", "strength": 1.0, "rotation_deg": 120}
     {"kind": "model", "file": "/abs/chair.gltf", "name": "chair"}        then place it with 3d-build place.py
+                                                                         (glTF, GLB or USD: .usd .usda .usdc .usdz)
     {"kind": "texture", "target": "floor", "maps": {"Base Color": "/abs/a_diff.jpg", "Roughness": "/abs/a_rough.jpg",
      "Normal": "/abs/a_nor_gl.jpg"}, "scale_m": 2.0,
      "relief": {"map": "/abs/a_disp.png", "height_m": 0.04}, "variation": 0.2}
@@ -167,7 +168,15 @@ if kind == "hdri":
     ctx.check("asset", "pass", f"asset: world lit by {os.path.basename(a['file'])} at strength {bg.inputs['Strength'].default_value}, rotated {a.get('rotation_deg', 0)} deg")  # noqa: F821
 elif kind == "model":
     before = set(bpy.data.objects)
-    bpy.ops.import_scene.gltf(filepath=a["file"])
+    usd = a["file"].lower().endswith((".usd", ".usda", ".usdc", ".usdz"))
+    if usd:
+        # Real meshes instead of collection instances, so place.py and the size checks see them.
+        bpy.ops.wm.usd_import(filepath=a["file"], support_scene_instancing=False)
+        bare = [o for o in bpy.data.objects if o not in before and o.type == "EMPTY" and all(c.type == "EMPTY" for c in o.children_recursive)]
+        for o in bare:   # physics, grasp and material scopes come in as empties that hold nothing
+            bpy.data.objects.remove(o)
+    else:
+        bpy.ops.import_scene.gltf(filepath=a["file"])
     new = [o for o in bpy.data.objects if o not in before]
     roots = [o for o in new if o.parent is None or o.parent not in new]
     if a.get("name") and len(roots) == 1:

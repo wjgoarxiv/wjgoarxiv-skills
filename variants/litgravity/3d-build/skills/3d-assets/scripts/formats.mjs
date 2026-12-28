@@ -14,6 +14,7 @@ export function sniff(buf) {
   if (s.startsWith('Kaydara FBX Binary')) return 'fbx';
   if (s.startsWith('RIFF') && s.slice(8, 12) === 'WEBP') return 'webp';
   if (s.startsWith('PXR-USDC')) return 'usdc';
+  if (s.startsWith('#usda ')) return 'usda';
   const t = buf.subarray(0, 512).toString('utf8').trimStart().toLowerCase();
   if (t.startsWith('<!doctype html') || t.startsWith('<html') || t.startsWith('<?xml') || t.startsWith('<')) return 'html';
   if (t.startsWith('{') && t.includes('"asset"')) return 'gltf';
@@ -23,7 +24,7 @@ export function sniff(buf) {
 }
 
 const EXPECT = { glb: ['glb'], gltf: ['gltf'], zip: ['zip'], png: ['png'], jpg: ['jpg'], jpeg: ['jpg'], exr: ['exr'], hdr: ['hdr'],
-  blend: ['blend'], fbx: ['fbx'], obj: ['obj'], webp: ['webp'], usdc: ['usdc'], usdz: ['zip'], bin: ['unknown', 'json', 'obj'] };
+  blend: ['blend'], fbx: ['fbx'], obj: ['obj'], webp: ['webp'], usdc: ['usdc'], usda: ['usda'], usd: ['usdc', 'usda'], usdz: ['zip'], bin: ['unknown', 'json', 'obj'] };
 
 /** { ok, line } for a file named `name` whose bytes are `buf`. */
 export function checkSniff(name, buf) {

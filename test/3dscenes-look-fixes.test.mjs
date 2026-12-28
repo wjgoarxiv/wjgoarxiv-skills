@@ -133,3 +133,42 @@ ctx.check("verify", "pass", "texture U runs along each part's long side")  # noq
     args: { kind: 'texture', targets: ['top', 'leg'], maps, scale_m: 1.0 } });
   assert.doesNotMatch(checks(same).asset.evidence, /grain along/u, 'without "grain" the texture keeps its default orientation');
 });
+
+test('use_asset: a USD model comes in as real meshes under one named root, without the empty physics scopes', real, async () => {
+  const d = tmp();
+  writeFileSync(join(d, 'mug.usda'), `#usda 1.0
+(
+    defaultPrim = "Root"
+    metersPerUnit = 1
+    upAxis = "Z"
+)
+def Xform "Root" {
+    def Scope "PhysicsMaterials"
+    {
+        def Xform "steel"
+        {
+        }
+    }
+    def Xform "Geometry" {
+        def Xform "body" (
+            instanceable = true
+            prepend references = </Proto>
+        )
+        {
+        }
+    }
+}
+class Xform "Proto" {
+    def Mesh "shell" {
+        int[] faceVertexCounts = [4, 4]
+        int[] faceVertexIndices = [0, 1, 2, 3, 4, 5, 6, 7]
+        point3f[] points = [(0, 0, 0), (0.1, 0, 0), (0.1, 0.1, 0), (0, 0.1, 0), (0, 0, 0.2), (0.1, 0, 0.2), (0.1, 0.1, 0.2), (0, 0.1, 0.2)]
+    }
+}
+`);
+  const ok = await run({ job: join(assets, 'use_asset.py'), in: 'none', out: join(d, 'v1.blend'), args: { kind: 'model', file: join(d, 'mug.usda'), name: 'mug' } });
+  assert.match(checks(ok).asset.evidence, /from mug\.usda, roots mug$/u);
+  const placed = await run({ job: join(root, 'plugins/3dscenes/skills/3d-build/scripts/place.py'), in: join(d, 'v1.blend'), out: join(d, 'v2.blend'),
+    args: { items: [{ name: 'mug', size_m: { z: 0.2 }, at: [5, 5] }] } });
+  assert.ok(placed.receipt.checks.every((c) => c.status === 'pass'), JSON.stringify(placed.receipt.checks));
+});

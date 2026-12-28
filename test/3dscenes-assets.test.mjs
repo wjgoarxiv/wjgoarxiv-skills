@@ -207,3 +207,43 @@ test('thumbs: a preview is saved under its id, and an id that would leave the fo
   assert.equal(existsSync(join(dir, '..', '..', 'evil.png')), false);
   assert.match(lines[0], /^refused: thumb id/);
 });
+
+test('simready: search ranks whole words first and shows the size; get takes the render files only, checks sha256 and credits NVIDIA', async () => {
+  const sr = await import('../plugins/3dscenes/skills/3d-assets/scripts/simready.mjs');
+  assert.match(refuseReason('https://huggingface.co/datasets/nvidia/other/resolve/main/x.usd'), /not a documented API path/u);
+  const id = 'kitchenware_pan_a01'; const dir = `${id}/simready_usd`;
+  const usd = Buffer.from('#usda 1.0\n'); const crate = Buffer.from('PXR-USDC\0\0'); const png = Buffer.from('\x89PNG\r\n', 'latin1');
+  const sha = (b) => createHash('sha256').update(b).digest('hex');
+  const body = { [`sm_${id}_01.usd`]: crate, 'payloads/base.usda': usd, 'Textures/pan_alb.png': png };
+  const file = (path, b, oid) => ({ type: 'file', path, size: b.length, ...(oid ? { lfs: { oid } } : {}) });
+  let badSha = false;
+  const tree = () => [...Object.entries(body).map(([rel, b]) => file(`${dir}/${rel}`, b, badSha && rel.endsWith('.png') ? 'f'.repeat(64) : sha(b))),
+    file(`${dir}/source_assets/pan_alb.png`, png), file(`${dir}/materials/OmniPBR.mdl`, png), file(`${dir}/.thumbs/256x256/sm_${id}_01.usd.png`, png), file(`${id}/.metadata/LICENSE.txt`, usd)];
+  const got = [];
+  const fetchImpl = async (url) => {
+    const u = new URL(url); got.push(u.pathname);
+    if (u.pathname.endsWith('/tree/main')) {
+      const page2 = u.searchParams.get('cursor');
+      return new Response(JSON.stringify((page2 ? ['modular_panel_a01', '.cache'] : ['food_produce_apple_a01', id]).map((path) => ({ type: 'directory', path }))),
+        { status: 200, headers: page2 ? {} : { link: '<https://huggingface.co/api/datasets/nvidia/simready-assets/tree/main?limit=1000&cursor=abc>; rel="next"' } });
+    }
+    if (u.pathname.includes('/tree/main/')) return new Response(JSON.stringify(tree()), { status: 200 });
+    const rel = u.pathname.split(`${dir}/`)[1];
+    return body[rel] ? new Response(body[rel], { status: 200 }) : new Response('no', { status: 404 });
+  };
+  const o = { fetchImpl, root: tmp(), log: () => {} };
+  const rows = await sr.search({ q: 'pan', o });
+  assert.deepEqual(rows.map((r) => r.id), [id, 'modular_panel_a01'], 'both pages read, the whole word before the part of a word');
+  assert.equal(rows[0].bytes, usd.length + crate.length + png.length);
+  assert.match(rows[0].thumb, /\.thumbs\/256x256\/sm_kitchenware_pan_a01_01\.usd\.png$/u);
+  const d = tmp();
+  const r = await sr.get({ id, sceneDir: d, mode: 'commercial', o, log: () => {} });
+  assert.equal(r.code, 0);
+  assert.equal(r.file, join(d, 'assets', 'simready', id, `sm_${id}_01.usd`));
+  assert.ok(existsSync(join(d, 'assets', 'simready', id, 'Textures', 'pan_alb.png')), 'textures keep their place beside the USD files');
+  assert.ok(!got.some((p) => /source_assets|\.mdl|LICENSE/u.test(p)), 'the doubled source files are never fetched');
+  assert.match(readFileSync(join(d, 'credits.md'), 'utf8'), /## Attribution required\n\n- kitchenware_pan_a01 by NVIDIA/u);
+  badSha = true;
+  await assert.rejects(sr.get({ id, sceneDir: tmp(), o: { ...o, root: tmp() }, log: () => {} }), /sha256 mismatch for Textures\/pan_alb\.png/u);
+  await assert.rejects(sr.get({ id: '../x', sceneDir: d, o, log: () => {} }), /not a plain id/u);
+});

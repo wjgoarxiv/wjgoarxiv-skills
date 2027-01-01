@@ -3,7 +3,9 @@ first; after the first edit nobody can tell a regression from an intended change
 
 ## Baseline capture
 
-Capture before touching a file. No baseline means no parity list and no regression guard.
+Capture before touching a file. No baseline means no parity list and no regression guard. The probe run with `--scope overhaul --out
+<evidence>/before` is the baseline: seven pictures a page, the findings, and the list of links, buttons, fields and texts that the later
+`--baseline` run compares (KEEP-001, KEEP-002). States it cannot reach by itself (loading, error, a dialog) you capture by hand.
 
 - Pin the pre-change revision; its `source_hash` is the baseline identity.
 - Capture every affected route at `compact` and `expanded`.
@@ -25,7 +27,8 @@ Rank by what a user cannot do. Aesthetic debt alone does not justify opening a s
 
 ## Decision per surface
 
-Record exactly one of four decisions per inventory surface, with one line of reasoning.
+Agree the new look once before the first visual change: the project's brand, a kit style the person picked, or one sample page they said yes
+to. Then record exactly one of four decisions per inventory surface, with one line of reasoning.
 
 - Preserve: it works, so it stays out of the diff.
 - Change: same structure and behavior, new visual treatment.
@@ -55,6 +58,7 @@ These hold at every stage boundary. Check the captured baseline, not memory.
 - Data meaning, units, precision, sort order, and permissions are unchanged.
 - Keyboard reach, focus order, and accessible names are equal or better.
 - Every baseline state still exists and is still reachable.
+- The `--baseline` run reports no KEEP-001 or KEEP-002 that the person did not agree to.
 
 A surviving break is a defect until an owner accepts it in `accepted_exceptions` with an expiry.
 

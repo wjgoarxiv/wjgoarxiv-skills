@@ -4,6 +4,9 @@
 //
 //   node interface-probe.mjs <page.html | directory | http(s) URL> [--out <dir>] [--static]
 //                            [--viewports 320,390,...] [--json]
+//                            [--scope fix|improve|overhaul|new] [--baseline <earlier findings.json>]
+//
+// With --baseline, what that run already found does not count towards exit 1; new and changed findings do.
 //
 // Exit 0: all seven matrix rows ran and no measured or derived HIGH finding remains. Exit 1: at
 // least one such HIGH finding (this wins over an incomplete matrix). Exit 2: BLOCKED, printed as
@@ -23,13 +26,14 @@ import { measureLock } from "./interface-probe-lock.mjs";
 import { measureInterface, readHover } from "./interface-probe-page.mjs";
 import { BLOCKED_REASON, EXIT, LIMITS, MATRIX, RULES, SEVERITY_ORDER } from "./interface-probe-rules.mjs";
 import { listSourceFiles, staticProbe } from "./interface-probe-static.mjs";
+import { KEEP_RULES, SCOPES, applyBaseline, loadBaseline, readInventory } from "./interface-probe-baseline.mjs";
 import { FINAL_RULE, LIVE_RULE, decideFinalControls, decideLiveControls, liveSourceFiles, readLiveControls, scanFinal, staticLiveControls, walkFiles, withControlsOff } from "./interface-probe-live.mjs";
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const COMMAND_TIMEOUT_MS = 30_000;
 
 export function parseArgs(argv) {
-  const options = { target: null, out: null, static: false, json: false, viewports: null, lock: null, noLiveControls: false, final: false };
+  const options = { target: null, out: null, static: false, json: false, viewports: null, lock: null, noLiveControls: false, final: false, scope: "new", baseline: null };
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === "--out") options.out = argv[++index];
@@ -38,11 +42,14 @@ export function parseArgs(argv) {
     else if (arg === "--lock") options.lock = argv[++index];
     else if (arg === "--no-live-controls") options.noLiveControls = true;
     else if (arg === "--final") options.final = true;
+    else if (arg === "--scope") options.scope = argv[++index];
+    else if (arg === "--baseline") options.baseline = argv[++index] ?? "";
     else if (arg === "--viewports") options.viewports = argv[++index]?.split(",").map((value) => value.trim()).filter(Boolean);
     else if (!arg.startsWith("--") && options.target === null) options.target = arg;
     else throw new Error(`unknown argument ${arg}`);
   }
-  if (!options.target) throw new Error("usage: interface-probe.mjs <page.html | directory | URL> [--out <dir>] [--static] [--viewports ids] [--lock design.lock.json] [--no-live-controls] [--final] [--json]");
+  if (!options.target) throw new Error("usage: interface-probe.mjs <page.html | directory | URL> [--out <dir>] [--static] [--viewports ids] [--lock design.lock.json] [--no-live-controls] [--final] [--scope fix|improve|overhaul|new] [--baseline findings.json] [--json]");
+  if (!SCOPES.includes(options.scope)) throw new Error(`--scope must be one of ${SCOPES.join(", ")}`);
   return options;
 }
 
@@ -89,16 +96,30 @@ function browser(command, session, args, input) {
   };
 }
 
+// At most three bytes a character on the way out.
+const ANSWER_PART = 16_000;
+
 function evaluate(command, session, fn, argument) {
-  const script = `(() => { const run = ${fn.toString()}; return JSON.stringify(run(${JSON.stringify(argument)})); })()`;
+  const measure = `(() => { const run = ${fn.toString()}; window.__probeAnswer = JSON.stringify(run(${JSON.stringify(argument)})).replace(/[\\ud800-\\udfff]/g, (unit) => "\\\\u" + unit.charCodeAt(0).toString(16)); return String(window.__probeAnswer.length); })()`;
   // Base64-encoded, the measurement script is about 170 KB: past the Windows command line (32,767
   // characters) and Linux's 128 KiB cap on a single argument. stdin has neither limit.
-  const run = browser(command, session, ["eval", "--json", "--stdin"], script);
-  if (!run.ok) return { error: run.error ?? (run.stderr.trim() || run.stdout.trim()).slice(-300) };
-  try {
+  const ask = (script) => {
+    const run = browser(command, session, ["eval", "--json", "--stdin"], script);
+    if (!run.ok) throw new Error(run.error ?? (run.stderr.trim() || run.stdout.trim()).slice(-300));
     const envelope = JSON.parse(run.stdout);
-    if (!envelope.success) return { error: envelope.error ?? "evaluation failed" };
-    return { value: JSON.parse(envelope.data.result) };
+    if (!envelope.success) throw new Error(envelope.error ?? "evaluation failed");
+    return envelope.data.result;
+  };
+  try {
+    // The driver may print 64 KB at a time, so a long answer waits in the page and is read in parts.
+    const length = Number(ask(measure));
+    let answer = "";
+    while (answer.length < length) {
+      const part = ask(`window.__probeAnswer.slice(${answer.length}, ${answer.length + ANSWER_PART})`);
+      if (!part) throw new Error("the page changed while it was read");
+      answer += part;
+    }
+    return { value: JSON.parse(answer) };
   } catch (error) {
     return { error: `unreadable probe output: ${error.message}` };
   }
@@ -155,6 +176,7 @@ function probeViewport(command, url, viewport, outDir, lock) {
       }
     }
     const live = viewport.id === "1440" ? evaluate(command, session, readLiveControls) : null;
+    const inventory = viewport.id === "1440" ? evaluate(command, session, readInventory) : null;
     const path = join(outDir, "screenshots", `${viewport.id}.png`);
     const shot = browser(command, session, ["screenshot", path]);
     const findings = measured.value.findings.map((finding) => ({ ...finding, viewport: viewport.id }));
@@ -173,6 +195,7 @@ function probeViewport(command, url, viewport, outDir, lock) {
       viewport: viewport.id,
       screenshot: shot.ok && existsSync(path) ? { viewport: viewport.id, path, bytes: statSync(path).size } : null,
       live: live?.value ?? null,
+      inventory: inventory?.value ?? null,
       findings,
       notVerified,
     };
@@ -191,32 +214,47 @@ export const LOOK_RUBRIC = Object.freeze([
   ["LOOK-6", "Specific content: names, numbers and copy belong to this brief; no filler and no leftover slot."],
 ]);
 
+// Without a design lock the page has its own look, so the questions about the moment and the kit ask about that look.
+const OWN_LOOK = new Map([
+  ["LOOK-1", "One focal point: what this screen is for is where the eye lands first at 1440 and at 390; nothing else competes with it."],
+  ["LOOK-4", "Same family: every changed part uses the project's own components, colours and spacing; nothing looks pasted in from another product."],
+]);
+
 const severityRank = (severity) => SEVERITY_ORDER.indexOf(severity);
-const blockingHigh = (findings) => findings.filter((finding) => finding.severity === "HIGH" && finding.tier !== "not_verified");
+const blockingHigh = (findings) => findings.filter((finding) => finding.severity === "HIGH" && finding.tier !== "not_verified" && !finding.known);
 
 // MD-007 review table: Severity | Rule | Where | Measured | Fix, one row per rule and place.
 export function renderTable(report) {
   const rows = new Map();
   for (const finding of report.findings) {
-    const key = `${finding.rule}|${finding.selector}|${finding.severity}`;
+    const key = `${finding.known ? "known" : "new"}|${finding.rule}|${finding.selector}|${finding.severity}`;
     const row = rows.get(key) ?? { ...finding, viewports: [] };
     row.viewports.push(finding.viewport);
     rows.set(key, row);
   }
   const sorted = [...rows.values()].sort((a, b) => severityRank(a.severity) - severityRank(b.severity) || a.rule.localeCompare(b.rule));
   const cell = (value) => String(value ?? "").replaceAll("|", "\\|").replace(/\s+/gu, " ");
-  const lines = [
-    `Interface probe — ${report.manifest.url ?? "no page reached"}`,
-    "",
-    "| Severity | Rule | Where | Measured | Fix |",
-    "| --- | --- | --- | --- | --- |",
-    ...sorted.map((row) => {
-      const where = row.viewport === "static" ? row.selector : `${row.selector ?? "page"} @ ${row.viewports.join(", ")}`;
-      const measured = `${row.value ?? ""}${row.threshold ? ` (want ${row.threshold})` : ""} [${row.tier}]${row.note ? ` ${row.note}` : ""}`;
-      return `| ${row.severity} | ${row.rule} | ${cell(where)} | ${cell(measured)} | ${cell((RULES[row.rule] ?? [LIVE_RULE, FINAL_RULE].find((rule) => rule.id === row.rule))?.fix)} |`;
-    }),
-  ];
-  if (sorted.length === 0) lines.push("| — | — | — | no findings | — |");
+  const tableRow = (row) => {
+    const where = row.viewport === "static" ? row.selector : `${row.selector ?? "page"} @ ${row.viewports.join(", ")}`;
+    const measured = `${row.value ?? ""}${row.threshold ? ` (want ${row.threshold})` : ""} [${row.tier}]${row.note ? ` ${row.note}` : ""}`;
+    return `| ${row.severity} | ${row.rule} | ${cell(where)} | ${cell(measured)} | ${cell((RULES[row.rule] ?? KEEP_RULES[row.rule] ?? [LIVE_RULE, FINAL_RULE].find((rule) => rule.id === row.rule))?.fix)} |`;
+  };
+  const head = ["| Severity | Rule | Where | Measured | Fix |", "| --- | --- | --- | --- | --- |"];
+  const fresh = sorted.filter((row) => !row.known);
+  const known = sorted.filter((row) => row.known);
+  // The first places of each rule, then one line that counts the others.
+  const tableRows = (list) => {
+    const seen = new Map();
+    const shown = list.filter((row) => { const at = (seen.get(row.rule) ?? 0) + 1; seen.set(row.rule, at); return at <= LIMITS.tableRowsPerRule; });
+    return shown.flatMap((row, index) => {
+      const more = seen.get(row.rule) - LIMITS.tableRowsPerRule;
+      const last = !shown.slice(index + 1).some((other) => other.rule === row.rule);
+      return last && more > 0 ? [tableRow(row), `| ${row.severity} | ${row.rule} | ${more} more place(s), listed in findings.json | | |`] : [tableRow(row)];
+    });
+  };
+  const lines = [`Interface probe — ${report.manifest.url ?? "no page reached"}`, "", ...head, ...tableRows(fresh)];
+  if (fresh.length === 0) lines.push(`| — | — | — | no ${known.length ? "new " : ""}findings | — |`);
+  if (known.length) lines.push("", "Already there before this edit (reported, not blocking; fix one only when it is part of the request):", "", ...head, ...tableRows(known));
   const grouped = (entries) => {
     const map = new Map();
     for (const entry of entries) {
@@ -232,8 +270,9 @@ export function renderTable(report) {
   const shots = (report.manifest.screenshots ?? []).filter(({ viewport }) => ["1440", "390", "320"].includes(viewport));
   if (shots.length) {
     lines.push("", "Look before calling it done (open these screenshots; fix the two worst answers, re-run the probe, two look rounds at most):");
-    for (const shot of shots) lines.push(`- ${shot.viewport}: ${shot.path}`);
-    lines.push(...LOOK_RUBRIC.map(([id, text]) => `${id} ${text}`));
+    const before = new Map((report.manifest.baseline?.screenshots ?? []).map(({ viewport, path }) => [viewport, path]));
+    for (const shot of shots) lines.push(`- ${shot.viewport}: ${before.has(shot.viewport) ? `before ${before.get(shot.viewport)}, after ` : ""}${shot.path}`);
+    lines.push(...LOOK_RUBRIC.map(([id, text]) => `${id} ${(report.manifest.design_lock ? null : OWN_LOOK.get(id)) ?? text}`));
   }
   const high = blockingHigh(report.findings).length;
   lines.push("", `Verdict: ${report.manifest.blocked_reason ? `BLOCKED: ${report.manifest.blocked_reason}` : high ? `Block (${high} HIGH)` : "Approve (0 HIGH)"}`);
@@ -254,6 +293,8 @@ export async function runProbe(options) {
   const started = Date.now();
   const target = resolveTarget(options.target);
   const outDir = resolve(options.out ?? mkdtempSync(join(tmpdir(), "litclaude-interface-probe-")));
+  const earlier = options.baseline == null ? null : loadBaseline(options.baseline, outDir);
+  if (earlier?.error) throw new Error(`baseline unusable: ${earlier.error}`);
   mkdirSync(join(outDir, "screenshots"), { recursive: true });
   const matrix = options.viewports ? MATRIX.filter((viewport) => options.viewports.includes(viewport.id)) : MATRIX;
   const manifest = {
@@ -268,8 +309,11 @@ export async function runProbe(options) {
     design_lock: null,
     live_controls: null,
     mode: options.final ? "final" : "work",
+    scope: options.scope ?? "new",
+    baseline: null,
   };
   let liveRead = null;
+  let inventory = null;
   const findings = [];
   const lockState = findLock(target, options.lock);
   if (lockState.lock) manifest.design_lock = { path: lockState.path, style: lockState.lock.style, family: lockState.lock.family ?? null };
@@ -309,6 +353,7 @@ export async function runProbe(options) {
         manifest.not_verified.push(...result.notVerified);
         if (result.screenshot) manifest.screenshots.push(result.screenshot);
         if (result.live) liveRead = result.live;
+        if (result.inventory) inventory = result.inventory;
       }
     } finally {
       server?.stop();
@@ -342,13 +387,14 @@ export async function runProbe(options) {
   // Final mode (--final): the opposite; any trace of the panel fails (LC-002) and LC-001 is not run.
   if (!target.missing && options.final) {
     const files = !target.sourceRoot ? null : statSync(target.sourceRoot).isDirectory() ? walkFiles(target.sourceRoot, [outDir]) : liveSourceFiles(target, listSourceFiles);
-    const live = decideFinalControls({ source: files ? scanFinal(files, target.root ?? target.sourceRoot) : null, rendered: liveRead });
+    const unread = [];
+    const live = decideFinalControls({ source: files ? scanFinal(files, target.root ?? target.sourceRoot, unread) : null, rendered: liveRead, skipped: unread });
     manifest.live_controls = { status: live.status, rule: FINAL_RULE.id, ...(live.reason ? { reason: live.reason } : {}) };
     if (live.finding) findings.push(live.finding);
     if (live.status === "not-verified") manifest.not_verified.push({ rule: FINAL_RULE.id, reason: live.reason });
   } else if (!target.missing) {
     const source = target.sourceRoot || target.root ? staticLiveControls(liveSourceFiles(target, listSourceFiles), target.root ?? target.sourceRoot) : null;
-    const live = decideLiveControls({ optOut: options.noLiveControls ? "flag" : null, source, rendered: liveRead });
+    const live = decideLiveControls({ optOut: options.noLiveControls ? "flag" : null, source, rendered: liveRead, scope: manifest.scope });
     manifest.live_controls = { status: live.status, ...(live.groups ? { groups: live.groups, params: live.params } : {}), ...(live.reason ? { reason: live.reason } : {}) };
     if (live.finding) findings.push(live.finding);
     if (live.status === "not-verified") manifest.not_verified.push({ rule: LIVE_RULE.id, reason: live.reason });
@@ -356,10 +402,11 @@ export async function runProbe(options) {
 
   const skipped = MATRIX.map(({ id }) => id).filter((id) => !manifest.viewports_run.includes(id));
   for (const id of skipped) if (!manifest.not_verified.some((entry) => entry.rule === "*" && entry.viewport === id)) manifest.not_verified.push({ rule: "*", viewport: id, reason: "matrix row did not run" });
+  const report = { manifest, findings, inventory };
+  if (earlier) applyBaseline(report, earlier.baseline);
   const decision = decideExit({ findings, viewportsRun: manifest.viewports_run, blockedReason: manifest.blocked_reason });
   manifest.blocked_reason = decision.blockedReason;
   manifest.exit_code = decision.exitCode;
-  const report = { manifest, findings };
   writeFileSync(join(outDir, "findings.json"), `${JSON.stringify(report, null, 2)}\n`);
   return { ...report, outDir };
 }

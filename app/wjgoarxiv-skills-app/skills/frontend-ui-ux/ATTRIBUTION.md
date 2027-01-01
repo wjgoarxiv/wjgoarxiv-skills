@@ -19,5 +19,9 @@ to that dataset's provenance; these credits live here so the two records stay in
   **ibelick/ui-skills** (https://github.com/ibelick/ui-skills),
   Copyright (c) 2026 Julien Thibeaut, MIT License. Its anti-slop entries and responsive and
   polish values were cross-checked and re-expressed.
+- **Uncommon Web** (https://webdev.teknium.io/), a curated list of web libraries, read on 2027-01-01. The library catalogue
+  (`data/web-libraries.json`) takes from it which libraries exist and how they are grouped. Versions, dates and hashes come from
+  npm, licences from the projects; every description, tag and recipe is written for this skill. No text, demo, snippet or
+  picture of the site and no library source is included. Each library keeps its own licence, named in its record.
 
 This file ships as long as those references and the probe ship; remove it only with them.

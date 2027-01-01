@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mountain hut: the radio bulletin</title>
+  <link rel="stylesheet" href="ui/tokens.css">
+  <link rel="stylesheet" href="ui/components.css">
+  <style>
+    .hut { display: grid; gap: var(--sp-24); max-width: 36rem; }
+    .hut__slip { background: var(--c-surface); border: 1px solid var(--c-line-strong); padding: var(--sp-20); }
+    .hut__text, .hut__stage { margin: 0; font: var(--fw-text) var(--fs-base)/1.2 var(--font-mono); white-space: pre; color: var(--c-ink); }
+  </style>
+</head>
+<body>
+  <main class="ui-container ui-section hut">
+    <h1 class="ui-h1">Radio slip from the pass</h1>
+    <p class="ui-lead">The warden reads the weather at six. It prints here as it arrives.</p>
+    <div class="hut__slip" data-ui-moment="terminal">
+      <pre class="hut__text" id="text">TONIGHT
+Wind    west, 40 km/h
+Snow    above 2100 m
+Pass    open until 21:00
+Stove   bring your own wood</pre>
+      <div class="hut__stage" id="stage" aria-hidden="true" hidden></div>
+    </div>
+    <div><button class="ui-btn" type="button" id="next" data-try hidden>Next bulletin</button></div>
+  </main>
+  <script type="module">
+    import { createEffect, color } from './vendor/browsertexteffects/dist/index.js';
+
+    const slips = [
+      document.getElementById('text').textContent,
+      'TOMORROW\nWind    north, 15 km/h\nSnow    none\nPass    open from 07:00\nStove   wood has arrived',
+    ];
+    const text = document.getElementById('text');
+    const stage = document.getElementById('stage');
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    // The library wants hex strings; read the ink token through a canvas so any colour format works.
+    const hex = (token) => {
+      const dot = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d');
+      dot.fillStyle = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
+      dot.fillRect(0, 0, 1, 1);
+      return color([...dot.getImageData(0, 0, 1, 1).data.slice(0, 3)].map((part) => part.toString(16).padStart(2, '0')).join(''));
+    };
+    let running = null;
+    function rest() {
+      running?.stop();
+      running = null;
+      stage.hidden = true;
+      text.classList.remove('ui-visually-hidden');
+    }
+    function print() {
+      rest();
+      if (still.matches) return;
+      stage.hidden = false;
+      running = createEffect(stage, text.textContent, 'print', {
+        typingSpeed: 1, printHeadReturnSpeed: 1.5, finalGradientStops: [hex('--c-ink')], onComplete: rest,
+      });
+      // The real text keeps its place for screen readers while the stage prints.
+      text.classList.add('ui-visually-hidden');
+      running.start();
+    }
+    let at = 0;
+    const next = document.getElementById('next');
+    next.hidden = false;
+    next.addEventListener('click', () => {
+      text.textContent = slips[at = (at + 1) % slips.length];
+      print();
+    });
+    still.addEventListener('change', rest);
+    await document.fonts.ready;
+    print();
+  </script>
+</body>
+</html>

@@ -81,6 +81,14 @@ lit-schematic은 Pretendard를 먼저 `lit-diagram-drawer/assets/fonts/`에서 �
   딸린 Pretendard와 JetBrains Mono 글꼴. 디자인 키트의 `kit/fonts.json`이 경로로 복사하고 sha256으로 확인합니다. 이
   폴더들에도 `SKILL.md`는 없습니다.
 
+`frontend-ui-ux`의 일부는 여기서 새로 썼고 receipt 행이 없습니다.
+- **`data/web-libraries.json`:** 웹 라이브러리 425개의 버전, 해시, 크기, 라이선스 조건, 쓰임새. 이 저장소의
+  `scripts/web-libraries.mjs`가 만들고 검사합니다.
+- **`scripts/find-library.mjs`와 `scripts/add-library.mjs`:** 검색, 그리고 버전을 고정한 패키지를 받아 해시를 확인한 뒤
+  필요한 파일만 복사하는 단계. 패키지의 코드는 실행하지 않습니다.
+- **`recipes/`:** 라이브러리 하나씩을 쓴 작은 페이지 40개와 설명. `node scripts/check-recipes.mjs`가 모두 그려 봅니다.
+- **`scripts/interface-probe-baseline.mjs`:** 고치기 전에 무엇이 있었고 무엇이 사라졌는지 봅니다.
+
 LitClaude는 웹 화면 수정을 이 프로브로 확인하기 때문에, frontend-ui-ux 스텁 안에 인터페이스 프로브 스크립트 사본을 남겨
 두었습니다.
 

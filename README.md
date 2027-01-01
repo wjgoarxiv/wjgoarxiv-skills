@@ -68,7 +68,7 @@ projection of the model, in plain line work; ask for symbols and you get the sam
 | [`documents`](docs/skills.md#documents) | A report, memo or manuscript | `lit-docx` | `.docx`, PDF or Markdown |
 | [`sheets`](docs/skills.md#sheets) | A budget, model or dashboard | `lit-xlsx` | `.xlsx` with live formulas |
 | [`figures`](docs/skills.md#figures) | A plot, a diagram, a P&ID or a cutaway | `lit-scientific-visualization`, `lit-diagram-drawer`, `lit-schematic` | SVG, PDF and PNG |
-| [`design`](docs/skills.md#design) | A web page or app screen, or a check of one | `ui-direction`\*, `frontend-ui-ux`, `visual-qa`, `design-critique`\* | A working page, screenshots, a verdict |
+| [`design`](docs/skills.md#design) | A web page or app screen, new or existing, or a check of one | `ui-direction`\*, `frontend-ui-ux`, `visual-qa`, `design-critique`\* | A working page, screenshots, a verdict |
 | [`video-covers`](docs/skills.md#video-covers) | A short film, a README cover, a music clip | `lit-typographic-motion`, `readme-studio`, `video`\*, `lit-strobe-reel`\*, `agentvfx`\*, `video-review`\* | MP4, WebP, a README |
 | [`3dscenes`](docs/skills.md#3dscenes) | A 3D scene, a render, a drawing in 3D | `3d-director`, `3d-build`, `3d-lookdev`, `3d-assets`, `3d-web`, `3d-review`, `3d-plant` | `.blend`, STEP, stills, clips, three.js pages |
 

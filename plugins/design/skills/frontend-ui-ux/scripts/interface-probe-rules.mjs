@@ -127,8 +127,9 @@ export const MATRIX = Object.freeze([
 ].map((viewport) => Object.freeze({ ...viewport, touch: viewport.width <= touchMax })));
 
 export const LIMITS = Object.freeze({
-  findingsPerRule: 12,
-  findingsPerViewport: 150,
+  candidatesPerRule: 12,
+  tableRowsPerRule: 12,
+  statBlocks: 12,
   nodes: 3000,
   textChars: 4000,
   pairControls: 300,

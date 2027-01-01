@@ -39,10 +39,11 @@ const NATIVE_FILES = { 'video-covers': ['plugins/video-covers/README.md', 'plugi
   decks: ['plugins/decks/README.md', 'plugins/decks/skills/lit-pptx/scripts/poster_checks.py', 'plugins/decks/skills/lit-pptx/scripts/lib/poster-scrim.js'],
   design: ['plugins/design/README.md', 'plugins/design/skills/frontend-ui-ux/scripts/ref-compare.mjs', 'plugins/design/skills/frontend-ui-ux/references/reference-compare.md',
     'plugins/design/skills/frontend-ui-ux/scripts/interface-probe-live.mjs', 'plugins/design/skills/frontend-ui-ux/references/live-controls.md',
-    'plugins/design/skills/frontend-ui-ux/kit/live-controls.js', 'plugins/design/skills/frontend-ui-ux/scripts/freeze-controls.mjs'] };
+    'plugins/design/skills/frontend-ui-ux/kit/live-controls.js', 'plugins/design/skills/frontend-ui-ux/scripts/freeze-controls.mjs',
+    ...['scripts/interface-probe-baseline.mjs', 'scripts/find-library.mjs', 'scripts/add-library.mjs', 'data/web-libraries.json'].map((name) => `plugins/design/skills/frontend-ui-ux/${name}`)] };
 // Skill folders written here: nothing inside them carries a receipt row.
 const NATIVE_DIRS = ['plugins/video-covers/skills/lit-strobe-reel/', 'plugins/video-covers/skills/video/', 'plugins/video-covers/skills/video-review/',
-  'plugins/decks/skills/deck-director/', 'plugins/design/skills/ui-direction/', 'plugins/design/skills/design-critique/',
+  'plugins/decks/skills/deck-director/', 'plugins/design/skills/ui-direction/', 'plugins/design/skills/design-critique/', 'plugins/design/skills/frontend-ui-ux/recipes/',
   'plugins/video-covers/skills/agentvfx/web-bindings/', 'plugins/video-covers/skills/readme-studio/compositions/',
   'plugins/video-covers/skills/lit-typographic-motion/stage-recipes/'];
 // Plugins written here from the start: no file was copied, so they have no receipt file at all.

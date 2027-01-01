@@ -82,6 +82,14 @@ place, `lit-pptx/fonts/`, was not copied.
   Pretendard and JetBrains Mono fonts with their OFL licences, which the design kit's `kit/fonts.json` copies by path and
   checks by sha256. These folders have no `SKILL.md` either.
 
+Parts of `frontend-ui-ux` were written here and have no receipt rows:
+- **`data/web-libraries.json`:** 425 web libraries with version, hash, size, licence terms and what each is for.
+  `scripts/web-libraries.mjs` in this repository builds and checks it.
+- **`scripts/find-library.mjs` and `scripts/add-library.mjs`:** the search, and the step that downloads a pinned package,
+  checks its hash and copies the named files. It runs no package code.
+- **`recipes/`:** 40 small pages, each with one library, and its notes. `node scripts/check-recipes.mjs` renders them all.
+- **`scripts/interface-probe-baseline.mjs`:** what was there before an edit, and what went missing.
+
 LitClaude keeps a copy of the interface probe scripts in its frontend-ui-ux stub, because its lit workflows check
 web-interface edits with that probe.
 

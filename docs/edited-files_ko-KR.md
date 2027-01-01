@@ -408,4 +408,18 @@
 - `skills/visual-qa/scripts/cli.mjs`, `skills/visual-qa/SKILL.md`: `image-diff --max-diff` 옵션과 발표자료 보는 법.
 - `skills/frontend-ui-ux/SKILL.md`: 발표는 `deck-director`로 보냅니다. 슬라이드처럼 쓰는 웹 페이지의 조건도 적었습니다.
 
+`design` 0.3.8 (여기서 고친 내용. 이미 있는 화면 고치기와 라이브러리 목록):
+- `skills/frontend-ui-ux/SKILL.md`: 먼저 네 가지 범위(`fix`, `improve`, `overhaul`, `new`) 중 하나를 고르고, 고치기 전에
+  지금 상태를 재 두며, 라이브러리를 찾는 단계가 생겼습니다. 새 페이지에 대한 긴 설명은 참고 문서로 옮겼습니다.
+- `skills/frontend-ui-ux/scripts/interface-probe.mjs`: `--scope`와 `--baseline`. 전부터 있던 문제는 목록에만 남고 막지
+  않습니다. 사라진 링크, 버튼, 입력칸, 글은 알려 줍니다.
+- `skills/frontend-ui-ux/references/operating-lanes.md`, `skills/frontend-ui-ux/references/redesign-playbook.md`,
+  `skills/frontend-ui-ux/references/craft-floor.md`, `skills/frontend-ui-ux/references/house-styles.md`,
+  `skills/frontend-ui-ux/references/motion-guide.md`, `skills/frontend-ui-ux/references/complete-contract.md`: 네 가지
+  범위에 맞췄고 라이브러리 검색을 안내합니다.
+- `skills/frontend-ui-ux/scripts/interface-probe-page.mjs`, `skills/frontend-ui-ux/scripts/interface-probe-lock.mjs`,
+  `skills/frontend-ui-ux/scripts/interface-probe-rules.mjs`: 찾은 문제를 모두 기록합니다. 화면에 찍는 표만 규칙마다 열두
+  곳에서 멈춥니다. 그래서 새 문제가 옛 문제 뒤에 숨지 않습니다.
+- `skills/frontend-ui-ux/ATTRIBUTION.md`: 목록의 출발점이 된 사이트를 밝혔습니다.
+
 </details>

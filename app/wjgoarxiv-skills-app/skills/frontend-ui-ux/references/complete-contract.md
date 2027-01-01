@@ -146,8 +146,10 @@ This skill does not do these things, and claiming otherwise is a contract violat
   its own interface work from its own inspection is not.
 - It does not capture browser or terminal artifacts, drive a renderer, or attach to a browser
   process. It has no capture capability at all.
-- It does not install dependencies, mutate host configuration, reach the network, or write
-  outside the repository paths the task named.
+- It does not mutate host configuration or write outside the repository paths the task named. It reaches
+  the network for one thing: `scripts/add-library.mjs add`, which fetches one pinned package of the catalogue
+  from the npm registry, checks its recorded hash and runs none of its scripts. In a project with a package
+  manager it prints the install line, and that line runs only when the request covers a new dependency.
 - It does not regenerate, reformat, sort, or partially replace the frozen dataset during
   ordinary interface work.
 - It does not decide brand identity, license an asset, or reproduce a protected mark.

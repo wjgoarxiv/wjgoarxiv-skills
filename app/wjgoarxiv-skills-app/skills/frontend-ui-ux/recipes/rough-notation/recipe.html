@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accordion repair: your estimate</title>
+  <link rel="stylesheet" href="ui/tokens.css">
+  <link rel="stylesheet" href="ui/components.css">
+  <style>
+    .slip { display: grid; gap: var(--sp-24); max-width: 36rem; }
+    ul.slip__lines { display: grid; gap: var(--sp-24); margin: 0; padding: var(--sp-24); list-style: none; background: var(--c-surface); border: 1px solid var(--c-line); line-height: 2; }
+    .slip__lines span { white-space: nowrap; }
+    #price { margin-inline: var(--sp-16); }
+  </style>
+</head>
+<body>
+  <main class="ui-container ui-section slip">
+    <h1 class="ui-h1">Estimate for your accordion</h1>
+    <p class="ui-lead">Three things to read before you say yes: the price, the date and one extra.</p>
+    <ul class="slip__lines" data-ui-moment="data-moment">
+      <li>Two bass reeds replaced and the bellows corners glued, <span id="price">140 euros</span> in all.</li>
+      <li>Ready on <span id="date">Friday 12 March</span> if you answer this week.</li>
+      <li>One strap is near breaking. <span id="strap">A new one is 25 euros</span> and we only fit it if you ask.</li>
+    </ul>
+    <div><button class="ui-btn" type="button" id="marks" data-try hidden>Hide pen marks</button></div>
+  </main>
+  <script src="vendor/rough-notation/lib/rough-notation.iife.js"></script>
+  <script>
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    const token = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    const mark = (id, options) => RoughNotation.annotate(document.getElementById(id), { animate: !still.matches, animationDuration: 600, ...options });
+    document.fonts.ready.then(() => {
+      const all = [
+        mark('price', { type: 'circle', color: token('--c-accent'), strokeWidth: 2, padding: [6, 12] }),
+        mark('date', { type: 'underline', color: token('--c-accent'), strokeWidth: 2, padding: 2 }),
+        mark('strap', { type: 'highlight', color: token('--c-accent-wash') }),
+      ];
+      const group = RoughNotation.annotationGroup(all);
+      group.show();
+      const button = document.getElementById('marks');
+      button.hidden = false;
+      let shown = true;
+      button.addEventListener('click', () => {
+        const show = shown = !shown;
+        button.textContent = show ? 'Hide pen marks' : 'Show pen marks';
+        for (const one of all) one.animate = !still.matches;
+        show ? group.show() : group.hide();
+      });
+    });
+  </script>
+</body>
+</html>

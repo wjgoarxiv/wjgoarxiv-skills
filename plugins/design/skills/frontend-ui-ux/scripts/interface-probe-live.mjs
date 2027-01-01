@@ -10,8 +10,8 @@
 //
 // The rule lives here, not in interface-probe-rules.mjs, so the shared rule table and the static
 // fallback stay as they were; interface-probe.mjs merges LIVE_RULE where it prints fixes.
-import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
-import { basename, dirname, join, relative } from "node:path";
+import { closeSync, existsSync, openSync, readFileSync, readSync, readdirSync, realpathSync } from "node:fs";
+import { basename, dirname, join, relative, resolve } from "node:path";
 
 export const LIVE_RULE = Object.freeze({
   id: "LC-001",
@@ -104,7 +104,9 @@ export function judgeRendered(read) {
 
 // Combines the opt-out, the static source check and the rendered read into the probe's result:
 // { status: "pass" | "opt-out" | "fail" | "not-verified", finding?, reason? }.
-export function decideLiveControls({ optOut, source, rendered }) {
+// A small fix (scope "fix") needs no panel: { status: "not-applicable" }.
+export function decideLiveControls({ optOut, source, rendered, scope = "new" }) {
+  if (scope === "fix") return { status: "not-applicable", reason: "fix" };
   const optedOut = optOut ?? source?.optOut ?? null;
   if (optedOut) return { status: "opt-out", reason: typeof optedOut === "string" && optedOut !== "flag" ? `meta in ${optedOut}` : "--no-live-controls" };
   if (source && !source.found) return { status: "fail", finding: liveFinding({ selector: source.at ?? "page source", value: source.problem, note: "static source check; not rendered" }) };
@@ -145,15 +147,28 @@ export const FINAL_RULE = Object.freeze({
 });
 
 // The traces freeze-controls.mjs removes; one hit per line and pattern, shared by the probe and the freeze check.
-export const FINAL_PATTERNS = Object.freeze(["createControls(", "mountPanel(", "data-live-controls", "live-controls.js", "live-panel.js", "live-controls:start"]);
+export const FINAL_PATTERNS = Object.freeze(["createControls(", "mountPanel(", "data-live-controls", "live-controls.js", "live-panel.js", "live-controls:start",
+  "live-controls.mjs", "live-controls.min.js", "live-controls.min.mjs", "live-panel.mjs", "live-panel.min.js", "live-panel.min.mjs",
+  // an import that leaves the extension to the build
+  "/live-controls'", '/live-controls"', "/live-panel'", '/live-panel"']);
 const SKIP_DIRS = new Set(["node_modules", ".git"]);
-const MAX_SCAN_BYTES = 5 * 1024 * 1024;
 
-// Every file under dir, sorted; skip is a list of absolute paths (a directory or a file) left out.
-export function walkFiles(dir, skip = []) {
+// Where a path really is, links followed. The part that does not exist yet is added as it is written.
+export function realPlace(path) {
+  const rest = [];
+  let at = resolve(path);
+  while (!existsSync(at)) { rest.unshift(basename(at)); at = dirname(at); }
+  return join(realpathSync(at), ...rest);
+}
+
+// Every file under dir, sorted; skip is a list of absolute paths (a directory or a file) left out. A folder that
+// cannot be opened is added to `closed` when a list is given, and is an error otherwise.
+export function walkFiles(dir, skip = [], closed = null) {
   const out = [];
   const visit = (current) => {
-    for (const entry of readdirSync(current, { withFileTypes: true })) {
+    let entries;
+    try { entries = readdirSync(current, { withFileTypes: true }); } catch (error) { if (!closed) throw error; closed.push(current); return; }
+    for (const entry of entries) {
       const full = join(current, entry.name);
       if (skip.includes(full)) continue;
       if (entry.isDirectory()) { if (!SKIP_DIRS.has(entry.name)) visit(full); } else if (entry.isFile()) out.push(full);
@@ -163,17 +178,22 @@ export function walkFiles(dir, skip = []) {
   return out.sort();
 }
 
-// Returns [{ file, line, pattern }]; a binary or very large file is not read.
-export function scanFinal(files, root = "") {
+function isBinary(file) {
+  const head = Buffer.alloc(8192);
+  const fd = openSync(file, "r");
+  try { return head.subarray(0, readSync(fd, head, 0, head.length, 0)).includes(0); } finally { closeSync(fd); }
+}
+
+// Returns [{ file, line, pattern }]. A binary file is not read; a file that cannot be read is named in `skipped`.
+export function scanFinal(files, root = "", skipped = []) {
   const hits = [];
   for (const file of files) {
     let text;
     try {
-      if (statSync(file).size > MAX_SCAN_BYTES) continue;
-      text = readFileSync(file);
-    } catch { continue; }
-    if (text.subarray(0, 8192).includes(0)) continue;
-    const lines = text.toString("utf8").split("\n");
+      if (isBinary(file)) continue;
+      text = readFileSync(file, "utf8");
+    } catch { skipped.push(root ? relative(root, file) : file); continue; }
+    const lines = text.split("\n");
     lines.forEach((content, index) => {
       for (const pattern of FINAL_PATTERNS) if (content.includes(pattern)) hits.push({ file: root ? relative(root, file) : file, line: index + 1, pattern });
     });
@@ -189,14 +209,14 @@ export function finalFinding({ selector, value, note }) {
     viewport: note ? "static" : "1440",
     selector,
     value,
-    threshold: "no createControls(, mountPanel(, data-live-controls, live-controls.js, live-panel.js or live-controls:start in the delivered files, and no panel in the page",
+    threshold: "no createControls(, mountPanel(, data-live-controls, live-controls.js, live-panel.js, import of either or live-controls:start in the delivered files, and no panel in the page",
     ...(note ? { note } : {}),
   };
 }
 
-// source: the scanFinal hits (null when no source was read); rendered: the readLiveControls output at 1440.
+// source: the scanFinal hits (null when no source was read) and skipped: what it could not read; rendered: the readLiveControls output at 1440.
 // Returns { status: "pass" | "fail" | "not-verified", finding?, reason? }.
-export function decideFinalControls({ source, rendered }) {
+export function decideFinalControls({ source, rendered, skipped = [] }) {
   if (source?.length) {
     const first = source[0];
     const list = source.slice(0, 5).map((hit) => `${hit.file}:${hit.line} ${hit.pattern}`).join("; ");
@@ -205,6 +225,7 @@ export function decideFinalControls({ source, rendered }) {
   if (rendered?.present || rendered?.rootFound) {
     return { status: "fail", finding: finalFinding({ selector: rendered.rootFound ? "[data-live-controls]" : "window.__liveControls", value: "the rendered page still has a live panel" }) };
   }
+  if (skipped.length) return { status: "not-verified", reason: `could not read ${skipped.slice(0, 5).join(", ")}${skipped.length > 5 ? ` and ${skipped.length - 5} more` : ""}` };
   if (rendered) return { status: "pass" };
   if (source) return { status: "not-verified", reason: "source holds no panel trace; no browser read of the rendered page" };
   return { status: "not-verified", reason: "no page source and no rendered read" };

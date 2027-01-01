@@ -4,6 +4,16 @@ you may edit, what stays frozen, and what closes the work.
 ## Selecting a lane
 
 Pick from observable repository facts, not from phrasing. Name the lane before the first edit.
+SKILL.md names a scope first; the scope already settles the lane in most requests:
+
+| Scope | Lane | What the scope adds |
+| --- | --- | --- |
+| `fix` | `brownfield` | The smallest change; no panel, no library, no kit |
+| `improve` | `brownfield` | The worst three to five problems, same look |
+| `overhaul` | `redesign` | A new look over the same routes, texts and controls |
+| `new` | `new-build` | The kit and the style question, unless the product already has a system |
+
+`reference-fidelity` and `design-system` can go with any scope: they add what must be matched or who consumes the result.
 
 1. No production UI exists for the surface: `new-build`.
 2. UI exists and the request repairs or extends it: `brownfield`.
@@ -25,7 +35,7 @@ Settle the system before drawing screens. Your first component becomes the conve
 
 Audit before editing. The existing system is the specification until told otherwise.
 
-- Evidence: covering primitives, their variants and call sites, untouched captures at two widths.
+- Evidence: covering primitives, their variants and call sites, a probe baseline with its untouched captures.
 - Permitted: the named defect and its direct call sites.
 - Frozen: exported props, imported token and class names, keyboard model, test assertions.
 - Failure mode: a local fix mutates a shared primitive and breaks surfaces nobody opened.

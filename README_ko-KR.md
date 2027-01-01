@@ -67,7 +67,7 @@ NX, Creo, SolidWorks, FreeCAD에서 열리는 STEP 파일과 렌더, 그리고 �
 | [`documents`](docs/skills_ko-KR.md#documents) | 보고서, 메모, 논문 원고 | `lit-docx` | `.docx`, PDF, Markdown |
 | [`sheets`](docs/skills_ko-KR.md#sheets) | 예산표, 재무 모델, 대시보드 | `lit-xlsx` | 수식이 살아 있는 `.xlsx` |
 | [`figures`](docs/skills_ko-KR.md#figures) | 그래프, 다이어그램, P&ID, 컷어웨이 | `lit-scientific-visualization`, `lit-diagram-drawer`, `lit-schematic` | SVG, PDF, PNG |
-| [`design`](docs/skills_ko-KR.md#design) | 웹 페이지나 앱 화면, 만든 화면 점검 | `ui-direction`\*, `frontend-ui-ux`, `visual-qa`, `design-critique`\* | 작동하는 페이지, 스크린샷, 평가 |
+| [`design`](docs/skills_ko-KR.md#design) | 웹 페이지나 앱 화면 만들기와 고치기, 만든 화면 점검 | `ui-direction`\*, `frontend-ui-ux`, `visual-qa`, `design-critique`\* | 작동하는 페이지, 스크린샷, 평가 |
 | [`video-covers`](docs/skills_ko-KR.md#video-covers) | 짧은 영상, README 커버, 음악 클립 | `lit-typographic-motion`, `readme-studio`, `video`\*, `lit-strobe-reel`\*, `agentvfx`\*, `video-review`\* | MP4, WebP, README |
 | [`3dscenes`](docs/skills_ko-KR.md#3dscenes) | 3D 장면, 렌더, 도면의 3D 모델 | `3d-director`, `3d-build`, `3d-lookdev`, `3d-assets`, `3d-web`, `3d-review`, `3d-plant` | `.blend`, STEP, 스틸, 클립, three.js 페이지 |
 

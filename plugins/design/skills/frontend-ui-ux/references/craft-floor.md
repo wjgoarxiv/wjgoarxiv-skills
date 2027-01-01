@@ -14,8 +14,13 @@ over an unbuilt source page) or an `http(s)` URL:
 
 ```bash
 FRONTEND_UIUX_SKILL_ROOT="<directory containing the selected installed SKILL.md>"
-node "$FRONTEND_UIUX_SKILL_ROOT/scripts/interface-probe.mjs" "<page.html | project dir | URL>" --out "<evidence dir>"
+node "$FRONTEND_UIUX_SKILL_ROOT/scripts/interface-probe.mjs" "<page.html | project dir | URL>" --out "<evidence dir>" [--scope fix|improve|overhaul|new] [--baseline "<earlier findings.json>"]
 ```
+
+`--scope` says what kind of work the run belongs to (default `new`): a `fix` needs no live panel. `--baseline` compares with a run made before the
+first edit. What that run already found is listed as known and does not count towards exit 1; a new finding, or a known one that got worse,
+does. It also reports lost content: KEEP-001 (a link, button or field is gone, HIGH) and KEEP-002 (text is gone, MEDIUM). Links count by destination, so look yourself when you remove a main link whose address also stands in the navigation. Keep `<evidence>/before` as it is;
+a baseline made after the first edit proves nothing.
 
 What it does, in order:
 
@@ -70,7 +75,8 @@ build (or baseline) -> probe -> fix -> probe -> fix -> probe -> fix -> final pro
   correct the value in place; add new code last.
 - **Re-run the whole probe** after each round, not only the rules you touched. A fix that clears
   one HIGH and adds another is caught by the same battery.
-- **HIGH blocks "done".** Fix every HIGH first, then MEDIUM. A HIGH still present after three
+- **HIGH blocks "done".** Fix every HIGH first, then MEDIUM. With a baseline, only a new or worse HIGH blocks: a `fix` leaves known ones alone and
+  mentions them in one line, an `improve` takes the ones among its worst three to five, an `overhaul` clears them. A HIGH still present after three
   rounds may only ship as a limitation stated once in the reply, with its reason (for example
   "hero heading over a photograph, CF-204 not verified, no safe repaint"). MEDIUM and LOW never
   block by themselves.
@@ -89,22 +95,21 @@ build (or baseline) -> probe -> fix -> probe -> fix -> probe -> fix -> final pro
 
 ## 3. Modes
 
-`build` is the default. The other three are opt-in by wording and nest inside this skill's
-existing mode matrix: `polish` and `harden` are scoped kinds of `build`; `audit` is a probe-driven
-kind of the read-only review row.
+`build` is the default and covers every scope of SKILL.md. The other three are opt-in by wording: `polish` is a `fix` that touches values
+only, `harden` is a `fix` or `improve` driven by stress, and `audit` is a read-only probe run.
 
 | Mode | Edits | Probe | Deliverable |
 |---|---|---|---|
 | `build` | Full authoring of the requested surface | At least the final round; after every round is better | Working source, the inspected matrix, the review table, a tiered summary |
-| `polish` | Values only (spacing, colour, radius, type size, a motion token); no new component, no changed layout or information architecture | Once as a baseline, once after the fixes | A value-only diff and the before and after tables |
+| `polish` | Values only (spacing, colour, radius, type size, a motion token); no new component, no changed layout or information architecture | `--scope fix`, once as a baseline, once after the fixes with `--baseline` | A value-only diff and the before and after pictures |
 | `audit` | None, not even a "quick" fix | The probe run is the deliverable | The review table, the Not verified list and the Block or Approve line |
 | `harden` | Only to repair a break the stress pass found; three rounds at most | At every harden axis that applies | A table per axis with the columns Scenario, Observed and Owner, plus the fixes |
 
 Mode words (the hook names the mode it detected; the wording and the boundary decide together):
 
-- `polish`: *polish*, *clean up the styling*, *tighten up*, *다듬어*, or an explicit "keep the
-  layout / 구조는 그대로" scope, when the object is an interface surface. A request that asks for
-  a new component or a changed layout under polish wording is a `build`.
+- `polish`: *polish*, *clean up the styling*, *tighten up*, or an explicit "keep the layout /
+  구조는 그대로" scope, when the object is an interface surface. *다듬어* for a whole screen is the scope
+  `improve`. A request that asks for a new component or a changed layout under polish wording is a `build`.
 - `audit`: *audit*, *read-only*, *just check*, *tell me what's wrong*, *점검*, *검토만* on an
   interface surface, with no fix requested in the same breath. The route words alone select it;
   no memory of earlier work is needed. `audit` produces the review table as evidence and hands

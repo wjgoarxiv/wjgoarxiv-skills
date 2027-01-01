@@ -220,7 +220,7 @@ apparatus figures and isometric cutaways.
 
 ## `design`
 
-`frontend-ui-ux` builds and inspects interfaces. Once a page exists, `visual-qa` takes over and verifies it. Two
+`frontend-ui-ux` builds interfaces and works on ones that already exist: a small fix, an improvement or a full overhaul. Once a page exists, `visual-qa` takes over and verifies it. Two
 skills written here sit on either side of the build: `ui-direction` settles the concept first, and `design-critique`
 judges the result.
 
@@ -235,7 +235,10 @@ judges the result.
 <summary>What sits behind each design skill</summary>
 
 - **`frontend-ui-ux`** works from one locked house style, layout family and design kit. Behind it sit a design
-  contract, a design-intelligence database and an interface probe that runs across the responsive matrix.
+  contract, a design-intelligence database and an interface probe that runs across the responsive matrix. On an existing
+  page it measures before the first edit, so old problems do not block a small fix, and it reports a link, button, field
+  or text that went missing. A search over 425 web libraries returns at most five that fit, with size and licence; 40 of
+  them have a tested recipe, and a script puts the pinned, hash-checked files into the page.
 - **`visual-qa`** exercises the page's states at several viewport sizes, captures screenshots and writes an evidence
   manifest. When something blocks a check, it names exactly what.
 - **`ui-direction`** writes three direction contracts for a read-once page (subject, image source, type scale, the

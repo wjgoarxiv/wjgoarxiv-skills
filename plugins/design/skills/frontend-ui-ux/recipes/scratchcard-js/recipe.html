@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wrapped book of the week</title>
+<link rel="stylesheet" href="ui/tokens.css">
+<link rel="stylesheet" href="ui/components.css">
+<style>
+  .card { position: relative; height: 220px; display: grid; align-content: center; gap: var(--sp-8); padding: var(--sp-24); text-align: center; background: var(--c-surface); border: var(--bw-surface) solid var(--c-line-strong); border-radius: var(--radius-md); overflow: hidden; }
+  .card canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+</style>
+</head>
+<body>
+<main class="ui-section">
+  <div class="ui-container ui-container--narrow ui-stack">
+    <h1 class="ui-h2">This week's wrapped book</h1>
+    <p class="ui-lead">A clue first: a lighthouse keeper, a winter with no supply boat, and a very patient goat.</p>
+    <div class="card">
+      <p class="ui-h3">The Keeper's Goat</p>
+      <p class="ui-body">A novel by Ines Marrow. Shelf B, by the window.</p>
+    </div>
+    <div class="ui-cluster">
+      <button class="ui-btn" type="button" data-try hidden>Show the title</button>
+      <span class="ui-meta" id="state" role="status">Scratch the cover, or use the button.</span>
+    </div>
+  </div>
+</main>
+<script src="vendor/scratchcard-js/build/scratchcard.min.js"></script>
+<script>
+(() => {
+  const token = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const box = document.querySelector('.card');
+  const button = document.querySelector('[data-try]');
+  const state = document.getElementById('state');
+  const width = box.clientWidth, height = box.clientHeight;
+
+  // The cover is an image made here, so the page needs no file.
+  const cover = document.createElement('canvas');
+  cover.width = width;
+  cover.height = height;
+  const draw = cover.getContext('2d');
+  draw.fillStyle = token('--c-accent');
+  draw.fillRect(0, 0, width, height);
+  draw.strokeStyle = token('--c-on-accent');
+  draw.globalAlpha = 0.18;
+  draw.lineWidth = 8;
+  for (let x = -height; x < width; x += 24) { draw.beginPath(); draw.moveTo(x, height); draw.lineTo(x + height, 0); draw.stroke(); }
+  draw.globalAlpha = 1;
+  draw.fillStyle = token('--c-accent');
+  draw.fillRect(width / 2 - 104, height / 2 - 22, 208, 44);
+  draw.fillStyle = token('--c-on-accent');
+  draw.font = `600 20px ${token('--font-text')}`;
+  draw.textAlign = 'center';
+  draw.textBaseline = 'middle';
+  draw.fillText('Scratch to unwrap', width / 2, height / 2);
+
+  const done = () => { state.textContent = 'Unwrapped: The Keeper\'s Goat'; button.disabled = true; };
+  const card = new ScratchCard(box, {
+    scratchType: SCRATCH_TYPE.LINE,
+    containerWidth: width,
+    containerHeight: height,
+    imageForwardSrc: cover.toDataURL(),
+    htmlBackground: ' ',      // any non-empty string: the words under the cover are already in the page
+    clearZoneRadius: 24,      // with LINE this is the stroke width
+    percentToFinish: 45,      // past this the rest clears itself
+    callback: done,           // the default callback is an alert
+  });
+  card.init().then(() => {
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      card.clear();
+      card.canvas.style.pointerEvents = 'none';
+      done();
+    });
+  });
+})();
+</script>
+</body>
+</html>

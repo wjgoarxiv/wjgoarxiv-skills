@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glaze test tiles</title>
+<link rel="stylesheet" href="ui/tokens.css">
+<link rel="stylesheet" href="ui/components.css">
+<style>
+  .rail { display: flex; overflow-x: auto; user-select: none; }
+  .rail.live { overflow: hidden; touch-action: pan-y; }
+  .tile { flex: 0 0 33.333%; padding-right: var(--sp-16); }
+  @media (max-width: 640px) { .tile { flex-basis: 100%; } }
+  .tile svg { width: 100%; height: auto; margin-bottom: var(--sp-12); }
+</style>
+</head>
+<body>
+<main class="ui-section">
+  <div class="ui-container ui-stack">
+    <h1 class="ui-h2">Glaze test tiles, kiln load 14</h1>
+    <p class="ui-lead">Six tiles out of Tuesday's firing. Drag the shelf or use the buttons.</p>
+    <div class="ui-cluster" id="bar" hidden>
+      <button class="ui-btn" type="button" id="prev">Previous tile</button>
+      <button class="ui-btn" type="button" id="next" data-try>Next tile</button>
+      <span class="ui-meta" id="where" aria-live="polite">Tile 1 of 6</span>
+    </div>
+    <div class="rail" id="rail">
+      <article class="tile"><svg viewBox="0 0 120 120" aria-hidden="true"><rect x="2" y="2" width="116" height="116" rx="10" fill="var(--c-accent)"/><path d="M2 84q30-14 58 0t58 0v24q0 10-10 10H12q-10 0-10-10z" fill="var(--c-ink)"/></svg><h2 class="ui-h3">A. Iron over blue</h2><p class="ui-body">Ran a little at the foot.</p></article>
+      <article class="tile"><svg viewBox="0 0 120 120" aria-hidden="true"><rect x="2" y="2" width="116" height="116" rx="10" fill="var(--c-sunken)" stroke="var(--c-ink)"/><path d="M20 30h6M60 22h6M92 48h6M40 66h6M76 84h6M30 98h6M98 96h6" stroke="var(--c-ink)" stroke-width="6"/></svg><h2 class="ui-h3">B. Speckled white</h2><p class="ui-body">Even coat. Keep this one.</p></article>
+      <article class="tile"><svg viewBox="0 0 120 120" aria-hidden="true"><rect x="2" y="2" width="116" height="116" rx="10" fill="var(--c-ink)"/><circle cx="60" cy="56" r="28" fill="var(--c-accent)"/></svg><h2 class="ui-h3">C. Tenmoku dot</h2><p class="ui-body">Dot held its edge.</p></article>
+      <article class="tile"><svg viewBox="0 0 120 120" aria-hidden="true"><rect x="2" y="2" width="116" height="116" rx="10" fill="var(--c-accent-wash)" stroke="var(--c-ink)"/><path d="M10 40 50 62 40 110M50 62 112 44M76 54 92 10" fill="none" stroke="var(--c-ink)" stroke-width="2"/></svg><h2 class="ui-h3">D. Crackle celadon</h2><p class="ui-body">Cracks wanted. Not food safe yet.</p></article>
+      <article class="tile"><svg viewBox="0 0 120 120" aria-hidden="true"><rect x="2" y="2" width="116" height="116" rx="10" fill="var(--c-ink-3)"/><path d="M2 40h116M2 62h116M2 84h116" stroke="var(--c-canvas)" stroke-width="8"/></svg><h2 class="ui-h3">E. Ash stripe</h2><p class="ui-body">Stripes blurred. Thin the ash.</p></article>
+      <article class="tile"><svg viewBox="0 0 120 120" aria-hidden="true"><rect x="2" y="2" width="116" height="116" rx="10" fill="var(--c-surface)" stroke="var(--c-ink)" stroke-width="3"/><path d="M2 2h60q-10 50-60 70z" fill="var(--c-accent)"/></svg><h2 class="ui-h3">F. Corner dip</h2><p class="ui-body">Clean break line.</p></article>
+    </div>
+  </div>
+</main>
+<script src="vendor/smooothy/dist/smooothy.min.js"></script>
+<script>
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const rail = document.getElementById('rail');
+  const where = document.getElementById('where');
+  rail.classList.add('live');
+  const total = rail.children.length;
+  const tiles = [...rail.children];
+  const label = (index) => {
+    const per = Math.round(rail.clientWidth / tiles[0].offsetWidth);
+    where.textContent = per > 1 ? `Tiles ${index + 1} to ${index + per} of ${total}` : `Tile ${index + 1} of ${total}`;
+  };
+  const slider = new Smooothy(rail, {
+    infinite: false, snap: true,
+    // Stop when the last tile reaches the right edge.
+    setOffset: ({ wrapperWidth }) => wrapperWidth,
+    lerpFactor: still ? 0.001 : 0.3, snapStrength: still ? 1 : 0.1,
+    onSlideChange: label,
+  });
+  label(0);
+  // A tile outside the shelf is hidden, so it is not read out or half drawn.
+  const frame = () => {
+    slider.update();
+    const box = rail.getBoundingClientRect();
+    tiles.forEach((tile) => {
+      const own = tile.getBoundingClientRect();
+      tile.style.visibility = own.right > box.left + 20 && own.left < box.right - 20 ? '' : 'hidden';
+    });
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+  document.getElementById('next').addEventListener('click', () => slider.goToNext());
+  document.getElementById('prev').addEventListener('click', () => slider.goToPrev());
+  document.getElementById('bar').hidden = false;
+</script>
+</body>
+</html>

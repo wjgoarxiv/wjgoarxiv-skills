@@ -5,6 +5,17 @@ with the family and the version that carries the change. The Claude app bundle h
 are folded into one bullet, and the date is the day the change was committed. Only the Claude app bundle has been
 published as releases so far (the latest is `app-v0.1.1152`, 2026-12-26).
 
+## 2027-01-01 · Working on pages that already exist
+
+- **design 0.3.8**. `frontend-ui-ux` now fixes, improves and overhauls existing pages and apps as well as building new ones.
+  - It names one of four scopes first. A `fix` changes only the defect: no control panel, no library, no restyle.
+  - The probe takes a picture of the page before the first edit (`--baseline`). Old problems are listed but do not block,
+    and a link, button, field or text that went missing is reported.
+  - `freeze-controls.mjs --only` takes the control panel out of single files, so it also works inside an app repository.
+  - A catalogue of 425 web libraries. `find-library.mjs` returns at most five that fit, in English or Korean words, with
+    size and licence. `add-library.mjs` copies pinned, hash-checked files and can put everything into one HTML file that
+    works offline. 40 libraries have a tested recipe.
+
 ## 2026-12-28 · NVIDIA props for 3D scenes
 
 - **3dscenes 0.1.4**. `3d-assets` now searches and fetches NVIDIA SimReady props: over 3,000 models at real size, CC-BY 4.0,

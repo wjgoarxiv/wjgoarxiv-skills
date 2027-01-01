@@ -1,0 +1,11 @@
+.crossing { display: grid; justify-items: start; gap: var(--sp-24); max-width: 36rem; }
+.crossing__shade { position: fixed; inset: 0; z-index: 30; background: color-mix(in srgb, var(--c-ink) 45%, transparent); }
+.crossing__sheet { position: fixed; inset: auto 0 0; z-index: 31; display: grid; gap: var(--sp-16); width: min(36rem, 100%); max-height: 88dvh; margin-inline: auto; padding: var(--sp-12) var(--sp-24) var(--sp-24); overflow-y: auto; background: var(--c-surface); color: var(--c-ink); border-radius: var(--radius-lg) var(--radius-lg) 0 0; outline: 0; }
+.crossing__sheet > * { margin: 0; }
+.crossing__sheet .crossing__grip { margin-inline: auto; background: var(--c-line-strong); }
+.crossing__sheet ol { padding: 0; list-style: none; border-top: 1px solid var(--c-line); }
+.crossing__sheet li { display: grid; grid-template-columns: 4rem 1fr auto; gap: var(--sp-12); padding-block: var(--sp-12); border-bottom: 1px solid var(--c-line); font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  .crossing__sheet, .crossing__shade { animation: none !important; transition: none !important; }
+}

@@ -41,6 +41,19 @@ or a brief that says minimal, calm, quiet, restrained, understated, 미니멀, �
 canvas, no glow, and holds the probe to one accent hue (CF-205). Contrast, focus, overflow,
 reduced motion and every other floor are the same in both.
 
+**Ask the person first.** For a new page or screen the user picks the look with one `AskUserQuestion` call before `init`; the answers become
+`--style`, `--family` and `--density`:
+
+| Question | Options | What each option shows |
+|---|---|---|
+| `Style` ("Which house style?") | The style the brief points to first, marked `(Recommended)` (`field-notes` for a page read once, `graphite` for a screen worked in), then up to three others picked by their `use_when` lines | The register in one line; as `preview` a small ASCII of the signature: a dotted-paper hero with a large title, a ruled mono panel on a plotting grid, a thick-outlined card with a hard offset shadow |
+| `Family` ("What is being built?") | `landing`, `workspace`, `settings`, the implied one first | The starter's wireframe: site bar and split hero; side nav and panels; section index and one form column |
+| `Density` ("How full should it be?") | `Rich (Recommended)`, `Calm` | Section rhythm, texture, second accent and bands; or a broad flat page with one accent |
+
+The tool adds "Other" itself. A typed style id goes to `--style`, brand tokens go to `--from`. Skip a question the prompt already answers (a style
+keyword, a family, an existing brand or token file) and all of them when the user hands the choice over or the tool does not exist; say which
+style was used. The rules below then decide.
+
 Choose in this order and stop at the first rule that decides:
 
 1. **Existing product or brand tokens** (brownfield, a design system in the repo, colours or type the
@@ -160,6 +173,10 @@ beautiful".
 
 The landing starter's art slot takes the locked style's art; work surfaces keep at most a small mark.
 
+**One way of drawing per page.** When the request or the brand names one (pen, brush, line, photo, 3D, print), that is the accent art: the main
+picture, the icons and the marks all use it, with related stroke weights, and the style's own art from this table stays out. The table is for a
+request that names none. Words and numerals inside a drawing stay upright and no line runs through them.
+
 | Style | Accent art |
 |---|---|
 | `field-notes` | The pixel motif below |
@@ -169,7 +186,7 @@ The landing starter's art slot takes the locked style's art; work surfaces keep 
 
 ### Pixel motif (field-notes)
 
-On read-once pages the field-notes hero carries an original pixel motif of the product's subject.
+On read-once pages the field-notes hero carries an original pixel motif of the product's subject, unless the request names another way of drawing.
 Draw it as a character grid and convert it, rather than hand-placing rectangles:
 
 ```bash
@@ -218,7 +235,12 @@ Choose the kind from the content in this order: the one object or number the rea
 pitch (`type-set-piece`); something worth trying (`interactive-object`); `motion-detail` only when
 movement is the point. State the choice and the note in the reply.
 
-Moments by style:
+When the moment needs more than the kit has (a globe, a rolling number, a page that turns, ink that follows a pen), search before writing
+it by hand: `find-library.mjs --for <kind>` lists at most five checked libraries for that kind, tested recipes first. One showpiece a page; its
+colours, type and spacing still come from the lock. An effect the request names gets its tested recipe; otherwise the kit alone stays the better
+answer when it can already say the thing.
+
+Moments by style, when the request names no way of drawing (section 5):
 
 | Style | A moment that belongs to it |
 |---|---|

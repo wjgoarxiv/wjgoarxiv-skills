@@ -427,4 +427,18 @@ and its `status` runs from the plugin. The editions under `variants/` were alrea
 - `skills/visual-qa/scripts/cli.mjs` and `skills/visual-qa/SKILL.md`: `image-diff --max-diff`, and how to look at a deck.
 - `skills/frontend-ui-ux/SKILL.md`: a talk goes to `deck-director`, and what a page that acts as slides needs.
 
+`design` 0.3.8 (changes made here: work on pages that already exist, and a library catalogue):
+- `skills/frontend-ui-ux/SKILL.md`: starts from one of four scopes (`fix`, `improve`, `overhaul`, `new`), takes a baseline
+  before the first edit, and has a library step. The long part about new pages moved to the reference files.
+- `skills/frontend-ui-ux/scripts/interface-probe.mjs`: `--scope` and `--baseline`. Old findings are listed and do not block;
+  a lost link, button, field or text is reported.
+- `skills/frontend-ui-ux/references/operating-lanes.md`, `skills/frontend-ui-ux/references/redesign-playbook.md`,
+  `skills/frontend-ui-ux/references/craft-floor.md`, `skills/frontend-ui-ux/references/house-styles.md`,
+  `skills/frontend-ui-ux/references/motion-guide.md` and `skills/frontend-ui-ux/references/complete-contract.md`: follow the
+  four scopes and point to the library search.
+- `skills/frontend-ui-ux/scripts/interface-probe-page.mjs`, `skills/frontend-ui-ux/scripts/interface-probe-lock.mjs` and
+  `skills/frontend-ui-ux/scripts/interface-probe-rules.mjs`: every finding is recorded. Only the printed table stops at twelve
+  places for each rule, so a new problem can no longer hide behind old ones.
+- `skills/frontend-ui-ux/ATTRIBUTION.md`: credits the list the catalogue started from.
+
 </details>

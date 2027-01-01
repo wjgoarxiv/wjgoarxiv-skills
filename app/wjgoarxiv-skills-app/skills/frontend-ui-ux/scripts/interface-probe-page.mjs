@@ -28,7 +28,7 @@ export function measureInterface(options) {
   const counted = (id) => {
     const count = perRule.get(id) ?? 0;
     perRule.set(id, count + 1);
-    return count < limits.findingsPerRule;
+    return count < limits.candidatesPerRule;
   };
   // A judgment rule's hit is a candidate for the reviewer, never a finding (MD-010: Inferred).
   const candidate = (id, finding) => {
@@ -40,7 +40,6 @@ export function measureInterface(options) {
     const rule = rules[id];
     if (!rule) return;
     if (rule.judgment) { candidate(id, finding); return; }
-    if (!counted(id) || findings.length >= limits.findingsPerViewport) return;
     const note = [finding.note, rule.note].filter(Boolean).join("; ");
     findings.push({
       rule: id,
@@ -1415,7 +1414,7 @@ export function measureInterface(options) {
     };
     for (const parent of shown) {
       const kids = [...parent.children].filter(visible);
-      if (kids.length < th.ctaSiblings || kids.length > limits.findingsPerRule || !kids.every(statBlock)) continue;
+      if (kids.length < th.ctaSiblings || kids.length > limits.statBlocks || !kids.every(statBlock)) continue;
       const h = kids[0].getBoundingClientRect().height;
       if (!kids.every((kid) => Math.abs(kid.getBoundingClientRect().height - h) <= th.heightTolerancePx)) continue;
       const section = parent.closest("section,header,main") ?? body;

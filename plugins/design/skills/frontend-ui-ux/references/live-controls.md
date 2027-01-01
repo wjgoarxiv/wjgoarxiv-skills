@@ -6,10 +6,11 @@ this skill ships the panel by default in its work copy, unless the brief opts ou
 
 ## When the panel ships
 
-- Ships: new-build, brownfield, redesign and reference-fidelity pages and screens, single-file HTML, dashboards,
-  design-system demo pages. A brownfield change inside a shipped product is no exception: the panel lives only in the
-  work copy, and the freeze removes it before the change reaches the product's users.
-- Does not ship: the brief says so ("no controls", "컨트롤 빼줘"), or the deliverable is a static file (PNG, PDF, a
+- Ships in the work copy of an `improve`, an `overhaul` and a `new` page or screen: single-file HTML, dashboards, design-system demo pages, and
+  work inside an app repository too. There the panel lives in the work copy only, and the freeze removes it before the change reaches
+  the product's users.
+- Does not ship on a `fix`: a named defect needs no sliders. The probe with `--scope fix` does not ask for one.
+- Does not ship when the brief says so ("no controls", "컨트롤 빼줘"), or the deliverable is a static file (PNG, PDF, a
   captured film). In those cases record the opt-out: run the probe with `--no-live-controls` and say so in one line.
   A page may also carry `<meta name="live-controls" content="off">`, which the probe reads the same way.
 
@@ -62,7 +63,7 @@ screenshot you take, and for every `visual-qa` capture: an overlay in the frame 
 
 ## The probe check (LC-001)
 
-In work mode (the default) `scripts/interface-probe.mjs` fails a page without a live panel, a HIGH finding, exit 1:
+In work mode (the default), and in every scope but `fix`, `scripts/interface-probe.mjs` fails a page without a live panel, a HIGH finding, exit 1:
 
 - Source: the page (or a script it loads from beside it) calls `createControls(` or `LiveControls.createControls(`
   with at least one group. The module file itself does not count.
@@ -96,15 +97,25 @@ node scripts/freeze-controls.mjs <work-dir> --values values.json --out <final-di
 node scripts/freeze-controls.mjs check <final-dir>
 ```
 
+In an app repository a copy of the whole project is the wrong result. Freeze only the files that carry the panel and compare against the same list:
+
+```
+node scripts/freeze-controls.mjs <repo> --values values.json --out <new folder> --only src/theme.js,src/App.jsx,src/live-controls.js
+node scripts/freeze-controls.mjs check <repo> --only src/theme.js,src/App.jsx
+```
+
+It prints one "write back" line for each frozen file and one "delete" line for each panel file. Do exactly those, then run the project's build.
+A line "still uses the panel" names a file you left out: add it to `--only` and freeze again before anything is deleted.
+
 Freeze writes each value into the values marker, deletes every start to end block, leaves out `live-controls.js` and
 `live-panel.js`, and writes a new folder (never in place; the folder must be new or empty). It refuses with exit 2 when
-the values file has a key no values marker declares (the keys are named), when no values marker exists, or when the
-start and end markers do not pair. After writing it runs the final check. Frozen, the page behaves like the work copy
+the values file has a key no values marker declares (the keys are named), when no values marker exists, when the
+start and end markers do not pair, or when a file with markers is not saved as UTF-8. After writing it runs the final check. Frozen, the page behaves like the work copy
 with the panel at those values; nothing else changes.
 
 The final check exits 5 and prints one line per hit when any file in the folder still contains `createControls(`,
-`mountPanel(`, `data-live-controls`, `live-controls.js`, `live-panel.js` or a `live-controls:start` marker. Binary
-files are not read. Deliver the final folder; the work copy stays with the maker.
+`mountPanel(`, `data-live-controls`, `live-controls.js`, `live-panel.js`, an import of either without its extension, or
+a `live-controls:start` marker. Binary files are not read; a file it could not read fails the check by name. Deliver the final folder; the work copy stays with the maker.
 
 ## The final probe check (LC-002)
 

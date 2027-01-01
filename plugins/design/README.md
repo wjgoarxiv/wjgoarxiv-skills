@@ -5,7 +5,7 @@ A family of [wjgoarxiv-skills](https://github.com/wjgoarxiv/wjgoarxiv-skills). B
 | Skill | Makes |
 | --- | --- |
 | `ui-direction` | Three direction contracts to choose from, before anything is built |
-| `frontend-ui-ux` | Landing pages, dashboards, forms and app screens in working HTML |
+| `frontend-ui-ux` | Landing pages, dashboards, forms and app screens in working code, and fixes, improvements or overhauls of existing ones |
 | `visual-qa` | Screenshot checks of a built page at several sizes and states |
 | `design-critique` | Evidence-backed notes on a finished page, compared blind with earlier rounds |
 

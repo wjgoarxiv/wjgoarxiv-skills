@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seed library return</title>
+<link rel="stylesheet" href="ui/tokens.css">
+<link rel="stylesheet" href="ui/components.css">
+</head>
+<body>
+<main class="ui-section">
+  <div class="ui-container ui-container--narrow ui-stack">
+    <h1 class="ui-h2">Return your saved seed</h1>
+    <p class="ui-lead">You borrowed runner beans in April. Bringing seed back closes the loan.</p>
+    <div class="ui-panel ui-stack">
+      <p class="ui-body"><strong>Runner beans, loan 42</strong></p>
+      <p class="ui-meta">Borrowed 12 April. Due by 31 October.</p>
+      <div class="ui-cluster"><button class="ui-btn ui-btn--primary" type="button" data-try hidden>Mark seed returned</button></div>
+      <p class="ui-body" role="status" data-status>Hand the labelled envelope to the desk.</p>
+    </div>
+  </div>
+</main>
+<script src="vendor/canvas-confetti/dist/confetti.browser.js"></script>
+<script>
+  const button = document.querySelector('[data-try]');
+  const status = document.querySelector('[data-status]');
+  // confetti reads only hex strings, so each token is painted once and read back.
+  const dot = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  const hex = (name) => {
+    dot.fillStyle = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    dot.fillRect(0, 0, 1, 1);
+    return '#' + [...dot.getImageData(0, 0, 1, 1).data].slice(0, 3).map((v) => v.toString(16).padStart(2, '0')).join('');
+  };
+  button.hidden = false;
+  button.addEventListener('click', () => {
+    button.disabled = true;
+    status.textContent = 'Loan closed. Your beans go into next spring\'s drawer.';
+    const box = button.getBoundingClientRect();
+    confetti({
+      particleCount: 70, spread: 65, startVelocity: 28, ticks: 120, scalar: 0.9,
+      origin: { x: (box.left + box.width / 2) / innerWidth, y: box.top / innerHeight },
+      colors: [hex('--c-accent'), hex('--c-accent-2'), hex('--c-ink-3')],
+      disableForReducedMotion: true,
+    });
+  });
+</script>
+</body>
+</html>

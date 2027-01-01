@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Place the plant stall</title>
+<link rel="stylesheet" href="ui/tokens.css">
+<link rel="stylesheet" href="ui/components.css">
+<style>
+  .square { position: relative; width: 100%; aspect-ratio: 8 / 5; background: var(--c-sunken); border: 2px solid var(--c-ink); border-radius: var(--radius-sm); background-image: linear-gradient(var(--c-line) 1px, transparent 1px), linear-gradient(90deg, var(--c-line) 1px, transparent 1px); background-size: 12.5% 20%; }
+  .spot { position: absolute; width: 25%; height: 20%; display: grid; place-items: center; text-align: center; border: 1px solid var(--c-line-strong); background: var(--c-surface); }
+  .stall { background: var(--c-accent); color: var(--c-accent-ink); border: 2px solid var(--c-ink); padding: 0; cursor: grab; touch-action: none; }
+  .stall svg { width: 60%; height: 60%; }
+</style>
+</head>
+<body>
+<main class="ui-section">
+  <div class="ui-container ui-container--narrow ui-stack">
+    <h1 class="ui-h2">Saturday market: place the plant stall</h1>
+    <p class="ui-lead">Drag the coloured stall to a free space. The arrow keys and buttons do the same.</p>
+    <div class="ui-cluster" id="bar" hidden>
+      <button class="ui-btn" type="button" data-move="-1,0">Left</button>
+      <button class="ui-btn" type="button" data-move="1,0" data-try>Right</button>
+      <button class="ui-btn" type="button" data-move="0,-1">Up</button>
+      <button class="ui-btn" type="button" data-move="0,1">Down</button>
+    </div>
+    <div class="square" id="square">
+      <div class="spot ui-meta" style="left:0;top:0">Bakery door</div>
+      <div class="spot ui-meta" style="left:75%;top:0">Fish van</div>
+      <div class="spot ui-meta" style="left:37.5%;top:80%">Pump</div>
+      <button class="spot stall" type="button" id="stall" hidden aria-label="Plant stall, move with the arrow keys">
+        <svg viewBox="0 0 40 30" aria-hidden="true" fill="var(--c-canvas)"><path d="M2 12 8 2h24l6 10z"/><path d="M7 14h3v14H7zm23 0h3v14h-3zM10 18h20v4H10z"/></svg>
+      </button>
+    </div>
+    <p class="ui-body" id="where" aria-live="polite">Traders agree their pitch with the market clerk before 8:00.</p>
+  </div>
+</main>
+<script src="vendor/interactjs/dist/interact.min.js"></script>
+<script>
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const square = document.getElementById('square');
+  const stall = document.getElementById('stall');
+  const where = document.getElementById('where');
+  // The square is 8 by 5 cells; the stall is 2 by 1.
+  let cell = { x: 1, y: 2 };
+  let free = { x: 0, y: 0 };
+  const clamp = (value, max) => Math.min(max, Math.max(0, value));
+  const draw = (x, y) => { stall.style.left = `${x * 12.5}%`; stall.style.top = `${y * 20}%`; };
+  const taken = (x, y) => [[0, 0], [6, 0], [3, 4]].some(([a, b]) => Math.abs(x - a) < 2 && y === b);
+  const place = (x, y) => {
+    const next = { x: clamp(Math.round(x), 6), y: clamp(Math.round(y), 4) };
+    const blocked = taken(next.x, next.y);
+    if (!blocked) cell = next;
+    draw(cell.x, cell.y);
+    where.textContent = blocked ? 'That space is taken.' : `Stall at column ${cell.x + 1}, row ${cell.y + 1}.`;
+  };
+  interact(stall).draggable({
+    inertia: !still,
+    listeners: {
+      start() { free = { ...cell }; },
+      move(event) {
+        free.x += event.dx / (square.clientWidth / 8);
+        free.y += event.dy / (square.clientHeight / 5);
+        draw(clamp(free.x, 6), clamp(free.y, 4));
+      },
+      end() { place(free.x, free.y); },
+    },
+  });
+  const step = (dx, dy) => place(cell.x + dx, cell.y + dy);
+  document.querySelectorAll('[data-move]').forEach((button) => button.addEventListener('click', () => step(...button.dataset.move.split(',').map(Number))));
+  stall.addEventListener('keydown', (event) => {
+    const move = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[event.key];
+    if (!move) return;
+    event.preventDefault();
+    step(...move);
+  });
+  draw(cell.x, cell.y);
+  stall.hidden = false;
+  document.getElementById('bar').hidden = false;
+</script>
+</body>
+</html>

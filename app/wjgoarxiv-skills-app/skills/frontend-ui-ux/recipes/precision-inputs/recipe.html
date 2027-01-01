@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kiln 2: top temperature</title>
+  <link rel="stylesheet" href="ui/tokens.css">
+  <link rel="stylesheet" href="ui/components.css">
+  <style>
+    .kiln { display: grid; justify-items: start; gap: var(--sp-24); max-width: 36rem; }
+    .kiln__dial { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-24); }
+    .knob { position: relative; width: 176px; height: 176px; border-radius: 50%; }
+    .knob svg { display: block; width: 100%; height: 100%; }
+    .knob input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ns-resize; touch-action: none; }
+    .knob.has-focus { outline: 2px solid var(--c-focus); outline-offset: 4px; }
+    .knob path { fill: none; stroke: var(--c-line-strong); stroke-width: 6; }
+    .knob .knob__value { stroke: var(--c-accent); }
+    .knob circle { fill: var(--c-surface); stroke: var(--c-line-strong); stroke-width: 1; }
+    .knob line { stroke: var(--c-ink); stroke-width: 5; stroke-linecap: round; }
+    .kiln output { flex: 1 1 12rem; display: grid; gap: var(--sp-4); font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <main class="ui-container ui-section kiln">
+    <h1 class="ui-h1">Top temperature, kiln 2</h1>
+    <p class="ui-lead">Stoneware is happy between 1,220 and 1,260 °C.</p>
+    <div class="kiln__dial" data-ui-moment="instrument">
+      <div class="knob" hidden></div>
+      <output><span class="ui-h2" id="degrees">1,180 °C</span><span class="ui-body" id="advice">Too cool for stoneware.</span></output>
+    </div>
+    <p class="ui-meta" id="how" hidden>Drag up or down, or use the arrow keys. Double-click goes back to the start.</p>
+    <button class="ui-btn" type="button" data-try hidden>Set 1,240 °C</button>
+  </main>
+  <script src="vendor/precision-inputs/dist/precision-inputs.js"></script>
+  <script>
+    const { KnobInput } = PrecisionInputs;
+    const box = document.querySelector('.knob');
+    // An arc of 270 degrees, open at the bottom. pathLength 1 makes the value the dash length.
+    const arc = 'M 24.6 75.4 A 36 36 0 1 1 75.4 75.4';
+    box.innerHTML = `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="${arc}"/><path class="knob__value" d="${arc}" pathLength="1"/><circle cx="50" cy="50" r="27"/><line x1="50" y1="27" x2="50" y2="36"/></svg>`;
+    const [value, hand] = [box.querySelector('.knob__value'), box.querySelector('line')];
+    const knob = new KnobInput(box, { min: 1000, max: 1300, step: 5, initial: 1180, dragResistance: 60, focusActiveClass: 'has-focus' });
+    const input = box.querySelector('input');
+    input.setAttribute('aria-label', 'Top temperature');
+    input.setAttribute('aria-describedby', 'how');
+    const show = () => {
+      const now = knob.value;
+      const part = (now - 1000) / 300;
+      value.style.strokeDasharray = `${part} 1`;
+      hand.setAttribute('transform', `rotate(${part * 270 - 135} 50 50)`);
+      document.getElementById('degrees').textContent = `${now.toLocaleString('en')} °C`;
+      document.getElementById('advice').textContent = now < 1220 ? 'Too cool for stoneware.' : now > 1260 ? 'Too hot. Glaze will run.' : 'Right for stoneware.';
+      input.setAttribute('aria-valuetext', `${now} degrees`);
+    };
+    knob.setupVisuals(show, box.querySelector('svg'));
+    input.addEventListener('input', show);
+    const button = document.querySelector('[data-try]');
+    button.addEventListener('click', () => { knob.value = 1240; });
+    for (const part of [box, button, document.getElementById('how')]) part.hidden = false;
+  </script>
+</body>
+</html>

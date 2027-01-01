@@ -4,6 +4,10 @@ Use this guide with the active frontend Design Contract and `references/interact
 
 All values below are starting defaults. The default register is rich: layered motion (an atmosphere layer drifting behind the hero, the headline entering, the moment animating its own detail) is welcome when each layer has a job and a budget. A calm page is the opt-in, used when the request asks for a minimal or quiet page or the lock records `density: calm`. Either way, every layer stops under `prefers-reduced-motion: reduce`.
 
+Motion the platform cannot do in a few lines (spring layouts, long scroll stories, digits that roll, hand-drawn strokes) has checked libraries in
+the catalogue: `find-library.mjs "<the effect>"`, then the recipe's `notes.md` for its still state and its costs. CSS transitions, `@starting-style`,
+view transitions and scroll-driven animations come first, and one animation engine a page is enough.
+
 ## 1. Stack, tokens, and composition
 
 **Do:** Name the framework, styling system, animation package, icon set, and their tested version pins. Define colors, spacing, font family, numeric weights, and breakpoints as reusable tokens. Use a distinct mobile navigation component when the desktop layout no longer fits. Assign a short z-index map before adding overlays.

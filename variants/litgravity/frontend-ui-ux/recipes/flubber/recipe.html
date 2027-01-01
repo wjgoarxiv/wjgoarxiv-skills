@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kite patterns</title>
+<link rel="stylesheet" href="ui/tokens.css">
+<link rel="stylesheet" href="ui/components.css">
+<style>
+  .sail { width: 100%; max-width: 360px; height: auto; }
+  .sail path { fill: var(--c-accent-wash); stroke: var(--c-accent-ink); stroke-width: 2; stroke-linejoin: round; }
+  .ui-btn[aria-pressed="true"] { --btn-bg: var(--c-ink); --btn-ink: var(--c-canvas); --btn-line: var(--c-ink); }
+</style>
+</head>
+<body>
+<main class="ui-section">
+  <div class="ui-container ui-container--narrow ui-stack">
+    <h1 class="ui-h2">Pick a sail for Saturday's kite class</h1>
+    <p class="ui-lead">Switch patterns and watch which corners move. That is where your cuts change.</p>
+    <div class="ui-cluster" role="group" aria-label="Kite pattern" hidden>
+      <button class="ui-btn" type="button" aria-pressed="true" data-shape="diamond">Diamond</button>
+      <button class="ui-btn" type="button" aria-pressed="false" data-shape="delta" data-try>Delta</button>
+      <button class="ui-btn" type="button" aria-pressed="false" data-shape="rokkaku">Rokkaku</button>
+    </div>
+    <svg class="sail" viewBox="0 0 300 260" role="img" aria-label="Outline of the chosen sail" hidden><path></path></svg>
+    <div class="ui-table-wrap">
+      <table class="ui-table ui-table--compact">
+        <thead><tr><th>Pattern</th><th class="is-num">Wide</th><th class="is-num">Tall</th><th>Wind</th></tr></thead>
+        <tbody>
+          <tr><td>Diamond</td><td class="is-num">80 cm</td><td class="is-num">100 cm</td><td>Light</td></tr>
+          <tr><td>Delta</td><td class="is-num">140 cm</td><td class="is-num">70 cm</td><td>Very light</td></tr>
+          <tr><td>Rokkaku</td><td class="is-num">80 cm</td><td class="is-num">100 cm</td><td>Fresh</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+<script src="vendor/flubber/build/flubber.min.js"></script>
+<script>
+  // All three are drawn to one scale: 2 units for each centimetre.
+  const shapes = {
+    diamond: 'M150 30 L230 90 L150 230 L70 90 Z',
+    delta: 'M150 60 L290 200 L150 170 L10 200 Z',
+    rokkaku: 'M150 30 L230 80 L230 180 L150 230 L70 180 L70 80 Z',
+  };
+  const svg = document.querySelector('.sail');
+  const path = svg.querySelector('path');
+  const group = document.querySelector('[role="group"]');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let shown = shapes.diamond;
+  let frame = 0;
+  path.setAttribute('d', shown);
+  svg.removeAttribute('hidden');
+  group.hidden = false;
+
+  function morph(target) {
+    cancelAnimationFrame(frame);
+    if (still) { shown = target; path.setAttribute('d', target); return; }
+    const between = flubber.interpolate(shown, target, { maxSegmentLength: 6 });
+    const start = performance.now();
+    const step = (now) => {
+      const t = Math.max(0, Math.min(1, (now - start) / 600));
+      shown = t === 1 ? target : between(t * t * (3 - 2 * t));
+      path.setAttribute('d', shown);
+      if (t < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+  }
+
+  group.addEventListener('click', (event) => {
+    const chosen = event.target.closest('[data-shape]');
+    if (!chosen) return;
+    for (const button of group.children) button.setAttribute('aria-pressed', String(button === chosen));
+    morph(shapes[chosen.dataset.shape]);
+  });
+</script>
+</body>
+</html>

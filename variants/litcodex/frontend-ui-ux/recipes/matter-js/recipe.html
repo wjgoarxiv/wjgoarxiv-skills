@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cider press intake</title>
+<link rel="stylesheet" href="ui/tokens.css">
+<link rel="stylesheet" href="ui/components.css">
+<style>
+  .bay { width: 100%; height: 300px; background: var(--c-sunken); border: var(--bw-surface) solid var(--c-line-strong); border-top: 0; border-radius: 0 0 var(--radius-md) var(--radius-md); }
+</style>
+</head>
+<body>
+<main class="ui-section">
+  <div class="ui-container ui-container--narrow ui-stack">
+    <h1 class="ui-h2">Saturday apple intake</h1>
+    <p class="ui-lead">Each crate that reaches the press goes into the bay. A full bay is twelve crates, about one barrel of juice.</p>
+    <canvas class="bay" aria-hidden="true" hidden></canvas>
+    <div class="ui-cluster">
+      <button class="ui-btn" type="button" data-try hidden>Tip in another crate</button>
+      <span class="ui-meta" id="count" role="status">7 crates in the bay</span>
+    </div>
+    <ul class="ui-list">
+      <li><span>Orchard Lane allotments</span><span class="ui-meta">3 crates, russets</span></li>
+      <li><span>Mill House garden</span><span class="ui-meta">2 crates, cookers</span></li>
+      <li><span>School field trees</span><span class="ui-meta">2 crates, mixed</span></li>
+    </ul>
+  </div>
+</main>
+<script src="vendor/matter-js/build/matter.min.js"></script>
+<script>
+(() => {
+  const { Engine, Bodies, Composite, Mouse, MouseConstraint } = Matter;
+  const token = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const canvas = document.querySelector('.bay');
+  canvas.hidden = false;
+  const width = canvas.clientWidth, height = canvas.clientHeight, ratio = devicePixelRatio || 1;
+  canvas.width = width * ratio;
+  canvas.height = height * ratio;
+  const draw = canvas.getContext('2d');
+  draw.scale(ratio, ratio);
+
+  const engine = Engine.create({ enableSleeping: true });
+  const wall = (x, y, w, h) => Bodies.rectangle(x, y, w, h, { isStatic: true });
+  Composite.add(engine.world, [wall(width / 2, height + 30, width + 120, 60), wall(-30, 0, 60, height * 4), wall(width + 30, 0, 60, height * 4)]);
+
+  const size = Math.min(68, width / 5);
+  const crates = [];
+  const growers = ['Lane', 'Mill', 'School', 'Lane', 'Mill', 'School', 'Lane'];
+  const addCrate = (grower, x, y, angle) => {
+    const body = Bodies.rectangle(x, y, size, size * 0.72, { angle, friction: 0.7, restitution: 0.1, chamfer: { radius: 4 } });
+    body.grower = grower;
+    crates.push(body);
+    Composite.add(engine.world, body);
+  };
+  // Fixed start places, so every visit settles the same way.
+  growers.forEach((grower, i) => addCrate(grower, width / 2 + (i % 4 - 1.5 + (i > 3 ? 0.5 : 0)) * (size + 4), i > 3 ? 120 : 210, (i % 3 - 1) * 0.08));
+
+  const render = () => {
+    draw.clearRect(0, 0, width, height);
+    draw.font = `600 13px ${token('--font-text')}`;
+    draw.textAlign = 'center';
+    draw.textBaseline = 'middle';
+    for (const crate of crates) {
+      draw.beginPath();
+      crate.vertices.forEach(({ x, y }) => draw.lineTo(x, y));
+      draw.closePath();
+      draw.fillStyle = token('--c-surface');
+      draw.fill();
+      draw.lineWidth = 2;
+      draw.strokeStyle = token('--c-accent');
+      draw.stroke();
+      draw.save();
+      draw.translate(crate.position.x, crate.position.y);
+      draw.rotate(crate.angle);
+      draw.fillStyle = token('--c-ink');
+      draw.fillText(crate.grower, 0, 0);
+      draw.restore();
+    }
+  };
+  const settle = () => { for (let i = 0; i < 360; i++) Engine.update(engine, 1000 / 60); render(); };
+
+  if (still) settle();
+  else {
+    // Mouse dragging only: Matter's wheel and touch handlers would stop the page from scrolling.
+    if (matchMedia('(pointer: fine)').matches) {
+      const mouse = Mouse.create(canvas);
+      mouse.pixelRatio = ratio;
+      canvas.removeEventListener('wheel', mouse.mousewheel);
+      canvas.removeEventListener('touchstart', mouse.mousedown);
+      canvas.removeEventListener('touchmove', mouse.mousemove);
+      canvas.removeEventListener('touchend', mouse.mouseup);
+      Composite.add(engine.world, MouseConstraint.create(engine, { mouse }));
+    }
+    const step = () => { Engine.update(engine, 1000 / 60); render(); requestAnimationFrame(step); };
+    step();
+  }
+
+  const button = document.querySelector('[data-try]');
+  button.hidden = false;
+  button.addEventListener('click', () => {
+    if (crates.length >= 12) return;
+    addCrate('New', width / 2 + (crates.length % 4 - 1.5) * size, 40, 0.15);
+    if (still) settle();
+    document.getElementById('count').textContent = `${crates.length} crates in the bay`;
+    button.disabled = crates.length >= 12;
+  });
+})();
+</script>
+</body>
+</html>

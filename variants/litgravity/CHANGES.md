@@ -278,3 +278,20 @@ use without the product. No file in the skill folders changed.
   `scripts/lib/sheet.mjs`). `SKILL.md`, `references/pid-drafting.md` section 11, `references/verification.md` and
   `references/kit-api.md` describe the loop.
 - The shapes come from the `3d-plant` skill and its CAD kernel. Without them the skill delivers the symbol sheet and says so.
+
+## 2027-01-01: work on existing pages and a library catalogue (frontend-ui-ux)
+
+- Brought over from the design plugin 0.3.8. `SKILL.md` has a "Scope first" section: `fix`, `improve`, `overhaul` or `new`.
+  The full rules are in the new `references/scopes-and-libraries.md`. The house-style question and the design lock no longer
+  come up for a page that already has a look of its own.
+- `scripts/interface-probe.mjs` takes `--baseline <evidence>/before/findings.json`. What the earlier run already found is listed apart and does not
+  count towards exit 1. KEEP-001 reports a link, button or field that went missing, KEEP-002 missing text. The limit on
+  findings per rule moved from the page to the printed table, because a cut list cannot be compared.
+- New: `data/web-libraries.json` (425 web libraries), `recipes/` (40 tested ones), `scripts/find-library.mjs`, which works
+  offline, and `scripts/add-library.mjs`. Its `add` command fetches one pinned package from the npm registry, checks the
+  hash and runs no package script. It is the only command of this skill that uses the network.
+- Left out: the live control panel, its freeze step and the reference comparison. This edition never had them.
+- The shared files are generated. Change `plugins/design/skills/frontend-ui-ux` or `scripts/design-editions/`, then run
+  `node scripts/design-editions.mjs`.
+- Checked from a folder copied alone, in a real browser, on a page with 40 old contrast problems: a good edit passed, an edit
+  that removed a button and added unreadable text failed and named both, and no edit passed. Not run inside the harness itself.

@@ -6,7 +6,6 @@ export function measureLock(options) {
   const findings = [];
   const notVerified = [];
   const push = (rule, selector, value, threshold, severity) => {
-    if (findings.filter((f) => f.rule === rule).length >= limits.findingsPerRule) return;
     findings.push({ rule, severity: severity ?? rules[rule].severity, tier: rules[rule].tier, selector, value, threshold });
   };
   const describe = (el) => {

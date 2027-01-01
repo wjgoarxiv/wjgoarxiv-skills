@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tool shed return tag</title>
+<link rel="stylesheet" href="ui/tokens.css">
+<link rel="stylesheet" href="ui/components.css">
+<style>
+  .tag { max-width: 320px; }
+  .code svg { width: 100%; height: auto; }
+</style>
+</head>
+<body>
+<main class="ui-section">
+  <div class="ui-container ui-container--narrow ui-stack">
+    <h1 class="ui-h2">Return tag for the hedge trimmer</h1>
+    <p class="ui-lead">Print it and tie it to the handle. The shed tablet scans it on the way back in.</p>
+    <figure class="ui-panel ui-stack tag">
+      <div class="code" role="img" aria-label="QR code for tool TRIM-07" hidden></div>
+      <figcaption class="ui-body">No scanner? Type <strong>TRIM-07</strong> at the desk.</figcaption>
+    </figure>
+    <p class="ui-meta">Due back Sunday by 18:00.</p>
+  </div>
+</main>
+<script src="vendor/qr-code-styling/lib/qr-code-styling.js"></script>
+<script>
+  const holder = document.querySelector('.code');
+  const tone = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  holder.hidden = false;
+  new QRCodeStyling({
+    type: 'svg', width: 280, height: 280, margin: 12,
+    data: 'TOOLSHED:TRIM-07',
+    qrOptions: { errorCorrectionLevel: 'Q' },
+    dotsOptions: { type: 'rounded', color: tone('--c-ink') },
+    cornersSquareOptions: { type: 'extra-rounded', color: tone('--c-accent-ink') },
+    cornersDotOptions: { type: 'dot', color: tone('--c-ink') },
+    backgroundOptions: { color: tone('--c-surface') },
+  }).append(holder);
+</script>
+</body>
+</html>

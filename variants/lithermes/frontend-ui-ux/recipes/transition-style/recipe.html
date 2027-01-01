@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roof telescope, tonight</title>
+<link rel="stylesheet" href="ui/tokens.css">
+<link rel="stylesheet" href="ui/components.css">
+<link rel="stylesheet" href="vendor/transition-style/transition.min.css">
+<style>
+  .slot { background: var(--c-ink); color: var(--c-canvas); border-radius: var(--radius-md); padding: var(--sp-24); }
+  .slot svg { width: 100%; height: auto; max-height: 240px; }
+  .views { list-style: none; padding: 0; }
+</style>
+</head>
+<body>
+<main class="ui-section">
+  <div class="ui-container ui-container--narrow ui-stack">
+    <h1 class="ui-h2">Roof telescope, tonight</h1>
+    <p class="ui-lead">Three views, about twenty minutes each. Wear a coat.</p>
+    <div class="ui-cluster"><button class="ui-btn" type="button" hidden id="next">Show the next view</button></div>
+    <ul class="views ui-stack">
+      <li class="slot">
+        <svg viewBox="0 0 400 200" aria-hidden="true"><circle cx="200" cy="100" r="70" fill="var(--c-canvas)"/><circle cx="178" cy="82" r="16" fill="var(--c-ink-3)"/><circle cx="224" cy="118" r="24" fill="var(--c-ink-3)"/><circle cx="214" cy="66" r="8" fill="var(--c-ink-3)"/></svg>
+        <h2 class="ui-h3">20:10, the Moon</h2>
+        <p class="ui-body">Craters stand out along the line between light and dark.</p>
+      </li>
+      <li class="slot">
+        <svg viewBox="0 0 400 200" aria-hidden="true"><ellipse cx="200" cy="100" rx="130" ry="34" fill="none" stroke="var(--c-canvas)" stroke-width="12" transform="rotate(-14 200 100)"/><circle cx="200" cy="100" r="46" fill="var(--c-canvas)"/></svg>
+        <h2 class="ui-h3">20:35, Saturn</h2>
+        <p class="ui-body">The rings are easy to see. A steady eye may find the gap in them.</p>
+      </li>
+      <li class="slot">
+        <svg viewBox="0 0 400 200" aria-hidden="true" fill="var(--c-canvas)"><circle cx="150" cy="70" r="9"/><circle cx="188" cy="52" r="5"/><circle cx="214" cy="92" r="11"/><circle cx="246" cy="74" r="6"/><circle cx="196" cy="128" r="8"/><circle cx="258" cy="134" r="10"/><circle cx="142" cy="136" r="4"/></svg>
+        <h2 class="ui-h3">21:00, the Pleiades</h2>
+        <p class="ui-body">Six stars by eye, dozens through the lens.</p>
+      </li>
+    </ul>
+  </div>
+</main>
+<script>
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const slots = [...document.querySelectorAll('.slot')];
+  const button = document.getElementById('next');
+  let at = 0;
+  slots.forEach((slot, i) => { slot.hidden = i !== 0; });
+  button.hidden = false;
+  button.addEventListener('click', () => {
+    slots[at].hidden = true;
+    slots[at].removeAttribute('transition-style');
+    at = (at + 1) % slots.length;
+    slots[at].hidden = false;
+    if (!still) slots[at].setAttribute('transition-style', 'in:circle:center');
+  });
+  button.setAttribute('data-try', '');
+</script>
+</body>
+</html>

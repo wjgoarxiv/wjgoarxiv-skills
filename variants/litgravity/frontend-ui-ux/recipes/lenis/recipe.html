@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tide walk: scrolling with weight</title>
+  <link rel="stylesheet" href="ui/tokens.css">
+  <link rel="stylesheet" href="ui/components.css">
+  <link rel="stylesheet" href="vendor/lenis/dist/lenis.css">
+  <style>
+    .walk { display: grid; gap: var(--sp-48); }
+    .walk__stop { display: grid; gap: var(--sp-12); align-content: center; min-height: 70vh; scroll-margin-top: var(--sp-32); border-top: 1px solid var(--c-line); }
+    .walk__bar { position: fixed; inset: 0 0 auto; height: 4px; background: var(--c-accent); transform: scaleX(var(--walked, 0)); transform-origin: left; }
+    .walk__nav { display: flex; flex-wrap: wrap; gap: var(--sp-12); }
+  </style>
+</head>
+<body>
+  <div class="walk__bar" aria-hidden="true"></div>
+  <main class="ui-container ui-section walk">
+    <header class="ui-stack">
+      <h1 class="ui-h1">A tide walk in three stops</h1>
+      <p class="ui-lead">Scroll, or jump to a stop. The page glides instead of stepping, and the browser still owns the position.</p>
+      <nav class="walk__nav" aria-label="Stops">
+        <a class="ui-btn" href="#slipway">Slipway</a>
+        <a class="ui-btn" href="#sandbar">Sandbar</a>
+        <a class="ui-btn" href="#light">Harbour light</a>
+      </nav>
+    </header>
+    <section class="walk__stop" id="slipway"><h2 class="ui-h2">Slipway, 06:10</h2><p class="ui-body">Low water. The chain is dry for forty minutes.</p></section>
+    <section class="walk__stop" id="sandbar"><h2 class="ui-h2">Sandbar, 06:35</h2><p class="ui-body">Cross while the second marker still shows its white ring.</p></section>
+    <section class="walk__stop" id="light"><h2 class="ui-h2">Harbour light, 07:20</h2><p class="ui-body">Back on stone before the channel fills behind you.</p></section>
+  </main>
+  <script src="vendor/lenis/dist/lenis.min.js"></script>
+  <script>
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    let lenis = null;
+    function choose() {
+      lenis?.destroy();
+      lenis = still.matches ? null : new Lenis({ autoRaf: true, anchors: true, lerp: 0.12 });
+    }
+    choose();
+    still.addEventListener('change', choose);
+    // The bar reads the real scroll position, so it works with and without the library.
+    const walked = () => document.documentElement.style.setProperty('--walked', scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight));
+    addEventListener('scroll', walked, { passive: true });
+    walked();
+  </script>
+</body>
+</html>

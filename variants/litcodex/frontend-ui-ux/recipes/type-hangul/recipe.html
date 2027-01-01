@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>골목 떡집: 주문 창구</title>
+  <link rel="stylesheet" href="ui/tokens.css">
+  <link rel="stylesheet" href="ui/components.css">
+  <style>
+    .shop { display: grid; gap: var(--sp-24); max-width: 34rem; }
+    .shop__slip { display: grid; padding: var(--sp-20); background: var(--c-surface); border: 1px solid var(--c-line); border-left: 4px solid var(--c-accent); }
+    /* The hidden copy holds the room for the whole answer, so the buttons never jump. */
+    .shop__slip p { grid-area: 1 / 1; margin: 0; font-size: var(--fs-lg); line-height: 1.7; }
+    .shop__room { visibility: hidden; }
+  </style>
+</head>
+<body>
+  <main class="ui-container ui-section shop">
+    <h1 class="ui-h1">골목 떡집에 물어보세요</h1>
+    <div class="shop__slip" data-ui-moment="type-moment">
+      <p class="shop__room" id="room" aria-hidden="true" hidden></p>
+      <p id="answer">백설기는 하루 전에 주문해 주세요. 아침 8시부터 찾아가실 수 있어요.</p>
+    </div>
+    <p class="ui-visually-hidden" aria-live="polite" id="said"></p>
+    <div class="ui-cluster" id="asks" hidden>
+      <button class="ui-btn" type="button" data-answer="백설기는 하루 전에 주문해 주세요. 아침 8시부터 찾아가실 수 있어요.">언제 찾나요?</button>
+      <button class="ui-btn" type="button" data-try data-answer="한 말부터는 걸어서 10분 거리까지 배달해 드려요. 배달비는 받지 않아요.">배달 되나요?</button>
+      <button class="ui-btn" type="button" data-answer="그날 만든 떡은 그날 드시고, 남으면 바로 얼려 주세요.">보관은요?</button>
+    </div>
+  </main>
+  <script src="vendor/type-hangul/dist/type-hangul.bundle.js"></script>
+  <script>
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    const room = document.getElementById('room');
+    function answer(text) {
+      // The library has no stop call. A fresh element leaves an earlier run writing to a detached one.
+      const old = document.getElementById('answer');
+      const fresh = old.cloneNode(false);
+      old.replaceWith(fresh);
+      fresh.setAttribute('aria-hidden', 'true');
+      room.textContent = text;
+      room.hidden = false;
+      if (still.matches) fresh.textContent = text;
+      else TypeHangul.type('#answer', { text, intervalType: 55, humanize: 0.4 });
+    }
+    const asks = document.getElementById('asks');
+    asks.hidden = false;
+    asks.addEventListener('click', ({ target }) => {
+      const text = target.closest('button')?.dataset.answer;
+      if (!text) return;
+      answer(text);
+      document.getElementById('said').textContent = text;
+    });
+    answer(document.getElementById('answer').textContent);
+  </script>
+</body>
+</html>

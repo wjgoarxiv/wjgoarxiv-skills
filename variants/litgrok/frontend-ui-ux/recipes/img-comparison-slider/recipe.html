@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clock repair: before and after</title>
+  <link rel="stylesheet" href="ui/tokens.css">
+  <link rel="stylesheet" href="ui/components.css">
+  <link rel="stylesheet" href="vendor/img-comparison-slider/dist/styles.css">
+  <style>
+    .repair { display: grid; gap: var(--sp-24); max-width: 52rem; }
+    .repair img-comparison-slider { --divider-width: 3px; --divider-color: var(--c-accent); --default-handle-color: var(--c-accent); --default-handle-opacity: 1; --default-handle-width: 72px; width: 100%; border: 1px solid var(--c-line-strong); }
+    .repair img-comparison-slider:focus-visible { outline: 3px solid var(--c-focus); outline-offset: 3px; }
+    /* Until the element is ready, or without script, the two pictures stand one above the other. */
+    .repair img-comparison-slider:not(:defined) { visibility: visible; display: grid; gap: var(--sp-16); }
+    .repair svg { display: block; width: 100%; height: auto; background: var(--c-sunken); }
+    .repair__worn { stroke: var(--c-ink-3); }
+    .repair__clean { stroke: var(--c-ink); }
+  </style>
+</head>
+<body>
+  <main class="ui-container ui-section repair">
+    <h1 class="ui-h1">The same dial, six weeks apart</h1>
+    <p class="ui-lead">Drag the handle, or focus it and use the arrow keys. Left is as it came in, right is as it left.</p>
+    <img-comparison-slider tabindex="0" data-ui-moment="interactive-object" value="42" aria-label="Clock dial before and after repair">
+      <svg slot="first" viewBox="0 0 640 400" role="img" aria-label="Before: cracked dial, one hand missing">
+        <g class="repair__worn" fill="none" stroke-width="5"><circle cx="320" cy="200" r="150"/><path d="M320 200 250 130M205 110l60 48 30-8 42 60-12 52 34 74" stroke-dasharray="14 6"/></g>
+      </svg>
+      <svg slot="second" viewBox="0 0 640 400" role="img" aria-label="After: clean dial, both hands in place">
+        <g class="repair__clean" fill="none" stroke-width="5"><circle cx="320" cy="200" r="150"/><path d="M320 200 250 130M320 200h96M320 62v22M320 316v22M182 200h22M436 200h22"/></g>
+      </svg>
+    </img-comparison-slider>
+    <p class="ui-body">New enamel on a third of the dial, one hand cut by hand, movement cleaned and oiled.</p>
+  </main>
+  <script src="vendor/img-comparison-slider/dist/index.js"></script>
+</body>
+</html>

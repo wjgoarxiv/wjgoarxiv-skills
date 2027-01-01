@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ferry desk: three ports on one globe</title>
+  <link rel="stylesheet" href="ui/tokens.css">
+  <link rel="stylesheet" href="ui/components.css">
+  <style>
+    .ports { display: grid; gap: var(--sp-32); align-items: center; }
+    .ports__globe { width: min(100%, 34rem); aspect-ratio: 1; margin-inline: auto; display: block; }
+    .ports__list { display: grid; gap: var(--sp-12); margin: 0; padding: 0; list-style: none; }
+    .ports__list li { display: flex; justify-content: space-between; gap: var(--sp-16); padding-block: var(--sp-12); border-top: 1px solid var(--c-line); }
+    @media (min-width: 900px) { .ports { grid-template-columns: 1fr 1.1fr; } }
+  </style>
+</head>
+<body>
+  <main class="ui-container ui-section ports">
+    <div class="ui-stack">
+      <h1 class="ui-h1">One desk, three ports</h1>
+      <p class="ui-lead">Whoever is awake answers the radio.</p>
+      <ul class="ports__list">
+        <li><strong>Busan</strong><span>open 06:00 to 14:00 UTC</span></li>
+        <li><strong>Rotterdam</strong><span>open 14:00 to 22:00 UTC</span></li>
+        <li><strong>Halifax</strong><span>open 22:00 to 06:00 UTC</span></li>
+      </ul>
+    </div>
+    <canvas class="ports__globe" id="globe" data-ui-moment="hero-composition" role="img" aria-label="Globe with Busan, Rotterdam and Halifax marked"></canvas>
+  </main>
+  <script type="module">
+    import createGlobe from './vendor/cobe/dist/index.esm.js';
+
+    const canvas = document.getElementById('globe');
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    // The library wants colours as three numbers from 0 to 1; read them from the page's own tokens.
+    const colour = (token) => {
+      const dot = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d');
+      dot.fillStyle = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
+      dot.fillRect(0, 0, 1, 1);
+      return [...dot.getImageData(0, 0, 1, 1).data.slice(0, 3)].map((part) => part / 255);
+    };
+    const size = () => Math.round(canvas.clientWidth * Math.min(devicePixelRatio, 2));
+    let phi = 4.3;
+    const globe = createGlobe(canvas, {
+      devicePixelRatio: 1, width: size(), height: size(), phi, theta: 0.3,
+      dark: 0, shading: 0, mapSamples: 14000, mapBrightness: 2,
+      baseColor: colour('--c-surface'), mapColor: colour('--c-ink-2'), glowColor: colour('--c-canvas'), markerColor: colour('--c-accent'),
+      markers: [{ location: [35.1, 129.04], size: 0.07 }, { location: [51.92, 4.48], size: 0.07 }, { location: [44.65, -63.58], size: 0.07 }],
+    });
+    let visible = true;
+    new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; }).observe(canvas);
+    (function turn() {
+      if (!still.matches && visible) { phi += 0.003; globe.update({ phi }); }
+      requestAnimationFrame(turn);
+    })();
+    addEventListener('resize', () => globe.update({ width: size(), height: size() }));
+  </script>
+</body>
+</html>

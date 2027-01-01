@@ -8,6 +8,8 @@ import { probeBrowserDriver, shellFreeInvocation } from './capability-probe.mjs'
 import { inspectPage } from './page-probe.mjs';
 import { hoverCandidates, inspectHovered } from './hover-probe.mjs';
 import { measureLock } from './lock-probe.mjs';
+import { applyBaseline, loadBaseline, readInventory } from './interface-probe-baseline.mjs';
+import { lookLines, pictureLines, readLong } from './baseline-report.mjs';
 import { ALL_PROBE_RULES, CHECKED_RULES, LIMITS, LOCK_RULES, LOOK_RUBRIC, VIEWPORTS } from './rule-data.mjs';
 
 export const cases = VIEWPORTS;
@@ -130,7 +132,7 @@ export function staticFallback(source, file = '<source>') {
 }
 
 export function matrixExitCode(findings, viewports, required = VIEWPORTS) {
-  if (findings.some((finding) => finding.severity === 'HIGH' && finding.tier !== 'not_verified')) return 1;
+  if (findings.some((finding) => finding.severity === 'HIGH' && finding.tier !== 'not_verified' && !finding.known)) return 1;
   return required.every((item) => viewports.includes(item.id)) ? 0 : 2;
 }
 
@@ -193,6 +195,9 @@ export async function probe(page, evidenceRoot, options = {}) {
     manifest: { url, viewports_run: viewports, browser_version: capability.version ?? null, zoom_emulation: 'viewport-halved', not_verified: notVerified.length ? notVerified : ALL_PROBE_RULES.map((rule) => ({ rule, reason })), screenshots, exit_code: 2, blocked_reason: reason, ...(detail ? { detail } : {}) }, findings,
   });
   if (!capability.available) return blocked(capability.reason === 'identity-unverified' ? 'browser identity unverified' : 'browser unavailable');
+  // A baseline is an earlier report: what it already found does not count towards exit 1; new and changed findings do.
+  const earlier = options.baseline == null ? null : loadBaseline(options.baseline, evidenceRoot);
+  if (earlier?.error) return blocked(`baseline unusable: ${earlier.error}`);
   mkdirSync(evidenceRoot, { recursive: true });
   const source = inspectPage.toString();
   const lockSource = measureLock.toString();
@@ -208,6 +213,8 @@ export async function probe(page, evidenceRoot, options = {}) {
   const viewports = [];
   const localUrl = /^https?:\/\/127\.0\.0\.1:\d+\//.test(page) ? page : null;
   if (!lock) for (const rule of LOCK_RULE_IDS) notVerified.push({ rule, reason: lockState.error ?? 'no design.lock.json beside the page; lock conformance not checked' });
+  let inventory = null;
+  let compared = null;
   let server = null;
   if (!localUrl) {
     try { if (!statSync(resolve(page)).isFile() || extname(page).toLowerCase() !== '.html') return blocked('no entry page found'); }
@@ -226,6 +233,7 @@ export async function probe(page, evidenceRoot, options = {}) {
     if (result.error || result.status !== 0) throw new Error(`${args.join(' ')}: ${(result.stderr?.trim() || result.error?.message || `exit ${result.status}`).slice(0, 300)}`);
     return result.stdout;
   };
+  const readPage = (expression) => readLong((script) => resultValue(command(['eval', '--stdin'], { input: script })), expression);
   let outcome;
   try {
     const started = Date.now();
@@ -238,7 +246,7 @@ export async function probe(page, evidenceRoot, options = {}) {
         command(['open', target]);
         command(['wait', String(LIMITS.settleMs)]);
         const script = `JSON.stringify((${source})(${JSON.stringify({ ...item, density: lock?.density ?? null })},${JSON.stringify(LIMITS)}))`;
-        const observed = resultValue(command(['eval', '--stdin'], { input: script }));
+        const observed = await readPage(script);
         if (observed.readyState !== 'complete') {
           command(['wait', '200']);
           if (resultValue(command(['eval', '--stdin'], { input: 'JSON.stringify(document.readyState)' })) !== 'complete') throw new Error('page did not settle');
@@ -246,13 +254,14 @@ export async function probe(page, evidenceRoot, options = {}) {
         findings.push(...observed.findings);
         notVerified.push(...observed.notVerified);
         if (lock) {
-          const lockOptions = { rules: LOCK_RULES, limits: { findingsPerRule: LIMITS.findingCapPerRule, nodes: LIMITS.elementCap, textChars: LIMITS.textCap }, lock, pass: passOf(item), viewport: item.id };
+          const lockOptions = { rules: LOCK_RULES, limits: { nodes: LIMITS.elementCap, textChars: LIMITS.textCap }, lock, pass: passOf(item), viewport: item.id };
           try {
-            const locked = resultValue(command(['eval', '--stdin'], { input: `JSON.stringify((${lockSource})(${JSON.stringify(lockOptions)}))` }));
+            const locked = await readPage(`JSON.stringify((${lockSource})(${JSON.stringify(lockOptions)}))`);
             findings.push(...locked.findings);
             notVerified.push(...locked.notVerified);
           } catch (error) { notVerified.push({ rule: 'DS-001', viewport: item.id, reason: `design-lock pass failed: ${error.message.slice(0, 120)}` }); }
         }
+        if (item.id === '1440') inventory = await readPage(`JSON.stringify((${readInventory})())`).catch(() => null);
         const shot = resolve(evidenceRoot, `${item.id}.png`);
         command(['screenshot', shot]);
         screenshots.push({ viewport: item.id, path: shot, bytes: statSync(shot).size, width: item.width, height: item.height });
@@ -274,6 +283,8 @@ export async function probe(page, evidenceRoot, options = {}) {
         for (const rule of ALL_PROBE_RULES) notVerified.push({ rule, viewport: item.id, reason: `matrix entry failed: ${error.message}` });
       }
     }
+    compared = { manifest: { viewports_run: viewports, not_verified: notVerified }, findings, inventory };
+    if (earlier) applyBaseline(compared, earlier.baseline);
     const exitCode = matrixExitCode(findings, viewports, matrix);
     for (const rule of ALL_PROBE_RULES) if (!CHECKED_RULES.includes(rule) && !notVerified.some((entry) => entry.rule === rule && !entry.viewport)) notVerified.push({ rule, reason: 'manual judgment or automated check not implemented' });
     const missing = matrix.filter((item) => !viewports.includes(item.id)).map((item) => item.id);
@@ -291,6 +302,8 @@ export async function probe(page, evidenceRoot, options = {}) {
     }
     if (closed.status !== 0 || (server && server.child.exitCode === null)) outcome = blocked('browser cleanup failed', findings, notVerified, screenshots, viewports, target);
   }
+  outcome.manifest.baseline = compared?.manifest.baseline ?? null;
+  outcome.inventory = inventory;
   outcome.manifest.design_lock = lock ? { path: lockState.path, style: lock.style, family: lock.family ?? null, density: lock.density ?? null } : null;
   return outcome;
 }
@@ -301,12 +314,21 @@ export function formatProbeConsole(output, staticMode = false) {
     ...(output.manifest.detail ? [`Detail: ${output.manifest.detail}`] : []),
     ...(looks ? [
       'Look before calling it done (open these screenshots; fix the two worst answers, re-run the probe, two look rounds at most):',
-      ...output.manifest.screenshots.filter((shot) => ['1440', '390', '320'].includes(shot.viewport)).map((shot) => `- ${shot.viewport}: ${shot.path}`),
-      ...LOOK_RUBRIC.map(([id, text]) => `${id} ${text}`),
+      ...pictureLines(output.manifest),
+      ...lookLines(LOOK_RUBRIC, output.manifest.design_lock),
     ] : []),
     ...(staticMode ? [`Static source checks: ${STATIC_RULES.length} rules (${STATIC_RULES.join(', ')}), ${output.findings.length} findings; rendered rules not verified`] : []),
   ];
-  return { stdout: output.manifest.exit_code === 2 ? `BLOCKED: ${output.manifest.blocked_reason}\n` : `${JSON.stringify(output)}\n`, stderr: stderr.length ? `${stderr.join('\n')}\n` : '' };
+  // The report file holds everything; the console shows the first places of each rule and leaves the page inventory out.
+  const { inventory, ...shown } = output;
+  const seen = new Map();
+  const findings = output.findings.filter((finding) => {
+    const key = `${finding.known ? 'known' : 'new'} ${finding.rule}`;
+    seen.set(key, (seen.get(key) ?? 0) + 1);
+    return seen.get(key) <= LIMITS.findingCapPerRule;
+  });
+  const left = output.findings.length - findings.length;
+  return { stdout: output.manifest.exit_code === 2 ? `BLOCKED: ${output.manifest.blocked_reason}\n` : `${JSON.stringify({ ...shown, findings, ...(left ? { findings_left_out: left } : {}) })}\n`, stderr: stderr.length ? `${stderr.join('\n')}\n` : '' };
 }
 
 let invokedDirectly = false;
@@ -318,9 +340,14 @@ if (invokedDirectly) {
   const pageIndex = process.argv.indexOf('--page');
   let output;
   if (staticIndex >= 0) output = staticFallback(readFileSync(resolve(option('--static')), 'utf8'), resolve(option('--static')));
-  else if (pageIndex >= 0 && process.argv.includes('--evidence-root')) output = await probe(option('--page'), resolve(option('--evidence-root')), process.argv.includes('--lock') ? { lock: option('--lock') } : {});
-  else { process.stderr.write('Usage: probe.mjs --page URL|FILE --evidence-root DIR [--lock design.lock.json] | --static FILE\n'); process.exit(2); }
-  if (process.argv.includes('--out')) writeFileSync(resolve(option('--out')), `${JSON.stringify(output, null, 2)}\n`);
+  else if (pageIndex >= 0 && process.argv.includes('--evidence-root')) output = await probe(option('--page'), resolve(option('--evidence-root')), {
+    ...(process.argv.includes('--lock') ? { lock: option('--lock') } : {}),
+    ...(process.argv.includes('--baseline') ? { baseline: option('--baseline') ?? '' } : {}),
+  });
+  else { process.stderr.write('Usage: probe.mjs --page URL|FILE --evidence-root DIR [--lock design.lock.json] [--baseline EARLIER_probe.json] | --static FILE\n'); process.exit(2); }
+  const report = `${JSON.stringify(output, null, 2)}\n`;
+  if (process.argv.includes('--out')) writeFileSync(resolve(option('--out')), report);
+  else if (staticIndex < 0 && output.manifest.viewports_run.length) writeFileSync(join(resolve(option('--evidence-root')), 'probe.json'), report);
   const consoleResult = formatProbeConsole(output, staticIndex >= 0);
   process.stdout.write(consoleResult.stdout);
   if (consoleResult.stderr) process.stderr.write(consoleResult.stderr);

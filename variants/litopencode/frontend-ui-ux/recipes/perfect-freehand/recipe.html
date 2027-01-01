@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seed loan slip</title>
+<link rel="stylesheet" href="ui/tokens.css">
+<link rel="stylesheet" href="ui/components.css">
+<style>
+  .pad { width: 100%; height: auto; aspect-ratio: 400 / 160; background: var(--c-sunken); border-radius: var(--radius-sm); touch-action: none; cursor: crosshair; fill: var(--c-ink); }
+  .pad line { stroke: var(--c-line-strong); stroke-width: 1; stroke-dasharray: 4 4; }
+  .pad text { fill: var(--c-ink-3); font-size: 13px; }
+</style>
+</head>
+<body>
+<main class="ui-section">
+  <div class="ui-container ui-container--narrow ui-stack">
+    <h1 class="ui-h2">Seed loan slip 0418</h1>
+    <p class="ui-lead">One packet of Blue Lake beans, borrowed in April. Bring back a spoonful of seed in October.</p>
+    <div class="ui-panel ui-stack">
+      <p class="ui-body">Sign on the line. Draw with a finger, pen or mouse, or type your name instead.</p>
+      <svg class="pad" viewBox="0 0 400 160" role="img" aria-label="Signature box">
+        <line x1="24" y1="122" x2="376" y2="122"/>
+        <text x="24" y="144">Borrower</text>
+        <g id="ink"></g>
+        <text id="typed" x="40" y="112" font-style="italic" style="fill: var(--c-ink); font-size: 34px"></text>
+      </svg>
+      <div class="ui-field" hidden>
+        <label class="ui-field__label" for="name">Typed signature</label>
+        <input class="ui-input" id="name" autocomplete="name" maxlength="22">
+      </div>
+      <div class="ui-cluster" hidden>
+        <button class="ui-btn" type="button" data-try>Show an example</button>
+        <button class="ui-btn ui-btn--quiet" type="button" id="wipe">Clear</button>
+      </div>
+    </div>
+  </div>
+</main>
+<script>window.exports = {}; // the package ships CommonJS only</script>
+<script src="vendor/perfect-freehand/dist/cjs/index.js"></script>
+<script>
+(() => {
+  const { getStroke } = window.exports;
+  const pad = document.querySelector('.pad');
+  const ink = document.getElementById('ink');
+  const options = { size: 7, thinning: 0.65, smoothing: 0.6, streamline: 0.5 };
+
+  // getStroke returns the outline of the stroke; a filled path draws it.
+  const toPath = (points, extra) => {
+    const outline = getStroke(points, { ...options, ...extra });
+    if (!outline.length) return '';
+    return outline.reduce((d, [x0, y0], i) => {
+      const [x1, y1] = outline[(i + 1) % outline.length];
+      return `${d} ${x0.toFixed(1)},${y0.toFixed(1)} ${((x0 + x1) / 2).toFixed(1)},${((y0 + y1) / 2).toFixed(1)}`;
+    }, `M ${outline[0].join(',')} Q`) + ' Z';
+  };
+  const newPath = () => ink.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'path'));
+
+  let points = null, path = null;
+  const at = (event) => {
+    const box = pad.getBoundingClientRect();
+    return [(event.clientX - box.left) * 400 / box.width, (event.clientY - box.top) * 160 / box.height, event.pressure || 0.5];
+  };
+  pad.addEventListener('pointerdown', (event) => {
+    pad.setPointerCapture(event.pointerId);
+    points = [at(event)];
+    path = newPath();
+  });
+  pad.addEventListener('pointermove', (event) => {
+    if (!points) return;
+    points.push(at(event));
+    // A mouse reports a fixed pressure, so let speed set the width for it.
+    path.setAttribute('d', toPath(points, { simulatePressure: event.pointerType !== 'pen' }));
+  });
+  for (const type of ['pointerup', 'pointercancel']) pad.addEventListener(type, () => { points = null; });
+
+  const typed = document.getElementById('typed');
+  document.getElementById('name').addEventListener('input', (event) => { ink.replaceChildren(); typed.textContent = event.target.value; });
+  const wipe = () => { cancelAnimationFrame(frame); ink.replaceChildren(); typed.textContent = ''; };
+  document.getElementById('wipe').addEventListener('click', () => { wipe(); document.getElementById('name').value = ''; });
+
+  // An example signature made in code: a looping run of letters and a flourish underneath.
+  const loops = Array.from({ length: 220 }, (_, i) => {
+    const t = i / 219;
+    return [58 + 250 * t + 19 * Math.sin(t * 38), 88 - (34 - 20 * t) * Math.cos(t * 38) * (0.55 + 0.45 * Math.sin(t * 9 + 1) ** 2)];
+  });
+  const tail = Array.from({ length: 60 }, (_, i) => [96 + 250 * (i / 59), 134 - 26 * (i / 59) ** 2]);
+  let frame = 0;
+  document.querySelector('[data-try]').addEventListener('click', () => {
+    wipe();
+    const strokes = [loops, tail].map((list) => [list, newPath()]);
+    const draw = (share) => strokes.forEach(([list, el], i) => {
+      const part = Math.min(1, Math.max(0, share * 1.25 - i));
+      el.setAttribute('d', toPath(list.slice(0, Math.ceil(part * list.length)), { last: part === 1 }));
+    });
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return draw(2);
+    const start = performance.now();
+    const step = (now) => { const share = (now - start) / 600; draw(share); if (share < 1.6) frame = requestAnimationFrame(step); };
+    frame = requestAnimationFrame(step);
+  });
+  for (const el of document.querySelectorAll('.ui-panel [hidden]')) el.hidden = false;
+})();
+</script>
+</body>
+</html>

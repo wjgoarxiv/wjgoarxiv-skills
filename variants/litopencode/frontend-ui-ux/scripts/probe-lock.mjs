@@ -7,7 +7,7 @@ import { dirname, join, resolve } from "node:path";
 
 export const LOCK_SCHEMA = "opencode.design-lock/v1";
 export const LOCK_FILE = "design.lock.json";
-export const LOCK_LIMITS = Object.freeze({ findingsPerRule: 12, nodes: 3000, textChars: 4000 });
+export const LOCK_LIMITS = Object.freeze({ nodes: 3000, textChars: 4000 });
 
 // These run only when the page's directory holds a design.lock.json written by
 // scripts/design-lock.mjs, or when --lock names one. The lock is the run's own declaration, so
@@ -45,7 +45,6 @@ export function measureLock(options) {
   const findings = [];
   const notVerified = [];
   const push = (rule, selector, value, threshold, severity) => {
-    if (findings.filter((f) => f.rule === rule).length >= limits.findingsPerRule) return;
     findings.push({ rule, severity: severity ?? rules[rule].severity, tier: rules[rule].tier, selector, value, threshold });
   };
   const describe = (el) => {

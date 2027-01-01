@@ -4,6 +4,9 @@
 //
 //   node interface-probe.mjs <page.html | directory | http(s) URL> [--out <dir>] [--static]
 //                            [--viewports 320,390,...] [--lock design.lock.json] [--json]
+//                            [--baseline <earlier findings.json>]
+//
+// With --baseline, what that run already found does not count towards exit 1; new and changed findings do.
 //
 // Exit 0: all seven matrix rows ran and no measured or derived HIGH finding remains. Exit 1: at
 // least one such HIGH finding (this wins over an incomplete matrix). Exit 2: BLOCKED, printed as
@@ -23,23 +26,26 @@ import { measureLock } from "./interface-probe-lock.mjs";
 import { measureInterface, readHover } from "./interface-probe-page.mjs";
 import { BLOCKED_REASON, EXIT, LIMITS, MATRIX, RULES, SEVERITY_ORDER } from "./interface-probe-rules.mjs";
 import { staticProbe } from "./interface-probe-static.mjs";
+import { KEEP_RULES, applyBaseline, loadBaseline, readInventory } from "./interface-probe-baseline.mjs";
+import { KNOWN_HEADING, capRows, lookLines, pictureLines } from "./baseline-report.mjs";
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 const COMMAND_TIMEOUT_MS = 30_000;
 
 export function parseArgs(argv) {
-  const options = { target: null, out: null, static: false, json: false, viewports: null, lock: null };
+  const options = { target: null, out: null, static: false, json: false, viewports: null, lock: null, baseline: null };
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
     if (arg === "--out") options.out = argv[++index];
     else if (arg === "--static") options.static = true;
     else if (arg === "--json") options.json = true;
     else if (arg === "--lock") options.lock = argv[++index];
+    else if (arg === "--baseline") options.baseline = argv[++index] ?? "";
     else if (arg === "--viewports") options.viewports = argv[++index]?.split(",").map((value) => value.trim()).filter(Boolean);
     else if (!arg.startsWith("--") && options.target === null) options.target = arg;
     else throw new Error(`unknown argument ${arg}`);
   }
-  if (!options.target) throw new Error("usage: interface-probe.mjs <page.html | directory | URL> [--out <dir>] [--static] [--viewports ids] [--lock design.lock.json] [--json]");
+  if (!options.target) throw new Error("usage: interface-probe.mjs <page.html | directory | URL> [--out <dir>] [--static] [--viewports ids] [--lock design.lock.json] [--baseline findings.json] [--json]");
   return options;
 }
 
@@ -116,6 +122,7 @@ async function probeViewport(chrome, url, viewport, outDir, lock) {
         measured.notVerified.push(...locked.notVerified);
       }
     }
+    const inventory = viewport.id === "1440" ? await tab.evaluate(readInventory).catch(() => null) : null;
     const path = join(outDir, "screenshots", `${viewport.id}.png`);
     let shot = true;
     try { await tab.screenshot(path); } catch { shot = false; }
@@ -139,6 +146,7 @@ async function probeViewport(chrome, url, viewport, outDir, lock) {
     return {
       viewport: viewport.id,
       screenshot: shot && existsSync(path) ? { viewport: viewport.id, path, bytes: statSync(path).size } : null,
+      inventory,
       findings,
       notVerified,
     };
@@ -150,31 +158,31 @@ async function probeViewport(chrome, url, viewport, outDir, lock) {
 }
 
 const severityRank = (severity) => SEVERITY_ORDER.indexOf(severity);
-const blockingHigh = (findings) => findings.filter((finding) => finding.severity === "HIGH" && finding.tier !== "not_verified");
+const blockingHigh = (findings) => findings.filter((finding) => finding.severity === "HIGH" && finding.tier !== "not_verified" && !finding.known);
 
 // MD-007 review table: Severity | Rule | Where | Measured | Fix, one row per rule and place.
 export function renderTable(report) {
   const rows = new Map();
   for (const finding of report.findings) {
-    const key = `${finding.rule}|${finding.selector}|${finding.severity}`;
+    const key = `${finding.known ? "known" : "new"}|${finding.rule}|${finding.selector}|${finding.severity}`;
     const row = rows.get(key) ?? { ...finding, viewports: [] };
     row.viewports.push(finding.viewport);
     rows.set(key, row);
   }
   const sorted = [...rows.values()].sort((a, b) => severityRank(a.severity) - severityRank(b.severity) || a.rule.localeCompare(b.rule));
   const cell = (value) => String(value ?? "").replaceAll("|", "\\|").replace(/\s+/gu, " ");
-  const lines = [
-    `Interface probe — ${report.manifest.url ?? "no page reached"}`,
-    "",
-    "| Severity | Rule | Where | Measured | Fix |",
-    "| --- | --- | --- | --- | --- |",
-    ...sorted.map((row) => {
-      const where = row.viewport === "static" ? row.selector : `${row.selector ?? "page"} @ ${row.viewports.join(", ")}`;
-      const measured = `${row.value ?? ""}${row.threshold ? ` (want ${row.threshold})` : ""} [${row.tier}]${row.note ? ` ${row.note}` : ""}`;
-      return `| ${row.severity} | ${row.rule} | ${cell(where)} | ${cell(measured)} | ${cell(RULES[row.rule]?.fix)} |`;
-    }),
-  ];
-  if (sorted.length === 0) lines.push("| — | — | — | no findings | — |");
+  const tableRow = (row) => {
+    const where = row.viewport === "static" ? row.selector : `${row.selector ?? "page"} @ ${row.viewports.join(", ")}`;
+    const measured = `${row.value ?? ""}${row.threshold ? ` (want ${row.threshold})` : ""} [${row.tier}]${row.note ? ` ${row.note}` : ""}`;
+    return `| ${row.severity} | ${row.rule} | ${cell(where)} | ${cell(measured)} | ${cell((RULES[row.rule] ?? KEEP_RULES[row.rule])?.fix)} |`;
+  };
+  const head = ["| Severity | Rule | Where | Measured | Fix |", "| --- | --- | --- | --- | --- |"];
+  const fresh = sorted.filter((row) => !row.known);
+  const known = sorted.filter((row) => row.known);
+  const tableRows = (rows) => capRows(rows, tableRow, LIMITS.tableRowsPerRule);
+  const lines = [`Interface probe — ${report.manifest.url ?? "no page reached"}`, "", ...head, ...tableRows(fresh)];
+  if (fresh.length === 0) lines.push(`| — | — | — | no ${known.length ? "new " : ""}findings | — |`);
+  if (known.length) lines.push("", KNOWN_HEADING, "", ...head, ...tableRows(known));
   const grouped = (entries) => {
     const map = new Map();
     for (const entry of entries) {
@@ -188,11 +196,10 @@ export function renderTable(report) {
   if (judgment.length) lines.push("", "Judgment calls (Inferred until a reviewer decides; severity applies only once confirmed):", ...grouped(judgment));
   if (unrun.length) lines.push("", "Not verified:", ...grouped(unrun));
   const high = blockingHigh(report.findings).length;
-  const shots = (report.manifest.screenshots ?? []).filter(({ viewport }) => ["1440", "390", "320"].includes(viewport));
+  const shots = pictureLines(report.manifest);
   if (shots.length) {
     lines.push("", "Look before calling it done (open these screenshots; fix the two worst answers, re-run the probe, two look rounds at most):");
-    for (const shot of shots) lines.push(`- ${shot.viewport}: ${shot.path}`);
-    lines.push(...LOOK_RUBRIC.map(([id, text]) => `${id} ${text}`));
+    lines.push(...shots, ...lookLines(LOOK_RUBRIC, report.manifest.design_lock));
   }
   lines.push("", `Verdict: ${report.manifest.blocked_reason ? `BLOCKED: ${report.manifest.blocked_reason}` : high ? `Block (${high} HIGH)` : "Approve (0 HIGH)"}`);
   return lines.join("\n");
@@ -222,6 +229,8 @@ export async function runProbe(options) {
   const started = Date.now();
   const target = resolveTarget(options.target);
   const outDir = resolve(options.out ?? mkdtempSync(join(tmpdir(), "lit-ui-interface-probe-")));
+  const earlier = options.baseline == null ? null : loadBaseline(options.baseline, outDir);
+  if (earlier?.error) throw new Error(`baseline unusable: ${earlier.error}`);
   mkdirSync(join(outDir, "screenshots"), { recursive: true });
   const matrix = options.viewports ? MATRIX.filter((viewport) => options.viewports.includes(viewport.id)) : MATRIX;
   const manifest = {
@@ -234,7 +243,9 @@ export async function runProbe(options) {
     exit_code: EXIT.blocked,
     blocked_reason: null,
     design_lock: null,
+    baseline: null,
   };
+  let inventory = null;
   const findings = [];
   const lockState = findLock(target, options.lock);
   if (lockState.lock) manifest.design_lock = { path: lockState.path, style: lockState.lock.style, family: lockState.lock.family ?? null };
@@ -271,6 +282,7 @@ export async function runProbe(options) {
         findings.push(...result.findings);
         manifest.not_verified.push(...result.notVerified);
         if (result.screenshot) manifest.screenshots.push(result.screenshot);
+        if (result.inventory) inventory = result.inventory;
       }
     } catch (error) {
       manifest.blocked_reason = `${BLOCKED_REASON.BLOCKED_BROWSER_DRIVER_UNAVAILABLE}: ${error.message}`.slice(0, 200);
@@ -304,10 +316,11 @@ export async function runProbe(options) {
 
   const skipped = MATRIX.map(({ id }) => id).filter((id) => !manifest.viewports_run.includes(id));
   for (const id of skipped) if (!manifest.not_verified.some((entry) => entry.rule === "*" && entry.viewport === id)) manifest.not_verified.push({ rule: "*", viewport: id, reason: "matrix row did not run" });
+  const report = { manifest, findings, inventory };
+  if (earlier) applyBaseline(report, earlier.baseline);
   const decision = decideExit({ findings, viewportsRun: manifest.viewports_run, blockedReason: manifest.blocked_reason });
   manifest.blocked_reason = decision.blockedReason;
   manifest.exit_code = decision.exitCode;
-  const report = { manifest, findings };
   writeFileSync(join(outDir, "findings.json"), `${JSON.stringify(report, null, 2)}\n`);
   return { ...report, outDir };
 }

@@ -52,7 +52,7 @@ Rules marked *judgment* below are DET-assist: a hit is printed under "Judgment c
 candidate, never as a finding, and its severity applies only after you confirm it with a stated
 reason (tag it Inferred).
 
-Budget: at most 20 s per viewport and 180 s per run; 12 findings per rule per viewport; 3,000
+Budget: at most 20 s per viewport and 180 s per run; 12 table rows per rule (`findings.json` keeps every finding); 3,000
 elements and 4,000 characters of copy sampled; five controls per viewport for the focus, press
 and hover samples. A viewport the budget skips is not verified.
 
@@ -73,7 +73,7 @@ build (or baseline) -> probe -> fix -> probe -> fix -> probe -> fix -> final pro
 - **HIGH blocks "done".** Fix every HIGH first, then MEDIUM. A HIGH still present after three
   rounds may only ship as a limitation stated once in the reply, with its reason (for example
   "hero heading over a photograph, CF-204 not verified, no safe repaint"). MEDIUM and LOW never
-  block by themselves.
+  block by themselves. On a page that already exists, run with `--baseline <earlier findings.json>`: HIGH findings known from before are listed apart and do not block (`scopes-and-libraries.md`).
 - **Thresholds do not move.** Never edit a number, add an exception or change a fixture to make a
   page pass; fix the page or state the limitation. A reviewer's or judge's wording never drives a
   fix round.
@@ -104,7 +104,8 @@ Mode words (the wording and the boundary decide together):
 
 - `polish`: *polish*, *clean up the styling*, *tighten up*, *다듬어*, or an explicit "keep the
   layout / 구조는 그대로" scope, when the object is an interface surface. A request that asks for
-  a new component or a changed layout under polish wording is a `build`.
+  a new component or a changed layout under polish wording is a `build`, and *다듬어* about a whole
+  screen is an `improve` (`scopes-and-libraries.md`).
 - `audit`: *audit*, *read-only*, *just check*, *tell me what's wrong*, *점검*, *검토만* on an
   interface surface, with no fix requested in the same breath. The route words alone select it;
   no memory of earlier work is needed. `audit` produces the review table as evidence and hands

@@ -1,6 +1,6 @@
 ---
 name: frontend-ui-ux
-description: "Build or restyle a UI: clear hierarchy, accessible contrast, responsive layout, browser-checked."
+description: "Build, fix, improve or restyle a UI: clear hierarchy, contrast, responsive layout, browser-checked."
 ---
 
 # frontend-ui-ux
@@ -16,9 +16,28 @@ A standalone architecture, process, schema, timeline or other conceptual diagram
 - A review, audit, critique or "what is wrong with this layout" request runs the same checks read-only.
 - A skill name or keyword alone authorizes no build. A sufficient brief does. Ask only about a material unresolved choice, and treat an incidental mention of an interface as chatter.
 
+### Scope first
+
+Take one scope and name it in one line before the first edit. `references/scopes-and-libraries.md` has the full rules; read it
+for every request that changes an existing page, and it wins where another file here says otherwise.
+
+| Scope | The request | What may change |
+| --- | --- | --- |
+| `fix` | One defect or small change | The defect only; no library, no restyle |
+| `improve` | Better, same look ("다듬어줘", "개선해줘") | The three to five worst problems |
+| `overhaul` | A new look for the same product | Everything visual; every route, text, control and number stays |
+| `new` | Nothing exists for it yet | The new surface |
+
+- For the first three, run `scripts/interface-probe.mjs` before the first edit, then again with `--baseline <evidence>/before/findings.json`. Findings
+  that were already there are listed as known and do not block; a new one, or a control that went missing, does.
+- Only a `new` surface outside an existing product, or an `overhaul` without a brand, asks for a house style and uses a design lock.
+- `scripts/find-library.mjs` searches 425 checked web libraries offline; 40 have a tested recipe in `recipes/`. `scripts/add-library.mjs add` is the one
+  command here that reaches the network: run it only when the request covers a new dependency, otherwise ask first.
+
 ### Lanes
 
-Pick one lane first. `references/operating-lanes.md` has the full table, the frozen lists and the exit conditions.
+The scope settles the lane: `fix` and `improve` are `brownfield`, `overhaul` is `redesign`, `new` is `new-build`.
+`references/operating-lanes.md` has the full table, the frozen lists and the exit conditions.
 
 | Lane | Use it when | Starting move |
 | --- | --- | --- |
@@ -54,7 +73,7 @@ Words and limits for each mode live in `references/craft-floor.md` section 3.
 
 ## Procedure
 
-**Theme first.** Before building, ask the user to choose the house style with one `ask_question` round: two to four real options from `design-lock.mjs match` (field-notes, graphite, computational-brutalism and the other styles in `references/house-styles.md`), plus the density (rich by default, calm on request), the recommended one first with a one-line reason. Skip the question only when the prompt names one or says "you choose" / "알아서". When nobody can answer (headless `agy -p`), take the recommended option, log a `decision` ledger line and say so in one line.
+**Theme first** (`new`, or an `overhaul` without a brand). Before building, ask the user to choose the house style with one `ask_question` round: two to four real options from `design-lock.mjs match` (field-notes, graphite, computational-brutalism and the other styles in `references/house-styles.md`), plus the density (rich by default, calm on request), the recommended one first with a one-line reason. Skip the question only when the prompt names one or says "you choose" / "알아서". When nobody can answer (headless `agy -p`), take the recommended option, log a `decision` ledger line and say so in one line.
 
 1. **Inspect and choose the lane.** Read repository guidance, manifests, routes, tokens, primitives and test gates; take a narrow and a wide look at the existing UI when one exists. Record which conventions must be preserved and which deviations the work requires.
 
@@ -88,7 +107,7 @@ Words and limits for each mode live in `references/craft-floor.md` section 3.
    node "$FRONTEND_UIUX_SKILL_ROOT/scripts/interface-probe.mjs" "<page.html | project dir | URL>" --out ".lit-skills/evidence/<slug>/probe"
    ```
 
-   The probe renders 320, 390, 768 and 1440 px, 390 px dark, 390 px reduced motion and 1440 px at 200 % zoom in the locally installed headless Chrome. Exit 0 is clean. Exit 1 means a measured or derived HIGH finding blocks "done" unless the reply states it once as a limitation with its reason. Exit 2 is a named `BLOCKED:` line, which is an unfinished check. Tier every claim Measured, Derived or Inferred. Open the 320, 390 and 1440 screenshots with `read_file` and look at them. Style hidden components explicitly so display rules cannot expose them. The loop, the review table and the rule ids live in `references/craft-floor.md` and `references/slop-register.md`; read both in every mode.
+   The probe renders 320, 390, 768 and 1440 px, 390 px dark, 390 px reduced motion and 1440 px at 200 % zoom in the locally installed headless Chrome. Exit 0 is clean. Exit 1 means a measured or derived HIGH finding blocks "done" unless the reply states it once as a limitation with its reason; with `--baseline`, only new ones count. Exit 2 is a named `BLOCKED:` line, which is an unfinished check. Tier every claim Measured, Derived or Inferred. Open the 320, 390 and 1440 screenshots with `read_file` and look at them. Style hidden components explicitly so display rules cannot expose them. The loop, the review table and the rule ids live in `references/craft-floor.md` and `references/slop-register.md`; read both in every mode.
 
 7. **Recheck against the real render.** After the last edit, verify exact content counts, operate every requested control, and repeat viewport-specific checks at the requested sizes. An unverified criterion keeps the work in progress or goes into the reply as a limitation.
 
@@ -102,7 +121,7 @@ Run steps 1, 2 and 6 against the existing code and any rendered page, with every
 
 ### Focused references (open lazily)
 
-`references/craft-floor.md` and `references/slop-register.md` (always), `references/house-styles.md` (before markup on a new page or screen), `references/adaptive-layout.md`, `references/brand-and-imagery.md`, `references/composition.md`, `references/creative-directions.md`, `references/evidence-review.md`, `references/implementation-platforms.md`, `references/inclusive-interface.md`, `references/interaction-motion.md`, `references/motion-guide.md`, `references/operating-lanes.md`, `references/performance-delivery.md`, `references/product-direction.md`, `references/redesign-playbook.md`, `references/system-foundations.md`, `references/taste-direction.md`, `references/visual-language.md`, `references/visual-reconstruction.md`. The preserved full contract is `references/complete-contract.md`; load it for a schema, activation or install question.
+`references/craft-floor.md` and `references/slop-register.md` (always), `references/house-styles.md` (before markup on a new page or screen), `references/adaptive-layout.md`, `references/brand-and-imagery.md`, `references/composition.md`, `references/creative-directions.md`, `references/evidence-review.md`, `references/implementation-platforms.md`, `references/inclusive-interface.md`, `references/interaction-motion.md`, `references/motion-guide.md`, `references/operating-lanes.md`, `references/performance-delivery.md`, `references/product-direction.md`, `references/redesign-playbook.md`, `references/scopes-and-libraries.md`, `references/system-foundations.md`, `references/taste-direction.md`, `references/visual-language.md`, `references/visual-reconstruction.md`. The preserved full contract is `references/complete-contract.md`; load it for a schema, activation or install question.
 
 ### Canonical library router
 
@@ -124,9 +143,9 @@ node "$FRONTEND_UIUX_SKILL_ROOT/scripts/query-design-intelligence.mjs" --query "
 
 - `read_file` (older builds: `view_file`) and `rg` through `run_command` (or `grep_search` and `list_dir` when the host offers them) cover the stack, tokens, contract and screenshots; `read_file` shows PNGs. `write_file` and the host's edit tool (`replace_file_content` on older builds) change source in build modes. Audit and review leave every file as it was. Tool names differ between agy builds, so use whatever the tool list shows.
 - `run_command` runs the dev server, build, linters, the contract validator, `verify-corpus.mjs` and the probe. A long command returns early: follow it with `command_status` and answer its prompts with `send_command_input`. Loopback (`127.0.0.1`) normally works; remote URLs depend on network permission. Headless `agy -p` refuses `run_command` unless the user started agy in a permissive mode, so read first and ask for exactly the permission you need. A refusal ends the check as BLOCKED with the user command that unblocks it.
-- The probe needs a Chrome or Chromium already on the machine and Node 22 or newer. `node "$FRONTEND_UIUX_SKILL_ROOT/scripts/chrome-driver.mjs" status` names the browser it would drive. Set `CHROME_PATH` to choose another, and `LIT_CHROME_NO_SANDBOX=1` where a container requires it. Nothing is installed or downloaded; a missing browser is BLOCKED. The host's `browser_subagent`, when offered (UNPROBED on agy 1.4.3), serves interactive inspection; the probe stays the measuring instrument.
+- The probe needs a Chrome or Chromium already on the machine and Node 22 or newer. `node "$FRONTEND_UIUX_SKILL_ROOT/scripts/chrome-driver.mjs" status` names the browser it would drive. Set `CHROME_PATH` to choose another, and `LIT_CHROME_NO_SANDBOX=1` where a container requires it. The probe installs and downloads nothing; a missing browser is BLOCKED. The host's `browser_subagent`, when offered (UNPROBED on agy 1.4.3), serves interactive inspection; the probe stays the measuring instrument.
 - `invoke_subagent` can hand a separable component to a child, and a read-only child can review the diff. A child spawned without `TypeName` is general-purpose with every tool, so name a type from `agy agents` whenever authority matters (a standalone skill ships none). The host has no wait tool: the child sends a message when it finishes. When no suitable agent exists, continue in the main conversation and say so once.
-- Installing a package, font or browser needs the user's approval. Loading this skill grants no write, install, renderer, authentication or host-configuration authority.
+- Installing a package, font or browser needs the user's approval; `add-library.mjs add` counts as one. Loading this skill grants no write, install, renderer, authentication or host-configuration authority.
 
 ## Evidence
 

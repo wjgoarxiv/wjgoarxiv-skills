@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mill walk</title>
+<link rel="stylesheet" href="ui/tokens.css">
+<link rel="stylesheet" href="ui/components.css">
+<style>
+  .map svg { width: 100%; height: auto; }
+  .stops { list-style: none; padding: 0; }
+</style>
+</head>
+<body>
+<main class="ui-section">
+  <div class="ui-container ui-container--narrow ui-stack">
+    <h1 class="ui-h2">The mill walk, 2 km</h1>
+    <p class="ui-lead">Starts at the bus shelter and ends at the old wheel. Flat, one stile.</p>
+    <div class="ui-cluster"><button class="ui-btn" type="button" hidden id="walk">Trace the walk</button></div>
+    <figure class="map ui-panel">
+      <svg viewBox="0 0 360 190" role="img" aria-label="Route with four numbered stops">
+        <path d="M160 190C200 170 220 130 240 100S300 30 360 20" fill="none" stroke="var(--c-accent-wash)" stroke-width="22"/>
+        <text x="196" y="184" font-size="14" fill="var(--c-ink-2)">Leat</text>
+        <path d="M30 150C50 60 100 40 140 80S200 150 240 100S300 40 330 50" fill="none" stroke="var(--c-line-strong)" stroke-width="3" stroke-dasharray="6 6"/>
+        <path id="route" d="M30 150C50 60 100 40 140 80S200 150 240 100S300 40 330 50" fill="none" stroke="var(--c-accent)" stroke-width="6" stroke-linecap="round"/>
+        <g class="stop"><circle cx="30" cy="150" r="14" fill="var(--c-ink)"/><text x="30" y="155" text-anchor="middle" font-size="15" fill="var(--c-canvas)">1</text></g>
+        <g class="stop"><circle cx="140" cy="80" r="14" fill="var(--c-ink)"/><text x="140" y="85" text-anchor="middle" font-size="15" fill="var(--c-canvas)">2</text></g>
+        <g class="stop"><circle cx="240" cy="100" r="14" fill="var(--c-ink)"/><text x="240" y="105" text-anchor="middle" font-size="15" fill="var(--c-canvas)">3</text></g>
+        <g class="stop"><circle cx="330" cy="50" r="14" fill="var(--c-ink)"/><text x="330" y="55" text-anchor="middle" font-size="15" fill="var(--c-canvas)">4</text></g>
+      </svg>
+    </figure>
+    <ul class="stops ui-stack ui-stack--tight">
+      <li class="ui-body">1. Bus shelter. Take the path behind it.</li>
+      <li class="ui-body">2. Stile by the ash tree.</li>
+      <li class="ui-body">3. Footbridge over the leat.</li>
+      <li class="ui-body">4. The mill wheel. Buses back at ten past the hour.</li>
+    </ul>
+  </div>
+</main>
+<script src="vendor/animejs/dist/bundles/anime.umd.min.js"></script>
+<script>
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const line = anime.svg.createDrawable('#route');
+  const stops = document.querySelectorAll('.stop');
+  const button = document.getElementById('walk');
+  let run;
+  // Before the press only the start is marked; without script the whole route is drawn.
+  anime.utils.set(line, { draw: '0 0' });
+  anime.utils.set([...stops].slice(1), { opacity: 0 });
+  button.hidden = false;
+  button.setAttribute('data-try', '');
+  button.addEventListener('click', () => {
+    if (still) {
+      anime.utils.set(line, { draw: '0 1' });
+      anime.utils.set(stops, { opacity: 1 });
+      return;
+    }
+    if (run) run.cancel();
+    anime.utils.set([...stops].slice(1), { opacity: 0 });
+    run = anime.createTimeline()
+      .add(line, { draw: ['0 0', '0 1'], duration: 1100, ease: 'inOut(2)' })
+      .add([...stops].slice(1), { opacity: [0, 1], duration: 250, delay: anime.stagger(330) }, 200);
+  });
+</script>
+</body>
+</html>

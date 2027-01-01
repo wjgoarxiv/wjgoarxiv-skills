@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clock rate check</title>
+<link rel="stylesheet" href="ui/tokens.css">
+<link rel="stylesheet" href="ui/components.css">
+<style>
+  .dial { width: 280px; height: 280px; max-width: 100%; }
+</style>
+</head>
+<body>
+<main class="ui-section">
+  <div class="ui-container ui-container--narrow ui-stack">
+    <h1 class="ui-h2">Mantel clock, ticket 118</h1>
+    <p class="ui-lead">We return a clock when it stays within 5 seconds a day. The band on the dial marks that range.</p>
+    <canvas class="dial" role="img" aria-label="Dial of daily rate error in seconds" hidden></canvas>
+    <p class="ui-body" aria-live="polite">On arrival it gained <strong>18 seconds a day</strong>.</p>
+    <div class="ui-cluster"><button class="ui-btn" type="button" data-try hidden>Show reading after regulation</button></div>
+    <div class="ui-table-wrap">
+      <table class="ui-table ui-table--compact">
+        <thead><tr><th>Check</th><th class="is-num">Seconds a day</th></tr></thead>
+        <tbody>
+          <tr><td>On arrival</td><td class="is-num">+18</td></tr>
+          <tr><td>After regulation</td><td class="is-num">+3</td></tr>
+          <tr><td>Return limit</td><td class="is-num">-5 to +5</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+<script src="vendor/canvas-gauges/gauge.min.js"></script>
+<script>
+  const canvas = document.querySelector('.dial');
+  const button = document.querySelector('[data-try]');
+  const tone = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  canvas.removeAttribute('hidden');
+  const ink = tone('--c-ink');
+  const face = tone('--c-surface');
+  const gauge = new RadialGauge({
+    renderTo: canvas, width: 280, height: 280,
+    minValue: -30, maxValue: 30, value: 18,
+    majorTicks: ['-30', '-20', '-10', '0', '10', '20', '30'], minorTicks: 5,
+    highlights: [{ from: -5, to: 5, color: tone('--c-accent') }], highlightsWidth: 18,
+    units: 's / day', valueBox: false,
+    animation: !still, animationDuration: 900, animationRule: 'linear',
+    colorPlate: face, colorMajorTicks: ink, colorMinorTicks: ink, colorNumbers: ink, colorUnits: ink, colorStrokeTicks: ink,
+    colorNeedle: ink, colorNeedleEnd: ink, needleShadow: false, colorNeedleShadowUp: ink, colorNeedleShadowDown: ink,
+    colorNeedleCircleOuter: ink, colorNeedleCircleOuterEnd: ink, colorNeedleCircleInner: ink, colorNeedleCircleInnerEnd: ink,
+    borderShadowWidth: 0, borderOuterWidth: 2, borderMiddleWidth: 0, borderInnerWidth: 0,
+    colorBorderOuter: tone('--c-line-strong'), colorBorderOuterEnd: tone('--c-line-strong'),
+    fontNumbers: tone('--font-meta'), fontNumbersSize: 22, fontUnitsSize: 24,
+  }).draw();
+
+  button.hidden = false;
+  button.addEventListener('click', () => {
+    gauge.value = 3;
+    document.querySelector('[aria-live]').innerHTML = 'After regulation it gains <strong>3 seconds a day</strong>. Ready to return.';
+    button.disabled = true;
+  });
+</script>
+</body>
+</html>

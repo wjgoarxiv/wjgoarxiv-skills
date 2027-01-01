@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ferry desk announcement</title>
+<link rel="stylesheet" href="ui/tokens.css">
+<link rel="stylesheet" href="ui/components.css">
+<style>
+  .wave { height: 140px; overflow: hidden; background: var(--c-sunken); border-radius: var(--radius-sm); }
+</style>
+</head>
+<body>
+<main class="ui-section">
+  <div class="ui-container ui-container--narrow ui-stack">
+    <h1 class="ui-h2">North pier, ferry desk</h1>
+    <p class="ui-lead">The 17:40 boat to Gull Island leaves from berth 2 today, not berth 1.</p>
+    <div class="ui-panel ui-stack">
+      <div class="wave" aria-hidden="true"></div>
+      <p class="ui-body">"Passengers for Gull Island, please walk to berth two. Boarding starts at half past five."</p>
+      <div class="ui-cluster">
+        <button class="ui-btn" type="button" data-try hidden>Play the chime</button>
+        <span class="ui-meta" id="state" role="status">Last played 17:05</span>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="vendor/siriwave/dist/siriwave.umd.min.js"></script>
+<script>
+(() => {
+  const box = document.querySelector('.wave');
+  const button = document.querySelector('[data-try]');
+  const state = document.getElementById('state');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let wave;
+  const build = (amplitude) => {
+    wave?.dispose();
+    wave = new SiriWave({
+      container: box,
+      style: 'ios',
+      color: getComputedStyle(document.documentElement).getPropertyValue('--c-accent').trim(), // a hex string
+      amplitude,
+      speed: 0.08,
+      frequency: 6,
+      autostart: !still,
+      globalCompositeOperation: 'source-over', // the default, 'lighter', washes out on a light surface
+    });
+    if (still) wave.draw(); // one frame, no loop
+  };
+  build(0.3);
+  addEventListener('resize', () => build(0.3)); // the size is read once, at construction
+
+  // How loud each quarter second of a spoken message would be. Measured audio would feed the same call.
+  const loudness = [0.9, 0.5, 1, 0.7, 0.2, 0.8, 1, 0.6, 0.9, 0.3, 0.1, 0.8, 0.6, 1, 0.5, 0.2];
+  const chime = () => {
+    const audio = new AudioContext();
+    [660, 520].forEach((pitch, i) => {
+      const tone = audio.createOscillator(), gain = audio.createGain();
+      const from = audio.currentTime + i * 0.35;
+      tone.frequency.value = pitch;
+      gain.gain.setValueAtTime(0.12, from);
+      gain.gain.exponentialRampToValueAtTime(0.001, from + 0.6);
+      tone.connect(gain).connect(audio.destination);
+      tone.start(from);
+      tone.stop(from + 0.6);
+    });
+    setTimeout(() => audio.close(), 1200);
+  };
+  let timer;
+  button.hidden = false;
+  button.addEventListener('click', () => {
+    chime();
+    if (still) { build(1); state.textContent = 'Chime played'; return; }
+    clearInterval(timer);
+    state.textContent = 'Playing';
+    let i = 0;
+    wave.setAmplitude(1); // eases toward the new value
+    wave.setSpeed(0.2);
+    timer = setInterval(() => {
+      if (i < loudness.length) return wave.setAmplitude(loudness[i++]);
+      clearInterval(timer);
+      wave.setAmplitude(0.3);
+      wave.setSpeed(0.08);
+      state.textContent = 'Chime played';
+    }, 250);
+  });
+})();
+</script>
+</body>
+</html>

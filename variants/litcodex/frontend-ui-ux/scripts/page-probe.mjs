@@ -2,11 +2,7 @@
 export function inspectPage(viewport, limits) {
   const findings = [];
   const notVerified = [];
-  const counts = new Map();
   const add = (rule, severity, element, value, threshold, tier = 'measured', note) => {
-    const count = counts.get(rule) ?? 0;
-    if (count >= limits.findingCapPerRule) return;
-    counts.set(rule, count + 1);
     findings.push({ rule, severity, tier, viewport: viewport.id, selector: element ? selectorFor(element) : 'html', value, threshold, ...(note ? { note } : {}) });
   };
   const unknown = (rule, reason) => {

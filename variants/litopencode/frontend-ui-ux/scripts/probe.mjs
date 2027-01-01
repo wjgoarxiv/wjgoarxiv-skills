@@ -6,6 +6,8 @@ import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { inspectPage } from "./probe-page.mjs";
 import { staticScan } from "./probe-static.mjs";
+import { KEEP_RULES, applyBaseline, loadBaseline, readInventory } from "./interface-probe-baseline.mjs";
+import { KNOWN_HEADING, capRows, lookLines, pictureLines, readLong } from "./baseline-report.mjs";
 import { DS_RULES, LOCK_LIMITS, findLock, measureLock } from "./probe-lock.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -13,7 +15,10 @@ const args = process.argv.slice(2);
 const option = (name) => { const i = args.indexOf(name); return i < 0 ? null : args[i + 1]; };
 const input = option("--path") ?? option("--url");
 const output = option("--out") ? resolve(option("--out")) : null;
-if (!input || !output) { process.stderr.write("Usage: probe.mjs --path FILE|DIR or --url LOOPBACK --out DIR [--lock design.lock.json] [--viewports ids]\n"); process.exit(2); }
+if (!input || !output) { process.stderr.write("Usage: probe.mjs --path FILE|DIR or --url LOOPBACK --out DIR [--lock design.lock.json] [--baseline EARLIER_probe.json] [--viewports ids]\n"); process.exit(2); }
+// A baseline is an earlier probe.json: what it already found does not count towards exit 1; new and changed findings do.
+const earlier = args.includes("--baseline") ? loadBaseline(option("--baseline") ?? "", output) : null;
+if (earlier?.error) { process.stdout.write(`BLOCKED: baseline unusable: ${earlier.error}\n`); process.exit(2); }
 const spec = JSON.parse(readFileSync(join(here, "probe-thresholds.json"), "utf8"));
 const session = `uiux-${process.pid}-${Date.now()}`;
 const browserEnv = { ...process.env, AGENT_BROWSER_HIDE_SCROLLBARS: "true", AGENT_BROWSER_IDLE_TIMEOUT_MS: "120000" };
@@ -86,9 +91,11 @@ async function browser(command, parts, stdin) {
   return result.stdout.trim();
 }
 
+const readPage = (command, expression) => readLong(async (script) => parseEval(await browser(command, ["eval", "--stdin"], script)), expression);
+
 function parseEval(value) {
   let result = JSON.parse(value);
-  if (typeof result === "string") result = JSON.parse(result);
+  if (typeof result === "string") { try { result = JSON.parse(result); } catch { /* plain text */ } }
   return result;
 }
 
@@ -109,23 +116,29 @@ function startServer(root) {
 
 function writeReport(manifest, findings) {
   mkdirSync(output, { recursive: true });
-  writeFileSync(join(output, "probe.json"), `${JSON.stringify({ manifest, findings }, null, 2)}\n`);
+  writeFileSync(join(output, "probe.json"), `${JSON.stringify({ manifest, findings, inventory }, null, 2)}\n`);
   const rows = ["| Severity | Rule | Where | Measured | Fix |", "| --- | --- | --- | --- | --- |"];
-  for (const f of findings) rows.push(`| ${f.severity} | ${f.rule} | ${String(f.selector ?? "document").replaceAll("|", "\\|")} @ ${f.viewport} | ${f.tier}: ${JSON.stringify(f.value).replaceAll("|", "\\|")} | ${JSON.stringify(f.threshold).replaceAll("|", "\\|")} |`);
+  const print = (f) => `| ${f.severity} | ${f.rule} | ${String(f.selector ?? "document").replaceAll("|", "\\|")} @ ${f.viewport} | ${f.tier}: ${JSON.stringify(f.value).replaceAll("|", "\\|")} | ${(KEEP_RULES[f.rule]?.fix ?? JSON.stringify(f.threshold)).replaceAll("|", "\\|")} |`;
+  const known = findings.filter((f) => f.known);
+  const fresh = findings.filter((f) => !f.known);
+  const head = [...rows];
+  rows.push(...fresh.map(print));
+  if (known.length) rows.push("", KNOWN_HEADING, "", ...head, ...capRows(known, print));
   const missing = manifest.not_verified.map((item) => `- ${item.rule} @ ${item.viewport ?? "all"}: ${item.reason}`);
-  const shots = manifest.screenshots.filter(({ viewport }) => ["1440", "390", "320"].includes(viewport));
-  const look = shots.length ? ["", "Look before calling it done (open these screenshots; fix the two worst answers, re-run the probe, two look rounds at most):", ...shots.map((shot) => `- ${shot.viewport}: ${shot.path}`), ...LOOK_RUBRIC.map(([id, text]) => `${id} ${text}`)].join("\n") : "";
+  const shots = pictureLines(manifest);
+  const look = shots.length ? ["", "Look before calling it done (open these screenshots; fix the two worst answers, re-run the probe, two look rounds at most):", ...shots, ...lookLines(LOOK_RUBRIC, manifest.design_lock)].join("\n") : "";
   writeFileSync(join(output, "review.md"), `# Interface probe\n\n${manifest.exit_code === 2 ? "Blocked" : manifest.exit_code === 1 ? "Block" : "Approve"}\n\n${rows.join("\n")}\n\n## Not verified\n\n${missing.join("\n") || "None"}\n${look ? `\n## Look\n${look}\n` : ""}`);
   if (manifest.exit_code === 2) process.stdout.write(`BLOCKED: ${manifest.blocked_reason}\n`);
-  else process.stdout.write(`${findings.length} findings; ${manifest.exit_code === 1 ? "Block" : "Approve"}\n`);
+  else process.stdout.write(`${fresh.length} ${earlier ? `new findings, ${known.length} known from the baseline` : "findings"}; ${manifest.exit_code === 1 ? "Block" : "Approve"}\n`);
   if (look) process.stdout.write(`${look.trimStart()}\n`);
   process.exitCode = manifest.exit_code;
 }
 
 const source = option("--source") ?? (option("--path") ? resolve(option("--path")) : null);
 const fallback = staticScan(source);
-const manifest = { url: null, viewports_run: [], browser_version: null, zoom_emulation: "viewport-halved", not_verified: [], screenshots: [], exit_code: 2, blocked_reason: null, design_lock: null };
+const manifest = { url: null, viewports_run: [], browser_version: null, zoom_emulation: "viewport-halved", not_verified: [], screenshots: [], exit_code: 2, blocked_reason: null, design_lock: null, baseline: null };
 const findings = [];
+let inventory = null;
 const block = (reason) => {
   manifest.blocked_reason = reason;
   manifest.not_verified.push(...fallback.notVerified);
@@ -178,19 +191,20 @@ try {
           break;
         }
         const state = { scheme: probeCase.scheme, reducedMotion: !!probeCase.reducedMotion, zoomEmulation: probeCase.zoomEmulation, density: lock?.density ?? null };
-        const inspected = parseEval(await browser(command, ["eval", "--stdin"], `JSON.stringify((${inspectPage.toString()})(${JSON.stringify(probeCase.name)},${JSON.stringify(spec.values)},${JSON.stringify(state)}))`));
+        const inspected = await readPage(command, `JSON.stringify((${inspectPage.toString()})(${JSON.stringify(probeCase.name)},${JSON.stringify(spec.values)},${JSON.stringify(state)}))`);
         findings.push(...inspected.findings);
         manifest.not_verified.push(...inspected.notVerified);
         if (lock) {
           const pass = probeCase.reducedMotion ? "reduced-motion" : probeCase.zoomEmulation ? "zoom" : probeCase.scheme === "dark" ? "dark" : "base";
           try {
-            const locked = parseEval(await browser(command, ["eval", "--stdin"], `JSON.stringify((${measureLock.toString()})(${JSON.stringify({ rules: DS_RULES, limits: LOCK_LIMITS, lock, pass })}))`));
+            const locked = await readPage(command, `JSON.stringify((${measureLock.toString()})(${JSON.stringify({ rules: DS_RULES, limits: LOCK_LIMITS, lock, pass })}))`);
             findings.push(...locked.findings.map((finding) => ({ ...finding, viewport: probeCase.name })));
             manifest.not_verified.push(...locked.notVerified.map((item) => ({ ...item, viewport: probeCase.name })));
           } catch (error) {
             manifest.not_verified.push({ rule: "DS-001", viewport: probeCase.name, reason: `design-lock pass failed: ${error.message.slice(0, 120)}` });
           }
         }
+        if (probeCase.name === "1440") inventory = await readPage(command, `JSON.stringify((${readInventory})())`).catch(() => null);
         for (const selector of inspected.hoverSelectors.slice(0, 5)) {
           await browser(command, ["hover", selector]);
           const duration = parseEval(await browser(command, ["eval", "--stdin"], `JSON.stringify((() => { const el = document.querySelector(${JSON.stringify(selector)}); return el ? Math.max(...getComputedStyle(el).transitionDuration.split(',').map((value) => value.trim().endsWith('ms') ? Number.parseFloat(value) : Number.parseFloat(value) * 1000)) : null; })())`));
@@ -207,7 +221,8 @@ try {
       }
       const missing = spec.requiredViewports.filter((name) => !manifest.viewports_run.includes(name));
       if (missing.length) manifest.blocked_reason = subset && !manifest.blocked_reason ? `partial matrix (--viewports ${[...subset].join(",")}); only the full matrix can approve` : `matrix incomplete (${missing.join(', ')})`;
-      manifest.exit_code = findings.some((row) => row.severity === "HIGH" && ["measured", "derived"].includes(row.tier)) ? 1 : manifest.blocked_reason ? 2 : 0;
+      if (earlier) applyBaseline({ manifest, findings, inventory }, earlier.baseline);
+      manifest.exit_code = findings.some((row) => !row.known && row.severity === "HIGH" && ["measured", "derived"].includes(row.tier)) ? 1 : manifest.blocked_reason ? 2 : 0;
     }
   }
 } catch (error) {

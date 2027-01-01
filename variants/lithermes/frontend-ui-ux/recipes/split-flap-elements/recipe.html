@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ferry departures</title>
+<link rel="stylesheet" href="ui/tokens.css">
+<link rel="stylesheet" href="ui/components.css">
+<style>
+  sfe-board {
+    --sfe-board-background: var(--c-sunken); --sfe-board-border: 1px solid var(--c-line-strong);
+    --sfe-board-padding: var(--sp-8); --sfe-board-gap: var(--sp-4);
+    --sfe-cell-background: var(--c-surface); --sfe-cell-color: var(--c-ink); --sfe-cell-border: 0;
+    --sfe-cell-shadow: none; --sfe-split-line: var(--c-sunken);
+    --sfe-font-size: clamp(13px, 4vw, 20px); --sfe-value-size: 1.1em; --sfe-letter-spacing: 0;
+    max-width: 560px;
+  }
+  /* Cells share the row; !important beats the element's own width. */
+  sfe-cell { width: auto !important; min-width: 0; }
+  sfe-cell[name="time"] { flex: 3; }
+  sfe-cell[name="place"] { flex: 5; }
+  sfe-cell[name="state"] { flex: 4; }
+</style>
+</head>
+<body>
+<main class="ui-section">
+  <div class="ui-container ui-container--narrow ui-stack">
+    <h1 class="ui-h2">Next boat from Pier 2</h1>
+    <p class="ui-lead">The board flips like the one in the waiting room, so a change is hard to miss.</p>
+    <sfe-board announce hidden>
+      <sfe-cell name="time" value="14:10"></sfe-cell>
+      <sfe-cell name="place" value="ALDER BAY"></sfe-cell>
+      <sfe-cell name="state" value="BOARDING"></sfe-cell>
+    </sfe-board>
+    <div class="ui-cluster"><button class="ui-btn" type="button" data-try hidden>Show the boat after</button></div>
+    <div class="ui-table-wrap">
+      <table class="ui-table ui-table--compact">
+        <thead><tr><th>Leaves</th><th>For</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td>14:10</td><td>Alder Bay</td><td>Boarding</td></tr>
+          <tr><td>15:45</td><td>Gull Rock</td><td>On time</td></tr>
+          <tr><td>17:20</td><td>Alder Bay</td><td>Last boat</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+<script type="module">
+  import './vendor/split-flap-elements/dist/board.js';
+  const board = document.querySelector('sfe-board');
+  const button = document.querySelector('[data-try]');
+  const reels = {
+    time: ['14:10', '14:40', '15:10', '15:45', '16:30', '17:20'],
+    place: ['ALDER BAY', 'COVE END', 'GULL ROCK'],
+    state: ['BOARDING', 'DELAYED', 'ON TIME', 'LAST BOAT'],
+  };
+  for (const cell of board.cells) cell.reel = reels[cell.name];
+  const sailings = [['14:10', 'ALDER BAY', 'BOARDING'], ['15:45', 'GULL ROCK', 'ON TIME'], ['17:20', 'ALDER BAY', 'LAST BOAT']];
+  board.sequence = sailings.map(([time, place, state]) => ({ values: { time, place, state } }));
+  board.hidden = button.hidden = false;
+  let at = 0;
+  button.addEventListener('click', () => {
+    at = (at + 1) % sailings.length;
+    board.seek(at);
+    button.textContent = at === sailings.length - 1 ? 'Back to the first boat' : 'Show the boat after';
+  });
+</script>
+</body>
+</html>

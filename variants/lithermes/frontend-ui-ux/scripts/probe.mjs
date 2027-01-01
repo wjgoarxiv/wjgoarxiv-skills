@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 import { execFileSync } from 'node:child_process';
 import { spawnBrowserTool } from './hostexec.mjs';
+import { KEEP_RULES, applyBaseline, loadBaseline, readInventory } from './interface-probe-baseline.mjs';
+import { KNOWN_HEADING, capRows, pictureLines, readLong } from './baseline-report.mjs';
 import { randomUUID } from 'node:crypto';
 import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -18,7 +20,13 @@ const url = option('--url');
 const source = option('--static');
 const out = option('--out');
 if (!out || (!url && !source)) {
-  process.stderr.write('usage: probe.mjs --url <http(s) URL> --out <directory> [--static <HTML/CSS/JSX path>]\n');
+  process.stderr.write('usage: probe.mjs --url <http(s) URL> --out <directory> [--static <HTML/CSS/JSX path>] [--baseline <earlier report.json>]\n');
+  process.exit(2);
+}
+// A baseline is an earlier report.json: what it already found does not count towards exit 1; new and changed findings do.
+const earlier = argv.includes('--baseline') ? loadBaseline(option('--baseline') ?? '', out) : null;
+if (earlier?.error) {
+  process.stdout.write(`BLOCKED: baseline unusable: ${earlier.error}\n`);
   process.exit(2);
 }
 mkdirSync(out, { recursive: true });
@@ -135,14 +143,19 @@ function staticFallback(file) {
 }
 
 function save(report) {
-  writeFileSync(join(out, 'report.json'), `${JSON.stringify({ manifest: report.manifest, findings: report.findings }, null, 2)}\n`);
-  const rows = report.findings.map((entry) =>
-    `| ${entry.severity} | ${entry.rule} | ${entry.selector || 'source'} @ ${entry.viewport} | ${entry.tier}: ${JSON.stringify(entry.value)} (floor ${JSON.stringify(entry.threshold)}) | ${fixFor(entry.rule)} |`);
+  writeFileSync(join(out, 'report.json'), `${JSON.stringify({ manifest: report.manifest, findings: report.findings, inventory: report.inventory ?? null }, null, 2)}\n`);
+  const print = (entry) =>
+    `| ${entry.severity} | ${entry.rule} | ${entry.selector || 'source'} @ ${entry.viewport} | ${entry.tier}: ${JSON.stringify(entry.value)} (floor ${JSON.stringify(entry.threshold)}) | ${fixFor(entry.rule)} |`;
+  const known = report.findings.filter((entry) => entry.known);
+  const fresh = report.findings.filter((entry) => !entry.known);
+  const head = ['| Severity | Rule | Where | Measured | Fix |', '| --- | --- | --- | --- | --- |'];
+  const pictures = pictureLines(report.manifest);
   writeFileSync(join(out, 'review.md'), [
-    '| Severity | Rule | Where | Measured | Fix |',
-    '| --- | --- | --- | --- | --- |',
-    ...rows,
+    ...head,
+    ...fresh.map(print),
     '',
+    ...(known.length ? [KNOWN_HEADING, '', ...head, ...capRows(known, print), ''] : []),
+    ...(pictures.length ? ['## Pictures to open', '', ...pictures, ''] : []),
     '## Not verified',
     '',
     ...report.not_verified.map(({ rule, viewport, reason }) => `- ${rule}${viewport ? ` @ ${viewport}` : ''}: ${reason}`),
@@ -151,7 +164,8 @@ function save(report) {
     '',
   ].join('\n'));
   process.stdout.write(report.manifest?.blocked_reason ? `BLOCKED: ${report.manifest.blocked_reason}\n` :
-    `${report.findings.length} findings; ${report.manifest?.exit_code === 1 ? 'Block' : 'Approve'}\n`);
+    `${fresh.length} ${earlier ? `new findings, ${known.length} known from the baseline` : 'findings'}; ${report.manifest?.exit_code === 1 ? 'Block' : 'Approve'}\n`);
+  if (pictures.length) process.stdout.write(`${pictures.join('\n')}\n`);
 }
 
 function fixFor(rule) {
@@ -164,7 +178,7 @@ function fixFor(rule) {
     'RS-007': 'Restore readable text and its container', 'CF-201': 'Use a contrasting ink or surface',
     'CF-701': 'Expand the target without shifting visual hierarchy', 'CF-503': 'Start entrance at or above the scale floor',
     'SLOP-058': 'Use a working destination', 'SLOP-060': 'Replace unfinished copy' };
-  return named[rule] || 'Review the numbered rule and correct the smallest cause';
+  return KEEP_RULES[rule]?.fix || named[rule] || 'Review the numbered rule and correct the smallest cause';
 }
 
 const fallback = staticFallback(source);
@@ -217,11 +231,19 @@ const run = (...args) => {
   if (result.status !== 0 || result.error) throw new Error(`${args[0]}: ${result.error?.message || result.stderr?.slice(-500) || result.status}`);
   return result.stdout.trim();
 };
+const readPage = (name, expression) => readLong((source) => {
+  const raw = spawnBrowserTool(capability.command, ['--session', session, 'eval', '--stdin'], {
+    input: source, encoding: 'utf8', timeout: 60000, maxBuffer: 1024 * 1024, env: browserEnv,
+  });
+  if (raw.status !== 0 || raw.error) throw new Error(`eval ${name}: ${raw.error?.message || raw.stderr?.slice(-500) || raw.status}`);
+  return JSON.parse(raw.stdout.trim());
+}, expression);
 const findings = [];
 const screenshots = [];
 const unverified = [];
 const completed = [];
 let report;
+let inventory = null;
 let contextStarted = false;
 try {
   for (const item of cases) {
@@ -230,23 +252,12 @@ try {
     run('set', 'media', item.dark ? 'dark' : 'light', ...(item.reduced ? ['reduced-motion'] : []));
     run('open', url);
     run('wait', '1200');
-    const raw = spawnBrowserTool(capability.command, ['--session', session, 'eval', '--stdin'], {
-      input: script.replace('__UIUX_THRESHOLDS__', JSON.stringify(thresholds)).replace('__UIUX_VIEWPORT__', JSON.stringify(item.name)),
-      encoding: 'utf8', timeout: 60000, maxBuffer: 1024 * 1024, env: browserEnv,
-    });
-    if (raw.status !== 0 || raw.error) throw new Error(`eval ${item.name}: ${raw.error?.message || raw.stderr?.slice(-500) || raw.status}`);
-    let value = JSON.parse(raw.stdout.trim());
-    if (typeof value === 'string') value = JSON.parse(value);
+    const measure = script.replace('__UIUX_THRESHOLDS__', JSON.stringify(thresholds)).replace('__UIUX_VIEWPORT__', JSON.stringify(item.name));
+    let value = await readPage(item.name, measure);
     if (!Array.isArray(value.findings)) throw new Error(`eval ${item.name}: invalid findings`);
     if (value.readyState !== 'complete') {
       run('wait', '1200');
-      const retry = spawnBrowserTool(capability.command, ['--session', session, 'eval', '--stdin'], {
-        input: script.replace('__UIUX_THRESHOLDS__', JSON.stringify(thresholds)).replace('__UIUX_VIEWPORT__', JSON.stringify(item.name)),
-        encoding: 'utf8', timeout: 60000, maxBuffer: 1024 * 1024, env: browserEnv,
-      });
-      if (retry.status !== 0) throw new Error(`eval ${item.name}: retry failed`);
-      value = JSON.parse(retry.stdout.trim());
-      if (typeof value === 'string') value = JSON.parse(value);
+      value = await readPage(item.name, measure);
     }
     if (value.url !== url || value.readyState !== 'complete' || value.bodyElements < 1 || value.viewport !== item.name)
       throw new Error(`eval ${item.name}: page identity or layout state unverified`);
@@ -254,6 +265,7 @@ try {
     unverified.push(...allRules.filter((rule) => !liveRules.has(rule))
       .map((rule) => ({ rule, viewport: item.name, reason: 'probe has no deterministic implementation; review checklist' })),
     ...(value.not_verified || []));
+    if (item.name === '1440') inventory = await readPage(item.name, `JSON.stringify((${readInventory})())`).catch(() => null);
     if (value.hover_target) {
       run('hover', value.hover_target);
       // On stdin: cmd.exe, which runs the npm .cmd shim on Windows, refuses an argument holding a double quote.
@@ -277,10 +289,12 @@ try {
     screenshots.push({ viewport: item.name, path: capture });
     completed.push(item.name);
   }
-  const exitCode = findings.some((entry) => entry.severity === 'HIGH' && entry.tier !== 'not_verified') ? 1 :
+  const compared = { manifest: { viewports_run: completed, not_verified: unverified }, findings, inventory };
+  if (earlier) applyBaseline(compared, earlier.baseline);
+  const exitCode = findings.some((entry) => !entry.known && entry.severity === 'HIGH' && entry.tier !== 'not_verified') ? 1 :
     completed.length === cases.length ? 0 : 2;
-  report = { status: exitCode ? 'Block' : 'Approve', findings, not_verified: unverified, screenshots,
-    manifest: { url, viewports_run: completed, browser_version: capability.version || null, zoom_emulation: 'viewport-halved',
+  report = { status: exitCode ? 'Block' : 'Approve', findings, not_verified: unverified, screenshots, inventory,
+    manifest: { url, baseline: compared.manifest.baseline ?? null, viewports_run: completed, browser_version: capability.version || null, zoom_emulation: 'viewport-halved',
       not_verified: unverified, screenshots, exit_code: exitCode, blocked_reason: exitCode === 2 ? 'matrix incomplete' : null } };
 } catch (error) {
   const missing = cases.filter((item) => !completed.includes(item.name)).map((item) => item.name);

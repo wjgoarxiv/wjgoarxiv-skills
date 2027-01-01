@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Seed library: this week's packet</title>
+  <link rel="stylesheet" href="ui/tokens.css">
+  <link rel="stylesheet" href="ui/components.css">
+  <link rel="stylesheet" href="vendor/splitting/dist/splitting.css">
+  <style>
+    .packet { display: grid; gap: var(--sp-24); max-width: 40rem; }
+    .packet__bed { border-bottom: 4px solid var(--c-accent); padding-top: var(--sp-32); }
+    .packet__name { margin: 0; font: var(--fw-display) clamp(2.75rem, 12vw, 5.5rem)/1.15 var(--font-display); }
+    @media (prefers-reduced-motion: no-preference) {
+      .packet__name .char { transform-origin: 50% 85%; animation: sprout 700ms cubic-bezier(.2, .8, .3, 1) both; animation-delay: calc(var(--char-index, 0) * 110ms); }
+    }
+    @keyframes sprout { from { opacity: 0; transform: scaleY(0); } to { opacity: 1; transform: scaleY(1); } }
+    .packet__facts { display: flex; flex-wrap: wrap; gap: var(--sp-12) var(--sp-32); margin: 0; padding: 0; list-style: none; }
+  </style>
+</head>
+<body>
+  <main class="ui-container ui-section packet">
+    <p class="ui-label">Seed library, shelf 3</p>
+    <div class="packet__bed" data-ui-moment="type-moment">
+      <h1 class="packet__name" id="name">Runner bean</h1>
+    </div>
+    <p class="ui-lead" id="when">This week's packet to borrow. Sow after the last frost and bring a handful back in October.</p>
+    <ul class="packet__facts">
+      <li><strong>Depth</strong> <span id="depth">5 cm</span></li>
+      <li><strong>Spacing</strong> <span id="spacing">20 cm</span></li>
+      <li><strong>Sprouts in</strong> <span id="days">10 days</span></li>
+    </ul>
+    <div><button class="ui-btn" type="button" id="next" data-try hidden>Next packet</button></div>
+  </main>
+  <script src="vendor/splitting/dist/splitting.min.js"></script>
+  <script>
+    const packets = [
+      { name: 'Runner bean', when: 'Sow after the last frost and bring a handful back in October.', depth: '5 cm', spacing: '20 cm', days: '10 days' },
+      { name: 'Winter leek', when: 'Sow indoors in March and leave two plants to flower next summer.', depth: '1 cm', spacing: '15 cm', days: '14 days' },
+    ];
+    const name = document.getElementById('name');
+    function split() {
+      const text = name.textContent.trim();
+      Splitting({ target: name, by: 'chars', force: true });
+      // Screen readers get the name once, not letter by letter.
+      name.setAttribute('aria-label', text);
+      for (const child of name.children) child.setAttribute('aria-hidden', 'true');
+    }
+    split();
+    let at = 0;
+    const next = document.getElementById('next');
+    next.hidden = false;
+    next.addEventListener('click', () => {
+      const packet = packets[at = (at + 1) % packets.length];
+      name.textContent = packet.name;
+      split();
+      document.getElementById('when').textContent = `This week's packet to borrow. ${packet.when}`;
+      for (const key of ['depth', 'spacing', 'days']) document.getElementById(key).textContent = packet[key];
+    });
+  </script>
+</body>
+</html>

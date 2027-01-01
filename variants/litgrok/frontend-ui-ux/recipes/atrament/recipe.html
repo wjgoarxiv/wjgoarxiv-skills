@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tool library: sign out a drill</title>
+  <link rel="stylesheet" href="ui/tokens.css">
+  <link rel="stylesheet" href="ui/components.css">
+  <style>
+    .loan { display: grid; gap: var(--sp-24); max-width: 34rem; }
+    .loan__pad { display: block; width: 100%; height: 12rem; background: var(--c-surface); border: 1px solid var(--c-line-strong); border-bottom: 4px solid var(--c-accent); cursor: crosshair; }
+  </style>
+</head>
+<body>
+  <main class="ui-container ui-section loan">
+    <h1 class="ui-h1">Sign out the drill</h1>
+    <p class="ui-lead">Hammer drill number 4, due back on Saturday with both bits.</p>
+    <p class="ui-body" id="help">Sign in the box with a finger, pen or mouse. If you cannot, say your name at the desk and a volunteer signs with you.</p>
+    <div class="ui-stack" id="signing" hidden>
+      <canvas class="loan__pad" id="pad" data-ui-moment="interactive-object" role="img" aria-label="Signature box" aria-describedby="help"></canvas>
+      <div class="ui-cluster">
+        <button class="ui-btn" type="button" id="example" data-try>Show an example</button>
+        <button class="ui-btn ui-btn--quiet" type="button" id="clear">Clear</button>
+      </div>
+      <p class="ui-meta" aria-live="polite" id="state">Not signed yet.</p>
+    </div>
+  </main>
+  <script type="module">
+    import Atrament from './vendor/atrament/dist/esm/index.js';
+
+    const signing = document.getElementById('signing');
+    const pad = document.getElementById('pad');
+    const state = document.getElementById('state');
+    signing.hidden = false;
+    // The canvas has its own pixels: give it enough for a sharp line before the library takes it.
+    const dense = Math.min(devicePixelRatio, 2);
+    const sketch = new Atrament(pad, {
+      width: pad.clientWidth * dense, height: pad.clientHeight * dense,
+      color: getComputedStyle(document.documentElement).getPropertyValue('--c-ink').trim(),
+    });
+    sketch.weight = 2.5;
+    sketch.addEventListener('dirty', () => { state.textContent = 'Signed.'; });
+    sketch.addEventListener('clean', () => { state.textContent = 'Not signed yet.'; });
+    document.getElementById('clear').addEventListener('click', () => sketch.clear());
+    // An example written in one go with the library's own draw call, so nothing animates.
+    document.getElementById('example').addEventListener('click', () => {
+      sketch.clear();
+      const wide = pad.clientWidth;
+      const high = pad.clientHeight;
+      let last = null;
+      for (let step = 0; step <= 160; step += 1) {
+        const t = step / 160;
+        const x = wide * (0.12 + 0.7 * t + 0.04 * Math.sin(t * 38));
+        const y = high * (0.55 - 0.24 * Math.cos(t * 38) * (1 - t * 0.6));
+        last = last ? sketch.draw(x, y, last.x, last.y) : { x, y };
+      }
+    });
+  </script>
+</body>
+</html>

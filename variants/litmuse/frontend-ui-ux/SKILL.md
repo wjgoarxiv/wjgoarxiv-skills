@@ -1,6 +1,6 @@
 ---
 name: frontend-ui-ux
-description: "Build or restyle a UI: clear hierarchy, accessible contrast, responsive layout, browser-checked."
+description: "Build, fix, improve or restyle a UI: clear hierarchy, contrast, responsive layout, browser-checked."
 ---
 
 # frontend-ui-ux
@@ -25,9 +25,28 @@ finished interface belongs to `visual-qa`, reached through `read_skill visual-qa
 - A skill name or keyword alone does not authorize a build. A sufficient brief does. Ask only about a
   material unresolved choice; an incidental mention of an interface is not a request.
 
+### Scope first
+
+Take one scope and name it in one line before the first edit. `references/scopes-and-libraries.md` has the full rules; read it
+for every request that changes an existing page, and it wins where another file here says otherwise.
+
+| Scope | The request | What may change |
+| --- | --- | --- |
+| `fix` | One defect or small change | The defect only; no library, no restyle |
+| `improve` | Better, same look ("다듬어줘", "개선해줘") | The three to five worst problems |
+| `overhaul` | A new look for the same product | Everything visual; every route, text, control and number stays |
+| `new` | Nothing exists for it yet | The new surface |
+
+- For the first three, run `scripts/interface-probe.mjs` before the first edit, then again with `--baseline <evidence>/before/findings.json`. Findings
+  that were already there are listed as known and do not block; a new one, or a control that went missing, does.
+- Only a `new` surface outside an existing product, or an `overhaul` without a brand, asks for a house style and uses a design lock.
+- `scripts/find-library.mjs` searches 425 checked web libraries offline; 40 have a tested recipe in `recipes/`. `scripts/add-library.mjs add` is the one
+  command here that reaches the network: run it only when the request covers a new dependency, otherwise ask first.
+
 ### Lanes
 
-Pick one lane first (`references/operating-lanes.md` has the full table):
+The scope settles the lane: `fix` and `improve` are `brownfield`, `overhaul` is `redesign`, `new` is `new-build`.
+Name the lane after the scope (`references/operating-lanes.md` has the full table):
 
 | Lane | Use it when | Starting move |
 | --- | --- | --- |
@@ -81,8 +100,8 @@ Words and limits for each mode live in `references/craft-floor.md` section 3.
    finite inventory: routes, regions, components, interactions, states (loading, empty, error, success,
    disabled, offline, permission, ready), viewports. `references/taste-direction.md` is opened only when
    direction is disputed or undecided.
-3. **Ask the look first.** Before locking or building, ask the user to choose the house look with `request_user_input`: 2–4 of the five `kit/styles/` looks that fit the brief, recommended first (the lock-step default below is the recommendation when no other look fits better). Skip the question only when the brief names the look or says "you choose": take the recommended, log a `decision` line with the look and the reason, and carry on. Headless runs take the recommended and log it the same way.
-4. **Lock the look.** Record the chosen tokens before building:
+3. **Ask the look first** (`new`, or an `overhaul` without a brand). Before locking or building, ask the user to choose the house look with `request_user_input`: 2–4 of the five `kit/styles/` looks that fit the brief, recommended first (the lock-step default below is the recommendation when no other look fits better). Skip the question only when the brief names the look or says "you choose": take the recommended, log a `decision` line with the look and the reason, and carry on. Headless runs take the recommended and log it the same way.
+4. **Lock the look** (the same two cases). Record the chosen tokens before building:
 
    ```bash
    node "$FRONTEND_UIUX_SKILL_ROOT/scripts/design-lock.mjs" init --family <landing|workspace|settings> [--style <field-notes|graphite|meadow|computational-brutalism|neo-brutalism>] [--brief "<the request>"] [--density calm] --moment <kind> --moment-note "<what it is>" --dir "<project>" --scaffold
@@ -125,7 +144,8 @@ Words and limits for each mode live in `references/craft-floor.md` section 3.
 
    The probe renders 320, 390, 768 and 1440 px, 390 px dark, 390 px reduced motion and 1440 px at 200 % zoom
    in the locally installed headless Chrome. Exit 0 is clean. Exit 1 means a measured or derived HIGH
-   finding blocks done unless the reply states it once as a limitation with its reason. Exit 2 is a named
+   finding blocks done unless the reply states it once as a limitation with its reason; with `--baseline`,
+   only new ones count. Exit 2 is a named
    `BLOCKED:` line, never a pass. Tier every claim Measured, Derived or Inferred, open the 320, 390 and 1440
    screenshots with `read_file` and look at them, and explicitly style hidden components so display rules
    cannot expose them. Then answer the probe's LOOK-1 to LOOK-6 questions on the 1440, 390 and 320
@@ -154,7 +174,7 @@ acceptance verdict stays with `visual-qa`.
 `references/evidence-review.md`, `references/implementation-platforms.md`,
 `references/inclusive-interface.md`, `references/interaction-motion.md`, `references/motion-guide.md`,
 `references/operating-lanes.md`, `references/performance-delivery.md`, `references/product-direction.md`,
-`references/redesign-playbook.md`, `references/system-foundations.md`, `references/taste-direction.md`,
+`references/redesign-playbook.md`, `references/scopes-and-libraries.md`, `references/system-foundations.md`, `references/taste-direction.md`,
 `references/visual-language.md`, `references/visual-reconstruction.md`. The preserved full contract is
 `references/complete-contract.md`; load it only for a schema, activation or install question.
 
@@ -196,13 +216,13 @@ node "$FRONTEND_UIUX_SKILL_ROOT/scripts/query-design-intelligence.mjs" --query "
 - The probe needs a Chrome or Chromium already on the machine and Node 22 or newer. Muse has no dedicated
   browser tool. `node "$FRONTEND_UIUX_SKILL_ROOT/scripts/chrome-driver.mjs" status` names the browser it
   would drive; set `CHROME_PATH` to choose another, and `LIT_CHROME_NO_SANDBOX=1` only where the host
-  sandbox requires it. Nothing is installed or downloaded; a missing browser is `BLOCKED`.
+  sandbox requires it. The probe installs and downloads nothing; a missing browser is `BLOCKED`.
 - `subagent_spawn` for a separable component (its objective names the only files it may write) and for a
   read-only pass over the diff (its objective says it may only use `read_file` and `search`, writes nothing
   and returns findings). A child without `subagent_type` holds every work tool, so the objective is what
   limits its authority; say so in it whenever authority matters. When no child can be started, continue in
   the main session and say so once.
-- Installing a package, font or browser needs the user's approval. Activation of this skill
+- Installing a package, font or browser needs the user's approval; `add-library.mjs add` counts as one. Activation of this skill
   grants no write, install, renderer, authentication or host-configuration authority.
 
 ## Evidence

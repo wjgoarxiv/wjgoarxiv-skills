@@ -6,7 +6,7 @@ The Codex skill picker is the activation boundary. A bounded `lit` task can dele
 
 `build` is the default for an authorized new screen or structural change. English cues include build, create, implement, add, and wire up; Korean cues include 만들어, 구현해, 추가해, 붙여줘, 새로 짜줘. Resolve consequential direction choices in the finite contract before coding, then implement the requested interface.
 
-`polish` applies to an existing UI when the user says polish, clean up the styling, tighten up, or 다듬어 with a UI object. Measure first. Change only a flagged value such as spacing, color, type size, radius, or a motion token. A new component, navigation structure, or information hierarchy is build work. Generic prose 다듬어 does not activate frontend work.
+`polish` applies to an existing UI when the user says polish, clean up the styling, tighten up, or 다듬어 with a UI object. Measure first. Change only a flagged value such as spacing, color, type size, radius, or a motion token. A new component, navigation structure, or information hierarchy is build work. Generic prose 다듬어 does not activate frontend work, and 다듬어 about a whole screen is an `improve` (`scopes-and-libraries.md`).
 
 `audit` is a same-surface pivot: this skill already worked on this surface during this session, and the user now asks for audit, read-only review, just check, don't fix, or UI 점검. Run the probe and report. Make zero source edits and perform no fix round. Without that session context, use `visual-qa`. Server or deployment 점검 is outside this skill.
 
@@ -22,7 +22,7 @@ Use the host-selected skill directory, not a guessed cache path:
 node "$FRONTEND_UIUX_SKILL_ROOT/scripts/probe.mjs" --page path/to/index.html --evidence-root path/to/evidence --out path/to/evidence/probe.json
 ```
 
-The driver serves a local HTML page from an owned 127.0.0.1 server, checks `agent-browser` identity, runs the 320/390/768/1440 light matrix plus 390 dark/reduced and 720×450 zoom emulation, and captures screenshots. No installer or remote fetch is a remedy for a missing browser. Exit 0 means no measured HIGH, 1 means at least one HIGH, and 2 prints one `BLOCKED: <reason>` line. `--static path/to/source.html` gives source-only signals and marks rendered checks not verified; never call it a browser pass.
+The driver serves a local HTML page from an owned 127.0.0.1 server, checks `agent-browser` identity, runs the 320/390/768/1440 light matrix plus 390 dark/reduced and 720×450 zoom emulation, and captures screenshots. No installer or remote fetch is a remedy for a missing browser. Exit 0 means no measured HIGH, 1 means at least one HIGH, and 2 prints one `BLOCKED: <reason>` line. `--static path/to/source.html` gives source-only signals and marks rendered checks not verified; never call it a browser pass. On a page that already exists, add `--baseline <earlier probe.json>`: known findings are listed apart and do not count towards exit 1 (`scopes-and-libraries.md`).
 
 Build follows build → probe → fix, at most three fix rounds, then a final probe. Polish probes before and after. Harden probes each applicable stress axis and uses at most three repair rounds. Choose the cheaper repair first: delete an unnecessary pattern; use a browser/platform behavior; reuse a sound local component; correct a value; add a new element last. Remaining HIGH blocks a clean done claim unless named as a limitation with a reason. MEDIUM and LOW findings stay visible but do not block by themselves.
 

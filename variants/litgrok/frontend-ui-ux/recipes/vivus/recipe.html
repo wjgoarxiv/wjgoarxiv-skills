@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Allotment: where the rain goes</title>
+  <link rel="stylesheet" href="ui/tokens.css">
+  <link rel="stylesheet" href="ui/components.css">
+  <style>
+    .rain { display: grid; gap: var(--sp-24); max-width: 40rem; }
+    .rain__plan { width: 100%; height: auto; background: var(--c-surface); border: 1px solid var(--c-line); }
+    .rain__shed { stroke: var(--c-ink-2); stroke-width: 3; }
+    .rain__water { stroke: var(--c-accent); stroke-width: 6; }
+    .rain__steps { display: grid; gap: var(--sp-8); margin: 0; padding-inline-start: var(--sp-20); }
+  </style>
+</head>
+<body>
+  <main class="ui-container ui-section rain">
+    <h1 class="ui-h1">Where the shed's rain goes</h1>
+    <svg class="rain__plan" id="plan" data-ui-moment="interactive-object" viewBox="0 0 400 260" fill="none" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Water runs from the shed roof along a gutter, down a pipe into a barrel, and any extra flows to the bean bed">
+      <g id="house">
+        <path class="rain__shed" d="M30 230V110L120 60l90 50v120M20 230h360"/>
+        <path class="rain__shed" d="M250 130h70v100h-70zM250 155h70M250 205h70"/>
+        <path class="rain__water" d="M120 52l100 56h18"/>
+        <path class="rain__water" d="M238 108q20 0 20 22"/>
+      </g>
+      <g id="spill">
+        <path class="rain__water" d="M320 145h22q10 0 10 10v60"/>
+        <path class="rain__water" d="M332 222h44"/>
+        <path class="rain__shed" d="M346 212v-22q-8 0-12-8 10-2 12 8M366 212v-28q8 0 12-8-10-2-12 8"/>
+      </g>
+    </svg>
+    <ol class="rain__steps">
+      <li>The gutter carries the roof water to the right.</li>
+      <li>A short pipe drops it into the 200 litre barrel.</li>
+      <li>When the barrel is full, the overflow waters the beans.</li>
+    </ol>
+    <div><button class="ui-btn" type="button" id="full" data-try hidden>The barrel is full</button></div>
+  </main>
+  <script src="vendor/vivus/dist/vivus.min.js"></script>
+  <script>
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    // oneByOne draws paths in file order, so they are written in the order the water flows.
+    const house = new Vivus('house', { type: 'oneByOne', start: 'manual', duration: 70 });
+    const spill = new Vivus('spill', { type: 'oneByOne', start: 'manual', duration: 60 });
+    const button = document.getElementById('full');
+    let full = false;
+    function draw(drawing) {
+      if (still.matches) drawing.stop().finish();
+      else drawing.stop().reset().play();
+    }
+    spill.reset();
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      full = !full;
+      button.textContent = full ? 'The barrel has room' : 'The barrel is full';
+      if (full) draw(spill);
+      else spill.stop().reset();
+    });
+    draw(house);
+    still.addEventListener('change', () => { if (still.matches) { house.stop().finish(); if (full) spill.stop().finish(); } });
+  </script>
+</body>
+</html>

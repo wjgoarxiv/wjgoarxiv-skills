@@ -30,7 +30,7 @@ A `not_verified` finding leaves the exit code alone. A blocked run still reads t
 
 Rules marked *judgment* below are DET-assist: a hit is printed under "Judgment calls" as a candidate. It becomes a finding only after you confirm it with a stated reason, and you tag that finding Inferred.
 
-Budget: at most 20 s per viewport and 180 s per run; 12 findings per rule per viewport; 3,000 elements and 4,000 characters of copy sampled; five controls per viewport for the focus, press and hover samples. A viewport the budget skips is not verified.
+Budget: at most 20 s per viewport and 180 s per run; 12 table rows per rule (`findings.json` keeps every finding); 3,000 elements and 4,000 characters of copy sampled; five controls per viewport for the focus, press and hover samples. A viewport the budget skips is not verified.
 
 ## 2. The loop
 
@@ -43,7 +43,7 @@ build (or baseline) -> probe -> fix -> probe -> fix -> probe -> fix -> final pro
 
 - **Fix in the cheaper order.** Delete the offending element or rule first; then use a platform feature in place of custom code; then reuse a token or component the project already owns; then correct the value in place; add new code last.
 - **Re-run the whole probe** after each round. A fix that clears one HIGH and introduces another shows up in the same battery.
-- **HIGH blocks "done".** Fix every HIGH first, then MEDIUM. A HIGH still present after three rounds ships only as a limitation, stated once in the reply with its reason (for example "hero heading over a photograph, CF-204 not verified, no safe repaint"). MEDIUM and LOW findings leave "done" open to the user's call.
+- **HIGH blocks "done".** Fix every HIGH first, then MEDIUM. A HIGH still present after three rounds ships only as a limitation, stated once in the reply with its reason (for example "hero heading over a photograph, CF-204 not verified, no safe repaint"). MEDIUM and LOW findings leave "done" open to the user's call. On a page that already exists, run with `--baseline <earlier findings.json>`: HIGH findings known from before are listed apart and do not block (`scopes-and-libraries.md`).
 - **Thresholds hold still.** The fix is on the page. Editing a number, adding an exception or changing a fixture to make a page pass falsifies the review. A reviewer's or judge's wording drives no fix round.
 - **Tier every claim.** *Measured* is read straight off the render (a computed style, a bounding box, a scroll width). *Derived* is computed from measured values (a WCAG ratio from two sampled colours) or read through a named approximation (a stylesheet `:active` rule standing in for a real press). *Inferred* is a judgment (every `judgment:` note and every checklist row below). Phrase an inferred value as inferred. A derived value built on a missing or stale measurement drops to inferred. *Not verified* is its own state: the check did not run.
 - **Look at the screenshots** for 320, 390 and 1440 before claiming the page works. The probe measures rules and leaves composition to your eyes.
@@ -61,7 +61,7 @@ build (or baseline) -> probe -> fix -> probe -> fix -> probe -> fix -> final pro
 
 Mode words (the wording and the boundary decide together):
 
-- `polish`: *polish*, *clean up the styling*, *tighten up*, *다듬어*, or an explicit "keep the layout" or "구조는 그대로" scope, when the object is an interface surface. A request that asks for a new component or a changed layout under polish wording is a `build`.
+- `polish`: *polish*, *clean up the styling*, *tighten up*, *다듬어*, or an explicit "keep the layout" or "구조는 그대로" scope, when the object is an interface surface. A request that asks for a new component or a changed layout under polish wording is a `build`, and *다듬어* about a whole screen is an `improve` (`scopes-and-libraries.md`).
 - `audit`: *audit*, *read-only*, *just check*, *tell me what's wrong*, *점검*, *검토만* on an interface surface with no fix requested in the same breath. The route words alone select it. The review table is evidence, and the acceptance verdict goes to `visual-qa`. A request that only needs proof and carries no audit word belongs to `visual-qa` directly.
 - `harden`: *harden*, *stress-test*, *hold up under* or *with*, *robust to*, *튼튼하게*, *견고하게* on an interface surface.
 - Video, 영상, 모션 and 발표 wording stays with the skills that own those deliverables. Prose, documents, servers and pipelines trigger none of the three modes.

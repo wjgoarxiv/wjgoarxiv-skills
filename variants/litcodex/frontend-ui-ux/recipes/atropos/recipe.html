@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seed packet, runner bean</title>
+<link rel="stylesheet" href="ui/tokens.css">
+<link rel="stylesheet" href="ui/components.css">
+<link rel="stylesheet" href="vendor/atropos/atropos.min.css">
+<style>
+  .packet { width: 100%; max-width: 300px; aspect-ratio: 3 / 4; margin: var(--sp-16) auto; }
+  .face { background: var(--c-surface); border: 2px solid var(--c-ink); border-radius: var(--radius-md); }
+  .face svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .name { position: absolute; left: var(--sp-16); right: var(--sp-16); bottom: var(--sp-16); background: var(--c-ink); color: var(--c-canvas); padding: var(--sp-12) var(--sp-16); border-radius: var(--radius-sm); }
+  .atropos-shadow { background: var(--c-ink-3); }
+</style>
+</head>
+<body>
+<main class="ui-section">
+  <div class="ui-container ui-container--narrow ui-stack">
+    <h1 class="ui-h2">This month's packet: runner bean</h1>
+    <p class="ui-lead">Saved by members since 2019. Take one, bring seed back in October.</p>
+    <div class="ui-cluster"><button class="ui-btn" type="button" hidden id="tip">Tip the packet</button></div>
+    <div class="atropos packet" id="packet">
+      <div class="atropos-scale"><div class="atropos-rotate"><div class="atropos-inner face">
+        <svg viewBox="0 0 300 400" aria-hidden="true" data-atropos-offset="-4"><circle cx="150" cy="150" r="112" fill="var(--c-accent-wash)"/></svg>
+        <svg viewBox="0 0 300 400" aria-hidden="true" data-atropos-offset="3"><path d="M90 290C110 210 80 150 150 100s60-50 50-70" fill="none" stroke="var(--c-ink)" stroke-width="5"/><path d="M128 124q-66-22-76 30 52 22 76-30zm6 84q66-32 82 16-48 32-82-16z" fill="var(--c-ink-3)"/></svg>
+        <svg viewBox="0 0 300 400" aria-hidden="true" data-atropos-offset="9"><path d="M182 74q50 50 28 150-40-48-28-150zM112 176q-44 44-20 124 34-38 20-124z" fill="var(--c-accent)" stroke="var(--c-ink)" stroke-width="3"/></svg>
+        <div class="name" data-atropos-offset="6"><p class="ui-h3">Painted Lady</p><p class="ui-body">Sow May, pick July</p></div>
+      </div></div></div>
+    </div>
+    <p class="ui-body">Sow 5 cm deep against a 2 m support. Soak the seed overnight first.</p>
+  </div>
+</main>
+<script src="vendor/atropos/atropos.min.js"></script>
+<script>
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const packet = document.getElementById('packet');
+    Atropos({ el: packet, activeOffset: 30, rotateXMax: 14, rotateYMax: 14, rotateTouch: 'scroll-y', shadowScale: 0.9 });
+    const tip = document.getElementById('tip');
+    let tipped = false;
+    // The same tilt for keyboard and button users: send the card the pointer events it listens for.
+    const point = (type, x, y) => {
+      const box = packet.getBoundingClientRect();
+      packet.dispatchEvent(new PointerEvent(type, { pointerType: 'mouse', clientX: box.left + box.width * x, clientY: box.top + box.height * y }));
+    };
+    tip.addEventListener('click', (event) => {
+      event.stopPropagation();
+      tipped = !tipped;
+      tip.textContent = tipped ? 'Lay it flat' : 'Tip the packet';
+      if (tipped) { point('pointerenter', 0.9, 0.2); point('pointermove', 0.9, 0.2); } else point('pointerleave', 0.5, 0.5);
+    });
+    tip.hidden = false;
+    tip.setAttribute('data-try', '');
+  }
+</script>
+</body>
+</html>

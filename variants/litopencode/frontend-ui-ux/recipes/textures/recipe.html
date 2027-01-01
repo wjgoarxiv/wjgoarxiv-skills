@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mooring zones</title>
+<link rel="stylesheet" href="ui/tokens.css">
+<link rel="stylesheet" href="ui/components.css">
+<style>
+  .chart { width: 100%; max-width: 640px; height: auto; }
+  .chart rect { stroke: var(--c-ink); stroke-width: 1.5; }
+  .chart text { fill: var(--c-ink); font-family: var(--font-meta); font-size: 14px; }
+  .key { width: 32px; height: 24px; flex: none; }
+  .key rect { stroke: var(--c-ink); stroke-width: 1.5; }
+  .ui-list > li { align-items: center; }
+  .zone { display: flex; align-items: center; gap: var(--sp-12); }
+</style>
+</head>
+<body>
+<main class="ui-section">
+  <div class="ui-container ui-container--narrow ui-stack">
+    <h1 class="ui-h2">Where to tie up this week</h1>
+    <p class="ui-lead">Each zone has its own pattern, so the plan still works in a black and white print.</p>
+    <svg class="chart" viewBox="0 0 340 190" role="img" aria-label="Harbour plan with zones V, R and X from west to east" hidden>
+      <rect data-zone="v" x="2" y="2" width="130" height="150"/>
+      <rect data-zone="r" x="132" y="2" width="130" height="150"/>
+      <rect data-zone="x" x="262" y="2" width="76" height="150"/>
+      <text x="2" y="178">V</text><text x="132" y="178">R</text><text x="262" y="178">X</text>
+    </svg>
+    <ul class="ui-list">
+      <li><span class="zone"><svg class="key" viewBox="0 0 32 24" aria-hidden="true" hidden><rect data-zone="v" x="1" y="1" width="30" height="22"/></svg>V, visitors</span><span class="ui-meta">14 berths, 2 nights at most</span></li>
+      <li><span class="zone"><svg class="key" viewBox="0 0 32 24" aria-hidden="true" hidden><rect data-zone="r" x="1" y="1" width="30" height="22"/></svg>R, residents</span><span class="ui-meta">22 berths, permit needed</span></li>
+      <li><span class="zone"><svg class="key" viewBox="0 0 32 24" aria-hidden="true" hidden><rect data-zone="x" x="1" y="1" width="30" height="22"/></svg>X, closed</span><span class="ui-meta">Dredging until Friday</span></li>
+    </ul>
+  </div>
+</main>
+<script src="vendor/textures/dist/textures.js"></script>
+<script>
+  const tone = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  // textures writes through a D3 selection. Without D3, this is the small part it calls.
+  const select = (node) => ({
+    append: (tag) => select(node.appendChild(document.createElementNS('http://www.w3.org/2000/svg', tag))),
+    attr(name, value) { node.setAttribute(name, value); return this; },
+  });
+  const chart = document.querySelector('.chart');
+  const fills = {
+    v: textures.circles().size(12).radius(2).complement().fill(tone('--c-accent')).stroke(tone('--c-accent')),
+    r: textures.lines().orientation('diagonal').size(10).strokeWidth(2).stroke(tone('--c-ink-2')),
+    x: textures.lines().orientation('vertical', 'horizontal').size(12).strokeWidth(3).stroke(tone('--c-ink')),
+  };
+  for (const [zone, fill] of Object.entries(fills)) {
+    fill(select(chart));
+    for (const shape of document.querySelectorAll(`[data-zone="${zone}"]`)) shape.style.fill = fill.url();
+  }
+  for (const svg of document.querySelectorAll('svg[hidden]')) svg.removeAttribute('hidden');
+</script>
+</body>
+</html>

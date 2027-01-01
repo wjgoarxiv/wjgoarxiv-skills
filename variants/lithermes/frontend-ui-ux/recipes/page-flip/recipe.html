@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orchard tasting booklet</title>
+<link rel="stylesheet" href="ui/tokens.css">
+<link rel="stylesheet" href="ui/components.css">
+<link rel="stylesheet" href="vendor/page-flip/src/Style/stPageFlip.css">
+<style>
+  .book { width: 100%; max-width: 720px; margin-inline: auto; }
+  .page { background: var(--c-surface); border: 1px solid var(--c-line-strong); padding: var(--sp-20); overflow: hidden; }
+  .book > .page { margin-bottom: var(--sp-12); }
+  .page svg { width: 100%; height: auto; max-height: 150px; margin-bottom: var(--sp-16); }
+</style>
+</head>
+<body>
+<main class="ui-section">
+  <div class="ui-container ui-container--narrow ui-stack">
+    <h1 class="ui-h2">Orchard tasting booklet</h1>
+    <p class="ui-lead">Four old apples from the north field. Taste them left to right on the table.</p>
+    <div class="ui-cluster" id="bar" hidden>
+      <button class="ui-btn" type="button" id="prev">Previous page</button>
+      <button class="ui-btn" type="button" id="next" data-try>Next page</button>
+      <span class="ui-meta" id="where" aria-live="polite">Page 1 of 4</span>
+    </div>
+    <div class="book" id="book">
+      <article class="page">
+        <svg viewBox="0 0 200 140" aria-hidden="true"><path d="M100 40C60 20 35 55 45 90s35 45 55 32c20 13 45 3 55-32s-15-70-55-50z" fill="var(--c-accent-wash)" stroke="var(--c-ink)" stroke-width="3"/><path d="M100 40q-2-20 14-30" fill="none" stroke="var(--c-ink)" stroke-width="3"/></svg>
+        <h2 class="ui-h3">1. Pearmain</h2>
+        <p class="ui-body">Dry and nutty. Keeps until March in a cool shed.</p>
+      </article>
+      <article class="page">
+        <svg viewBox="0 0 200 140" aria-hidden="true"><ellipse cx="100" cy="80" rx="68" ry="48" fill="var(--c-sunken)" stroke="var(--c-ink)" stroke-width="3"/><path d="M100 33q0-16 12-24" fill="none" stroke="var(--c-ink)" stroke-width="3"/><path d="M62 70h6M90 98h6M130 66h6M118 104h6" stroke="var(--c-ink)" stroke-width="4"/></svg>
+        <h2 class="ui-h3">2. Russet</h2>
+        <p class="ui-body">Rough brown skin. Sweet, close to a pear.</p>
+      </article>
+      <article class="page">
+        <svg viewBox="0 0 200 140" aria-hidden="true"><path d="M100 36c-42-12-62 24-50 58s32 40 50 34c18 6 38 0 50-34s-8-70-50-58z" fill="var(--c-accent)" stroke="var(--c-ink)" stroke-width="3"/><path d="M100 36q4-18-6-28" fill="none" stroke="var(--c-ink)" stroke-width="3"/></svg>
+        <h2 class="ui-h3">3. Codlin</h2>
+        <p class="ui-body">Sharp and soft. It cooks to a froth.</p>
+      </article>
+      <article class="page">
+        <svg viewBox="0 0 200 140" aria-hidden="true"><circle cx="70" cy="90" r="34" fill="var(--c-surface)" stroke="var(--c-ink)" stroke-width="3"/><circle cx="134" cy="84" r="40" fill="var(--c-accent-wash)" stroke="var(--c-ink)" stroke-width="3"/><path d="M70 56q4-24 40-34M134 44q-4-16-24-22" fill="none" stroke="var(--c-ink)" stroke-width="3"/></svg>
+        <h2 class="ui-h3">4. Costard</h2>
+        <p class="ui-body">Large and firm. Saved for the winter pies.</p>
+      </article>
+    </div>
+  </div>
+</main>
+<script src="vendor/page-flip/dist/js/page-flip.browser.js"></script>
+<script>
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const book = document.getElementById('book');
+  const pages = [...book.querySelectorAll('.page')];
+  pages.forEach((page) => { page.style.marginBottom = '0'; });
+  const flip = new St.PageFlip(book, {
+    width: 320, height: 340, size: 'stretch', minWidth: 260, maxWidth: 360, minHeight: 320, maxHeight: 390,
+    usePortrait: true, flippingTime: 800, maxShadowOpacity: 0.25, mobileScrollSupport: true,
+    useMouseEvents: !still, showPageCorners: !still,
+  });
+  flip.loadFromHTML(pages);
+  const where = document.getElementById('where');
+  const say = () => {
+    const at = flip.getCurrentPageIndex() + 1;
+    where.textContent = flip.getOrientation() === 'landscape' ? `Pages ${at} and ${at + 1} of ${pages.length}` : `Page ${at} of ${pages.length}`;
+  };
+  flip.on('flip', say);
+  flip.on('changeOrientation', say);
+  say();
+  document.getElementById('next').addEventListener('click', () => (still ? flip.turnToNextPage() : flip.flipNext()));
+  document.getElementById('prev').addEventListener('click', () => (still ? flip.turnToPrevPage() : flip.flipPrev()));
+  document.getElementById('bar').hidden = false;
+</script>
+</body>
+</html>

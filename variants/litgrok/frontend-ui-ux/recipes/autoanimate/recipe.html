@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Friday night running order</title>
+<link rel="stylesheet" href="ui/tokens.css">
+<link rel="stylesheet" href="ui/components.css">
+<style>
+  .order { list-style: none; padding: 0; }
+  .order li { display: flex; gap: var(--sp-12); align-items: center; justify-content: space-between; flex-wrap: wrap; padding: var(--sp-12) var(--sp-16); border: 1px solid var(--c-line); border-radius: var(--radius-sm); background: var(--c-surface); }
+  .order li[data-new] { border-color: var(--c-accent); background: var(--c-accent-wash); }
+</style>
+</head>
+<body>
+<main class="ui-section">
+  <div class="ui-container ui-container--narrow ui-stack">
+    <h1 class="ui-h2">Friday night running order</h1>
+    <p class="ui-lead">Harbour community radio, 19:00 to 20:00.</p>
+    <div class="ui-cluster" id="bar" hidden>
+      <button class="ui-btn" type="button" id="add" data-try>Add the tide report</button>
+    </div>
+    <ul class="order ui-stack ui-stack--tight" id="order">
+      <li><span class="ui-body">Opening and local notices</span></li>
+      <li><span class="ui-body">Interview: the lifeboat cook</span></li>
+      <li><span class="ui-body">Records chosen by listeners</span></li>
+      <li><span class="ui-body">Allotment question time</span></li>
+    </ul>
+  </div>
+</main>
+<script type="module">
+  import autoAnimate from './vendor/autoanimate/index.min.js';
+  const list = document.getElementById('order');
+  autoAnimate(list, { duration: 350 });
+  const button = (label, name, act) => {
+    const item = document.createElement('button');
+    item.type = 'button';
+    item.className = 'ui-btn';
+    item.textContent = label;
+    item.setAttribute('aria-label', `${label}: ${name}`);
+    item.addEventListener('click', act);
+    return item;
+  };
+  const dress = (row) => {
+    const name = row.textContent;
+    const tools = document.createElement('span');
+    tools.className = 'ui-cluster';
+    const up = button('Move up', name, () => {
+      if (!row.previousElementSibling) return;
+      list.insertBefore(row, row.previousElementSibling);
+      mark();
+      (up.disabled ? up.nextElementSibling : up).focus();
+    });
+    tools.append(up, button('Remove', name, () => {
+      const near = row.nextElementSibling || row.previousElementSibling;
+      row.remove();
+      mark();
+      (near?.querySelector('button') || add).focus();
+    }));
+    row.append(tools);
+  };
+  // The top row cannot move up.
+  const mark = () => [...list.children].forEach((row, i) => { row.querySelector('button').disabled = i === 0; });
+  const add = document.getElementById('add');
+  [...list.children].forEach(dress);
+  mark();
+  add.addEventListener('click', () => {
+    const row = document.createElement('li');
+    row.setAttribute('data-new', '');
+    row.innerHTML = '<span class="ui-body">Tide and weather report</span>';
+    dress(row);
+    list.prepend(row);
+    mark();
+    add.disabled = true;
+  });
+  document.getElementById('bar').hidden = false;
+</script>
+</body>
+</html>

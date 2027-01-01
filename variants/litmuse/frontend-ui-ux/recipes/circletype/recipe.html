@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Roof hives: the jar lid</title>
+  <link rel="stylesheet" href="ui/tokens.css">
+  <link rel="stylesheet" href="ui/components.css">
+  <style>
+    .jar { display: grid; gap: var(--sp-32); max-width: 36rem; justify-items: start; }
+    /* Without script the three lines of the lid simply stack inside the circle. */
+    .lid { width: 18rem; height: 18rem; max-width: 100%; display: grid; place-content: center; justify-items: center; gap: var(--sp-12); text-align: center; border: 2px solid var(--c-accent); border-radius: 50%; background: var(--c-surface); position: relative; }
+    .lid p { margin: 0; white-space: nowrap; }
+    .lid__ring { font-weight: var(--fw-strong); font-size: var(--fs-lg); letter-spacing: 0.08em; text-transform: uppercase; color: var(--c-accent-ink); }
+    .lid__year { font: var(--fw-display) var(--fs-4xl)/1 var(--font-display); }
+    .lid.is-bent .lid__ring { position: absolute; left: 0; right: 0; }
+    .lid.is-bent #top { top: var(--sp-16); }
+    .lid.is-bent #bottom { bottom: var(--sp-16); }
+  </style>
+</head>
+<body>
+  <main class="ui-container ui-section jar">
+    <header class="ui-stack">
+      <h1 class="ui-h1">This year's lid</h1>
+      <p class="ui-lead">Honey from the two hives on the laundry roof, 31 jars in all.</p>
+    </header>
+    <div class="lid" id="lid" data-ui-moment="header-detail">
+      <p class="lid__ring" id="top">Washhouse Roof Hives</p>
+      <p class="lid__year">2027</p>
+      <p class="lid__ring" id="bottom">Lime blossom, 250 g</p>
+    </div>
+    <p class="ui-body">Bring the empty jar back to the front desk and take 50 cents off the next one.</p>
+  </main>
+  <script src="vendor/circletype/dist/circletype.min.js"></script>
+  <script>
+    document.fonts.ready.then(() => {
+      const lid = document.getElementById('lid');
+      lid.classList.add('is-bent');
+      const top = new CircleType(document.getElementById('top'));
+      const bottom = new CircleType(document.getElementById('bottom')).dir(-1);
+      // The radius follows the lid: both lines sit the same distance inside the rim.
+      function bend() {
+        const rim = lid.clientWidth / 2;
+        top.radius(rim - 40);
+        bottom.radius(rim - 40);
+      }
+      bend();
+      new ResizeObserver(bend).observe(lid);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Island boat: departure board</title>
+  <link rel="stylesheet" href="ui/tokens.css">
+  <link rel="stylesheet" href="ui/components.css">
+  <style>
+    .board { display: grid; gap: var(--sp-24); max-width: 36rem; }
+    .board__rows { margin: 0; padding: 0; list-style: none; font-family: var(--font-mono); background: var(--c-surface); border: 1px solid var(--c-line-strong); }
+    ul.board__rows li { display: grid; grid-template-columns: 5ch 1fr; gap: var(--sp-4) var(--sp-16); padding: var(--sp-16); border-top: 1px solid var(--c-line); }
+    ul.board__rows li:first-child { border-top: 0; }
+    .board__state { grid-column: 2; color: var(--c-accent-ink); font-weight: var(--fw-strong); min-height: 1.6em; white-space: nowrap; }
+  </style>
+</head>
+<body>
+  <main class="ui-container ui-section board">
+    <h1 class="ui-h1">Boats to Skerry Island</h1>
+    <ul class="board__rows" data-ui-moment="data-moment">
+      <li><strong>09:15</strong><span>Mail boat</span><span class="board__state">ON TIME</span></li>
+      <li><strong>11:40</strong><span>Car ferry</span><span class="board__state">ON TIME</span></li>
+      <li><strong>16:05</strong><span>Foot ferry</span><span class="board__state">ON TIME</span></li>
+    </ul>
+    <p class="ui-visually-hidden" aria-live="polite" id="said"></p>
+    <div><button class="ui-btn" type="button" id="update" data-try hidden>Check for news</button></div>
+  </main>
+  <script src="vendor/glitched-writer/lib/index.min.js"></script>
+  <script>
+    const news = [
+      ['ON TIME', 'FOG, 25 MIN LATE', 'LAST SEATS'],
+      ['SAILED', 'BOARDING NOW', 'ON TIME'],
+      ['ON TIME', 'ON TIME', 'ON TIME'],
+    ];
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    const states = [...document.querySelectorAll('.board__state')];
+    // One writer for each cell that can change.
+    const writers = states.map((element) => new GlitchedWriter.default(element, {
+      glyphs: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789', steps: [6, 12], interval: [60, 100], delay: 0, maxGhosts: 0, mode: 'normal',
+    }));
+    let at = 0;
+    const update = document.getElementById('update');
+    update.hidden = false;
+    update.addEventListener('click', () => {
+      const next = news[at++ % news.length];
+      const names = [...document.querySelectorAll('.board__rows strong')];
+      let changed = 0;
+      next.forEach((word, row) => {
+        if (states[row].dataset.word === word || (!states[row].dataset.word && states[row].textContent === word)) return;
+        changed += 1;
+        states[row].dataset.word = word;
+        if (still.matches) states[row].textContent = word;
+        else writers[row].write(word);
+      });
+      // Said once, in plain words; the scrambling cells are not a live region.
+      document.getElementById('said').textContent = changed ? next.map((word, row) => `${names[row].textContent} ${word}`).join('. ') : 'No change.';
+    });
+  </script>
+</body>
+</html>

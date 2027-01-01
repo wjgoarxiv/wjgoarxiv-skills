@@ -8,6 +8,7 @@ This index is the read map for `SKILL.md`. Load the short, task-specific referen
 | --- | --- |
 | [production.md](production.md) | Every request: set authority and scope, decide whether to ask, and plan implementation. |
 | [operating-lanes.md](operating-lanes.md) | Every build: select new-build, brownfield, redesign, reference-fidelity, or design-system. |
+| [scopes-and-libraries.md](scopes-and-libraries.md) | An existing page changes (fix, improve, overhaul), or a web library is wanted. |
 | [product-direction.md](product-direction.md) | A new or materially changed journey needs users, tasks, measures, or decision points. |
 | [redesign-playbook.md](redesign-playbook.md) | Existing routes or behavior must survive visual changes. |
 | [visual-reconstruction.md](visual-reconstruction.md) | Rebuilding from an authorized screenshot or reference image. |

@@ -16,7 +16,10 @@ still applies; this file covers what differs.
 3. The 3dscenes editions (`3d-*`) are generated: change `plugins/3dscenes` or `scripts/3dscenes-editions.mjs`, then run
    the script. `--copy` writes the unchanged copies and receipts for the first commit, a plain run the finished editions
    for the second.
-4. Unlike `plugins/<family>/`, there is no `plugin.json` version to bump here.
+4. Some `frontend-ui-ux` files are generated too: `recipes/`, `data/web-libraries.json`, `references/scopes-and-libraries.md`
+   and the scripts listed in `scripts/design-editions.mjs`. Change `plugins/design/skills/frontend-ui-ux` or
+   `scripts/design-editions/`, then run `node scripts/design-editions.mjs`. `npm test` fails until they match.
+5. Unlike `plugins/<family>/`, there is no `plugin.json` version to bump here.
 
 ## What an edition must not do
 

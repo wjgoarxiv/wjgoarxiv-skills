@@ -15,6 +15,9 @@ published as releases so far (the latest is `app-v0.1.1155`, 2027-01-01).
   - A catalogue of 425 web libraries. `find-library.mjs` returns at most five that fit, in English or Korean words, with
     size and licence. `add-library.mjs` copies pinned, hash-checked files and can put everything into one HTML file that
     works offline. 40 libraries have a tested recipe.
+- **`frontend-ui-ux` for the other agents** (Codex CLI, OpenCode, Grok Build, Muse Code, Antigravity CLI, Hermes Agent and pi).
+  The four scopes, the comparison with a baseline, the library catalogue and the 40 recipes are in these editions too. The
+  live control panel is not.
 - **App bundle 0.1.1155** (released as `app-v0.1.1155` on 2027-01-01). Carries design 0.3.8.
 
 ## 2026-12-28 · NVIDIA props for 3D scenes

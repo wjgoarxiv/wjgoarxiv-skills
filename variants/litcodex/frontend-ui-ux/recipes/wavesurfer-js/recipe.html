@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chime recording</title>
+<link rel="stylesheet" href="ui/tokens.css">
+<link rel="stylesheet" href="ui/components.css">
+</head>
+<body>
+<main class="ui-section">
+  <div class="ui-container ui-container--narrow ui-stack">
+    <h1 class="ui-h2">Hall clock, three o'clock chime</h1>
+    <p class="ui-lead">The customer says one strike sounds weak. Here is the recording from the bench.</p>
+    <div class="ui-panel" data-wave hidden></div>
+    <div class="ui-cluster">
+      <button class="ui-btn ui-btn--primary" type="button" data-play hidden>Play</button>
+      <button class="ui-btn" type="button" data-try hidden>Go to the weak strike</button>
+      <span class="ui-meta" data-time aria-live="polite" hidden></span>
+    </div>
+    <div class="ui-table-wrap">
+      <table class="ui-table ui-table--compact">
+        <thead><tr><th>Strike</th><th class="is-num">Starts at</th><th class="is-num">Loudness</th></tr></thead>
+        <tbody>
+          <tr><td>First</td><td class="is-num">0.2 s</td><td class="is-num">100%</td></tr>
+          <tr><td>Second, weak</td><td class="is-num">1.4 s</td><td class="is-num">35%</td></tr>
+          <tr><td>Third</td><td class="is-num">2.6 s</td><td class="is-num">95%</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+<script src="vendor/wavesurfer-js/dist/wavesurfer.min.js"></script>
+<script>
+  // The recording is made here: three decaying bell tones as a 16-bit mono WAV.
+  function chime(rate = 8000, seconds = 3.8) {
+    const count = Math.round(rate * seconds);
+    const view = new DataView(new ArrayBuffer(44 + count * 2));
+    const word = (at, text) => [...text].forEach((c, i) => view.setUint8(at + i, c.charCodeAt(0)));
+    word(0, 'RIFF'); view.setUint32(4, 36 + count * 2, true); word(8, 'WAVEfmt ');
+    view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+    view.setUint32(24, rate, true); view.setUint32(28, rate * 2, true); view.setUint16(32, 2, true); view.setUint16(34, 16, true);
+    word(36, 'data'); view.setUint32(40, count * 2, true);
+    for (let i = 0; i < count; i += 1) {
+      const t = i / rate;
+      let v = 0;
+      for (const [start, level] of [[0.2, 1], [1.4, 0.35], [2.6, 0.95]]) {
+        const d = t - start;
+        if (d >= 0) v += level * Math.exp(-d * 3.2) * (Math.sin(2 * Math.PI * 440 * d) * 0.65 + Math.sin(2 * Math.PI * 1187 * d) * 0.3);
+      }
+      view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, v)) * 32000, true);
+    }
+    return new Blob([view], { type: 'audio/wav' });
+  }
+
+  const box = document.querySelector('[data-wave]');
+  const play = document.querySelector('[data-play]');
+  const weak = document.querySelector('[data-try]');
+  const time = document.querySelector('[data-time]');
+  const tone = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  box.hidden = false;
+  const wave = WaveSurfer.create({
+    container: box, height: 112, barWidth: 3, barGap: 2, barRadius: 2, cursorWidth: 2,
+    waveColor: tone('--c-line-strong'), progressColor: tone('--c-accent'), cursorColor: tone('--c-ink'),
+  });
+  const show = (seconds) => { time.textContent = `${seconds.toFixed(1)} s of ${wave.getDuration().toFixed(1)} s`; };
+  wave.on('ready', () => { play.hidden = weak.hidden = time.hidden = false; show(0); });
+  wave.on('timeupdate', show);
+  wave.on('play', () => { play.textContent = 'Pause'; });
+  wave.on('pause', () => { play.textContent = 'Play'; });
+  play.addEventListener('click', () => wave.playPause());
+  weak.addEventListener('click', () => wave.setTime(1.4));
+  wave.loadBlob(chime());
+</script>
+</body>
+</html>

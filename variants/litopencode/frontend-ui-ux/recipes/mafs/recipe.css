@@ -1,0 +1,6 @@
+.ladder { display: grid; justify-items: start; gap: var(--sp-24); max-width: 36rem; }
+.ladder figure { display: grid; gap: var(--sp-12); width: 100%; margin: 0; }
+
+/* Two class names, so this wins over the library's own black sheet. */
+.ladder .MafsView { --mafs-bg: var(--c-surface); --mafs-fg: var(--c-ink); --mafs-line-color: var(--c-line); --mafs-origin-color: var(--c-line-strong); border: 1px solid var(--c-line); border-radius: var(--radius-md); }
+.ladder .mafs-movable-point:focus-visible { outline: 2px solid var(--c-ink); outline-offset: 2px; }

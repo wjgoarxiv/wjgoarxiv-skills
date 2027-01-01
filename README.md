@@ -178,8 +178,8 @@ It shows its plan and asks y/N first. For all 17 skills, write `--all` in place 
 
 - **Without a LitFamily product:** clone this repository and copy one folder. See
   [the lines for each agent](docs/install.md#per-harness-notes).
-- **These editions can be older than the Claude Code ones.** Their `frontend-ui-ux` does not have the work on existing
-  pages and the web library catalogue of `design` 0.3.8 yet.
+- **Two differences from the Claude Code skills.** `frontend-ui-ux` has no live control panel here, and `lit-pptx` does not
+  put its fonts inside the file yet.
 
 ## Good to know
 

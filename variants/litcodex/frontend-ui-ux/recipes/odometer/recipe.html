@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Berth price: a number that rolls</title>
+  <link rel="stylesheet" href="ui/tokens.css">
+  <link rel="stylesheet" href="ui/components.css">
+  <link rel="stylesheet" href="vendor/odometer/themes/odometer-theme-default.css">
+  <style>
+    .price { display: grid; gap: var(--sp-24); max-width: 34rem; }
+    .price__value { margin: 0; font: var(--fw-display) clamp(3.5rem, 14vw, 6rem)/1.1 var(--font-display); color: var(--c-ink); font-variant-numeric: tabular-nums; }
+    .price__lengths { display: flex; flex-wrap: wrap; gap: var(--sp-12); border: 0; margin: 0; padding: 0; }
+    .price__lengths legend { margin-bottom: var(--sp-12); }
+  </style>
+</head>
+<body>
+  <main class="ui-container ui-section price">
+    <h1 class="ui-h1">What a berth costs</h1>
+    <div data-ui-moment="data-moment">
+      <p class="price__value" aria-hidden="true">€<span id="cost">248</span></p>
+      <p class="ui-body"><span class="ui-visually-hidden" id="said">248 euros</span> a month for a boat of <strong id="metres">8 metres</strong>, water and power included.</p>
+    </div>
+    <fieldset class="price__lengths" id="lengths" hidden>
+      <legend class="ui-label">Length of your boat</legend>
+      <button class="ui-btn" type="button" data-metres="6" aria-pressed="false">6 m</button>
+      <button class="ui-btn" type="button" data-metres="8" aria-pressed="true">8 m</button>
+      <button class="ui-btn" type="button" data-metres="12" aria-pressed="false" data-try>12 m</button>
+    </fieldset>
+    <p class="ui-meta">€31 for each metre. 6 m is €186, 12 m is €372.</p>
+  </main>
+  <script>window.odometerOptions = { auto: false };</script>
+  <script src="vendor/odometer/odometer.min.js"></script>
+  <script>
+    const cost = document.getElementById('cost');
+    const still = matchMedia('(prefers-reduced-motion: reduce)');
+    let roller = null;
+    function show(value) {
+      if (still.matches) { roller = null; cost.className = ''; cost.textContent = value; return; }
+      roller ??= new Odometer({ el: cost, value: Number(cost.textContent), format: '(,ddd)', duration: 900 });
+      roller.update(value);
+    }
+    const lengths = document.getElementById('lengths');
+    lengths.hidden = false;
+    lengths.addEventListener('click', ({ target }) => {
+      const metres = Number(target.closest('button')?.dataset.metres);
+      if (!metres) return;
+      show(metres * 31);
+      document.getElementById('said').textContent = `${metres * 31} euros`;
+      document.getElementById('metres').textContent = `${metres} metres`;
+      for (const button of lengths.querySelectorAll('button')) button.setAttribute('aria-pressed', String(Number(button.dataset.metres) === metres));
+    });
+  </script>
+</body>
+</html>

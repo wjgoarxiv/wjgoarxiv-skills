@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arcade cabinet repair</title>
+<link rel="stylesheet" href="ui/tokens.css">
+<link rel="stylesheet" href="ui/components.css">
+<style>
+  .screen { width: 100%; height: auto; aspect-ratio: 4 / 3; border-radius: var(--radius-lg); border: var(--sp-8) solid var(--c-ink-2); background: var(--c-ink); }
+</style>
+</head>
+<body>
+<main class="ui-section">
+  <div class="ui-container ui-container--narrow ui-stack">
+    <h1 class="ui-h2">Cabinet 7 is ready to collect</h1>
+    <p class="ui-lead">We replaced the tube and saved your high score table. This is how it looks on the glass.</p>
+    <canvas class="screen" width="640" height="480" role="img" aria-label="High score screen of the cabinet" hidden></canvas>
+    <div class="ui-cluster">
+      <button class="ui-btn" type="button" data-try aria-pressed="false" hidden>Show flat pixels</button>
+      <span class="ui-meta">Job 88, Quay Arcade</span>
+    </div>
+    <ul class="ui-list">
+      <li><span>1. MAB</span><span class="ui-num">048200</span></li>
+      <li><span>2. OTO</span><span class="ui-num">031750</span></li>
+      <li><span>3. JUN</span><span class="ui-num">019900</span></li>
+    </ul>
+  </div>
+</main>
+<script type="module">
+  import { createRuntime, prepareInput } from './vendor/crt-shader/core.js';
+
+  const token = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const screen = document.querySelector('.screen');
+  const button = document.querySelector('[data-try]');
+
+  // The source is a small canvas: one of its pixels becomes one dot of the tube.
+  const source = document.createElement('canvas');
+  source.width = 128;
+  source.height = 96;
+  const draw = source.getContext('2d');
+  draw.fillStyle = token('--c-ink');
+  draw.fillRect(0, 0, 128, 96);
+  draw.font = `bold 11px ${token('--font-mono')}`;
+  draw.textAlign = 'center';
+  const line = (text, y, colour) => { draw.fillStyle = token(colour); draw.fillText(text, 64, y); };
+  line('HIGH SCORES', 20, '--c-accent-2-wash');
+  [...document.querySelectorAll('.ui-list li')].forEach((row, i) =>
+    line([...row.children].map((part) => part.textContent.replace('. ', ' ')).join('  '), 42 + i * 15, '--c-surface'));
+  line('INSERT COIN', 90, '--c-accent-wash');
+
+  const runtime = createRuntime();
+  const out = screen.getContext('2d');
+  const tube = () => runtime.render({ source: prepareInput(source), output: screen, width: 640, height: 480, preset: 'reference' });
+  const flat = () => { out.imageSmoothingEnabled = false; out.drawImage(source, 0, 0, 640, 480); };
+
+  screen.hidden = false;
+  flat();
+  try {
+    await tube();
+    button.hidden = false; // offered only where WebGL 2 works
+  } catch (error) {
+    console.info('CRT effect not available:', error.message);
+  }
+  button.addEventListener('click', () => {
+    const plain = button.getAttribute('aria-pressed') !== 'true';
+    button.setAttribute('aria-pressed', String(plain));
+    button.textContent = plain ? 'Show on the tube' : 'Show flat pixels';
+    if (plain) flat(); else tube();
+  });
+</script>
+</body>
+</html>

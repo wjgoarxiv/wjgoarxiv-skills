@@ -3,7 +3,7 @@
 What changed in each family of skills, newest first. Every family plugin has its own version number, so a bullet starts
 with the family and the version that carries the change. The Claude app bundle has its own number too. Small releases
 are folded into one bullet, and the date is the day the change was committed. Only the Claude app bundle has been
-published as releases so far (the latest is `app-v0.1.1152`, 2026-12-26).
+published as releases so far (the latest is `app-v0.1.1155`, 2027-01-01).
 
 ## 2027-01-01 · Working on pages that already exist
 
@@ -15,6 +15,7 @@ published as releases so far (the latest is `app-v0.1.1152`, 2026-12-26).
   - A catalogue of 425 web libraries. `find-library.mjs` returns at most five that fit, in English or Korean words, with
     size and licence. `add-library.mjs` copies pinned, hash-checked files and can put everything into one HTML file that
     works offline. 40 libraries have a tested recipe.
+- **App bundle 0.1.1155** (released as `app-v0.1.1155` on 2027-01-01). Carries design 0.3.8.
 
 ## 2026-12-28 · NVIDIA props for 3D scenes
 

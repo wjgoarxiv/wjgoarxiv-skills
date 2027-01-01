@@ -2,7 +2,7 @@
 
 # 설치, 업데이트, 제거
 
-일곱 코딩 에이전트와 Claude 앱의 설치 방법을 모두 모았습니다. 짧은 안내는 [README](../README_ko-KR.md#빠른-시작)에 있습니다.
+일곱 코딩 에이전트와 pi, oh-my-pi, Claude 앱의 설치 방법을 모두 모았습니다. 짧은 안내는 [README](../README_ko-KR.md#빠른-시작)에 있습니다.
 
 ## 이미 LitFamily 제품을 쓰고 있다면
 
@@ -23,6 +23,7 @@ LitFamily 제품에는 모두 `extensions` 명령이 있어서, 이 스킬들을
 | LitMuse | Muse Code | `npx @litfamily/litmuse extensions` | `variants/litmuse/<id>/`를 `muse skills install`로 |
 | LitGravity | Antigravity CLI | `npx @litfamily/litgravity extensions` | `variants/litgravity/<id>/`를 agy 사용자 스킬에(`--project`면 이 작업 공간에) |
 | LitHermes | Hermes Agent | `npx @litfamily/lithermes extensions` | `variants/lithermes/<id>/`를 Hermes 프로필의 skills에 |
+| LitPi | pi, oh-my-pi | `npx @litfamily/litpi@latest extensions` | `variants/litopencode/<id>/`를 `~/.agents/skills/`에 |
 
 `litcodex` 자리에 쓰는 제품의 이름을 넣습니다.
 
@@ -40,7 +41,9 @@ npx @litfamily/litcodex extensions list
 제품이 받아 둔 저장소 대신 내 클론에서 설치하려면 `--from <path to your wjgoarxiv-skills clone>`을 붙입니다. Claude
 전용 스킬 일곱 개(`deck-director`, `ui-direction`, `design-critique`, `video`, `lit-strobe-reel`, `agentvfx`, `video-review`)는 이 17개에 들어 있지
 않고, Claude Code에서는 각자의 패밀리 플러그인과 함께 설치됩니다. `3d-*` 스킬 일곱 개는 2026-12-23에
-나온 제품 버전부터 들어 있습니다. 목록에 보이지 않으면 제품을 먼저 업데이트하세요. 업데이트와 제거는
+나온 제품 버전부터 들어 있습니다. 목록에 보이지 않으면 제품을 먼저 업데이트하거나
+제품 이름 뒤에 `@latest`를 붙이세요(`npx @litfamily/litcodex@latest extensions list`). LitPi에는 `--family`가 없고, 직접 넣은
+같은 이름의 스킬은 그대로 둡니다. 업데이트와 제거는
 [업데이트와 제거](#업데이트와-제거)에 있습니다.
 
 ## 빠른 시작
@@ -591,10 +594,10 @@ npx @litfamily/litcodex extensions remove lit-pptx
 ```
 
 둘 다 할 일을 보여 주고 y/N으로 물은 뒤에만 바꿉니다.
-`update`는 설치된 스킬 가운데 파일이 바뀐 것을 다시 설치합니다. LitOpenCode와 LitGravity에서는 `--all`을 뺍니다.
-LitOpenCode의 `--all`은 설치하지 않은 스킬이 하나라도 있으면 멈추기 때문입니다. `remove`는 복사본을 하네스의
+`update`는 설치된 스킬 가운데 파일이 바뀐 것을 다시 설치합니다. LitOpenCode, LitGravity, LitPi에서는
+`--all`을 뺍니다. LitOpenCode의 `--all`은 설치하지 않은 스킬이 하나라도 있으면 멈추고, LitPi의 `update`에는 그 옵션이 없기 때문입니다. `remove`는 복사본을 하네스의
 `extension-backups/`로 옮길 뿐 아무것도 지우지 않습니다. LitClaude에서는 패밀리 플러그인에 `claude plugin uninstall`을
-실행합니다.
+실행합니다. LitPi는 고친 적 없는 복사본은 지우고, 고친 복사본은 `~/.litpi/put-aside/`에 남깁니다.
 
 제품이 없으면 업데이트는 같은 줄을 다시 돌리면 되고, 복사본을 없앨 때는 대개 옆으로 옮기므로 없앤 복사본은 백업 폴더에 남아 있습니다.
 Claude Code와 Grok Build는 각자의 명령으로 업데이트하고, Hermes Agent는 한 줄을 더 돌려 제거합니다. 세 가지 모두 표 아래에

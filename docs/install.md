@@ -2,7 +2,7 @@
 
 # Install, update and remove
 
-Every install path for all seven coding agents and the Claude app. The short version is in the [README](../README.md#quick-start).
+Every install path for all seven coding agents, pi and oh-my-pi, and the Claude app. The short version is in the [README](../README.md#quick-start).
 
 ## Already using a LitFamily product?
 
@@ -24,6 +24,7 @@ and on a yes it runs the install for you.
 | LitMuse | Muse Code | `npx @litfamily/litmuse extensions` | `variants/litmuse/<id>/` through `muse skills install` |
 | LitGravity | Antigravity CLI | `npx @litfamily/litgravity extensions` | `variants/litgravity/<id>/` into agy's user skills (`--project`: this workspace) |
 | LitHermes | Hermes Agent | `npx @litfamily/lithermes extensions` | `variants/lithermes/<id>/` into the Hermes profile's skills |
+| LitPi | pi, oh-my-pi | `npx @litfamily/litpi@latest extensions` | `variants/litopencode/<id>/` into `~/.agents/skills/` |
 
 Put your product's name where `litcodex` stands:
 
@@ -41,7 +42,9 @@ throwaway home folder on 2026-12-19. Add `--from <path to your wjgoarxiv-skills 
 instead of the product's.
 The seven Claude-only skills (`deck-director`, `ui-direction`, `design-critique`, `video`, `lit-strobe-reel`, `agentvfx`, `video-review`) are not among
 the 17; on Claude Code they come with their family plugin. The seven `3d-*` skills are among them since the product
-releases of 2026-12-23; if your product does not list them, update it first. Updating and removing are under
+releases of 2026-12-23; if your product does not list them, update it first, or write `@latest` after its name
+(`npx @litfamily/litcodex@latest extensions list`). LitPi takes no `--family`, and it leaves a same-name skill of your
+own as it is. Updating and removing are under
 [Update and remove](#update-and-remove).
 
 ## Quick start
@@ -598,9 +601,10 @@ npx @litfamily/litcodex extensions remove lit-pptx
 ```
 
 Each prints its plan and asks y/N before it changes anything.
-`update` reinstalls each installed skill whose files changed; on LitOpenCode and LitGravity leave out `--all`, since
-LitOpenCode's `--all` stops on a skill that is not installed. `remove` moves the copy into the harness's
-`extension-backups/` and deletes nothing; on LitClaude it runs `claude plugin uninstall` for the family plugin.
+`update` reinstalls each installed skill whose files changed; on LitOpenCode, LitGravity and LitPi leave out `--all`, since
+LitOpenCode's `--all` stops on a skill that is not installed and LitPi's `update` has no such option. `remove` moves the copy into the harness's
+`extension-backups/` and deletes nothing; on LitClaude it runs `claude plugin uninstall` for the family plugin. LitPi
+deletes a copy you never changed and keeps a changed one in `~/.litpi/put-aside/`.
 
 Without a product, updating means running the same lines again, and removing a copy usually means moving it aside, so a removed copy
 waits in its backups folder. Claude Code and Grok Build update through their own commands, and Hermes Agent removes

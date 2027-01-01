@@ -109,7 +109,8 @@ NX, Creo, SolidWorks, FreeCAD에서 열리는 STEP 파일과 렌더, 그리고 �
 
 ## 빠른 시작
 
-터미널에서 쓰는 Claude Code용입니다. 두 줄이면 일곱 패밀리가 모두 설치됩니다.
+터미널에서 쓰는 Claude Code용입니다. Codex CLI나 OpenCode 같은 다른 에이전트를 쓴다면
+[다른 코딩 에이전트](#다른-코딩-에이전트)로 가세요. 두 줄이면 일곱 패밀리가 모두 설치됩니다.
 
 ```bash
 claude plugin marketplace add wjgoarxiv/wjgoarxiv-skills
@@ -159,15 +160,25 @@ claude.ai와 데스크톱 앱용이며 터미널이 필요 없습니다.
 
 ### 다른 코딩 에이전트
 
-Codex CLI, OpenCode, Grok Build, Muse Code, Antigravity CLI, Hermes Agent에는 스킬 열일곱 개가 에이전트마다 맞춘 에디션으로
-들어 있습니다.
+3D 스킬 일곱 개를 포함해 스킬 열일곱 개는 다른 에이전트에서도 씁니다. 터미널에서 쓰는 에이전트의 줄을 실행하세요.
 
-- **LitFamily 제품을 쓴다면** 명령 한 줄로 설치합니다. 예를 들면
-  `npx @litfamily/litcodex extensions install lit-pptx`입니다.
-  [제품별 명령](docs/install_ko-KR.md#이미-litfamily-제품을-쓰고-있다면)을 보세요. 제품 목록에는 아직 3D 스킬이 없으니,
-  지금은 그 폴더만 직접 복사해야 합니다.
-- **제품이 없다면** 이 저장소를 클론하고 폴더 하나를 복사합니다.
+| 에이전트 | 제품 | 스킬 하나 설치 |
+| --- | --- | --- |
+| Codex CLI | LitCodex | `npx @litfamily/litcodex@latest extensions install lit-pptx` |
+| OpenCode | LitOpenCode | `npx @litfamily/litopencode@latest extensions install lit-pptx` |
+| Grok Build | LitGrok | `npx @litfamily/litgrok@latest extensions install lit-pptx` |
+| Muse Code | LitMuse | `npx @litfamily/litmuse@latest extensions install lit-pptx` |
+| Antigravity CLI | LitGravity | `npx @litfamily/litgravity@latest extensions install lit-pptx` |
+| Hermes Agent | LitHermes | `npx @litfamily/lithermes@latest extensions install lit-pptx` |
+| pi, oh-my-pi | LitPi | `npx @litfamily/litpi@latest extensions install lit-pptx` |
+
+할 일을 먼저 보여 주고 y/N으로 묻습니다. 열일곱 개를 모두 설치하려면 `lit-pptx` 자리에 `--all`을 쓰고, 스킬 이름은
+`extensions list`로 봅니다. 자세한 내용은 [제품별 명령](docs/install_ko-KR.md#이미-litfamily-제품을-쓰고-있다면)에 있습니다.
+
+- **LitFamily 제품 없이 쓰려면** 이 저장소를 클론하고 폴더 하나를 복사합니다.
   [에이전트별 명령](docs/install_ko-KR.md#하네스별-참고)을 보세요.
+- **Claude Code용보다 오래된 에디션이 있습니다.** 다른 에이전트용 `frontend-ui-ux`에는 `design` 0.3.8에 들어간 기존 페이지
+  고치기와 웹 라이브러리 목록이 아직 없습니다.
 
 ## 알아 둘 점
 

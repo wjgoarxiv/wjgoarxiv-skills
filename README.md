@@ -110,7 +110,8 @@ More requests and their results, and how each family checks its work: [What each
 
 ## Quick start
 
-For Claude Code, in a terminal. Two lines install all seven families:
+For Claude Code, in a terminal. For Codex CLI, OpenCode and the rest, go to [Other coding agents](#other-coding-agents).
+Two lines install all seven families:
 
 ```bash
 claude plugin marketplace add wjgoarxiv/wjgoarxiv-skills
@@ -160,14 +161,25 @@ instead. Captures and notes: [Claude app in the install guide](docs/install.md#c
 
 ### Other coding agents
 
-Codex CLI, OpenCode, Grok Build, Muse Code, Antigravity CLI and Hermes Agent each have their own edition of 17 skills.
+17 of the skills, the seven 3D ones included, also run in other agents. Run the line for yours in a terminal:
 
-- **With a LitFamily product:** one command installs a skill, for example
-  `npx @litfamily/litcodex extensions install lit-pptx`. See
-  [the command for each product](docs/install.md#already-using-a-litfamily-product). The products do not list the 3D
-  skills yet, so copy those by hand for now.
-- **Without one:** clone this repository and copy one folder. See
+| Agent | Product | Install one skill |
+| --- | --- | --- |
+| Codex CLI | LitCodex | `npx @litfamily/litcodex@latest extensions install lit-pptx` |
+| OpenCode | LitOpenCode | `npx @litfamily/litopencode@latest extensions install lit-pptx` |
+| Grok Build | LitGrok | `npx @litfamily/litgrok@latest extensions install lit-pptx` |
+| Muse Code | LitMuse | `npx @litfamily/litmuse@latest extensions install lit-pptx` |
+| Antigravity CLI | LitGravity | `npx @litfamily/litgravity@latest extensions install lit-pptx` |
+| Hermes Agent | LitHermes | `npx @litfamily/lithermes@latest extensions install lit-pptx` |
+| pi, oh-my-pi | LitPi | `npx @litfamily/litpi@latest extensions install lit-pptx` |
+
+It shows its plan and asks y/N first. For all 17 skills, write `--all` in place of `lit-pptx`. For the names, run
+`extensions list`. More on [each product's command](docs/install.md#already-using-a-litfamily-product).
+
+- **Without a LitFamily product:** clone this repository and copy one folder. See
   [the lines for each agent](docs/install.md#per-harness-notes).
+- **These editions can be older than the Claude Code ones.** Their `frontend-ui-ux` does not have the work on existing
+  pages and the web library catalogue of `design` 0.3.8 yet.
 
 ## Good to know
 
